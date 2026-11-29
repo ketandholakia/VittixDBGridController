@@ -93,6 +93,10 @@ type
     [Test]
     procedure DatasetCanBeDestroyedAfterGridDetach;
     [Test]
+    procedure ActiveDatasetCanBeDestroyedWhileAttached;
+    [Test]
+    procedure PendingAggregationTimerDiesWithController;
+    [Test]
     procedure ControllerCanToggleActiveAndFooterRepeatedly;
     [Test]
     procedure ControllerResetLayoutRestoresFooterVisibility;
@@ -1034,6 +1038,80 @@ begin
   finally
     if Assigned(DataSet) then
       DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.ActiveDatasetCanBeDestroyedWhileAttached;
+var
+  DataSet: TClientDataSet;
+  Second: TClientDataSet;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+begin
+  // Destroying the active dataset itself (not the data source) must tear the
+  // engines down through the data-link deactivation while the dataset object
+  // is still valid, and leave the controller ready for another dataset.
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    try
+      Assert.IsTrue(DataSet.Active);
+      Assert.IsNotNull(Grid.Controller.FilterEngine);
+      DataSet.Free;
+      DataSet := nil;
+      Assert.IsNull(Grid.Controller.FilterEngine,
+        'engines are torn down through the data link deactivation');
+      // The controller must recover: attaching a fresh dataset rebuilds.
+      Second := CreateSampleDataSet;
+      try
+        Grid.DataSource.DataSet := Second;
+        Assert.IsNotNull(Grid.Controller.FilterEngine,
+          'a fresh active dataset rebuilds the engines');
+        Assert.AreSame(TObject(Second), TObject(Grid.DataSource.DataSet));
+      finally
+        Second.Free;
+      end;
+    finally
+      OwnerForm.Free;
+    end;
+  finally
+    if Assigned(DataSet) then
+      DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.PendingAggregationTimerDiesWithController;
+var
+  DataSet: TClientDataSet;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+begin
+  // An aggregation refresh scheduled through the debounce timer must never
+  // fire into torn-down engines: the timer is owned by the controller and
+  // dies with it, whether it already fired or is still pending.
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    try
+      Assert.IsNotNull(Grid.Controller.AggregationEngine);
+      // A posted edit schedules the debounced recalculation; pump once so the
+      // timer actually fires while every dependency is alive.
+      DataSet.Edit;
+      DataSet.FieldByName('Amount').AsCurrency := 999.99;
+      DataSet.Post;
+      Application.ProcessMessages;
+      // Schedule again and destroy immediately with the timer still armed.
+      DataSet.Edit;
+      DataSet.FieldByName('Amount').AsCurrency := 42;
+      DataSet.Post;
+      OwnerForm.Free;
+      OwnerForm := nil;
+    finally
+      if Assigned(OwnerForm) then
+        OwnerForm.Free;
+    end;
+  finally
+    DataSet.Free;
   end;
 end;
 

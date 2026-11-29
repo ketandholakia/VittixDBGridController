@@ -750,7 +750,16 @@ begin
     if AComponent = FGrid then
       SetGrid(nil)
     else if AComponent = FDataset then
-      UnhookDataSource
+    begin
+      // The dataset died. Clear only the watched pointer: the data link must
+      // stay registered with the grid's data source so a later
+      // DataSource.DataSet assignment rebuilds the engines. Full
+      // UnhookDataSource would detach the link from the data source and
+      // leave the controller permanently deaf to the replacement.
+      if Assigned(FDataset) then
+        RemoveFreeNotification(FDataset);
+      FDataset := nil;
+    end
     else if AComponent = FFooterPanel then
       FFooterPanel := nil;
   end;
@@ -1035,53 +1044,61 @@ procedure TVittixDBGridController.CreateEngines;
 begin
   if FEnginesCreated or not IsReady then Exit;
 
-  FSortEngine :=
-    TVittixDBGridSortEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
+  // All-or-nothing: if any engine (or the footer) fails to initialize, the
+  // partially created set is torn down so a later CreateEngines call cannot
+  // leak the earlier instances or leave stale handlers behind.
+  try
+    FSortEngine :=
+      TVittixDBGridSortEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
 
-  FFilterEngine :=
-    TVittixDBGridFilterEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
+    FFilterEngine :=
+      TVittixDBGridFilterEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
 
-  FAggregationEngine :=
-    TVittixDBGridAggregationEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
+    FAggregationEngine :=
+      TVittixDBGridAggregationEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
 
-  // Engines are recreated on dataset churn — re-attach the cached engine
-  // event handlers so assignments made earlier are not lost.
-  FSortEngine.OnFieldValidation := FOnFieldValidation;
-  FFilterEngine.OnValidateFilter := FOnValidateFilter;
-  FFilterEngine.GlobalSearchIncludeMemo := FGlobalSearchIncludeMemo;
-  FAggregationEngine.OnFormatAggregation := FOnFormatAggregation;
+    // Engines are recreated on dataset churn — re-attach the cached engine
+    // event handlers so assignments made earlier are not lost.
+    FSortEngine.OnFieldValidation := FOnFieldValidation;
+    FFilterEngine.OnValidateFilter := FOnValidateFilter;
+    FFilterEngine.GlobalSearchIncludeMemo := FGlobalSearchIncludeMemo;
+    FAggregationEngine.OnFormatAggregation := FOnFormatAggregation;
 
-  FAggregationEngine.OnAcceptRecord :=
-    function: Boolean
+    FAggregationEngine.OnAcceptRecord :=
+      function: Boolean
+      begin
+        Result := not Assigned(FFilterEngine) or
+                  FFilterEngine.AcceptCurrentRecord;
+      end;
+    // When the filter engine owns the dataset's OnFilterRecord hook, the
+    // dataset is already filtered, so the aggregation scan can skip the
+    // per-record callback above.
+    FAggregationEngine.FilterHookActive :=
+      function: Boolean
+      begin
+        Result := Assigned(FFilterEngine) and
+                  FFilterEngine.FilterHookInstalled;
+      end;
+    // Global search should only consider columns the user can see. The engine
+    // stays UI-free; the controller answers the visibility question.
+    FFilterEngine.IsFieldVisible :=
+      function(AFieldName: string): Boolean
+      var
+        Col: TColumn;
+      begin
+        Col := FindColumnByFieldName(AFieldName);
+        Result := (not Assigned(Col)) or Col.Visible;
+      end;
+
+    // Create Footer Panel if requested
+    if FShowFooter and not Assigned(FFooterPanel) then
     begin
-      Result := not Assigned(FFilterEngine) or
-                FFilterEngine.AcceptCurrentRecord;
+      FFooterPanel := TVittixDBGridFooterPanel.Create(Self);
+      FFooterPanel.Attach(FGrid, FAggregationEngine);
     end;
-  // When the filter engine owns the dataset's OnFilterRecord hook, the
-  // dataset is already filtered, so the aggregation scan can skip the
-  // per-record callback above.
-  FAggregationEngine.FilterHookActive :=
-    function: Boolean
-    begin
-      Result := Assigned(FFilterEngine) and
-                FFilterEngine.FilterHookInstalled;
-    end;
-  // Global search should only consider columns the user can see. The engine
-  // stays UI-free; the controller answers the visibility question.
-  FFilterEngine.IsFieldVisible :=
-    function(AFieldName: string): Boolean
-    var
-      Col: TColumn;
-    begin
-      Col := FindColumnByFieldName(AFieldName);
-      Result := (not Assigned(Col)) or Col.Visible;
-    end;
-
-  // Create Footer Panel if requested
-  if FShowFooter and not Assigned(FFooterPanel) then
-  begin
-    FFooterPanel := TVittixDBGridFooterPanel.Create(Self);
-    FFooterPanel.Attach(FGrid, FAggregationEngine);
+  except
+    DestroyEngines;
+    raise;
   end;
 
   FEnginesCreated := True;
