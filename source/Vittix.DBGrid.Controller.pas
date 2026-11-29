@@ -26,6 +26,7 @@ uses
   Vcl.Graphics,
   Vcl.Grids,
   Vcl.DBGrids,
+  Vcl.ExtCtrls,
   Vcl.Forms,
   Data.DB,
 
@@ -44,6 +45,10 @@ uses
 
 const
   DEFAULT_ALTERNATE_ROW_COLOR = $00F7F7F7;
+
+  /// <summary>Window of the one-shot timer that coalesces bursts of
+  /// record changes into a single footer recalculation.</summary>
+  VITTIX_AGG_DEBOUNCE_MS = 100;
 
 type
   TVittixDBGridController = class;
@@ -149,6 +154,9 @@ type
     FEnginesCreated: Boolean;
     FFooterPanel: TVittixDBGridFooterPanel;
     FAggregationBusy: Boolean;
+    // One-shot timer that coalesces bursts of record changes into a
+    // single footer recalculation (created on first use).
+    FAggDebounceTimer: TTimer;
 
     // Notification events. Handlers are cached here (assignment must survive
     // engine recreation while datasets close/reopen) and pushed to the
@@ -278,6 +286,8 @@ type
     procedure GridWindowProc(var Message: TMessage);
 
     procedure SetAggregationDirty;
+    procedure ScheduleAggregationRefresh;
+    procedure AggDebounceTimerExpired(Sender: TObject);
 
     // Event dispatch helpers (no-ops without handlers)
     procedure DoAfterSort(Column: TColumn);
@@ -1002,8 +1012,13 @@ begin
   if FAggregationBusy then
     Exit;
 
+  // A field change outside an edit marks the footer dirty and schedules
+  // the recalculation through the one-shot timer, so bursts of changes
+  // cost one recalculation instead of one per notification. Explicit
+  // Refresh calls stay synchronous, and DisableControls bulk operations
+  // already end in exactly one synchronous DataSetChanged.
   SetAggregationDirty;
-  Refresh;
+  ScheduleAggregationRefresh;
   // A server filter change requested during an edit applies now.
   if FPendingServerRoute then
     RefreshFiltering;
@@ -1720,6 +1735,31 @@ end;
 procedure TVittixDBGridController.SetAggregationDirty;
 begin
   FAggregationDirty := True;
+end;
+
+procedure TVittixDBGridController.ScheduleAggregationRefresh;
+begin
+  // Coalesce repeated record-change notifications into one recalculation:
+  // the one-shot timer restarts on every notification, so the footer
+  // recalculates once at the first idle point after the burst. The timer
+  // is created lazily (and owned by this controller) so the design-time
+  // path and tests without a message pump never depend on it.
+  if FAggDebounceTimer = nil then
+  begin
+    FAggDebounceTimer := TTimer.Create(Self);
+    FAggDebounceTimer.Enabled := False;
+    FAggDebounceTimer.Interval := VITTIX_AGG_DEBOUNCE_MS;
+    FAggDebounceTimer.OnTimer := AggDebounceTimerExpired;
+  end;
+  FAggDebounceTimer.Enabled := False; // restart the window
+  FAggDebounceTimer.Enabled := True;
+end;
+
+procedure TVittixDBGridController.AggDebounceTimerExpired(Sender: TObject);
+begin
+  FAggDebounceTimer.Enabled := False;
+  if FAggregationDirty then
+    Refresh;
 end;
 
 procedure TVittixDBGridController.Refresh;

@@ -59,6 +59,8 @@ type
     [Test]
     procedure StripeCacheFollowsRecordNumbers;
     [Test]
+    procedure BulkEditTriggersSingleRecalculation;
+    [Test]
     procedure FooterAggregationChangeDoesNotPostEdit;
     [Test]
     procedure DrawingWithoutConditionsDoesNotReadMemo;
@@ -544,6 +546,66 @@ begin
         [gdSelected]);
       Assert.AreEqual<TColor>(BaseColor, Grid.Canvas.Brush.Color,
         'a selected cell keeps the base color');
+    finally
+      OwnerForm.Free;
+    end;
+  finally
+    DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.BulkEditTriggersSingleRecalculation;
+var
+  DataSet: TClientDataSet;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+  Info: TVittixDBGridColumnInfo;
+  ScansBefore, ScansAfter: Int64;
+  I: Integer;
+begin
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    try
+      Info := Grid.ColumnInfo.FindByFieldName('Amount');
+      Grid.Controller.SetColumnAggregation(
+        Grid.Controller.FindColumnByFieldName('Amount'), vatSum);
+      ScansBefore := Grid.Controller.AggregationEngine.FullScanCount;
+
+      // Bulk edit with controls disabled: notifications are suppressed
+      // during the burst and exactly one recalculation runs at the end
+      // (the single DataSetChanged after EnableControls).
+      DataSet.DisableControls;
+      try
+        for I := 1 to 5 do
+        begin
+          DataSet.Append;
+          DataSet.FieldByName('Amount').AsCurrency := 100 + I;
+          DataSet.Post;
+        end;
+      finally
+        DataSet.EnableControls;
+      end;
+
+      ScansAfter := Grid.Controller.AggregationEngine.FullScanCount;
+      Assert.AreEqual<Int64>(1, ScansAfter - ScansBefore,
+        'a DisableControls bulk edit recalculates exactly once');
+      Assert.AreEqual<Double>(750.75 + 515,
+        Grid.Controller.AggregationEngine.GetAggregation(Info),
+        'the single recalculation covers every post of the burst');
+
+      // A record change outside a bulk edit goes through the one-shot
+      // debounce timer; pumping the message queue must yield exactly one
+      // further recalculation with the value up to date.
+      DataSet.Append;
+      DataSet.FieldByName('Amount').AsCurrency := 200;
+      DataSet.Post;
+      Application.ProcessMessages;
+      Assert.AreEqual<Int64>(ScansAfter + 1,
+        Grid.Controller.AggregationEngine.FullScanCount,
+        'the debounced burst recalculates exactly once');
+      Assert.AreEqual<Double>(750.75 + 515 + 200,
+        Grid.Controller.AggregationEngine.GetAggregation(Info));
     finally
       OwnerForm.Free;
     end;
