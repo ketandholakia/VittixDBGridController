@@ -12,6 +12,8 @@ uses
   System.Variants,
   Vcl.Forms,
   Vcl.Controls,
+  Vcl.Graphics,
+  Vcl.Grids,
   Vcl.DBGrids,
   System.SysUtils,
   DUnitX.TestFramework,
@@ -54,6 +56,8 @@ type
     procedure FilteredDatasetOwnerCanBeFreedBeforeGrid;
     [Test]
     procedure DestroyingDataSourceTearsDownThroughDataLink;
+    [Test]
+    procedure StripeCacheFollowsRecordNumbers;
     [Test]
     procedure FooterAggregationChangeDoesNotPostEdit;
     [Test]
@@ -483,6 +487,63 @@ begin
         'the engines are torn down via the data link');
       Assert.IsNull(Grid.DataSource,
         'the grid no longer references the freed data source');
+    finally
+      OwnerForm.Free;
+    end;
+  finally
+    DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.StripeCacheFollowsRecordNumbers;
+var
+  DataSet: TClientDataSet;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+  PaintedRect: TRect;
+  OddColor, BaseColor: TColor;
+begin
+  // The stripe decision is cached per painted row, so the observable
+  // behavior must stay exactly the pre-cache one: stripes follow the
+  // record number and a record move repaints the row correctly.
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    try
+      Assert.IsTrue(Grid.Controller.AlternatingRowColors);
+      BaseColor := Grid.Canvas.Brush.Color;
+      PaintedRect := Rect(0, 40, 100, 60); // one data row
+
+      // Record 1 is odd -> alternate color
+      DataSet.First;
+      Grid.Controller.DoDrawColumnCell(PaintedRect, 0, Grid.Columns[0], []);
+      OddColor := Grid.Canvas.Brush.Color;
+      Assert.IsTrue(OddColor <> BaseColor, 'record 1 gets the stripe');
+
+      // Record 2 at the same row rectangle: the cache was cleared by the
+      // dataset change and the stripe must not stick to the row. (The VCL
+      // resets Brush.Color to the column color before every cell, so the
+      // probe does too.)
+      DataSet.Next;
+      Grid.Canvas.Brush.Color := BaseColor;
+      Grid.Controller.DoDrawColumnCell(PaintedRect, 0, Grid.Columns[0], []);
+      Assert.AreEqual<TColor>(BaseColor, Grid.Canvas.Brush.Color,
+        'record 2 keeps the base color');
+
+      // Back to an odd record: striped again.
+      DataSet.Prior;
+      Grid.Canvas.Brush.Color := BaseColor;
+      Grid.Controller.DoDrawColumnCell(PaintedRect, 0, Grid.Columns[0], []);
+      Assert.AreEqual<TColor>(OddColor, Grid.Canvas.Brush.Color,
+        'record 1 is striped again');
+
+      // Selected cells are never striped.
+      DataSet.Next;
+      Grid.Canvas.Brush.Color := BaseColor;
+      Grid.Controller.DoDrawColumnCell(PaintedRect, 0, Grid.Columns[0],
+        [gdSelected]);
+      Assert.AreEqual<TColor>(BaseColor, Grid.Canvas.Brush.Color,
+        'a selected cell keeps the base color');
     finally
       OwnerForm.Free;
     end;

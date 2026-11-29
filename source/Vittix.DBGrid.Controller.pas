@@ -193,6 +193,14 @@ type
     // selection changes so its selection aggregates stay current.
     FLastSelectionCount: Integer;
 
+    // Row striping cache: DataSet.RecNo is read once per painted row
+    // (keyed by the row's top pixel) instead of once per cell. Cleared
+    // whenever the row-to-record mapping can change (dataset events,
+    // scroll, layout).
+    FStripeCacheTop: Integer;
+    FStripeCacheOdd: Boolean;
+    FStripeCacheValid: Boolean;
+
     // Event hooks — only the WindowProc remains; grid input/draw integration
     // happens via virtual overrides on TVittixDBGrid calling the DoXxx methods.
     FOldWindowProc: TWndMethod;
@@ -201,6 +209,7 @@ type
     function IsReady: Boolean;
     function FindInfoByColumn(AColumn: TColumn): TVittixDBGridColumnInfo;
     function FindColumnByField(AField: TField): TColumn;
+    procedure InvalidateStripeCache;
 
     /// <summary>Pushes a layout-restore DisplayFormat onto the column's
     /// backing field (numeric and datetime fields only; empty leaves the
@@ -660,6 +669,8 @@ begin
   FAggregationDirty := True;
   FDataLink := TVittixGridDataLink.Create(Self);
   FLastSelectionCount := -1;
+  FStripeCacheTop := -1;
+  FStripeCacheValid := False;
   FSearchWatch := TStopwatch.StartNew;
 end;
 
@@ -933,6 +944,7 @@ procedure TVittixDBGridController.DataLinkActiveChanged;
 begin
   if not Assigned(FDataLink) then Exit;
   if FAggregationBusy then Exit;
+  InvalidateStripeCache;
   ReplaceDatasetPointer(FDataLink.DataSet);
   if Assigned(FDataset) and FDataset.Active then
     CreateEngines
@@ -950,6 +962,10 @@ end;
 procedure TVittixDBGridController.DataLinkDataSetChanged;
 begin
   if FAggregationBusy then Exit;
+  // Any deDataSetChange (content change, renumbering insert/delete, or a
+  // cursor move that shifts the rows) can invalidate the row-to-record
+  // mapping the stripe cache relies on.
+  InvalidateStripeCache;
   // deDataSetChange arrives not only for real dataset swaps but also for
   // EnableControls and Filtered changes on the SAME open dataset. Tearing
   // the engines down for those notifications destroyed the engine that just
@@ -1074,6 +1090,12 @@ end;
 { DRAWING }
 { ============================================================================= }
 
+procedure TVittixDBGridController.InvalidateStripeCache;
+begin
+  FStripeCacheValid := False;
+  FStripeCacheTop := -1;
+end;
+
 procedure TVittixDBGridController.GridWindowProc(var Message: TMessage);
 begin
   // Call original window proc first
@@ -1088,12 +1110,19 @@ begin
     if Assigned(FFooterPanel) then
       FFooterPanel.SyncLayout;
   end;
+
+  // A scroll or a layout change moves the records under the painted rows;
+  // the stripe cache must not survive it. (WM_PAINT itself is excluded:
+  // it only consumes the cache.)
+  if (Message.Msg = WM_SIZE) or (Message.Msg = WM_HSCROLL) or
+     (Message.Msg = WM_VSCROLL) or (Message.Msg = WM_WINDOWPOSCHANGED) or
+     (Message.Msg = CM_FONTCHANGED) or (Message.Msg = CM_VISIBLECHANGED) then
+    InvalidateStripeCache;
 end;
 
 procedure TVittixDBGridController.DoDrawColumnCell(
   const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
 var
-  IsOddRow: Boolean;
   Info: TVittixDBGridColumnInfo;
   Cond: TVittixDBGridCellCondition;
   FieldValue: string;
@@ -1110,22 +1139,33 @@ begin
      not (gdSelected in State) and
      not (gdFixed in State) then
   begin
-    // Check Dataset Record Number
+    // Check Dataset Record Number. The RecNo is read once per painted row,
+    // not once per cell: the decision for the row at Rect.Top is cached
+    // (the VCL positions the dataset on the painted row before every cell
+    // of that row, so the mapping is stable within one paint pass) and
+    // cleared whenever the mapping can change (see InvalidateStripeCache).
     if Assigned(FGrid.DataSource) and Assigned(FGrid.DataSource.DataSet) then
     begin
-      // FIX BUG (RecNo): RecNo can return -1 for datasets that don't support
-      // it (e.g., server-side cursors, some query-based datasets). Odd(-1)
-      // returns True, which would incorrectly apply the alternate color to
-      // ALL rows. RecNo can also be 0 in some states (BOF/empty). Validate
-      // RecNo > 0 before using it.
-      if FGrid.DataSource.DataSet.RecNo > 0 then
+      if (not FStripeCacheValid) or (FStripeCacheTop <> Rect.Top) then
       begin
-        IsOddRow := Odd(FGrid.DataSource.DataSet.RecNo);
-        if IsOddRow then
-          FGrid.Canvas.Brush.Color := FAlternateRowColor;
+        FStripeCacheTop := Rect.Top;
+        FStripeCacheOdd := False;
+        FStripeCacheValid := True;
+        // FIX BUG (RecNo): RecNo can return -1 for datasets that don't
+        // support it (e.g., server-side cursors, some query-based
+        // datasets) and 0 in BOF/empty states. Validate RecNo > 0 before
+        // using it; those rows keep the base color.
+        if FGrid.DataSource.DataSet.RecNo > 0 then
+          FStripeCacheOdd := Odd(FGrid.DataSource.DataSet.RecNo);
       end;
-    end;
-  end;
+      if FStripeCacheOdd then
+        FGrid.Canvas.Brush.Color := FAlternateRowColor;
+    end
+    else
+      InvalidateStripeCache;
+  end
+  else
+    InvalidateStripeCache;
 
   Info := VittixGrid(FGrid).ColumnInfoByColumn(Column);
   if Assigned(Info) and (Info.CellConditions.Count > 0) and
