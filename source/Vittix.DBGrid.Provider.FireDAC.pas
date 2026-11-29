@@ -675,8 +675,11 @@ begin
   end;
 
   EffectiveWhere := Where;
-  FLastWhere := Where;
   ApplyWrappedSQL(EffectiveWhere, FLastOrderBy, Params);
+  // Assigned only after the re-query succeeded: a failing ApplyWrappedSQL
+  // rolls the SQL back, and keeping the failing clause here would re-wrap
+  // the next sort/clear/apply with it.
+  FLastWhere := Where;
   FFilterActive := True;
   FLastFilterParams := Params;
   Result := True;
@@ -719,10 +722,11 @@ begin
     Exit(False);
   end;
 
-  FLastOrderBy := OrderBy;
   // A WHERE captured earlier stays part of the wrap; re-apply it with the
   // parameter values the filter application last used.
   ApplyWrappedSQL(FLastWhere, OrderBy, FLastFilterParams);
+  // Assigned only after the re-query succeeded (see ApplyFilter).
+  FLastOrderBy := OrderBy;
   FSortActive := True;
   Result := True;
 end;

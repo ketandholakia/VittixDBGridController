@@ -68,6 +68,10 @@ type
     [Test]
     procedure FailingQueryRestoresSQLOriginal;
     [Test]
+    procedure FailingWhereNotKeptForNextWrap;
+    [Test]
+    procedure FailingOrderByNotKeptForNextWrap;
+    [Test]
     procedure CurrentRecordPreservedByKey;
     [Test]
     procedure ServerAggregatesEqualClientAggregates;
@@ -168,6 +172,17 @@ begin
     Result[I].Name := AQuery.Fields[I].FieldName;
     Result[I].DataType := AQuery.Fields[I].DataType;
   end;
+end;
+
+function IdNameFields: TArray<TVittixSQLFieldInfo>;
+begin
+  // Field list for provider calls while the query is closed (a closed
+  // TFDQuery exposes no Fields): the id/name shape of the wrap-fail tests.
+  SetLength(Result, 2);
+  Result[0].Name := 'id';
+  Result[0].DataType := ftInteger;
+  Result[1].Name := 'name';
+  Result[1].DataType := ftWideString;
 end;
 
 function OneGroup(const AFieldName, AFilterText: string):
@@ -545,6 +560,128 @@ begin
   Assert.AreEqual(
     'SELECT id, name, amount, created, active FROM customers',
     FQuery.SQL.Text, 'the original SQL survived the failure');
+end;
+
+procedure TVittixProviderFireDACTests.FailingWhereNotKeptForNextWrap;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+  Cols: TArray<TVittixSortColumn>;
+  Raised: Boolean;
+begin
+  // Item: a failing ApplyWrappedSQL must not leave FLastWhere holding the
+  // failing clause - otherwise the next sort/clear/apply re-wraps with it.
+  // The re-query is forced to fail by detaching the connection (no DDL: an
+  // open fixture query keeps this :memory: database's DDL locked).
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT id, name FROM customers WHERE id <= 30';
+    Q.Open;
+
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    // Equals-shaped clause: distinct from the failing LIKE-shaped one below.
+    Assert.IsTrue(P.ApplyFilter(OneGroup('name', '=Customer 25'), '',
+      FieldsOf(Q)), 'first filter applied');
+
+    // Force the next re-query to fail: with no connection, Open raises.
+    // The field list is passed by hand - a closed query exposes no fields,
+    // and ApplyFilter must reach the re-query to hit the failure.
+    Q.Close;
+    Q.Connection := nil;
+    Raised := False;
+    try
+      P.ApplyFilter(OneGroup('name', '^Customer 2'), '', IdNameFields);
+    except
+      Raised := True;
+    end;
+    Assert.IsTrue(Raised, 'the failing re-query raises');
+    Assert.IsFalse(P.GetLastSQLWhere.Contains('LIKE'),
+      'the failing LIKE clause is not kept as the last WHERE: ' +
+      P.GetLastSQLWhere);
+
+    // Back to a working state: a valid sort must wrap cleanly WITHOUT the
+    // stale failing clause, and clearing must succeed.
+    Q.Connection := FConnection;
+    Q.Open;
+    SetLength(Cols, 1);
+    Cols[0].FieldName := 'id';
+    Cols[0].Descending := False;
+    Assert.IsTrue(P.ApplySort(Cols, FieldsOf(Q)),
+      'a valid sort succeeds after the failure');
+    Assert.IsFalse(Q.SQL.Text.Contains('LIKE'),
+      'the sort is not wrapped with the stale failing clause: ' + Q.SQL.Text);
+    Assert.IsTrue(Q.SQL.Text.Contains('WHERE'),
+      'the last successful filter stays part of the wrap');
+    Assert.IsTrue(Q.SQL.Text.Contains('ORDER BY'), 'sort applied');
+    Q.First;
+    Assert.AreEqual(25, Q.FieldByName('id').AsInteger,
+      'the re-applied WHERE matches the last good filter (=Customer 25), ' +
+      'not the failing one (^Customer 2)');
+
+    P.ClearFilter; // the sort survives a filter clear - just check it succeeds
+    P.ClearSort;
+    Assert.AreEqual('SELECT id, name FROM customers WHERE id <= 30', Q.SQL.Text,
+      'clearing restores the original SQL');
+  finally
+    PI := nil;
+    Q.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.FailingOrderByNotKeptForNextWrap;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+  Cols: TArray<TVittixSortColumn>;
+  Raised: Boolean;
+begin
+  // Same regression for the sort side: a failing ApplySort must not leave
+  // FLastOrderBy holding the failing ORDER BY (connection detach forces the
+  // failure - see FailingWhereNotKeptForNextWrap).
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT id, name FROM customers WHERE id <= 30';
+    Q.Open;
+
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    SetLength(Cols, 1);
+    Cols[0].FieldName := 'id';
+    Cols[0].Descending := False;
+    Assert.IsTrue(P.ApplySort(Cols, FieldsOf(Q)), 'first sort applied');
+
+    Q.Close;
+    Q.Connection := nil;
+    Raised := False;
+    try
+      Cols[0].Descending := True;
+      P.ApplySort(Cols, IdNameFields);
+    except
+      Raised := True;
+    end;
+    Assert.IsTrue(Raised, 'the failing re-query raises');
+    Assert.IsFalse(P.GetLastSQLOrderBy.Contains('DESC'),
+      'the failing ORDER BY is not kept as the last clause: ' +
+      P.GetLastSQLOrderBy);
+
+    Q.Connection := FConnection;
+    Q.Open;
+    Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=2'), '', FieldsOf(Q)),
+      'a valid filter succeeds after the failure');
+    Assert.IsTrue(Q.SQL.Text.Contains('WHERE'), 'filter applied');
+    Assert.IsTrue(Q.SQL.Text.Contains('ORDER BY "id" ASC'),
+      'the wrap carries the last good sort, not the failing one: ' + Q.SQL.Text);
+    Assert.IsFalse(Q.SQL.Text.Contains('DESC'),
+      'no trace of the failing ORDER BY: ' + Q.SQL.Text);
+  finally
+    PI := nil;
+    Q.Free;
+  end;
 end;
 
 procedure TVittixProviderFireDACTests.CurrentRecordPreservedByKey;
