@@ -165,6 +165,13 @@ type
     /// without needing a cracker class.</summary>
     function GetCellRect(ACol, ARow: Integer): TRect;
 
+    /// <summary>Maps an ABSOLUTE grid column index (as supplied by
+    /// DrawCell and MouseCoord: the indicator column first, then the
+    /// columns in order with the frozen region fixed at the left, scroll
+    /// offset included) to its TColumn. Nil for the indicator column and
+    /// out-of-range indices.</summary>
+    function ColumnAtGridCol(ACol: Integer): TColumn;
+
     /// <summary>Raises OnColumnMoved through the controller. Call after a
     /// column's display position changed (used by the column chooser and
     /// this grid's ColumnMoved override).</summary>
@@ -608,20 +615,27 @@ begin
   Result := Vittix.DBGrid.Styles.ScaleForPPI(AValue, Self);
 end;
 
-function TVittixDBGrid.ResolveHeaderColumn(ACol: Integer): TColumn;
+function TVittixDBGrid.ColumnAtGridCol(ACol: Integer): TColumn;
 var
-  DataCol, Ind: Integer;
+  DataCol: Integer;
 begin
+  // DrawCell and MouseCoord both supply absolute columns, and
+  // TCustomDBGrid.DrawCell maps them with Dec(ACol, FIndicatorOffset) +
+  // Columns[ACol], so ACol - IndicatorOffset is the Columns[] index for
+  // every non-fixed grid column - frozen region, scrolled or not. (The
+  // previous GetLeftCol + (ACol - FixedCols) arithmetic was off by one
+  // whenever the indicator column was shown and double-counted the scroll
+  // offset, because TCustomGrid.MouseCoord already returns absolute
+  // indices with LeftCol >= FixedCols.)
   Result := nil;
-  Ind := GetIndicatorOffset;
-  if ACol < Ind then
-    Exit;
-  if ACol < FixedCols then
-    DataCol := ACol - Ind
-  else
-    DataCol := GetLeftCol + (ACol - FixedCols);
+  DataCol := ACol - GetIndicatorOffset;
   if (DataCol >= 0) and (DataCol < Columns.Count) then
     Result := Columns[DataCol];
+end;
+
+function TVittixDBGrid.ResolveHeaderColumn(ACol: Integer): TColumn;
+begin
+  Result := ColumnAtGridCol(ACol);
 end;
 
 function TVittixDBGrid.HeaderButtonRect(const ACellRect: TRect): TRect;

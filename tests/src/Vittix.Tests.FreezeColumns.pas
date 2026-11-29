@@ -47,6 +47,8 @@ type
     [Test]
     procedure FrozenColumnsAppliesFixedColsIncludingIndicator;
     [Test]
+    procedure ColumnAtGridColWithFrozenRegion;
+    [Test]
     procedure FreezeUpToColumnSetsCountAndPins;
     [Test]
     procedure UnfreezeAllClearsCountAndPins;
@@ -225,6 +227,28 @@ begin
   Assert.AreEqual('ID,Name,Amount,Score,Notes,Created,IsActive', ColumnOrder,
     'a scrolling column cannot enter the frozen region');
   Assert.AreEqual(0, FColumnMovedCount);
+end;
+
+procedure TVittixFreezeColumnsTests.ColumnAtGridColWithFrozenRegion;
+begin
+  // A frozen region stays a plain prefix of the absolute column space:
+  // DrawCell/MouseCoord hand out absolute indices, and the mapping must
+  // resolve them identically inside and after the frozen region.
+  Assert.IsTrue(dgIndicator in FGrid.Options, 'fixture has an indicator');
+  FGrid.FrozenColumns := 2;
+  try
+    Assert.IsNull(FGrid.ColumnAtGridCol(0), 'indicator column');
+    Assert.AreSame(TObject(FGrid.Columns[0]), FGrid.ColumnAtGridCol(1),
+      'first frozen column');
+    Assert.AreSame(TObject(FGrid.Columns[1]), FGrid.ColumnAtGridCol(2),
+      'second frozen column');
+    Assert.AreSame(TObject(FGrid.Columns[2]), FGrid.ColumnAtGridCol(3),
+      'first column of the scrolling region');
+    Assert.AreSame(TObject(FGrid.Columns[FGrid.Columns.Count - 1]),
+      FGrid.ColumnAtGridCol(FGrid.Columns.Count), 'last column');
+  finally
+    FGrid.FrozenColumns := 0;
+  end;
 end;
 
 procedure TVittixFreezeColumnsTests.MovesWithinARegionStayAllowed;

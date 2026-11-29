@@ -36,12 +36,18 @@ type
     procedure TogglingHeaderOptionsDoesNotRaise;
     [Test]
     procedure ColumnInfoSetterCopiesEntries;
+    [Test]
+    procedure ColumnAtGridColMapsAbsoluteColumns;
   end;
 
 implementation
 
 uses
   Vittix.Tests.TestData;
+
+type
+  // Reaches the protected TCustomGrid.LeftCol to simulate a scrolled grid
+  TGridLeftColAccess = class(TDBGrid);
 
 procedure TVittixHeaderTests.Setup;
 begin
@@ -136,6 +142,39 @@ begin
 
   // The grid still owns a valid collection after the source is freed.
   Assert.AreEqual<Integer>(2, FGrid.ColumnInfo.Count);
+end;
+
+procedure TVittixHeaderTests.ColumnAtGridColMapsAbsoluteColumns;
+begin
+  // Default fixture options show the indicator column: absolute grid
+  // column 0 is the indicator, column 1 is the first data column.
+  Assert.IsTrue(dgIndicator in FGrid.Options, 'fixture has an indicator');
+  Assert.IsNull(FGrid.ColumnAtGridCol(0), 'the indicator column is no column');
+  Assert.AreSame(TObject(FGrid.Columns[0]), FGrid.ColumnAtGridCol(1),
+    'first data column');
+  Assert.AreSame(TObject(FGrid.Columns[1]), FGrid.ColumnAtGridCol(2),
+    'second data column');
+  Assert.AreSame(TObject(FGrid.Columns[FGrid.Columns.Count - 1]),
+    FGrid.ColumnAtGridCol(FGrid.Columns.Count), 'last data column');
+  Assert.IsNull(FGrid.ColumnAtGridCol(FGrid.Columns.Count + 1),
+    'beyond the last column');
+
+  // Without the indicator the data columns start at absolute index 0.
+  FGrid.Options := FGrid.Options - [dgIndicator];
+  try
+    Assert.AreSame(TObject(FGrid.Columns[0]), FGrid.ColumnAtGridCol(0),
+      'no indicator: the first data column is grid column 0');
+  finally
+    FGrid.Options := FGrid.Options + [dgIndicator];
+  end;
+
+  // Scrolled: DrawCell and MouseCoord keep supplying absolute indices
+  // (LeftCol >= FixedCols), so the mapping must not add LeftCol again.
+  TGridLeftColAccess(FGrid).LeftCol := FGrid.GetIndicatorOffset + 1;
+  Assert.AreEqual(FGrid.GetIndicatorOffset + 1, FGrid.GetLeftCol,
+    'the fixture scrolled by one column');
+  Assert.AreSame(TObject(FGrid.Columns[1]), FGrid.ColumnAtGridCol(FGrid.GetLeftCol),
+    'the first visible column after one scroll step');
 end;
 
 end.
