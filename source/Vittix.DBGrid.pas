@@ -48,6 +48,9 @@ type
     FShowFilterIndicators: Boolean;
     FHeaderMenu: Boolean;
     FHoverColumn: Integer;
+    // Re-entrancy guard for AutoFitColumn: the width assignment and any
+    // master-detail requery triggered by the scan must not restart it.
+    FAutoFitActive: Boolean;
     FHeaderMenuColumn: TColumn;
     FHeaderMenuPopup: TPopupMenu;
     // Frozen (fixed left) column count over the visible columns; the
@@ -865,48 +868,62 @@ var
   Bookmark: TBookmark;
   DataSet: TDataSet;
 begin
-  if not Assigned(Column) then Exit;
-  W := Canvas.TextWidth(Column.Title.Caption) + ScalePx(28);
+  // Re-entrancy guard: assigning the width (LayoutChanged) and any
+  // master-detail requery triggered while walking the dataset must not
+  // restart the scan. The scan itself runs with DisableControls, so the
+  // grid is not driven by the cursor moves either way.
+  if not Assigned(Column) or FAutoFitActive then Exit;
+  FAutoFitActive := True;
+  try
+    // Measure in the fonts the cells are actually drawn with: the title
+    // caption in the title font, the data in the column font - the grid
+    // canvas' current font is whatever the last draw left behind.
+    Canvas.Font.Assign(Column.Title.Font);
+    W := Canvas.TextWidth(Column.Title.Caption) + ScalePx(28);
 
-  DataSet := nil;
-  if Assigned(DataSource) then
-    DataSet := DataSource.DataSet;
-  if Assigned(DataSet) and DataSet.Active and Assigned(Column.Field) then
-  begin
-    Bookmark := nil;
-    DataSet.DisableControls;
-    try
-      if not DataSet.IsEmpty then
-        Bookmark := DataSet.GetBookmark;
+    DataSet := nil;
+    if Assigned(DataSource) then
+      DataSet := DataSource.DataSet;
+    if Assigned(DataSet) and DataSet.Active and Assigned(Column.Field) then
+    begin
+      Canvas.Font.Assign(Column.Font);
+      Bookmark := nil;
+      DataSet.DisableControls;
       try
-        DataSet.First;
-        Row := 0;
-        // Cap the scan: auto-fit is a convenience, not a full pass over
-        // hundreds of thousands of rows.
-        while not DataSet.Eof and (Row < 500) do
-        begin
-          TestW := Canvas.TextWidth(Column.Field.DisplayText) + ScalePx(18);
-          if TestW > W then
-            W := TestW;
-          DataSet.Next;
-          Inc(Row);
+        if not DataSet.IsEmpty then
+          Bookmark := DataSet.GetBookmark;
+        try
+          DataSet.First;
+          Row := 0;
+          // Cap the scan: auto-fit is a convenience, not a full pass over
+          // hundreds of thousands of rows.
+          while not DataSet.Eof and (Row < 500) do
+          begin
+            TestW := Canvas.TextWidth(Column.Field.DisplayText) + ScalePx(18);
+            if TestW > W then
+              W := TestW;
+            DataSet.Next;
+            Inc(Row);
+          end;
+        finally
+          if Assigned(Bookmark) then
+          begin
+            if DataSet.BookmarkValid(Bookmark) then
+              DataSet.GotoBookmark(Bookmark);
+            DataSet.FreeBookmark(Bookmark);
+          end;
         end;
       finally
-        if Assigned(Bookmark) then
-        begin
-          if DataSet.BookmarkValid(Bookmark) then
-            DataSet.GotoBookmark(Bookmark);
-          DataSet.FreeBookmark(Bookmark);
-        end;
+        DataSet.EnableControls;
       end;
-    finally
-      DataSet.EnableControls;
     end;
-  end;
 
-  if W < ScalePx(24) then
-    W := ScalePx(24);
-  Column.Width := W;
+    if W < ScalePx(24) then
+      W := ScalePx(24);
+    Column.Width := W;
+  finally
+    FAutoFitActive := False;
+  end;
 end;
 
 procedure TVittixDBGrid.AutoFitAllColumns;

@@ -44,6 +44,8 @@ type
     procedure ColumnAtGridColMapsAbsoluteColumns;
     [Test]
     procedure HoverClearsOnMouseLeave;
+    [Test]
+    procedure AutoFitColumnMeasuresInCellFonts;
   end;
 
 implementation
@@ -205,6 +207,32 @@ begin
   FGrid.Perform(WM_MOUSEMOVE, 0,
     MakeLParam(HeaderRect.Left + 2, HeaderRect.Bottom + 20));
   Assert.AreEqual(-1, FGrid.HoverColumn, 'no hover outside the title row');
+end;
+
+procedure TVittixHeaderTests.AutoFitColumnMeasuresInCellFonts;
+var
+  Column: TColumn;
+  NarrowWidth, WideWidth: Integer;
+begin
+  // The caption is measured in the title font and the data in the column
+  // font - not in whatever font the grid canvas happens to carry.
+  Column := FGrid.Columns[1]; // Name
+  Column.Width := 20;
+
+  Column.Title.Font.Size := 8;
+  Column.Font.Size := 8;
+  FGrid.AutoFitColumn(Column);
+  NarrowWidth := Column.Width;
+
+  Column.Width := 20;
+  Column.Title.Font.Size := 20;
+  Column.Font.Size := 20;
+  FGrid.AutoFitColumn(Column);
+  WideWidth := Column.Width;
+
+  Assert.IsTrue(WideWidth > NarrowWidth,
+    'bigger cell fonts produce a wider auto-fit: ' +
+    IntToStr(NarrowWidth) + ' vs ' + IntToStr(WideWidth));
 end;
 
 end.
