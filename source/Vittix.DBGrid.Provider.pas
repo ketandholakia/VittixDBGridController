@@ -108,7 +108,8 @@ type
     class function IsNumericField(AType: TFieldType): Boolean; static;
     class function IsDateField(AType: TFieldType): Boolean; static;
     class function NextParamName(var ACounter: Integer): string; static;
-    class function EscapeLike(const AValue: string): string; static;
+    class function EscapeLike(const AValue: string;
+      ADialect: TVittixSQLDialect): string; static;
     class function EscapeCharLiteral(ADialect: TVittixSQLDialect): string; static;
     class function ParseNeedleDate(AField: TVittixSQLFieldInfo;
       const AText: string; out AValue: TDateTime): Boolean; static;
@@ -258,19 +259,27 @@ begin
   Inc(ACounter);
 end;
 
-class function TVittixSQLBuilder.EscapeLike(const AValue: string): string;
+class function TVittixSQLBuilder.EscapeLike(const AValue: string;
+  ADialect: TVittixSQLDialect): string;
 var
   SB: TStringBuilder;
   Ch: Char;
 begin
   // %, _ and the escape character itself are escaped so user text can
-  // never change the LIKE pattern's shape.
+  // never change the LIKE pattern's shape. SQL Server additionally treats
+  // '[' as the start of a character class, so it must be escaped there -
+  // with '[' neutralized, '^' (special only right after '[') can never
+  // become a negation either, and the SQL Server ESCAPE clause forbids
+  // escaping non-wildcards, so '[' alone is the complete fix.
   SB := TStringBuilder.Create(Length(AValue) + 8);
   try
     for Ch in AValue do
     begin
       case Ch of
         '\', '%', '_': SB.Append(LIKE_ESCAPE_CHAR);
+      else
+        if (Ch = '[') and (ADialect = sdSQLServer) then
+          SB.Append(LIKE_ESCAPE_CHAR);
       end;
       SB.Append(Ch);
     end;
@@ -602,11 +611,11 @@ begin
       begin
         ParamName := NextParamName(ACounter);
         case Mode of
-          vfmContains:   TextParam := '%' + EscapeLike(Needle) + '%';
-          vfmStartsWith: TextParam := EscapeLike(Needle) + '%';
-          vfmEndsWith:   TextParam := '%' + EscapeLike(Needle);
+          vfmContains:   TextParam := '%' + EscapeLike(Needle, ADialect) + '%';
+          vfmStartsWith: TextParam := EscapeLike(Needle, ADialect) + '%';
+          vfmEndsWith:   TextParam := '%' + EscapeLike(Needle, ADialect);
         else
-          TextParam := '%' + EscapeLike(Needle) + '%';
+          TextParam := '%' + EscapeLike(Needle, ADialect) + '%';
         end;
         AddParam(ParamName, TextParam, ftString);
         // NULL passes for Contains/StartsWith/EndsWith? Client: display ''
@@ -706,7 +715,8 @@ begin
         SearchParam := NextParamName(ParamCounter);
         SetLength(AParams, Length(AParams) + 1);
         AParams[High(AParams)].Name := SearchParam;
-        AParams[High(AParams)].Value := '%' + EscapeLike(AGlobalSearch) + '%';
+        AParams[High(AParams)].Value :=
+          '%' + EscapeLike(AGlobalSearch, ADialect) + '%';
         AParams[High(AParams)].DataType := ftString;
         SearchCol := 'UPPER(' + QuoteIdentifier(ADialect, AFields[I].Name) +
           ')';

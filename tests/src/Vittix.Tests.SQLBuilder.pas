@@ -93,6 +93,8 @@ type
     procedure InjectionPayloadsStayInParameters;
     [Test]
     procedure LikeWildcardsInValuesAreEscaped;
+    [Test]
+    procedure LikeSquareBracketEscapedForSQLServer;
 
     // identifier quoting per dialect
     [Test]
@@ -636,6 +638,38 @@ begin
   Assert.IsTrue(Build(sdANSI, Groups, Where, Params, Reason));
   // % and _ are escaped in the PARAMETER, not the SQL
   Assert.AreEqual('%50\%\_off%', string(ParamValue(Params, 'vx0')));
+end;
+
+procedure TVittixSQLBuilderTests.LikeSquareBracketEscapedForSQLServer;
+var
+  Where, Reason: string;
+  Params: TVittixSQLParams;
+  Groups: TVittixFilterConditionGroups;
+begin
+  // SQL Server treats '[' as the start of a LIKE character class, so user
+  // text must not be able to open one. Other dialects leave '[' literal.
+  SetLength(Groups, 1);
+  SetLength(Groups[0], 1);
+  Groups[0][0] := Cond('Name', '[abc]^');
+
+  Assert.IsTrue(Build(sdANSI, Groups, Where, Params, Reason));
+  Assert.AreEqual('%[abc]^%', string(ParamValue(Params, 'vx0')),
+    'ANSI leaves the bracket literal');
+
+  Assert.IsTrue(Build(sdSQLServer, Groups, Where, Params, Reason));
+  Assert.AreEqual('%\[abc]^%', string(ParamValue(Params, 'vx0')),
+    'SQL Server escapes the bracket so no class can form; ^ stays literal');
+
+  // The same rule applies to the global search call site.
+  SetLength(Groups, 0);
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdSQLServer, FFields, Groups,
+    '[x', Where, Params, Reason));
+  Assert.AreEqual('%\[x%', string(ParamValue(Params, 'vx0')),
+    'global search escapes the bracket for SQL Server');
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdANSI, FFields, Groups,
+    '[x', Where, Params, Reason));
+  Assert.AreEqual('%[x%', string(ParamValue(Params, 'vx0')),
+    'global search leaves the bracket literal for ANSI');
 end;
 
 procedure TVittixSQLBuilderTests.QuotingPerDialect;
