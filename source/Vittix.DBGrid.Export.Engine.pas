@@ -858,21 +858,30 @@ end;
 procedure TVittixDBGridExporter.EndExportIteration(
   ABookmark: TBookmark; const AFilteredToggledOff: Boolean);
 begin
-  if not Assigned(FDataSet) or not Assigned(ABookmark) then Exit;
-  // Re-enable filtering first: the bookmark was captured in the filtered
-  // view and re-filtering resets the cursor, so the position must be
-  // restored only after the dataset is back in its original state.
-  if AFilteredToggledOff then
-    FDataSet.Filtered := True;
+  if not Assigned(FDataSet) then Exit;
   try
-    FDataSet.GotoBookMark(ABookmark);
-  except
-    try
-      FDataSet.First;
-    except
+    // Re-enable filtering first: the bookmark was captured in the filtered
+    // view and re-filtering resets the cursor, so the position must be
+    // restored only after the dataset is back in its original state.
+    // This is decoupled from the bookmark: GetBookmark returns nil on an
+    // empty dataset, and the filter must still be restored in that case.
+    if AFilteredToggledOff then
+      FDataSet.Filtered := True;
+    if Assigned(ABookmark) and FDataSet.Active then
+    begin
+      try
+        FDataSet.GotoBookMark(ABookmark);
+      except
+        try
+          FDataSet.First;
+        except
+        end;
+      end;
     end;
+  finally
+    // Bookmark release must not be skipped by a failed position restore.
+    FDataSet.FreeBookmark(ABookmark);
   end;
-  FDataSet.FreeBookmark(ABookmark);
 end;
 
 function TVittixDBGridExporter.BuildFooterRow(
@@ -989,8 +998,12 @@ begin
           FDataset.Next;
         end;
       finally
-        EndExportIteration(Bookmark, FilteredToggledOff);
-        FDataset.EnableControls;
+        // Restore must not prevent the controls from being re-enabled.
+        try
+          EndExportIteration(Bookmark, FilteredToggledOff);
+        finally
+          FDataset.EnableControls;
+        end;
       end;
 
       // Footer row
@@ -1108,8 +1121,12 @@ begin
           FDataset.Next;
         end;
       finally
-        EndExportIteration(Bookmark, FilteredToggledOff);
-        FDataset.EnableControls;
+        // Restore must not prevent the controls from being re-enabled.
+        try
+          EndExportIteration(Bookmark, FilteredToggledOff);
+        finally
+          FDataset.EnableControls;
+        end;
       end;
 
       // Write header from in-memory widths (no dataset access needed)
@@ -1300,8 +1317,12 @@ begin
           FDataset.Next;
         end;
       finally
-        EndExportIteration(Bookmark, FilteredToggledOff);
-        FDataset.EnableControls;
+        // Restore must not prevent the controls from being re-enabled.
+        try
+          EndExportIteration(Bookmark, FilteredToggledOff);
+        finally
+          FDataset.EnableControls;
+        end;
       end;
 
       // Footer row (aggregation / footer text)
@@ -1415,8 +1436,12 @@ begin
           FDataset.Next;
         end;
       finally
-        EndExportIteration(Bookmark, FilteredToggledOff);
-        FDataset.EnableControls;
+        // Restore must not prevent the controls from being re-enabled.
+        try
+          EndExportIteration(Bookmark, FilteredToggledOff);
+        finally
+          FDataset.EnableControls;
+        end;
       end;
 
       // Footer row (aggregation / footer text)
@@ -1601,8 +1626,12 @@ begin
 
         Writer.WriteLine;
       finally
-        EndExportIteration(Bookmark, FilteredToggledOff);
-        FDataset.EnableControls;
+        // Restore must not prevent the controls from being re-enabled.
+        try
+          EndExportIteration(Bookmark, FilteredToggledOff);
+        finally
+          FDataset.EnableControls;
+        end;
       end;
 
       Writer.WriteLine(']');
@@ -1707,6 +1736,11 @@ begin
         Bookmark := FDataset.GetBookmark;
         for RowIndex := 0 to FGrid.SelectedRows.Count - 1 do
         begin
+          // A selection can hold stale entries after rows were deleted or a
+          // page was reloaded; a nonexistent row cannot be copied, so skip
+          // it instead of failing the whole copy.
+          if not FDataset.BookmarkValid(FGrid.SelectedRows.Items[RowIndex]) then
+            Continue;
           FDataset.GotoBookmark(FGrid.SelectedRows.Items[RowIndex]);
           Line := '';
           for I := 0 to Columns.Count - 1 do
@@ -2073,8 +2107,12 @@ begin
         FExporter.Dataset.Next;
       end;
     finally
-      FExporter.EndExportIteration(Bookmark, FilteredToggledOff);
-      FExporter.Dataset.EnableControls;
+      // Restore must not prevent the controls from being re-enabled.
+      try
+        FExporter.EndExportIteration(Bookmark, FilteredToggledOff);
+      finally
+        FExporter.Dataset.EnableControls;
+      end;
     end;
 
     // Footer row: display text, so it stays an inline string cell.
