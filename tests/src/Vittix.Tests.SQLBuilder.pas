@@ -79,6 +79,10 @@ type
     procedure GlobalSearchReplacesGroups;
     [Test]
     procedure GlobalSearchCappedAt20Columns;
+    [Test]
+    procedure GlobalSearchSkipsHiddenFields;
+    [Test]
+    procedure GlobalSearchReportsTruncation;
 
     // ORDER BY
     [Test]
@@ -532,6 +536,64 @@ begin
       Inc(Count);
   Assert.AreEqual(TVittixSQLBuilder.GLOBAL_SEARCH_MAX_COLUMNS, Count,
     'the global search caps the column list');
+end;
+
+procedure TVittixSQLBuilderTests.GlobalSearchSkipsHiddenFields;
+var
+  Where, Reason: string;
+  Params: TVittixSQLParams;
+  Groups: TVittixFilterConditionGroups;
+  Fields: TArray<TVittixSQLFieldInfo>;
+begin
+  // Hidden fields (their grid column is not visible) are excluded from the
+  // server global search, matching the client's IsFieldVisible rule.
+  SetLength(Fields, 2);
+  Fields[0].Name := 'Pub';
+  Fields[0].DataType := ftWideString;
+  Fields[1].Name := 'Secret';
+  Fields[1].DataType := ftWideString;
+  Fields[1].Hidden := True;
+  SetLength(Groups, 0);
+
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdANSI, Fields, Groups,
+    'needle', Where, Params, Reason));
+  Assert.IsTrue(Where.Contains('UPPER("Pub")'), Where);
+  Assert.IsFalse(Where.Contains('"Secret"'), 'hidden column not searched');
+
+  // The zero-initialized record stays fully searchable (backward
+  // compatibility for direct callers).
+  Fields[1].Hidden := False;
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdANSI, Fields, Groups,
+    'needle', Where, Params, Reason));
+  Assert.IsTrue(Where.Contains('"Secret"'), Where);
+end;
+
+procedure TVittixSQLBuilderTests.GlobalSearchReportsTruncation;
+var
+  Wide: TArray<TVittixSQLFieldInfo>;
+  Where, Reason: string;
+  Params: TVittixSQLParams;
+  Groups: TVittixFilterConditionGroups;
+  Truncated: Boolean;
+  I: Integer;
+begin
+  // Columns dropped by the cap are reported, not silently ignored.
+  SetLength(Wide, TVittixSQLBuilder.GLOBAL_SEARCH_MAX_COLUMNS + 5);
+  for I := 0 to High(Wide) do
+  begin
+    Wide[I].Name := 'T' + IntToStr(I);
+    Wide[I].DataType := ftWideString;
+  end;
+  SetLength(Groups, 0);
+
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdANSI, Wide, Groups,
+    'x', Where, Params, Reason, Truncated));
+  Assert.IsTrue(Truncated, 'more text columns than the cap reports truncation');
+
+  SetLength(Wide, TVittixSQLBuilder.GLOBAL_SEARCH_MAX_COLUMNS);
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdANSI, Wide, Groups,
+    'x', Where, Params, Reason, Truncated));
+  Assert.IsFalse(Truncated, 'exactly at the cap is not truncation');
 end;
 
 procedure TVittixSQLBuilderTests.OrderByQuotingAndDirections;

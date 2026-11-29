@@ -59,6 +59,10 @@ type
     [Test]
     procedure GlobalSearchMatchesClientResults;
     [Test]
+    procedure GlobalSearchSkipsHiddenColumn;
+    [Test]
+    procedure GlobalSearchTruncationReported;
+    [Test]
     procedure SortAndMultiColumnSortServerSide;
     [Test]
     procedure OriginalSQLRestoredAfterClearFilter;
@@ -461,6 +465,123 @@ begin
   Assert.AreEqual(ClientIDs, ServerIDs,
     'global search must match the same rows in both modes');
   Assert.IsTrue(ServerIDs <> '', 'the unicode global search matched');
+end;
+
+procedure TVittixProviderFireDACTests.GlobalSearchSkipsHiddenColumn;
+var
+  Grid: TVittixDBGrid;
+  SecretCol: TColumn;
+
+  procedure SetFilter(const AField, AText: string);
+  var
+    Info: TVittixDBGridColumnInfo;
+  begin
+    Info := Grid.ColumnInfo.FindByFieldName(AField);
+    Info.FilterText := AText;
+    Info.HasFilter := True;
+  end;
+
+  function RunCount: Integer;
+  begin
+    // Global search replaces the column conditions, so none are set here.
+    Result := CountVisibleRecords(FQuery);
+  end;
+
+begin
+  // Server global search must only search visible columns, matching the
+  // client engine. 'needle' only appears in the hidden column.
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+
+  FConnection.ExecSQL('CREATE TABLE gsvis (id INTEGER PRIMARY KEY, ' +
+    'pub TEXT, secret TEXT)');
+  FConnection.ExecSQL(
+    'INSERT INTO gsvis (id, pub, secret) VALUES ' +
+    '(1, ''alpha'', ''needle''), (2, ''needle'', ''beta''), ' +
+    '(3, ''gamma'', ''delta'')');
+
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, pub, secret FROM gsvis';
+  FQuery.Open;
+  Grid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FGrid := Grid;
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  Grid.Controller.Provider := FProvider;
+
+  SecretCol := Grid.Controller.FindColumnByFieldName('secret');
+  SecretCol.Visible := False;
+  // SQLite TEXT columns surface as memos and the client global search
+  // skips memos by default; opt in so the parity below is about visibility
+  // only.
+  Grid.Controller.GlobalSearchIncludeMemo := True;
+
+  // Client mode: only the visible 'pub' column is searched.
+  Grid.FilterMode := vcmClient;
+  Grid.Controller.SetGlobalFilter('needle');
+  Assert.AreEqual(1, RunCount, 'client search covers pub only');
+
+  // Server mode: the hidden 'secret' column must be skipped the same way.
+  Grid.FilterMode := vcmServer;
+  Grid.Controller.SetGlobalFilter('needle');
+  Assert.AreEqual(1, RunCount,
+    'server search also covers pub only (hidden column skipped)');
+  Assert.IsTrue(Grid.Controller.ServerFilterActive or
+    (FProvider.GetLastFallbackReason <> ''),
+    'either the server took the WHERE or reported why it fell back');
+
+  // Sanity: a needle that exists in the visible column matches in both.
+  Grid.FilterMode := vcmClient;
+  Grid.Controller.SetGlobalFilter('alpha');
+  Assert.AreEqual(1, RunCount, 'client finds the visible needle');
+  Grid.FilterMode := vcmServer;
+  Grid.Controller.SetGlobalFilter('alpha');
+  Assert.AreEqual(1, RunCount, 'server finds the visible needle');
+end;
+
+procedure TVittixProviderFireDACTests.GlobalSearchTruncationReported;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+  SQL: TStringBuilder;
+  Groups: TVittixFilterConditionGroups;
+  I: Integer;
+begin
+  // Columns dropped by GLOBAL_SEARCH_MAX_COLUMNS are reported through
+  // GetLastFallbackReason instead of being silently ignored. One empty
+  // group mirrors what RefreshFiltering routes for a global-search-only
+  // filter (GetColumnConditions returns one group with no conditions).
+  SQL := TStringBuilder.Create('CREATE TABLE wide25 (id INTEGER PRIMARY KEY');
+  for I := 1 to 24 do
+    SQL.Append(', t' + IntToStr(I) + ' TEXT');
+  SQL.Append(')');
+  FConnection.ExecSQL(SQL.ToString);
+  SQL.Free;
+  FConnection.ExecSQL(
+    'INSERT INTO wide25 (id, t1) VALUES (1, ''needle'')');
+
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT * FROM wide25';
+    Q.Open;
+
+    SetLength(Groups, 1);
+    SetLength(Groups[0], 0);
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    Assert.IsTrue(P.ApplyFilter(Groups, 'needle', FieldsOf(Q)),
+      'the truncated global search still applies');
+    Assert.IsTrue(P.GetLastFallbackReason.Contains('global search'),
+      'the truncation is reported: ' + P.GetLastFallbackReason);
+    Assert.IsTrue(Q.SQL.Text.Contains('"t20"'), 'the first 20 columns searched');
+    Assert.IsFalse(Q.SQL.Text.Contains('"t21"'), 'column 21 was dropped');
+  finally
+    PI := nil;
+    Q.Free;
+  end;
 end;
 
 procedure TVittixProviderFireDACTests.SortAndMultiColumnSortServerSide;

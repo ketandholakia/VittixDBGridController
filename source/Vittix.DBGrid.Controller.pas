@@ -2295,6 +2295,7 @@ end;
 function TVittixDBGridController.CollectFieldInfos: TArray<TVittixSQLFieldInfo>;
 var
   I: Integer;
+  Col: TColumn;
 begin
   SetLength(Result, 0);
   if not Assigned(FDataset) or not FDataset.Active then
@@ -2304,6 +2305,11 @@ begin
     SetLength(Result, Length(Result) + 1);
     Result[High(Result)].Name := FDataset.Fields[I].FieldName;
     Result[High(Result)].DataType := FDataset.Fields[I].DataType;
+    // Mirror the client global-search visibility rule
+    // (FilterEngine.IsFieldVisible): a field whose column is hidden does
+    // not participate in the server global search.
+    Col := FindColumnByFieldName(FDataset.Fields[I].FieldName);
+    Result[High(Result)].Hidden := Assigned(Col) and (not Col.Visible);
   end;
 end;
 

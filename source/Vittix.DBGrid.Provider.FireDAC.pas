@@ -755,6 +755,7 @@ var
   Where, Reason: string;
   Params: TVittixSQLParams;
   EffectiveWhere: string;
+  SearchTruncated: Boolean;
 begin
   Result := False;
   FLastFallbackReason := '';
@@ -783,7 +784,7 @@ begin
   end;
 
   if not TVittixSQLBuilder.BuildWhere(Dialect, AFields, AGroups,
-    AGlobalSearch, Where, Params, Reason) then
+    AGlobalSearch, Where, Params, Reason, SearchTruncated) then
   begin
     FLastFallbackReason := Reason;
     Exit(False);
@@ -797,6 +798,12 @@ begin
   FLastWhere := Where;
   FFilterActive := True;
   FLastFilterParams := Params;
+  // The apply itself succeeded, but a global search capped at
+  // GLOBAL_SEARCH_MAX_COLUMNS silently dropped columns; surface that
+  // through the fallback reason instead of hiding it.
+  if SearchTruncated then
+    FLastFallbackReason := Format('global search covered only the first %d ' +
+      'searchable text columns', [TVittixSQLBuilder.GLOBAL_SEARCH_MAX_COLUMNS]);
   Result := True;
 end;
 

@@ -51,10 +51,14 @@ type
   /// <summary>One dataset field as seen by the SQL builder. Name is the
   /// dataset's FieldName (which for wrapped queries is the underlying
   /// column name); DataType drives typed parameters and which operators
-  /// are expressible.</summary>
+  /// are expressible. Hidden mirrors the client engine's global-search
+  /// visibility rule: a field whose grid column is hidden does not
+  /// participate in the server global search. The zero-initialized default
+  /// (False) keeps every field searchable for direct callers.</summary>
   TVittixSQLFieldInfo = record
     Name: string;
     DataType: TFieldType;
+    Hidden: Boolean;
   end;
 
   /// <summary>One sort column for BuildOrderBy.</summary>
@@ -136,15 +140,25 @@ type
     /// condition depends on client display-text semantics (formatted
     /// numbers, display formats of date/number columns) or references an
     /// unknown field - the caller then falls back to the client engine.
-    /// AGlobalSearch ORs across the text columns (up to
-    /// GLOBAL_SEARCH_MAX_COLUMNS) and replaces the group result, matching
-    /// the client semantics.</summary>
+    /// AGlobalSearch ORs across the visible text columns (up to
+    /// GLOBAL_SEARCH_MAX_COLUMNS; Hidden fields are skipped) and replaces
+    /// the group result, matching the client semantics. When more eligible
+    /// text columns exist than the cap allows, ATruncated reports it so
+    /// the caller can surface the dropped columns.</summary>
     class function BuildWhere(ADialect: TVittixSQLDialect;
       const AFields: TArray<TVittixSQLFieldInfo>;
       const AGroups: TVittixFilterConditionGroups;
       const AGlobalSearch: string;
       out AWhere: string; out AParams: TVittixSQLParams;
-      out ANotExpressible: string): Boolean; static;
+      out ANotExpressible: string; out ATruncated: Boolean): Boolean; overload; static;
+
+    /// <summary>Backward-compatible overload: ATruncated is discarded.</summary>
+    class function BuildWhere(ADialect: TVittixSQLDialect;
+      const AFields: TArray<TVittixSQLFieldInfo>;
+      const AGroups: TVittixFilterConditionGroups;
+      const AGlobalSearch: string;
+      out AWhere: string; out AParams: TVittixSQLParams;
+      out ANotExpressible: string): Boolean; overload; static;
 
     /// <summary>Builds the ORDER BY fragment. PostgreSQL and Firebird get
     /// explicit NULLS LAST (ascending) / NULLS FIRST (descending); the
@@ -639,6 +653,20 @@ class function TVittixSQLBuilder.BuildWhere(ADialect: TVittixSQLDialect;
   out AWhere: string; out AParams: TVittixSQLParams;
   out ANotExpressible: string): Boolean;
 var
+  Truncated: Boolean;
+begin
+  // Discard the truncation report for the legacy call sites.
+  Result := BuildWhere(ADialect, AFields, AGroups, AGlobalSearch, AWhere,
+    AParams, ANotExpressible, Truncated);
+end;
+
+class function TVittixSQLBuilder.BuildWhere(ADialect: TVittixSQLDialect;
+  const AFields: TArray<TVittixSQLFieldInfo>;
+  const AGroups: TVittixFilterConditionGroups;
+  const AGlobalSearch: string;
+  out AWhere: string; out AParams: TVittixSQLParams;
+  out ANotExpressible: string; out ATruncated: Boolean): Boolean;
+var
   G, C, I, ParamCounter: Integer;
   CondSQL: string;
   CondParams: TVittixSQLParams;
@@ -654,6 +682,7 @@ begin
   AWhere := '';
   SetLength(AParams, 0);
   ANotExpressible := '';
+  ATruncated := False;
   ParamCounter := 0;
 
   GroupSQL := TStringList.Create;
@@ -701,17 +730,25 @@ begin
       else
         Inc(I);
 
-    // Global search: OR across the text columns (capped), replacing the
-    // group result - the same "replaces" semantics the client path uses.
+    // Global search: OR across the visible text columns (capped),
+    // replacing the group result - the same "replaces" semantics the
+    // client path uses. Hidden fields are skipped to match the client's
+    // IsFieldVisible rule; columns dropped by the cap are reported through
+    // ATruncated instead of being silently ignored.
     if AGlobalSearch <> '' then
     begin
       C := 0;
       for I := 0 to High(AFields) do
       begin
-        if C >= GLOBAL_SEARCH_MAX_COLUMNS then
-          Break;
+        if AFields[I].Hidden then
+          Continue;
         if not IsTextField(AFields[I].DataType) then
           Continue;
+        if C >= GLOBAL_SEARCH_MAX_COLUMNS then
+        begin
+          ATruncated := True;
+          Break;
+        end;
         SearchParam := NextParamName(ParamCounter);
         SetLength(AParams, Length(AParams) + 1);
         AParams[High(AParams)].Name := SearchParam;
