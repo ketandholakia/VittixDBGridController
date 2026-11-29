@@ -11,6 +11,7 @@ uses
   FireDAC.Comp.Client,
   FireDAC.Comp.DataSet,
   FireDAC.Phys.SQLite,
+  FireDAC.Phys.MSSQL,
   FireDAC.DApt,
   Vcl.Forms,
   Vcl.DBGrids,
@@ -77,6 +78,12 @@ type
     procedure FailingOrderByNotKeptForNextWrap;
     [Test]
     procedure ProviderDestroyKeepsMasterDetailSource;
+    [Test]
+    procedure MacroValuesSurviveRewrap;
+    [Test]
+    procedure MacroValuesSurviveAggregateQuery;
+    [Test]
+    procedure SQLServerCTEIsRejectedWithReason;
     [Test]
     procedure CurrentRecordPreservedByKey;
     [Test]
@@ -807,6 +814,112 @@ begin
   finally
     Master.Free;
   end;
+end;
+
+procedure TVittixProviderFireDACTests.MacroValuesSurviveRewrap;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+begin
+  // FireDAC re-derives the Macros collection when SQL.Text is rewritten;
+  // the application's macro values must be restored by name so the
+  // wrapped query still resolves the !macro reference.
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT id, name FROM !tablename';
+    Q.Macros.MacroByName('tablename').Value := 'customers';
+    Q.Open;
+
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=599'), '', FieldsOf(Q)),
+      'the wrapped re-query runs with the restored macro value');
+    Assert.AreEqual('customers',
+      string(Q.Macros.MacroByName('tablename').Value),
+      'the macro value survived the SQL rewrite');
+    Assert.IsTrue(Q.SQL.Text.Contains('!tablename'),
+      'the SQL text keeps the macro reference');
+    Q.First;
+    Assert.AreEqual(599, Q.FieldByName('id').AsInteger,
+      'the wrapped query fetched the macro-expanded table (first of the two matching rows)');
+  finally
+    PI := nil;
+    Q.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.MacroValuesSurviveAggregateQuery;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+  Reqs: TArray<TVittixAggRequest>;
+  Res: TArray<TVittixAggResult>;
+begin
+  // The aggregate SELECT embeds the original SQL - with its !macro
+  // references - into a fresh TFDQuery whose Macros are re-derived empty.
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT id, name FROM !tablename';
+    Q.Macros.MacroByName('tablename').Value := 'customers';
+    Q.Open;
+
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=599'), '', FieldsOf(Q)),
+      'filter applied');
+
+    SetLength(Reqs, 1);
+    Reqs[0].FieldName := 'id';
+    Reqs[0].AggType := vatCount;
+    Assert.IsTrue(P.FetchAggregates(Reqs, Res),
+      'the aggregate query runs with the restored macro value');
+    Assert.AreEqual(2, Res[0].Count, 'both rows of the filtered group counted');
+  finally
+    PI := nil;
+    Q.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.SQLServerCTEIsRejectedWithReason;
+var
+  C: TFDConnection;
+  Q: TFDQuery;
+  P: TVittixFireDACProvider;
+  PI: IVittixDataProvider;
+begin
+  // A SQL Server CTE cannot live inside the derived-table wrapper. The
+  // connection stays closed: RDBMSKind derives from the driver ID.
+  C := TFDConnection.Create(nil);
+  try
+    C.DriverName := 'MSSQL';
+    Q := TFDQuery.Create(nil);
+    try
+      Q.Connection := C;
+      Q.SQL.Text :=
+        'WITH t AS (SELECT id FROM customers) SELECT * FROM t';
+      P := TVittixFireDACProvider.Create(Q);
+      PI := P;
+      Assert.IsFalse(P.CanHandle(Q),
+        'a CTE is not wrappable for SQL Server');
+      Assert.AreEqual(
+        'the query is a CTE (WITH), which SQL Server cannot wrap in a ' +
+        'derived table', P.GetLastFallbackReason,
+        'a clear fallback reason is reported');
+    finally
+      Q.Free;
+    end;
+  finally
+    C.Free;
+  end;
+
+  // A CTE on a dialect that accepts WITH inside a subquery stays wrappable
+  // (unconnected provider: ANSI dialect).
+  Assert.IsTrue(IsWrappableSQL('WITH t AS (SELECT id FROM t2) SELECT * FROM t'),
+    'a CTE remains wrappable outside SQL Server');
 end;
 
 procedure TVittixProviderFireDACTests.CurrentRecordPreservedByKey;

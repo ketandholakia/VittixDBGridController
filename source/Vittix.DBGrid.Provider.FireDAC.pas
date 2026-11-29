@@ -70,6 +70,7 @@ type
     FQueryWatch: TVittixQueryWatch;
     FOriginalSQL: string;
     FOriginalParams: TArray<TVittixSQLParam>;
+    FOriginalMacros: TArray<TVittixSQLParam>;
     FAppParamsSaved: Boolean;
     FLastWhere: string;
     FLastOrderBy: string;
@@ -366,6 +367,19 @@ begin
     Exit;
   end;
 
+  // A SQL Server CTE must stay the first statement of the batch; the
+  // derived-table wrapper would turn "WITH x AS (...) SELECT ..." into
+  // invalid SQL, so those queries fall back to the client engine. (Other
+  // dialects accept a WITH inside a subquery, and a WITH on a table hint
+  // like WITH (NOLOCK) is legal inside the wrapper, so the check is
+  // dialect- and position-specific on purpose.)
+  if (Dialect = sdSQLServer) and UpperSQL.StartsWith(' WITH ', True) then
+  begin
+    AReason := 'the query is a CTE (WITH), which SQL Server cannot wrap in a ' +
+      'derived table';
+    Exit;
+  end;
+
   if UpperSQL.Contains(' ORDER BY ') then
   begin
     // Over-rejective by design: an ORDER BY inside a subquery also trips
@@ -429,8 +443,12 @@ var
   I: Integer;
 begin
   // FireDAC re-derives the Params collection from the SQL text; the
-  // application's own parameter values must survive the wrap.
+  // application's own parameter values must survive the wrap. The same
+  // holds for the Macros collection (!macro references are re-parsed from
+  // the new SQL text and the application's macro VALUES are lost), so both
+  // are snapshotted here and restored by name after every SQL rewrite.
   SetLength(FOriginalParams, 0);
+  SetLength(FOriginalMacros, 0);
   if not Assigned(FQuery) then
     Exit;
   for I := 0 to FQuery.Params.Count - 1 do
@@ -440,12 +458,22 @@ begin
     FOriginalParams[High(FOriginalParams)].Value := FQuery.Params[I].Value;
     FOriginalParams[High(FOriginalParams)].DataType := FQuery.Params[I].DataType;
   end;
+  for I := 0 to FQuery.Macros.Count - 1 do
+  begin
+    SetLength(FOriginalMacros, Length(FOriginalMacros) + 1);
+    FOriginalMacros[High(FOriginalMacros)].Name := FQuery.Macros[I].Name;
+    FOriginalMacros[High(FOriginalMacros)].Value := FQuery.Macros[I].Value;
+    // The macro DataType re-derives from the SQL text; only the value
+    // needs to survive.
+    FOriginalMacros[High(FOriginalMacros)].DataType := ftUnknown;
+  end;
   FAppParamsSaved := True;
 end;
 
 procedure TVittixFireDACProvider.RestoreAppParams(AQuery: TFDQuery);
 var
   I, J: Integer;
+  Macro: TFDMacro;
 begin
   // The wrapped SQL keeps the base query's :params by name; re-assign the
   // saved values to the matching (re-parsed) entries.
@@ -457,6 +485,13 @@ begin
         AQuery.Params[I].DataType := FOriginalParams[J].DataType;
         Break;
       end;
+  // ... and the saved macro values to the re-parsed !macro references.
+  for I := 0 to High(FOriginalMacros) do
+  begin
+    Macro := AQuery.Macros.FindMacro(FOriginalMacros[I].Name);
+    if Macro <> nil then
+      Macro.Value := FOriginalMacros[I].Value;
+  end;
 end;
 
 function TVittixFireDACProvider.WrappedSQL(const AWhere,
