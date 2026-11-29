@@ -6,6 +6,8 @@ releases only.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-29
+
 ### Added
 
 - **Delphi 10.3 Rio support.** New `source\Vittix.DBGrid.Defines.inc` holds
