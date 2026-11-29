@@ -409,7 +409,9 @@ begin
   try
     Inc(FFullScanCount);
     FDataSet.First;
-    while not FDataSet.Eof do
+    // A dataset event handler fired during traversal (e.g. OnCalcFields) can
+    // deactivate the dataset mid-scan; stop instead of walking a dead cursor.
+    while FDataSet.Active and not FDataSet.Eof do
     begin
       // Filter / selection awareness
       // (This callback checks the FilterEngine)
@@ -442,7 +444,7 @@ begin
     if Bookmark <> nil then
     begin
       try
-        if FDataSet.BookmarkValid(Bookmark) then
+        if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
           FDataSet.GotoBookmark(Bookmark);
       finally
         FDataSet.FreeBookmark(Bookmark);

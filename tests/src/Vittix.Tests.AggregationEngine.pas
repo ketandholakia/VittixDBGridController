@@ -17,6 +17,7 @@ type
     FDataSet: TClientDataSet;
     FColumns: TVittixDBGridColumns;
     FEngine: TVittixDBGridAggregationEngine;
+    FAcceptRaisePending: Boolean;
   public
     [Setup]
     procedure Setup;
@@ -36,6 +37,10 @@ type
     procedure ActiveAggregationSummaryReportsFieldModes;
     [Test]
     procedure FullScanCountTracksOnlyDatasetScans;
+    [Test]
+    procedure ExceptionInAcceptCallbackKeepsEngineAndDatasetUsable;
+    [Test]
+    procedure RecalculatePreservesExternalDisableCount;
 
     // Phase 3: numeric coverage, BCD precision, date Min/Max, accumulator
     // write-back and the filtered-dataset fast path.
@@ -117,6 +122,65 @@ begin
   FDataSet.Close;
   FEngine.Recalculate;
   Assert.AreEqual<Int64>(2, FEngine.FullScanCount);
+end;
+
+procedure TVittixAggregationEngineTests.ExceptionInAcceptCallbackKeepsEngineAndDatasetUsable;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  // An exception during traversal (here: the per-record accept callback)
+  // must leave the engine reusable, the cursor restored and the controls
+  // enabled - the failed scan simply produces no values.
+  Info := FColumns.FindByFieldName('Amount');
+  Info.AggregationType := vatSum;
+
+  FAcceptRaisePending := True;
+  FEngine.OnAcceptRecord :=
+    function: Boolean
+    begin
+      if FAcceptRaisePending then
+      begin
+        FAcceptRaisePending := False;
+        raise EAbort.Create('accept failed');
+      end;
+      Result := True;
+    end;
+  try
+    FDataSet.Locate('ID', 3, []);
+    Assert.WillRaise(procedure begin FEngine.Recalculate; end, EAbort);
+    Assert.IsFalse(FDataSet.ControlsDisabled,
+      'controls must be re-enabled after the failed scan');
+    Assert.AreEqual(3, FDataSet.FieldByName('ID').AsInteger,
+      'the cursor must be restored after the failed scan');
+    Assert.AreEqual(0, Info.Aggregation.Count,
+      'a failed scan must not write partial accumulators');
+  finally
+    FEngine.OnAcceptRecord := nil;
+  end;
+
+  // The engine and dataset remain fully usable after the failure.
+  FEngine.Recalculate;
+  Assert.AreEqual(4, Info.Aggregation.Count);
+end;
+
+procedure TVittixAggregationEngineTests.RecalculatePreservesExternalDisableCount;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  // A caller's own DisableControls level must survive the scan's balanced
+  // DisableControls/EnableControls pair.
+  Info := FColumns.FindByFieldName('Amount');
+  Info.AggregationType := vatSum;
+
+  FDataSet.DisableControls;
+  try
+    FEngine.Recalculate;
+    Assert.IsTrue(FDataSet.ControlsDisabled,
+      'the external disable level must be preserved during the scan');
+  finally
+    FDataSet.EnableControls;
+  end;
+  Assert.IsFalse(FDataSet.ControlsDisabled);
 end;
 
 procedure TVittixAggregationEngineTests.StringMinAndMaxUseExpectedOrdering;
