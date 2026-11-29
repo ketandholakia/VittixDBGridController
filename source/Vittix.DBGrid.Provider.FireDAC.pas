@@ -562,34 +562,59 @@ begin
     Result := Result + sLineBreak + 'ORDER BY ' + AOrderBy;
 end;
 
+function UnstableLocateFieldType(AType: TFieldType): Boolean;
+begin
+  // Field types whose variant Locate comparison is unreliable: BLOB/memo
+  // values do not match through Locate, and float/datetime values can
+  // drift through variant conversions between save and restore.
+  Result := AType in [ftBlob, ftOraBlob, ftOraClob, ftMemo, ftWideMemo,
+    ftFmtMemo, ftGraphic, ftFloat, ftSingle, ftExtended, ftDate, ftTime,
+    ftDateTime, ftTimeStamp];
+end;
+
 procedure TVittixFireDACProvider.SaveCurrentRecordKey;
 var
   I, MaxFields: Integer;
   Values: TArray<Variant>;
   Names: string;
+
+  procedure Collect(AField: TField);
+  begin
+    // A NULL inside a Locate key does not match reliably.
+    if AField.IsNull then
+      Exit;
+    SetLength(Values, Length(Values) + 1);
+    Values[High(Values)] := AField.Value;
+    if Names <> '' then
+      Names := Names + ';';
+    Names := Names + AField.FieldName;
+  end;
+
 begin
-  // Best-effort record preservation: remember the first few NON-NULL
-  // field values of the current row and Locate them after the re-query
-  // (a NULL inside a Locate key does not match reliably).
+  // Best-effort record preservation: remember a few NON-NULL field values
+  // of the current row and Locate them after the re-query. Primary-key
+  // fields (pfInKey) are preferred because locating on them is exact even
+  // when non-key columns repeat; otherwise the first few fields are used,
+  // skipping the types listed in UnstableLocateFieldType.
   FKeyFields := '';
   FKeyValues := Null;
   if not Assigned(FQuery) or not FQuery.Active or FQuery.IsEmpty then
     Exit;
 
-  MaxFields := FQuery.Fields.Count;
-  if MaxFields > 6 then
-    MaxFields := 6;
-  SetLength(Values, 0);
-  for I := 0 to MaxFields - 1 do
+  for I := 0 to FQuery.Fields.Count - 1 do
+    if pfInKey in FQuery.Fields[I].ProviderFlags then
+      Collect(FQuery.Fields[I]);
+
+  if Names = '' then
   begin
-    if FQuery.Fields[I].IsNull then
-      Continue;
-    SetLength(Values, Length(Values) + 1);
-    Values[High(Values)] := FQuery.Fields[I].Value;
-    if Names <> '' then
-      Names := Names + ';';
-    Names := Names + FQuery.Fields[I].FieldName;
+    MaxFields := FQuery.Fields.Count;
+    if MaxFields > 6 then
+      MaxFields := 6;
+    for I := 0 to MaxFields - 1 do
+      if not UnstableLocateFieldType(FQuery.Fields[I].DataType) then
+        Collect(FQuery.Fields[I]);
   end;
+
   if Names = '' then
     Exit;
   FKeyFields := Names;

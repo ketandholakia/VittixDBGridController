@@ -87,6 +87,10 @@ type
     [Test]
     procedure CurrentRecordPreservedByKey;
     [Test]
+    procedure CurrentRecordPreservedByPrimaryKeyField;
+    [Test]
+    procedure CurrentRecordKeySkipsUnstableFieldTypes;
+    [Test]
     procedure ServerAggregatesEqualClientAggregates;
     [Test]
     procedure ServerFooterWithNullsMatchesClientFooter;
@@ -937,6 +941,85 @@ begin
   FGrid.Controller.RefreshFiltering;
   Assert.AreEqual(250, FQuery.FieldByName('id').AsInteger,
     'the current record was located again after the re-query');
+end;
+
+procedure TVittixProviderFireDACTests.CurrentRecordPreservedByPrimaryKeyField;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+  Cols: TArray<TVittixSortColumn>;
+begin
+  // pfInKey fields are preferred for the Locate key: with a non-key column
+  // whose value repeats, the old first-fields rule would land on the wrong
+  // row. Here 'code' (the first field) is duplicated and 'id' (pfInKey)
+  // comes second.
+  FConnection.ExecSQL('CREATE TABLE duprec (id INTEGER PRIMARY KEY, code TEXT)');
+  FConnection.ExecSQL(
+    'INSERT INTO duprec (id, code) VALUES (1, ''A''), (2, ''A''), (3, ''B'')');
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT code, id FROM duprec';
+    Q.Open;
+    Q.FieldByName('id').ProviderFlags := [pfInKey];
+
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    Q.Locate('id', 2, []);
+    Assert.AreEqual(2, Q.FieldByName('id').AsInteger, 'on row 2');
+
+    SetLength(Cols, 1);
+    Cols[0].FieldName := 'code';
+    Cols[0].Descending := False;
+    Assert.IsTrue(P.ApplySort(Cols, FieldsOf(Q)), 're-query applied');
+    Assert.AreEqual(2, Q.FieldByName('id').AsInteger,
+      'the primary key located the same row again (the code-based key ' +
+      'would have landed on row 1)');
+  finally
+    PI := nil;
+    Q.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.CurrentRecordKeySkipsUnstableFieldTypes;
+var
+  PI: IVittixDataProvider;
+  P: TVittixFireDACProvider;
+  Q: TFDQuery;
+  Cols: TArray<TVittixSortColumn>;
+begin
+  // Without pfInKey fields the fallback key skips BLOB/memo, float and
+  // datetime fields (unreliable variant Locate comparisons) and uses the
+  // remaining fields.
+  FConnection.ExecSQL('CREATE TABLE mixedrec (note BLOB, amount REAL, ' +
+    'created TIMESTAMP, id INTEGER PRIMARY KEY, code TEXT)');
+  FConnection.ExecSQL(
+    'INSERT INTO mixedrec (note, amount, created, id, code) VALUES ' +
+    '(NULL, 1.5, ''2020-01-01 10:00:00.123'', 1, ''A''), ' +
+    '(NULL, 2.5, ''2020-01-01 10:00:00.456'', 2, ''A''), ' +
+    '(NULL, 3.5, ''2020-01-01 10:00:00.789'', 3, ''B'')');
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT note, amount, created, id, code FROM mixedrec';
+    Q.Open;
+
+    P := TVittixFireDACProvider.Create(Q);
+    PI := P;
+    Q.Locate('id', 2, []);
+    Assert.AreEqual(2, Q.FieldByName('id').AsInteger, 'on row 2');
+
+    SetLength(Cols, 1);
+    Cols[0].FieldName := 'code';
+    Cols[0].Descending := False;
+    Assert.IsTrue(P.ApplySort(Cols, FieldsOf(Q)), 're-query applied');
+    Assert.AreEqual(2, Q.FieldByName('id').AsInteger,
+      'the key built from the stable fields (id, code) kept the row');
+  finally
+    PI := nil;
+    Q.Free;
+  end;
 end;
 
 procedure TVittixProviderFireDACTests.ServerAggregatesEqualClientAggregates;
