@@ -53,6 +53,8 @@ type
     [Test]
     procedure FilteredDatasetOwnerCanBeFreedBeforeGrid;
     [Test]
+    procedure DestroyingDataSourceTearsDownThroughDataLink;
+    [Test]
     procedure FooterAggregationChangeDoesNotPostEdit;
     [Test]
     procedure DrawingWithoutConditionsDoesNotReadMemo;
@@ -447,6 +449,40 @@ begin
       finally
         Footer.Free;
       end;
+    finally
+      OwnerForm.Free;
+    end;
+  finally
+    DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.DestroyingDataSourceTearsDownThroughDataLink;
+var
+  DataSet: TClientDataSet;
+  DS: TDataSource;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+begin
+  // The grid's Notification has no DataSource branch: TCustomDBGrid.
+  // Notification (inside inherited) clears DataSource before our override
+  // could ever compare against it, and the controller teardown happens
+  // through the data link (TDataSource.Destroy removes the link ->
+  // UpdateState deactivates it -> ActiveChanged). Destroying the
+  // TDataSource component must therefore fully tear the controller down -
+  // without relying on the dead Notification branch.
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    try
+      Assert.IsNotNull(Grid.Controller.FilterEngine);
+      DS := Grid.DataSource;
+      Assert.AreSame(TObject(DataSet), TObject(DS.DataSet));
+      DS.Free;
+      Assert.IsNull(Grid.Controller.FilterEngine,
+        'the engines are torn down via the data link');
+      Assert.IsNull(Grid.DataSource,
+        'the grid no longer references the freed data source');
     finally
       OwnerForm.Free;
     end;

@@ -1415,16 +1415,13 @@ begin
   if csDestroying in ComponentState then
     Exit;
 
-  if (Operation = opRemove) and (AComponent = DataSource) then
-  begin
-    // DESIGN-TIME SAFETY and BUG FIX: The original code set FController := nil
-    // here, which orphaned and leaked the controller. At runtime, notify the
-    // controller to unhook cleanly. At design time, do nothing at all.
-    if csDesigning in ComponentState then Exit;
-
-    if Assigned(FController) then
-      FController.DataSourceChanged;
-  end;
+  // NOTE: there is deliberately no opRemove branch for the DataSource.
+  // TCustomDBGrid.Notification (inside the inherited call) already sets
+  // DataSource := nil for a dying data source, so "AComponent =
+  // DataSource" could never match here - the branch was dead. The
+  // controller is torn down through the data link instead: TDataSource.
+  // Destroy removes the link, whose UpdateState deactivates it and fires
+  // ActiveChanged -> DataLinkActiveChanged (no double DataSourceChanged).
   if (Operation = opRemove) and (AComponent = FController) then
     FController := nil;
 end;
