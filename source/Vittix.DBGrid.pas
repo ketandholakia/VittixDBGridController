@@ -908,9 +908,12 @@ begin
         finally
           if Assigned(Bookmark) then
           begin
-            if DataSet.BookmarkValid(Bookmark) then
-              DataSet.GotoBookmark(Bookmark);
-            DataSet.FreeBookmark(Bookmark);
+            try
+              if DataSet.BookmarkValid(Bookmark) then
+                DataSet.GotoBookmark(Bookmark);
+            finally
+              DataSet.FreeBookmark(Bookmark);
+            end;
           end;
         end;
       finally

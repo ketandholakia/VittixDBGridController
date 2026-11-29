@@ -967,6 +967,10 @@ begin
   try
     for RowIndex := 0 to FGrid.SelectedRows.Count - 1 do
     begin
+      // Stale selection entries (deleted rows, reloaded page) must not fail
+      // the footer refresh; they no longer identify a row to aggregate.
+      if not Dataset.BookmarkValid(FGrid.SelectedRows.Items[RowIndex]) then
+        Continue;
       Dataset.GotoBookmark(FGrid.SelectedRows.Items[RowIndex]);
       for I := 0 to High(FSelectionFields) do
       begin
