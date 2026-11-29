@@ -72,6 +72,8 @@ type
     [Test]
     procedure FailingOrderByNotKeptForNextWrap;
     [Test]
+    procedure ProviderDestroyKeepsMasterDetailSource;
+    [Test]
     procedure CurrentRecordPreservedByKey;
     [Test]
     procedure ServerAggregatesEqualClientAggregates;
@@ -681,6 +683,60 @@ begin
   finally
     PI := nil;
     Q.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.ProviderDestroyKeepsMasterDetailSource;
+var
+  Master, Detail: TFDQuery;
+  MasterDS: TDataSource;
+  P: TVittixFireDACProvider;
+  PI: IVittixDataProvider;
+begin
+  // On TFDQuery, DataSource is the MASTER-DETAIL parameter source
+  // (TFDCustomQuery.DataSource maps to MasterSource). The provider's
+  // destructor used to nil it, permanently severing the application's
+  // master-detail link; the destructor must leave it alone.
+  Master := TFDQuery.Create(nil);
+  try
+    Master.Connection := FConnection;
+    Master.SQL.Text := 'SELECT id FROM customers WHERE id <= 2';
+    Master.Open;
+    MasterDS := TDataSource.Create(nil);
+    try
+      MasterDS.DataSet := Master;
+      Detail := TFDQuery.Create(nil);
+      try
+        Detail.Connection := FConnection;
+        Detail.SQL.Text := 'SELECT id, name FROM customers WHERE id = :id';
+        Detail.DataSource := MasterDS;
+        Detail.Open;
+        Assert.IsTrue(Detail.RecordCount >= 1,
+          'the master-detail parameter link works before teardown');
+
+        P := TVittixFireDACProvider.Create(Detail);
+        PI := P;
+        Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=1'), '', FieldsOf(Detail)),
+          'wrap applied to the detail query');
+
+        // Destroying the provider (controller swap/teardown) must not
+        // detach the application's master-detail source.
+        PI := nil;
+        Assert.IsTrue(TObject(Detail.DataSource) = TObject(MasterDS),
+          'the detail query keeps its DataSource after the provider is destroyed');
+
+        // And the link still functions: reopening binds :id from the master.
+        Detail.Open;
+        Assert.AreEqual(1, Detail.FieldByName('id').AsInteger,
+          'the master-detail parameter link still binds after teardown');
+      finally
+        Detail.Free;
+      end;
+    finally
+      MasterDS.Free;
+    end;
+  finally
+    Master.Free;
   end;
 end;
 

@@ -184,17 +184,15 @@ begin
   // query carrying the wrapper SQL. During teardown this destructor runs
   // while the grid is being destroyed, so the restore must not re-open
   // the query (DisableControls/Open walk data links that may already be
-  // freed) - closing first, detaching from the dying data source and
-  // restoring the SQL text is the guarantee that matters here.
+  // freed) - closing first and restoring the SQL text is the guarantee
+  // that matters here.
   if Assigned(FQuery) and (FOriginalSQL <> '') then
   begin
-    // Detach from the data source BEFORE closing: during teardown the
-    // grid behind that data source may already be half-dead, and Close
-    // would notify it.
-    try
-      FQuery.DataSource := nil;
-    except
-    end;
+    // NOTE: FQuery.DataSource is deliberately left alone. On TFDQuery it
+    // is the MASTER-DETAIL parameter source (TFDCustomQuery.DataSource
+    // maps to MasterSource), not the grid's data source - nil-ing it here
+    // severed the application's master-detail link permanently. Closing
+    // the query is already guarded below.
     try
       FQuery.Close;
     except
