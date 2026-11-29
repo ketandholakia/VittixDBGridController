@@ -142,6 +142,7 @@ type
     procedure WMVScroll(var Message: TWMVScroll); message WM_VSCROLL;
     procedure WMDpiChanged(var Message: TMessage); message WM_DPICHANGED;
     procedure WMNCCalcSize(var Message: TWMNCCalcSize); message WM_NCCALCSIZE;
+    procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -232,6 +233,10 @@ type
     /// <summary>Controller that owns the grid's engines and operational
     /// methods. The grid owns its lifetime.</summary>
     property Controller: TVittixDBGridController read FController;
+
+    /// <summary>Grid column index currently hovered in the title row
+    /// (-1 when none). Exposed for tests and status displays.</summary>
+    property HoverColumn: Integer read FHoverColumn;
   published
     /// <summary>Per-field sorting, filtering, aggregation, display, and
     /// export settings. Entries are matched by FieldName. Streamed into the
@@ -984,7 +989,21 @@ begin
   if NewHover <> FHoverColumn then
   begin
     FHoverColumn := NewHover;
-    Invalidate;
+    // Only the header overlay reacts to the hover - repainting the whole
+    // grid on every column change repaints every visible cell for nothing.
+    InvalidateRow(0);
+  end;
+end;
+
+procedure TVittixDBGrid.CMMouseLeave(var Message: TMessage);
+begin
+  inherited;
+  // Without this the hover frame stuck to the last hovered header forever
+  // after the cursor left the grid.
+  if FHoverColumn <> -1 then
+  begin
+    FHoverColumn := -1;
+    InvalidateRow(0);
   end;
 end;
 

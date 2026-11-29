@@ -4,8 +4,12 @@ interface
 
 uses
   System.SysUtils,
+  System.Types,
+  Winapi.Messages,
+  Winapi.Windows,
   Datasnap.DBClient,
   Vcl.Forms,
+  Vcl.Controls,
   Vcl.DBGrids,
   DUnitX.TestFramework,
   Vittix.DBGrid,
@@ -38,6 +42,8 @@ type
     procedure ColumnInfoSetterCopiesEntries;
     [Test]
     procedure ColumnAtGridColMapsAbsoluteColumns;
+    [Test]
+    procedure HoverClearsOnMouseLeave;
   end;
 
 implementation
@@ -175,6 +181,30 @@ begin
     'the fixture scrolled by one column');
   Assert.AreSame(TObject(FGrid.Columns[1]), FGrid.ColumnAtGridCol(FGrid.GetLeftCol),
     'the first visible column after one scroll step');
+end;
+
+procedure TVittixHeaderTests.HoverClearsOnMouseLeave;
+var
+  HeaderRect: TRect;
+begin
+  Assert.IsTrue(dgTitles in FGrid.Options, 'fixture shows titles');
+  HeaderRect := FGrid.GetCellRect(1, 0);
+
+  // Move over the first data column's title (WM_MOUSEMOVE routes through
+  // the VCL to the protected MouseMove), then leave the grid: the hover
+  // state must reset instead of sticking to the last column.
+  FGrid.Perform(WM_MOUSEMOVE, 0,
+    MakeLParam(HeaderRect.Left + 2, HeaderRect.Top + 2));
+  Assert.AreEqual(0, FGrid.HoverColumn, 'hovering the first data column');
+
+  FGrid.Perform(CM_MOUSELEAVE, 0, 0);
+  Assert.AreEqual(-1, FGrid.HoverColumn,
+    'the hover clears when the cursor leaves the grid');
+
+  // Hovering the data area below the title row also reports no column.
+  FGrid.Perform(WM_MOUSEMOVE, 0,
+    MakeLParam(HeaderRect.Left + 2, HeaderRect.Bottom + 20));
+  Assert.AreEqual(-1, FGrid.HoverColumn, 'no hover outside the title row');
 end;
 
 end.
