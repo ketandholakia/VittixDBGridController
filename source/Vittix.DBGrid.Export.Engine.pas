@@ -374,6 +374,13 @@ end;
 
 destructor TVittixDBGridExporter.Destroy;
 begin
+  // Symmetric deregistration: the grid and dataset usually outlive this
+  // exporter, and their later destruction must not broadcast opRemove into
+  // freed memory.
+  if Assigned(FGrid) then
+    FGrid.RemoveFreeNotification(Self);
+  if Assigned(FDataset) then
+    FDataset.RemoveFreeNotification(Self);
   FOptions.Free;
   inherited;
 end;

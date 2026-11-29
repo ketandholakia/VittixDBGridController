@@ -63,6 +63,8 @@ type
     procedure ExportFromEmptyDatasetWithAppFilterRestoresFiltered;
     [Test]
     procedure ExportFilterRestoreFailureStillReEnablesControls;
+    [Test]
+    procedure ExporterFreedBeforeGridDeregistersNotifications;
     [Setup]
     procedure Setup;
     [TearDown]
@@ -490,6 +492,35 @@ begin
     end;
   finally
     DS.Free;
+  end;
+end;
+
+procedure TVittixExportEngineTests.ExporterFreedBeforeGridDeregistersNotifications;
+var
+  LocalDataSet: TClientDataSet;
+  LocalForm: TForm;
+  LocalGrid: TVittixDBGrid;
+  LocalExporter: TVittixDBGridExporter;
+begin
+  // The exporter registers free notifications on the grid and dataset; its
+  // own destruction must deregister them so the grid's later destruction
+  // does not broadcast opRemove into freed exporter memory.
+  LocalDataSet := CreateSampleDataSet;
+  try
+    LocalGrid := CreateHeadlessGrid(LocalDataSet, LocalForm);
+    try
+      LocalExporter := TVittixDBGridExporter.Create(LocalGrid);
+      Assert.IsTrue(LocalExporter.ExportToString(vefCSV) <> '');
+      LocalExporter.Free;
+      LocalExporter := nil;
+      // Reaching the end without an access violation is the assertion:
+      // freeing the form broadcasts opRemove to every free notificator
+      // that is still registered.
+    finally
+      LocalForm.Free;
+    end;
+  finally
+    LocalDataSet.Free;
   end;
 end;
 
