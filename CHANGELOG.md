@@ -16,6 +16,80 @@ releases only.
   packages for 10.3; sources are shared with the Delphi 12 packages. Not yet
   built or tested on 10.3 by CI.
 
+### Fixed
+
+- **Provider state left dirty after a failed query.** `ApplyFilter` /
+  `ApplySort` assigned `FLastWhere`/`FLastOrderBy` before the re-query ran;
+  a failing re-query now leaves the last successful clause in place instead
+  of re-wrapping the next sort/clear/apply with the failing one.
+- **Provider destructor severed master-detail links.** `TVittixFireDACProvider.Destroy`
+  set `FQuery.DataSource := nil`, but on `TFDQuery` that property is the
+  master-detail parameter source (`MasterSource`); it is left alone now.
+- **Server footer aggregates disagreed with the client on NULL columns.**
+  `ServerAggregateRefresh` now derives `Count` as `COUNT(*) - NullCount`
+  (= `COUNT(col)`, the client's non-NULL count) and AVG divides back
+  exactly; AVG arguments are cast to FLOAT for SQL Server so integer
+  columns do not truncate.
+- **SQL Server LIKE escaping.** `[` is now escaped for `sdSQLServer` in
+  conditions and global search, so user text cannot open a character
+  class (`^` stays literal - it is only special right after `[`).
+- **Header column resolution off by one.** `ResolveHeaderColumn` used
+  `GetLeftCol + (ACol - FixedCols)`, but `DrawCell`/`MouseCoord` supply
+  absolute columns; the mapping (now the public `ColumnAtGridCol`) is
+  `ACol - IndicatorOffset`, fixing sort arrows, filter buttons and hover
+  whenever the indicator was shown or the grid scrolled.
+- **Hover state never cleared.** A `CM_MOUSELEAVE` handler resets the
+  hovered header column; `MouseMove` repaints only the title row.
+- **Dead `Notification` branch removed.** `TCustomDBGrid.Notification`
+  clears `DataSource` before the grid override could compare, and the
+  controller teardown already runs through the data link.
+- **`vcmAuto` falls back on query errors.** A raised exception from
+  `ApplyFilter`/`ApplySort` degrades to the client engine and fires
+  `OnProviderFallback` with `error: <message>`; `vcmServer` keeps the
+  `OnProviderError`/re-raise behavior (and the sort error path no longer
+  touches a torn-down sort engine or leaves a stale `ServerSortActive`).
+- **FireDAC macros preserved.** Macro values are snapshotted and restored
+  by name across every SQL rewrite (wrap, restore, aggregate query);
+  a leading `WITH` is rejected for SQL Server with a clear fallback reason.
+- **Window-function `ORDER BY` accepted.** `OVER ( ... )` groups are
+  stripped before the wrappability scan, so `ROW_NUMBER() OVER
+  (ORDER BY id)` no longer forces a client fallback while a real
+  top-level `ORDER BY` is still rejected.
+- **Record preservation prefers primary keys.** `pfInKey` fields are used
+  for the re-query `Locate` key; the fallback skips BLOB/memo/float/
+  datetime fields whose variant comparison is unreliable.
+- **Server global search matches client visibility.** `TVittixSQLFieldInfo`
+  gained a `Hidden` flag the controller fills from column visibility;
+  columns dropped by the global-search cap are reported through
+  `GetLastFallbackReason` instead of silently ignored.
+- **Row striping no longer reads `RecNo` per cell.** The stripe decision is
+  cached per painted row and cleared on dataset changes, scrolls and
+  layout changes; behavior is unchanged.
+- **Footer refreshes coalesced.** Record-change notifications schedule one
+  recalculation through a short one-shot timer; explicit `Refresh` calls
+  and `DisableControls` bulk operations still recalculate synchronously
+  and exactly once.
+- **`AutoFitColumn` measures in cell fonts.** The caption is measured in
+  the title font and the data in the column font, and the scan is guarded
+  against re-entrancy.
+- **`HookGrid` double-hook guard.** A second `HookGrid` no longer captures
+  the installed hook as its "old" proc (which chained the hook to itself).
+- **`DataSourceChanged` duplicate work removed.** The trailing
+  `CreateEngines`/`Refresh`/`GridLayoutChanged` were no-ops behind the
+  `FUpdating` guard; `HookDataSource` alone restores the full state.
+
+### Changed
+
+- **Delphi 10.3 Rio is documented as not CI-verified.** The CI workflow
+  explains how to add a 10.3 job when a runner exists; the README and
+  `Defines.inc` soften the claim accordingly.
+- **Dead code removed** in the FireDAC provider (`WasOpen` flag and empty
+  statement in `ApplySQL`, hint-silencing locals in `ClearFilter`).
+- **Release archives stay clean.** `.gitattributes` export-ignore rules
+  keep `.git`, `installer/payload`/`installer/output` binaries and demo
+  `*.drc`/`*.dres`/`*.identcache` (plus `*.dcu`/`*.bpl`/`*.dcp`) out of
+  tag archives.
+
 ## [2.1.0] - 2026-11-07
 
 ### Added
