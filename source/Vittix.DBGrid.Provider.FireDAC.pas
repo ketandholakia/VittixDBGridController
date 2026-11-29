@@ -337,6 +337,58 @@ begin
   end;
 end;
 
+function StripOverGroups(const ASQL: string): string;
+var
+  I, J, K, Depth: Integer;
+begin
+  // Copies the sanitized SQL, dropping every "OVER ( ... )" group with its
+  // balanced parentheses, so an ORDER BY INSIDE a window function does not
+  // look like a top-level ORDER BY to the keyword scan. OVER without
+  // parentheses (a named window reference) is left alone and may still
+  // trip the ORDER BY scan - over-rejective by design, like the subquery
+  // handling.
+  Result := '';
+  I := 1;
+  while I <= Length(ASQL) do
+  begin
+    if (Copy(ASQL, I, 6) = ' OVER ') then
+    begin
+      J := I + 6;
+      while (J <= Length(ASQL)) and (ASQL[J] = ' ') do
+        Inc(J);
+      if (J <= Length(ASQL)) and (ASQL[J] = '(') then
+      begin
+        Depth := 0;
+        K := J;
+        while K <= Length(ASQL) do
+        begin
+          if ASQL[K] = '(' then
+            Inc(Depth)
+          else if ASQL[K] = ')' then
+          begin
+            Dec(Depth);
+            if Depth = 0 then
+              Break;
+          end;
+          Inc(K);
+        end;
+        if (Depth = 0) and (K <= Length(ASQL)) then
+        begin
+          // Replace the whole group with one space (kept single by also
+          // skipping the whitespace after the closing parenthesis).
+          Result := Result + ' ';
+          I := K + 1;
+          while (I <= Length(ASQL)) and (ASQL[I] = ' ') do
+            Inc(I);
+          Continue;
+        end;
+      end;
+    end;
+    Result := Result + ASQL[I];
+    Inc(I);
+  end;
+end;
+
 function TVittixFireDACProvider.CheckWrappable(const ASQL: string;
   out AReason: string): Boolean;
 var
@@ -360,6 +412,11 @@ begin
   UpperSQL := ' ' + UpperCase(Trim(SanitizeSQLForKeywordScan(ASQL))) + ' ';
   while UpperSQL.Contains('  ') do
     UpperSQL := UpperSQL.Replace('  ', ' ');
+
+  // Window-function ORDER BYs are legal inside the wrapper; a real
+  // top-level ORDER BY is not. Strip the OVER ( ... ) groups first so
+  // ROW_NUMBER() OVER (ORDER BY id) no longer trips the ORDER BY scan.
+  UpperSQL := StripOverGroups(UpperSQL);
 
   if UpperSQL.Contains(' UNION ') then
   begin

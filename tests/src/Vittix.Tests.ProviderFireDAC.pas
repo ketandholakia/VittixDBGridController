@@ -129,6 +129,10 @@ type
     // Phase 1: keyword detection must survive CR/LF/TAB and ignore
     // keywords inside literals and comments.
     [Test]
+    procedure WindowFunctionOrderByIsWrappable;
+    [Test]
+    procedure TopLevelOrderByStillRejected;
+    [Test]
     procedure OrderByAcrossNewlineIsRejected;
     [Test]
     procedure OrderByTabSeparatedIsRejected;
@@ -1654,6 +1658,29 @@ begin
 end;
 
 { Phase 1: keyword scan normalization }
+
+procedure TVittixProviderFireDACTests.WindowFunctionOrderByIsWrappable;
+begin
+  // An ORDER BY inside a window function is legal inside the derived-table
+  // wrapper and must not force a client fallback.
+  Assert.IsTrue(
+    IsWrappableSQL('SELECT ROW_NUMBER() OVER (ORDER BY id) AS rn, id FROM t'),
+    'ROW_NUMBER() OVER (ORDER BY id) is wrappable');
+  Assert.IsTrue(
+    IsWrappableSQL('SELECT SUM(x) OVER (PARTITION BY y ORDER BY ' +
+      'ROW_NUMBER() OVER (ORDER BY id)) AS s FROM t'),
+    'nested OVER groups are stripped balanced');
+end;
+
+procedure TVittixProviderFireDACTests.TopLevelOrderByStillRejected;
+begin
+  Assert.IsFalse(IsWrappableSQL('SELECT id FROM t ORDER BY id'),
+    'a real top-level ORDER BY is still rejected');
+  Assert.IsFalse(
+    IsWrappableSQL('SELECT ROW_NUMBER() OVER (ORDER BY id) AS rn FROM t ' +
+      'ORDER BY rn'),
+    'a window function does not hide a top-level ORDER BY');
+end;
 
 procedure TVittixProviderFireDACTests.OrderByAcrossNewlineIsRejected;
 begin
