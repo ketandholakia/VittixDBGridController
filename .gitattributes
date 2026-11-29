@@ -1,2 +1,16 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Release archive hygiene: source archives built from a tag (git archive
+# or GitHub's auto-generated zip/tarball) must never carry build output
+# or local payload binaries. These paths stay out of the archive even if
+# a stray file is ever committed.
+.git export-ignore
+installer/payload/** export-ignore
+installer/output/** export-ignore
+*.drc export-ignore
+*.dres export-ignore
+*.identcache export-ignore
+*.dcu export-ignore
+*.bpl export-ignore
+*.dcp export-ignore
