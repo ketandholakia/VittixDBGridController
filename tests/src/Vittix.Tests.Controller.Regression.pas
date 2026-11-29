@@ -61,6 +61,8 @@ type
     [Test]
     procedure BulkEditTriggersSingleRecalculation;
     [Test]
+    procedure HookGridTwiceDoesNotChainTheHook;
+    [Test]
     procedure FooterAggregationChangeDoesNotPostEdit;
     [Test]
     procedure DrawingWithoutConditionsDoesNotReadMemo;
@@ -190,6 +192,9 @@ type
   TWinControlAccess = class(TWinControl);
   // Exposes the protected dispatchers we simulate input through
   TDBGridAccess = class(TDBGrid);
+  // Exposes the protected Loaded (which calls the private HookGrid) so a
+  // double hook can be simulated
+  TVittixControllerLoadedAccess = class(TVittixDBGridController);
   TUnreadableMemoField = class(TMemoField)
   protected
     function GetAsString: string; override;
@@ -606,6 +611,37 @@ begin
         'the debounced burst recalculates exactly once');
       Assert.AreEqual<Double>(750.75 + 515 + 200,
         Grid.Controller.AggregationEngine.GetAggregation(Info));
+    finally
+      OwnerForm.Free;
+    end;
+  finally
+    DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.HookGridTwiceDoesNotChainTheHook;
+var
+  DataSet: TClientDataSet;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+begin
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    try
+      Grid.HandleNeeded; // CreateWnd -> InstallWindowProc installed the hook
+      Assert.IsTrue(Grid.HandleAllocated);
+
+      // A second (and third) HookGrid - e.g. from Loaded racing a runtime
+      // SetGrid - must not capture the already-installed GridWindowProc as
+      // its "old" proc: that chains the hook to itself and stack-overflows
+      // on the next message.
+      TVittixControllerLoadedAccess(Grid.Controller).Loaded;
+      TVittixControllerLoadedAccess(Grid.Controller).Loaded;
+
+      // The hooked WindowProc must still dispatch messages without
+      // recursion.
+      Grid.Perform(WM_NULL, 0, 0);
     finally
       OwnerForm.Free;
     end;

@@ -873,7 +873,11 @@ begin
 
   // WindowProc hooking requires an actual Win32 handle.
   // Only install it if one exists — it will be reinstalled via Loaded otherwise.
-  if FGrid.HandleAllocated then
+  // Guard on FOldWindowProc exactly like InstallWindowProc does: a second
+  // HookGrid while already hooked must not capture GridWindowProc as its
+  // "old" proc - that chains the hook to itself and stack-overflows on the
+  // next message.
+  if FGrid.HandleAllocated and not Assigned(FOldWindowProc) then
   begin
     FOldWindowProc := FGrid.WindowProc;
     FGrid.WindowProc := GridWindowProc;
