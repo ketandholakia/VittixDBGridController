@@ -658,10 +658,9 @@ end;
 
 procedure TVittixFireDACProvider.ApplySQL(const ANewSQL: string;
   const AParams: TVittixSQLParams; AOwnParams: Boolean);
-var
-  WasOpen: Boolean;
 begin
-  WasOpen := FQuery.Active;
+  // Opening the (replaced) SQL is the point of the operation whether or
+  // not the application had the query open before it.
   FQuery.DisableControls;
   try
     FQuery.Close;
@@ -675,8 +674,6 @@ begin
   finally
     FQuery.EnableControls;
   end;
-  if not WasOpen then
-    ; // the app had it closed; opening it is the point of the operation
 end;
 
 procedure TVittixFireDACProvider.ApplyWrappedSQL(const AWhere,
@@ -854,8 +851,6 @@ begin
 end;
 
 procedure TVittixFireDACProvider.ClearFilter;
-var
-  Where, Reason: string;
 begin
   if not Assigned(FQuery) then
     Exit;
@@ -864,7 +859,6 @@ begin
     Exit;
 
   // Re-wrap without the WHERE (the ORDER BY survives).
-  Where := '';
   FLastWhere := '';
   if FOriginalSQL = '' then
     Exit;
@@ -881,9 +875,6 @@ begin
     FAppParamsSaved := False;
   end;
   FFilterActive := False;
-  // silence unused hint
-  Reason := Where;
-  if Reason = '' then ;
 end;
 
 procedure TVittixFireDACProvider.ClearSort;
