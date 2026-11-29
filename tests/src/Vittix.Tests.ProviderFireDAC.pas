@@ -78,6 +78,8 @@ type
     [Test]
     procedure ServerAggregatesEqualClientAggregates;
     [Test]
+    procedure ServerFooterWithNullsMatchesClientFooter;
+    [Test]
     procedure SavedFilterSetAppliesInServerMode;
     [Test]
     procedure LayoutActiveFilterSetAppliesInServerMode;
@@ -789,6 +791,102 @@ begin
   Assert.AreEqual(ClientCount, ServerCount,
     'server COUNT equals the client scan');
   Assert.IsTrue(ServerCount > 0);
+end;
+
+procedure TVittixProviderFireDACTests.ServerFooterWithNullsMatchesClientFooter;
+var
+  ClientValCount, ServerValCount: Double;
+  ClientNumAvg, ServerNumAvg: Double;
+  ClientLabelMin, ServerLabelMin: string;
+  ClientIdSum, ServerIdSum: Double;
+  Grid: TVittixDBGrid;
+  P: TVittixFireDACProvider;
+
+  procedure SetFilter(const AField, AText: string);
+  var
+    Info: TVittixDBGridColumnInfo;
+  begin
+    Info := Grid.ColumnInfo.FindByFieldName(AField);
+    Info.FilterText := AText;
+    Info.HasFilter := True;
+  end;
+
+  function AggValue(const AField: string): Variant;
+  begin
+    Result := Grid.Controller.AggregationEngine.GetAggregation(
+      Grid.ColumnInfo.FindByFieldName(AField));
+  end;
+
+begin
+  // The footer must show identical values in client and server mode when
+  // the aggregated column carries NULLs: the client scan counts non-NULL
+  // values, so the server COUNT must not become COUNT(*).
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+
+  FConnection.ExecSQL('CREATE TABLE aggfoot (id INTEGER PRIMARY KEY, ' +
+    'val REAL, num INTEGER, label TEXT)');
+  FConnection.ExecSQL(
+    'INSERT INTO aggfoot (id, val, num, label) VALUES ' +
+    '(1, 1.0, 1, ''L1''), (2, 2.0, 2, ''L2''), (3, NULL, NULL, NULL), ' +
+    '(4, 4.0, 4, ''L4''), (5, 5.0, 5, ''L5''), (6, NULL, NULL, ''L6''), ' +
+    '(7, 7.0, 7, ''L7''), (8, 8.0, 8, ''L8''), (9, NULL, NULL, ''L9''), ' +
+    '(10, 10.0, 10, ''L10'')');
+
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, val, num, label FROM aggfoot';
+  FQuery.Open;
+  Grid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  P := TVittixFireDACProvider.Create(FQuery);
+  FGrid := Grid;
+  FProvider := P;
+  Grid.Controller.Provider := P;
+
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('val'), vatCount);
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('num'), vatAvg);
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('label'), vatMin);
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('id'), vatSum);
+  SetFilter('id', '>=1');
+
+  // Client scan (the correctness baseline)
+  Grid.FilterMode := vcmClient;
+  Grid.Controller.RefreshFiltering;
+  Grid.Controller.Refresh;
+  ClientValCount := AggValue('val');
+  ClientNumAvg := AggValue('num');
+  ClientLabelMin := AggValue('label');
+  ClientIdSum := AggValue('id');
+
+  // Server aggregates against the same WHERE
+  Grid.FilterMode := vcmServer;
+  Grid.Controller.RefreshFiltering;
+  Assert.IsTrue(Grid.Controller.ServerFilterActive, 'server filter applied');
+  Grid.Controller.Refresh;
+  ServerValCount := AggValue('val');
+  ServerNumAvg := AggValue('num');
+  ServerLabelMin := AggValue('label');
+  ServerIdSum := AggValue('id');
+
+  // Ground truth for the NULL-carrying fixture
+  Assert.AreEqual<Int64>(7, Round(ClientValCount), 'client val count skips NULLs');
+  Assert.AreEqual(37.0 / 7.0, ClientNumAvg, 0.0001, 'client num AVG');
+  Assert.AreEqual('L1', ClientLabelMin, 'client label MIN');
+  Assert.AreEqual(55.0, ClientIdSum, 0.001, 'client id SUM');
+
+  Assert.AreEqual(ClientValCount, ServerValCount, 0.0001,
+    'server Count equals the client scan on a NULL-carrying column');
+  Assert.AreEqual(ClientNumAvg, ServerNumAvg, 0.0001,
+    'server AVG equals the client scan on a NULL-carrying column');
+  Assert.AreEqual(ClientLabelMin, ServerLabelMin,
+    'server MIN equals the client scan');
+  Assert.AreEqual(ClientIdSum, ServerIdSum, 0.0001,
+    'server SUM equals the client scan');
 end;
 
 procedure TVittixProviderFireDACTests.SavedFilterSetAppliesInServerMode;

@@ -2682,7 +2682,15 @@ begin
     Agg.Clear;
     if I <= High(Results) then
     begin
-      Agg.Count := Results[I].Count;
+      // Mirror the client aggregation record semantics: Count counts the
+      // NON-NULL values (the client scan skips NULL rows before
+      // AggregateField) and NullCount the NULL ones. The provider returns
+      // COUNT(*) and COUNT(col), so the non-NULL count is the difference -
+      // without this the footer Count disagrees with the client scan as
+      // soon as the column carries NULLs. The AVG branches below multiply
+      // the server AVG back by this same Count, so SumFloat / Count still
+      // divides out to the exact server AVG.
+      Agg.Count := Results[I].Count - Results[I].NullCount;
       Agg.NullCount := Results[I].NullCount;
       Field := FDataset.FindField(Requests[I].FieldName);
       if (Field <> nil) and not VarIsNull(Results[I].Value) then

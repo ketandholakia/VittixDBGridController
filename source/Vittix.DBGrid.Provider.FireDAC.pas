@@ -808,7 +808,14 @@ begin
       case ARequests[I].AggType of
         vatCount: Selects.Add('0'); // value handled by AGG_ROWS
         vatSum:   Selects.Add(Format('SUM(%s) AS AGG_%d', [Col, I]));
-        vatAvg:   Selects.Add(Format('AVG(%s) AS AGG_%d', [Col, I]));
+        vatAvg:
+          // SQL Server truncates AVG of an integer column to an integer;
+          // the client engine averages in floating point, so cast the
+          // argument to keep the server AVG on the same scale.
+          if Dialect = sdSQLServer then
+            Selects.Add(Format('AVG(CAST(%s AS FLOAT)) AS AGG_%d', [Col, I]))
+          else
+            Selects.Add(Format('AVG(%s) AS AGG_%d', [Col, I]));
         vatMin:   Selects.Add(Format('MIN(%s) AS AGG_%d', [Col, I]));
         vatMax:   Selects.Add(Format('MAX(%s) AS AGG_%d', [Col, I]));
       else
