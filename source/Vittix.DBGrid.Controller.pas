@@ -772,13 +772,12 @@ begin
     DestroyEngines;
     UnhookDataSource;
     HookDataSource;
-
-    if Assigned(FDataset) and FDataset.Active then
-    begin
-      CreateEngines;
-      Refresh;
-      GridLayoutChanged;
-    end;
+    // HookDataSource -> DataLinkActiveChanged already recreates the
+    // engines, marks the aggregation dirty and lays the footer out. The
+    // trailing CreateEngines/Refresh/GridLayoutChanged this used to call
+    // were all no-ops (CreateEngines exits when the engines exist;
+    // Refresh and GridLayoutChanged exit while FUpdating is held), so
+    // they only duplicated work.
   finally
     FUpdating := False;
   end;

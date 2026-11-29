@@ -63,6 +63,8 @@ type
     [Test]
     procedure HookGridTwiceDoesNotChainTheHook;
     [Test]
+    procedure DataSourceSwapRehooksWithoutDoubleWork;
+    [Test]
     procedure FooterAggregationChangeDoesNotPostEdit;
     [Test]
     procedure DrawingWithoutConditionsDoesNotReadMemo;
@@ -642,6 +644,60 @@ begin
       // The hooked WindowProc must still dispatch messages without
       // recursion.
       Grid.Perform(WM_NULL, 0, 0);
+    finally
+      OwnerForm.Free;
+    end;
+  finally
+    DataSet.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.DataSourceSwapRehooksWithoutDoubleWork;
+var
+  DataSet: TClientDataSet;
+  DS1, DS2: TDataSource;
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+  Info: TVittixDBGridColumnInfo;
+  ScansBefore, ScansAfter: Int64;
+begin
+  DataSet := CreateSampleDataSet;
+  try
+    Grid := CreateHeadlessGrid(DataSet, OwnerForm);
+    DS1 := Grid.DataSource;
+    try
+      Info := Grid.ColumnInfo.FindByFieldName('Amount');
+      Grid.Controller.SetColumnAggregation(
+        Grid.Controller.FindColumnByFieldName('Amount'), vatSum);
+      Grid.Controller.Refresh;
+
+      // Swapping the TDataSource re-hooks through DataSourceChanged: the
+      // engines are recreated exactly once by HookDataSource's
+      // DataLinkActiveChanged (the duplicated trailing work is gone), the
+      // footer is flagged dirty and one explicit Refresh recalculates.
+      DS2 := TDataSource.Create(nil);
+      try
+        DS2.DataSet := DataSet;
+        Grid.DataSource := DS2;
+
+        Assert.IsNotNull(Grid.Controller.FilterEngine,
+          'the engines were recreated after the swap');
+        Assert.AreSame(TObject(DataSet), TObject(Grid.DataSource.DataSet),
+          'the dataset is re-attached through the new data source');
+
+        // Fresh engine after the swap: count recalculations from here.
+        ScansBefore := Grid.Controller.AggregationEngine.FullScanCount;
+        Grid.Controller.Refresh;
+        ScansAfter := Grid.Controller.AggregationEngine.FullScanCount;
+        Assert.AreEqual<Int64>(1, ScansAfter - ScansBefore,
+          'one recalculation on the refresh after the swap');
+        Assert.AreEqual<Double>(750.75,
+          Grid.Controller.AggregationEngine.GetAggregation(Info),
+          'the aggregation is intact after the swap');
+      finally
+        Grid.DataSource := DS1;
+        DS2.Free;
+      end;
     finally
       OwnerForm.Free;
     end;
