@@ -19,6 +19,13 @@ grid-owned `Controller`.
 | `FilterMode` | `vcmClient` (default), `vcmServer`, or `vcmAuto` routing. Set `Controller.Provider` before using server routing. |
 | `LayoutStorageFileName`, `ChooserStateFileName`, `FilterHistoryFileName`, `FilterSetsFileName`, `PersistenceRootPath` | Per-grid persistence locations. |
 
+> **Performance note (server routing):** the generated text filters use
+> `UPPER(col) LIKE UPPER(:p)` to match the case-insensitive client
+> behavior on every dialect. Wrapping the column in `UPPER()` means the
+> database cannot use a plain index on `col`, so a contains/starts-with
+> filter degrades to a table scan on large tables. If that matters for
+> your data, add a computed/function index on `UPPER(col)` where the
+> database supports one.
 The grid republishes controller events such as `OnAfterSort`,
 `OnFilterApplied`, `OnSortError`, `OnFilterSetApplied`, and `OnValidateCell`.
 Assignments through either object reach the same handler. See the published
