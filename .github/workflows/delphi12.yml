@@ -1,5 +1,14 @@
 name: Delphi 12
 
+# NOTE: Delphi 10.3 Rio (packages/D10_3) is NOT verified in CI. This
+# workflow requires a runner with Delphi 12 Athens; there is no runner
+# image with 10.3. To add 10.3 verification, set up a self-hosted runner
+# labeled "delphi103" with Studio 20.0 and copy the job below with
+# VITTIX_DELPHI_ROOT pointed at it, building
+# packages\D10_3\VittixDBGridController{R,FD,D}.dproj.
+# Until then, README and Vittix.DBGrid.Defines.inc document 10.3 as
+# compile-supported but not CI-verified.
+
 on:
   push:
     branches: [main]

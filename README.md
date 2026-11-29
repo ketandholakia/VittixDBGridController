@@ -104,7 +104,13 @@ Provides IDE integration and component registration:
 
 ## Requirements
 
-- Delphi 12 Athens; Win32 is the supported package/demo/installer target and
+- Delphi 10.3 Rio or newer (compiling on older versions stops with a clear
+  error from `Vittix.DBGrid.Defines.inc`). Delphi 12 Athens is the only
+  CI-verified target (build + test suite on Win32/Win64); Delphi 10.3 Rio
+  compiles with the compiler-version flags in `Vittix.DBGrid.Defines.inc`
+  and ships project files in `packages\D10_3` (see *Installation*), but it
+  is not exercised by CI. Win32 is the supported
+  package/demo/installer target and
   the CI also builds and runs the suite on Win64. `ColumnInfo` is published
   and streamed for design-time editing; transient runtime state is not
   stored. DPI scaling uses `CurrentPPI`/`ScaleForPPI` for the header glyphs
@@ -126,6 +132,10 @@ Provides IDE integration and component registration:
 ## Installation
 
 ### Recommended (Package Installation)
+
+> **Delphi 10.3 Rio:** use the project files in `packages\D10_3` instead of
+> the ones in `packages` (same order: R, then FD if you use FireDAC, then D).
+> Delphi 12 uses the files directly in `packages`.
 
 1. Open the runtime package:
 
