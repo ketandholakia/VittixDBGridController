@@ -66,6 +66,10 @@ type
     [Test]
     procedure AutoModeFallsBackWithReason;
     [Test]
+    procedure AutoModeFallsBackOnFilterQueryError;
+    [Test]
+    procedure AutoModeFallsBackOnSortQueryError;
+    [Test]
     procedure FailingQueryRestoresSQLOriginal;
     [Test]
     procedure FailingWhereNotKeptForNextWrap;
@@ -538,6 +542,69 @@ begin
   Assert.IsFalse(FGrid.Controller.ServerFilterActive);
   Assert.IsTrue(FQuery.Filtered,
     'the client engine took over after the fallback');
+end;
+
+procedure TVittixProviderFireDACTests.AutoModeFallsBackOnFilterQueryError;
+begin
+  // vcmAuto must degrade to the client engine when the re-query raises
+  // (failing wrap, dead connection) instead of letting the exception
+  // escape; vcmServer keeps the OnProviderError/re-raise behavior.
+  FGrid.OnProviderFallback := HandleFallback;
+  FGrid.OnProviderError := HandleProviderError;
+  FGrid.FilterMode := vcmAuto;
+
+  SetColumnFilter('name', '=Customer 25');
+  FGrid.Controller.RefreshFiltering;
+  Assert.IsTrue(FGrid.Controller.ServerFilterActive, 'wrapped first');
+
+  FConnection.ExecSQL('DROP TABLE customers');
+  SetColumnFilter('name', '^Customer 2');
+  FGrid.Controller.RefreshFiltering; // must not raise in auto mode
+
+  Assert.AreEqual(1, FFallbackCount, 'exactly one fallback');
+  Assert.IsTrue(FFallbackReason.StartsWith('error:'),
+    'the fallback carries the error: ' + FFallbackReason);
+  Assert.AreEqual(0, FErrorCount,
+    'OnProviderError stays a vcmServer concern');
+  Assert.IsFalse(FGrid.Controller.ServerFilterActive);
+
+  // Leave a working table behind for the teardown restore.
+  FConnection.ExecSQL('CREATE TABLE customers (id INTEGER PRIMARY KEY, ' +
+    'name TEXT, amount REAL, created TIMESTAMP, active INTEGER)');
+  FConnection.ExecSQL(
+    'INSERT INTO customers (id, name) VALUES (1, ''Customer 1'')');
+end;
+
+procedure TVittixProviderFireDACTests.AutoModeFallsBackOnSortQueryError;
+begin
+  FGrid.OnProviderFallback := HandleFallback;
+  FGrid.FilterMode := vcmAuto;
+
+  FGrid.ColumnInfo[0].SortOrder := vsoAsc;
+  FGrid.ColumnInfo[0].SortIndex := 0;
+  FGrid.Controller.ApplyState;
+  Assert.IsTrue(FGrid.Controller.ServerSortActive, 'server sort applied');
+
+  // The sorted query streams all 600 rows; fetching all releases the
+  // SQLite statement so the DROP is not blocked by a live cursor.
+  FQuery.FetchAll;
+  FConnection.ExecSQL('DROP TABLE customers');
+  FGrid.ColumnInfo[0].SortOrder := vsoDesc;
+  try
+    FGrid.Controller.ApplyState; // the failing re-sort must not raise
+  except
+    Assert.Fail('vcmAuto must fall back to the client sort instead of raising');
+  end;
+
+  Assert.AreEqual(1, FFallbackCount, 'exactly one fallback');
+  Assert.IsTrue(FFallbackReason.StartsWith('error:'),
+    'the fallback carries the error: ' + FFallbackReason);
+  Assert.IsFalse(FGrid.Controller.ServerSortActive);
+
+  FConnection.ExecSQL('CREATE TABLE customers (id INTEGER PRIMARY KEY, ' +
+    'name TEXT, amount REAL, created TIMESTAMP, active INTEGER)');
+  FConnection.ExecSQL(
+    'INSERT INTO customers (id, name) VALUES (1, ''Customer 1'')');
 end;
 
 procedure TVittixProviderFireDACTests.FailingQueryRestoresSQLOriginal;

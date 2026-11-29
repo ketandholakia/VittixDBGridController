@@ -2542,6 +2542,14 @@ begin
   except
     on E: Exception do
     begin
+      if Mode = vcmAuto then
+      begin
+        // Auto mode degrades to the client engine instead of raising
+        // through the grid event handlers - the fallback event carries
+        // the failure (failing wrap, dead connection, ...).
+        RestoreClientFiltering('error: ' + E.Message, True);
+        Exit;
+      end;
       Handled := False;
       DoProviderError(E, Handled);
       if not Handled then
@@ -2625,12 +2633,34 @@ begin
   except
     on E: Exception do
     begin
+      // The failed re-query closed the dataset, which tears the engines
+      // down through the data link - FSortEngine can be nil here. The
+      // rollback also removed the provider's ORDER BY from the dataset,
+      // so the server no longer owns the sort.
+      FServerSortActive := False;
+      if Mode = vcmAuto then
+      begin
+        // Auto mode falls back to the client sort exactly like the
+        // declined-apply path above; the re-raise handling of OnProviderError
+        // stays a vcmServer concern.
+        if Assigned(FSortEngine) then
+        begin
+          FSortEngine.ClientApplyEnabled := True;
+          FSortEngine.ApplySorting;
+          FSortEngine.ClientApplyEnabled := False;
+        end;
+        DoProviderFallback('error: ' + E.Message);
+        Exit;
+      end;
       Handled := False;
       DoProviderError(E, Handled);
       if not Handled then
         raise;
-      FSortEngine.ClientApplyEnabled := True;
-      FSortEngine.ApplySorting;
+      if Assigned(FSortEngine) then
+      begin
+        FSortEngine.ClientApplyEnabled := True;
+        FSortEngine.ApplySorting;
+      end;
     end;
   end;
 end;
