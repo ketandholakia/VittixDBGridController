@@ -114,6 +114,8 @@ type
     [Test]
     procedure ServerAggregateBindsFilterParameters;
     [Test]
+    procedure ServerBCDAndDateAggregatesMatchClient;
+    [Test]
     procedure AggregateNullCountMixedNulls;
     [Test]
     procedure AggregateNullCountAllNullsUnderFilter;
@@ -1179,6 +1181,84 @@ begin
   Assert.AreEqual(ClientCount, ServerCount,
     'server COUNT equals the client scan');
   Assert.IsTrue(ServerCount > 0);
+end;
+
+procedure TVittixProviderFireDACTests.ServerBCDAndDateAggregatesMatchClient;
+var
+  Grid: TVittixDBGrid;
+  P: TVittixFireDACProvider;
+  ClientSum, ServerSum: Double;
+  ClientMin, ServerMin: Variant;
+
+  function AggValue(const AField: string): Variant;
+  begin
+    Result := Grid.Controller.AggregationEngine.GetAggregation(
+      Grid.ColumnInfo.FindByFieldName(AField));
+  end;
+
+begin
+  // BCD sums must keep the client engine's exact Currency accumulator, and
+  // date Min/Max must come back as varDate values - the old generic float
+  // branch made the footer print a float serial for dates and lost BCD
+  // precision. The old branch also mapped types the client ignores (blobs,
+  // booleans) to floats; they now stay Null like the client baseline.
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+
+  FConnection.ExecSQL('CREATE TABLE aggbcd (id INTEGER PRIMARY KEY, ' +
+    'dec DECIMAL(10,2), d DATE)');
+  FConnection.ExecSQL(
+    'INSERT INTO aggbcd (id, dec, d) VALUES ' +
+    '(1, 0.10, ''2026-01-05''), (2, 0.20, ''2026-02-11''), ' +
+    '(3, 0.30, ''2025-12-31''), (4, NULL, NULL)');
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, dec, d FROM aggbcd';
+  FQuery.Open;
+  Grid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  P := TVittixFireDACProvider.Create(FQuery);
+  FGrid := Grid;
+  FProvider := P;
+  Grid.Controller.Provider := P;
+
+  // Preconditions: FireDAC must surface the DECIMAL column as BCD and the
+  // DATE column as ftDate for this comparison to be meaningful.
+  Assert.AreEqual(Ord(ftBCD), Ord(FQuery.FieldByName('dec').DataType),
+    'DECIMAL must map to ftBCD');
+  Assert.AreEqual(Ord(ftDate), Ord(FQuery.FieldByName('d').DataType),
+    'DATE must map to ftDate');
+
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('dec'), vatSum);
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('d'), vatMin);
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('id'), vatCount);
+  SetColumnFilter('id', '>=1');
+
+  // Client scan (the correctness baseline)
+  Grid.FilterMode := vcmClient;
+  Grid.Controller.RefreshFiltering;
+  Grid.Controller.Refresh;
+  ClientSum := AggValue('dec');
+  ClientMin := AggValue('d');
+  Assert.AreEqual(0.60, ClientSum, 1e-9, 'client BCD sum is exact');
+  Assert.AreEqual(Ord(varDate), Ord(VarType(ClientMin)),
+    'client date Min is a date');
+
+  // Server on the same conditions
+  Grid.FilterMode := vcmServer;
+  Grid.Controller.RefreshFiltering;
+  Grid.Controller.Refresh;
+  ServerSum := AggValue('dec');
+  ServerMin := AggValue('d');
+  Assert.AreEqual(ClientSum, ServerSum, 1e-9,
+    'server BCD SUM equals the exact client sum');
+  Assert.AreEqual(Ord(varDate), Ord(VarType(ServerMin)),
+    'server date Min must stay a date, not a float');
+  Assert.AreEqual(Double(ClientMin), Double(ServerMin), 0,
+    'server date Min equals the client date');
 end;
 
 procedure TVittixProviderFireDACTests.ServerFooterWithNullsMatchesClientFooter;

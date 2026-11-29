@@ -2859,6 +2859,61 @@ begin
                 vatMax: Agg.MaxCurrency := Results[I].Value;
               end;
             end;
+          ftBCD, ftFMTBcd:
+            begin
+              // Mirror the client engine: BCD sums stay exact Currency
+              // while the value fits the Currency range, otherwise the
+              // Double fallback. AVG keeps the float multiply-back; the
+              // display rounds to two decimals and a Currency round-trip
+              // would only add a second rounding step.
+              case Requests[I].AggType of
+                vatSum:
+                  if Abs(Double(Results[I].Value)) <= 922337203685477.5807 then
+                  begin
+                    Agg.HasBCD := True;
+                    Agg.SumBCD := Results[I].Value;
+                  end
+                  else
+                  begin
+                    Agg.HasFloat := True;
+                    Agg.SumFloat := Results[I].Value;
+                  end;
+                vatAvg:
+                  begin
+                    Agg.HasFloat := True;
+                    Agg.SumFloat := Results[I].Value * Agg.Count;
+                  end;
+                vatMin:
+                  begin
+                    Agg.HasBCD := True;
+                    Agg.MinBCD := Results[I].Value;
+                  end;
+                vatMax:
+                  begin
+                    Agg.HasBCD := True;
+                    Agg.MaxBCD := Results[I].Value;
+                  end;
+              end;
+            end;
+          ftDate, ftTime, ftDateTime, ftTimeStamp:
+            begin
+              // The client aggregates only Min/Max for date/time; SUM and
+              // AVG stay unset (Null). HasDate keeps GetValue returning a
+              // varDate, so the footer formats a date instead of a float
+              // serial from the generic float branch.
+              case Requests[I].AggType of
+                vatMin:
+                  begin
+                    Agg.HasDate := True;
+                    Agg.MinDate := Results[I].Value;
+                  end;
+                vatMax:
+                  begin
+                    Agg.HasDate := True;
+                    Agg.MaxDate := Results[I].Value;
+                  end;
+              end;
+            end;
           ftString, ftWideString, ftMemo, ftWideMemo, ftFixedChar,
           ftFixedWideChar:
             begin
@@ -2868,19 +2923,22 @@ begin
                 vatMax: Agg.MaxString := Results[I].Value;
               end;
             end;
-        else
-          begin
-            Agg.HasFloat := True;
-            case Requests[I].AggType of
-              vatSum: Agg.SumFloat := Results[I].Value;
-              vatAvg: begin
-                Agg.HasFloat := True;
-                Agg.SumFloat := Results[I].Value * Agg.Count;
+          ftFloat, ftSingle, ftExtended:
+            begin
+              Agg.HasFloat := True;
+              case Requests[I].AggType of
+                vatSum: Agg.SumFloat := Results[I].Value;
+                vatAvg: begin
+                  Agg.HasFloat := True;
+                  Agg.SumFloat := Results[I].Value * Agg.Count;
+                end;
+                vatMin: Agg.MinFloat := Results[I].Value;
+                vatMax: Agg.MaxFloat := Results[I].Value;
               end;
-              vatMin: Agg.MinFloat := Results[I].Value;
-              vatMax: Agg.MaxFloat := Results[I].Value;
             end;
-          end;
+          // All remaining types (boolean, blobs, binary) match the client
+          // engine, which accumulates nothing for them: the aggregate stays
+          // Null instead of showing a meaningless float conversion.
         end;
       end;
     end;
