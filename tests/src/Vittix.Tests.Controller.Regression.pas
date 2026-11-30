@@ -1,4 +1,4 @@
-﻿unit Vittix.Tests.Controller.Regression;
+unit Vittix.Tests.Controller.Regression;
 
 interface
 
@@ -78,6 +78,10 @@ type
     procedure UnhookPreservesReplacementWindowProc;
     [Test]
     procedure ChainedWindowProcAfterControllerDetachKeepsChainAlive;
+    [Test]
+    procedure FreeNotificationAutoCleanCoversWatcherDeathOrder;
+    [Test]
+    procedure FreeNotificationDistinguishesSameOwnerFromOwnerChild;
     [Test]
     procedure ExistingAfterPostHandlerStillFiresAfterGridAttach;
     [Test]
@@ -194,7 +198,9 @@ type
 implementation
 
 uses
-  Vittix.Tests.TestData;
+  Vittix.Tests.TestData,
+  System.Rtti,
+  System.Generics.Collections;
 
 type
   TWinControlAccess = class(TWinControl);
@@ -429,6 +435,105 @@ begin
   finally
     DataSet.Free;
   end;
+end;
+
+{ Phase 2A reconciliation (P1-013 re-verification, 2026-11-30): reads the
+  private TComponent.FFreeNotifies through extended RTTI. Returns the number
+  of mutual free-notification registrations; 0 when the list is nil (never
+  registered or fully cleaned). Used by the two FreeNotification* tests to
+  pin the Delphi RTL cleanup semantics the Phase 1 audit statements rely on. }
+function RtlFreeNotifyCount(const C: TComponent): Integer;
+var
+  Ctx: TRttiContext;
+  Field: TRttiField;
+  Value: TValue;
+begin
+  Result := -1; // RTTI lookup failed - test must fail loudly
+  Field := Ctx.GetType(TComponent).GetField('FFreeNotifies');
+  if Field = nil then
+    Exit;
+  Value := Field.GetValue(C);
+  if Value.IsEmpty then
+    Exit(0);
+  Result := TList<TComponent>(Value.AsObject).Count;
+end;
+
+procedure TVittixControllerRegressionTests.FreeNotificationAutoCleanCoversWatcherDeathOrder;
+var
+  Watched, Watcher: TComponent;
+begin
+  // Verified against the installed Delphi 12 RTL (System.Classes.pas,
+  // compiler 36.0) and empirically: when EITHER side of a mutual
+  // free-notification pair dies, TComponent.RemoveFreeNotifications
+  // (called from Destroy) broadcasts opRemove, and the survivor's base
+  // TComponent.Notification removes the entry from BOTH lists. The
+  // exporter's destructor-side RemoveFreeNotification is therefore
+  // defensive hardening, not the fix of a demonstrated dangling-broadcast
+  // defect: for standard VCL survivors (grid, dataset, all Vittix
+  // components call inherited) the RTL already cleans both death orders.
+  // It does protect against survivors whose Notification override skips
+  // inherited - the dying watcher would otherwise loop forever inside
+  // RemoveFreeNotifications (demonstrated by the Phase 2A probe; see
+  // docs/audits/PHASE_2_PERFORMANCE_BASELINE.md, baseline reconciliation).
+  Watched := TComponent.Create(nil);
+  try
+    Watcher := TComponent.Create(nil);
+    try
+      Watched.FreeNotification(Watcher);
+      Assert.AreEqual(1, RtlFreeNotifyCount(Watched),
+        'mutual registration: watched side holds one entry');
+      Assert.AreEqual(1, RtlFreeNotifyCount(Watcher),
+        'mutual registration: watcher side holds one entry');
+    finally
+      Watcher.Free; // watcher dies first
+    end;
+    Assert.AreEqual(0, RtlFreeNotifyCount(Watched),
+      'RTL auto-clean removed the entry from the survivor');
+  finally
+    // With the auto-clean verified, this destruction broadcasts nothing
+    // into freed memory; a regression in the RTL cleanup would make this
+    // fail loudly instead of silently dangling.
+    Watched.Free;
+  end;
+end;
+
+procedure TVittixControllerRegressionTests.FreeNotificationDistinguishesSameOwnerFromOwnerChild;
+var
+  Owner, Parent, Sibling, Child: TComponent;
+begin
+  // TComponent.FreeNotification skips the registration only for SAME-OWNER
+  // pairs (both components owned by the same owner). Owner-child pairs (one
+  // component owns the other) DO register. This pins the Phase 2A
+  // correction of the Phase 1.1 audit claim that an exporter created via
+  // TVittixDBGridExporter.Create(FGrid) would be a "same-owner no-op" - the
+  // exporter is created with a nil owner, and owner-child registration is
+  // real anyway.
+  Owner := TComponent.Create(nil);
+  Parent := TComponent.Create(Owner);
+  Sibling := TComponent.Create(Owner);
+  Child := TComponent.Create(Parent); // Parent owns Child
+  try
+    // Same-owner pair (both owned by Owner): registration is a no-op.
+    Parent.FreeNotification(Sibling);
+    Assert.AreEqual(0, RtlFreeNotifyCount(Parent),
+      'same-owner pair: no registration on the parent');
+    Assert.AreEqual(0, RtlFreeNotifyCount(Sibling),
+      'same-owner pair: no registration on the sibling');
+
+    // Owner-child pair (Parent owns Child): registration happens.
+    Parent.FreeNotification(Child);
+    Assert.AreEqual(1, RtlFreeNotifyCount(Parent),
+      'owner-child pair: parent side registers');
+    Assert.AreEqual(1, RtlFreeNotifyCount(Child),
+      'owner-child pair: child side registers');
+  finally
+    // Child first (cleans the mutual owner-child entries), then the
+    // same-owner pair members, then the owner.
+    Child.Free;
+    Sibling.Free;
+    Parent.Free;
+  end;
+  Owner.Free;
 end;
 
 procedure TVittixControllerRegressionTests.UnusedFixedRowsMessageReachesApplication;

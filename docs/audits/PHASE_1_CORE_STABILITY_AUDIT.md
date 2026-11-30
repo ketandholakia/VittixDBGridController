@@ -248,6 +248,24 @@ destructors, matching `TVittixFireDACPager.Destroy`
 (`Paging.FireDAC.pas:64-74`) and `TVittixPagedDataSetBar`
 (`Paging.DataSet.Controls.pas:151-180`), which already did this correctly.
 
+**Phase 2A reconciliation (2026-11-30): the deregistration is kept, but the
+claimed defect mechanism was inaccurate.** Verified against the installed
+Delphi 12 RTL and empirically (probe programs, see
+`PHASE_1_1_VERIFICATION_GATE.md` §4): `TComponent.RemoveFreeNotifications`
+runs in the dying component's own `Destroy`, broadcasts `opRemove` to every
+watcher, and the notified survivor's base `TComponent.Notification`
+removes the **mutual** entry from both lists — in **both death orders**.
+With standard VCL survivors (the grid chain calls `inherited`, `TDataSet`
+has no `Notification` override at all, and every Vittix override calls
+`inherited` first), no dangling entry can survive the exporter's or pager
+bar's destruction. What the destructor-side deregistration actually
+guards against is a survivor whose `Notification` override does not call
+`inherited`: there the dying watcher's `RemoveFreeNotifications` cannot
+shrink its list and loops forever (demonstrated under a watchdog). The
+classification therefore changes from "confirmed defect fixed" to
+"defensive hardening kept" — behavior-preserving, matching the VCL's own
+`TColumn.Destroy` deregistration pattern (`Vcl.DBGrids.pas:1654`).
+
 Regression test: `TVittixExportEngineTests.ExporterFreedBeforeGridDeregistersNotifications`.
 
 ## 4. Rejected preliminary findings

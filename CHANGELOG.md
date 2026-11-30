@@ -31,6 +31,26 @@ releases only.
   Suite: 548 found, 546 passed, 2 ignored, 0 failed, 0 leaked on Win32
   and Win64, Debug and Release.
 
+- Phase 2A baseline reconciliation (see
+  docs/audits/PHASE_1_1_VERIFICATION_GATE.md, corrected in place): the
+  Phase 1.1 LargeInt row had attached the server parity test's `+ 4096`
+  term to the client test's result (client: `2^53+1 + 1 =
+  9007199254740994`; server: `2^53+1 + 1 + 4096 = 9007199254745090` —
+  both tests were and remain correct); the free-notification audit claims
+  are corrected against the installed Delphi 12 RTL and two standalone
+  probes (`tests/probes/`): the base `TComponent.Notification` removes
+  the mutual entries in both death orders, so the Phase 1 destructor-side
+  deregistrations are defensive hardening (they guard against survivors
+  whose `Notification` override skips `inherited`, which would otherwise
+  hang the dying watcher in `RemoveFreeNotifications`), and the exporter
+  is created with a nil owner (the "same-owner no-op" premise was wrong).
+  The DUnitX version shipped with RAD Studio 12 has no genuine runtime
+  skipping, so environment-dependent Firebird skips stay notice-printed
+  and integration coverage is reported separately (matrix column added).
+  Two new regression tests pin the RTL notification semantics. Suite:
+  550 found, 548 passed, 2 ignored, 0 failed, 0 leaked on Win32
+  and Win64, Debug and Release.
+
 ### Build
 
 - Generated output is isolated per platform and configuration under
@@ -77,9 +97,13 @@ releases only.
 - **Dangling free notifications removed.** The exporter deregisters its
   free notifications from the grid/dataset on destruction (they are
   normally freed later), and the FireDAC pager bar deregisters from its
-  pager, so later teardown cannot broadcast `opRemove` into freed
-  components. The grid auto-fit also releases its bookmark in a
-  `finally`.
+  pager. Phase 2A re-verification against the Delphi 12 RTL: the base
+  `TComponent.Notification` already removes the mutual entries when either
+  side dies, so this deregistration is defense in depth — it also guards
+  against survivors whose `Notification` override skips `inherited`, which
+  would otherwise hang the dying watcher's destruction inside
+  `TComponent.RemoveFreeNotifications`. The grid auto-fit also releases
+  its bookmark in a `finally`.
 
 ### Tests
 
