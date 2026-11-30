@@ -10,6 +10,8 @@
         <FrameworkType>VCL</FrameworkType>
         <AppType>Console</AppType>
         <TargetedPlatforms>1048577</TargetedPlatforms>
+        <DCC_ExeOutput>..\build\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_DcuOutput>..\build\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Namespace>System;Vcl;Data;Datasnap;Xml;Winapi;$(DCC_Namespace)</DCC_Namespace>

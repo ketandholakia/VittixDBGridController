@@ -10,6 +10,9 @@
         <ProjectVersion>20.2</ProjectVersion>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectName Condition="'$(ProjectName)'==''">VittixDBGridControllerD</ProjectName>
+        <DCC_BplOutput>..\build\$(Platform)\$(Config)</DCC_BplOutput>
+        <DCC_DcpOutput>..\build\$(Platform)\$(Config)</DCC_DcpOutput>
+        <DCC_DcuOutput>..\build\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
         <Base>true</Base>
@@ -55,6 +58,7 @@
         <GenDll>true</GenDll>
         <GenPackage>true</GenPackage>
         <SanitizedProjectName>VittixDBGridControllerD</SanitizedProjectName>
+        <DCC_UnitSearchPath>..\build\$(Platform)\$(Config);$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_Namespace>System;Vcl;DesignEditors;DesignIntf;$(DCC_Namespace)</DCC_Namespace>
         <VerInfo_Locale>16393</VerInfo_Locale>
         <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=1.1.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductName=;ProductVersion=1.1.0.0;Comments=;CFBundleName=</VerInfo_Keys>

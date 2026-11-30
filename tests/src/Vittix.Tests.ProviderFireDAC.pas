@@ -2235,13 +2235,21 @@ end;
 { TVittixFirebirdAggregateTests }
 
 procedure TVittixFirebirdAggregateTests.ConnectIsolated;
-const
-  FB_CLIENT = 'C:\Program Files (x86)\Firebird\Firebird_5_0\fbclient.dll';
+var
+  FBClient: string;
 begin
   FConnection := TFDConnection.Create(nil);
   FConnection.DriverName := 'FB';
-  if TFile.Exists(FB_CLIENT) then
-    FConnection.Params.Values['VendorLib'] := FB_CLIENT;
+  // The client DLL must match the test executable's bitness. This machine
+  // installs the 32-bit client; machines with a 64-bit Firebird install
+  // expose it under Program Files.
+  {$IFDEF WIN64}
+  FBClient := 'C:\Program Files\Firebird\Firebird_5_0\fbclient.dll';
+  {$ELSE}
+  FBClient := 'C:\Program Files (x86)\Firebird\Firebird_5_0\fbclient.dll';
+  {$ENDIF}
+  if TFile.Exists(FBClient) then
+    FConnection.Params.Values['VendorLib'] := FBClient;
   // Isolated by construction: a fresh GUID-named file in the user temp
   // dir, created and dropped by this fixture only.
   FDbFile := TPath.Combine(TPath.GetTempPath,
@@ -2322,7 +2330,8 @@ var
   P: TVittixFireDACProvider;
   Info: TVittixDBGridColumnInfo;
 begin
-  if not FAvailable then Exit;
+  if not FAvailable then
+    Assert.Pass; // skip (notice printed by Setup) - DUnitX needs one assertion
 
   // Firebird has native TIME/TIMESTAMP types, so server aggregates arrive
   // as true temporal values (SQLite stores TIME as text). Min/Max must
@@ -2391,7 +2400,8 @@ var
   Info: TVittixDBGridColumnInfo;
   ClientSum, ServerSum: Double;
 begin
-  if not FAvailable then Exit;
+  if not FAvailable then
+    Assert.Pass; // skip (notice printed by Setup) - DUnitX needs one assertion
   // DECIMAL must map to a BCD field for the Currency accumulator to engage.
   Assert.IsTrue(FQuery.FieldByName('v').DataType in [ftBCD, ftFMTBcd],
     'DECIMAL must map to a BCD-typed field');
@@ -2431,7 +2441,8 @@ var
   end;
 
 begin
-  if not FAvailable then Exit;
+  if not FAvailable then
+    Assert.Pass; // skip (notice printed by Setup) - DUnitX needs one assertion
 
   Info := FGrid.ColumnInfo.FindByFieldName('v');
   FGrid.ColumnInfo.FindByFieldName('id').HasFilter := True;
