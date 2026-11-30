@@ -288,10 +288,22 @@ uses
   Vittix.DBGrid.Diagnostics;
 
 type
-  TFailingExportStream = class(TMemoryStream)
+  TFailingExportStream = class(TStream)
   public
+    function Read(var Buffer; Count: Longint): Longint; override;
     function Write(const Buffer; Count: Longint): Longint; override;
+    function Seek(const Offset: Int64; Origin: TSeekOrigin): Int64; override;
   end;
+
+function TFailingExportStream.Read(var Buffer; Count: Longint): Longint;
+begin
+  Result := 0;
+end;
+
+function TFailingExportStream.Seek(const Offset: Int64; Origin: TSeekOrigin): Int64;
+begin
+  Result := 0;
+end;
 
 function TFailingExportStream.Write(const Buffer; Count: Longint): Longint;
 begin
