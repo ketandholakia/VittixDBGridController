@@ -1094,11 +1094,11 @@ var
 
     R := MakeResult('sort', ACaseId, AParams, AOptions, Fixture);
     R.Stats := Stats;
-    R.Counters := TBenchRunner.Counters([vdcSortCalls]);
+    R.Counters := TBenchRunner.Counters([vdcSortCalls, vdcSortIndexBuilds, vdcSortSkipped]);
     R.RowsPerSecond := TBenchRunner.RowsPerSecond(Fixture.Rows,
       Stats.MedianMicros);
     R.Correctness := Correct;
-    R.Notes := 'TClientDataSet temp index deleted + rebuilt per sample';
+    R.Notes := 'identical re-apply after warmup; effective index checked per sample';
     AReport.Add(R);
     Fixture.ResetSort;
   end;
@@ -1144,7 +1144,7 @@ begin
             Fixture.Info(TBenchDataset.COL_NET).SortOrder := vsoAsc;
           Fixture.Sort.ApplySorting;
         end);
-      R.Counters := TBenchRunner.Counters([vdcSortCalls]);
+      R.Counters := TBenchRunner.Counters([vdcSortCalls, vdcSortIndexBuilds, vdcSortSkipped]);
       R.Correctness := 'OK';
       R.Notes := 'alternating direction; the temp index is rebuilt each time';
       AReport.Add(R);
@@ -1167,9 +1167,9 @@ begin
           for K := 1 to 5 do
             Fixture.Sort.ApplySorting;
         end);
-      R.Counters := TBenchRunner.Counters([vdcSortCalls]);
+      R.Counters := TBenchRunner.Counters([vdcSortCalls, vdcSortIndexBuilds, vdcSortSkipped]);
       R.Correctness := 'OK';
-      R.Notes := 'five index rebuilds per sample (per-sort = median / 5)';
+      R.Notes := 'five identical applies per sample; see build/skip counters';
       AReport.Add(R);
       Fixture.ResetSort;
     end;
@@ -1195,7 +1195,7 @@ begin
         begin
           Fixture.Sort.ApplySorting;
         end);
-      R.Counters := TBenchRunner.Counters([vdcSortCalls,
+      R.Counters := TBenchRunner.Counters([vdcSortCalls, vdcSortIndexBuilds, vdcSortSkipped,
         vdcFilterRowsEvaluated]);
       R.Correctness := 'OK';
       R.Notes := 'index built over the filtered view';

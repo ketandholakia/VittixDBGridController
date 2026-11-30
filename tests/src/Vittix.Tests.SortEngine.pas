@@ -35,6 +35,20 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
+    procedure IdenticalSortSkipsIndexBuild;
+    [Test]
+    procedure ChangedSortAndExternalIndexRebuild;
+    [Test]
+    procedure MaintainedIndexSurvivesInsertDeleteAndFilter;
+    [Test]
+    procedure ReopenAndClearInvalidateSort;
+    [Test]
+    procedure ExternalIndexDefinitionIsValidated;
+    [Test]
+    procedure ClientApplyTransitionInvalidatesSort;
+    [Test]
+    procedure FailedChangedSortRecoversPreviousOrder;
+    [Test]
     procedure ToggleSortTriState;
     [Test]
     procedure SingleColumnSortClearsPreviousColumn;
@@ -61,7 +75,8 @@ type
 implementation
 
 uses
-  Vittix.Tests.TestData;
+  Vittix.Tests.TestData,
+  Vittix.DBGrid.Diagnostics;
 
 type
   /// <summary>A dataset that deliberately does NOT publish IndexFieldNames,
@@ -372,6 +387,136 @@ begin
   Assert.AreEqual('Name', FDataSet.IndexFieldNames);
   Assert.AreEqual(vsoNone, FColumns.FindByFieldName('Amount').SortOrder);
   Assert.AreEqual(-1, FColumns.FindByFieldName('Amount').SortIndex);
+end;
+
+
+procedure TVittixSortEngineTests.IdenticalSortSkipsIndexBuild;
+begin
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    FEngine.ToggleSort(FGrid.Columns[1], False);
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(0), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortSkipped]);
+    FEngine.ToggleSort(FGrid.Columns[2], True);
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(0), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortSkipped]);
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
+  end;
+end;
+
+procedure TVittixSortEngineTests.ChangedSortAndExternalIndexRebuild;
+begin
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    FEngine.ToggleSort(FGrid.Columns[1], False);
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ToggleSort(FGrid.Columns[1], False);
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+    FDataSet.IndexFieldNames := 'Amount';
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(2), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+    FEngine.ToggleSort(FGrid.Columns[2], True);
+    FColumns.FindByFieldName('Amount').SortIndex := 0;
+    FColumns.FindByFieldName('Name').SortIndex := 1;
+    FEngine.ApplySorting;
+    Assert.AreEqual('Amount', FDataSet.IndexFields[0].FieldName);
+    FDataSet.IndexName := '';
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
+  end;
+end;
+
+procedure TVittixSortEngineTests.MaintainedIndexSurvivesInsertDeleteAndFilter;
+begin
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    FEngine.ToggleSort(FGrid.Columns[1], False);
+    FDataSet.Append;
+    FDataSet.FieldByName('Name').AsString := 'ZZZ';
+    FDataSet.Post;
+    FDataSet.Delete;
+    FDataSet.Filter := 'Amount > 0';
+    FDataSet.Filtered := True;
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(0), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortSkipped]);
+    Assert.IsTrue(FDataSet.Filtered);
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
+  end;
+end;
+
+procedure TVittixSortEngineTests.ReopenAndClearInvalidateSort;
+var
+  Packet: OleVariant;
+begin
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    FEngine.ToggleSort(FGrid.Columns[1], False);
+    Packet := FDataSet.Data;
+    FDataSet.Close;
+    FDataSet.Data := Packet;
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+    FEngine.ClearSorting;
+    FColumns.FindByFieldName('Name').SortOrder := vsoAsc;
+    FColumns.FindByFieldName('Name').SortIndex := 0;
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
+  end;
+end;
+
+procedure TVittixSortEngineTests.ExternalIndexDefinitionIsValidated;
+begin
+  FEngine.ToggleSort(FGrid.Columns[1], False);
+  FDataSet.IndexName := '';
+  FDataSet.DeleteIndex(TEMP_CLIENT_DATASET_INDEX);
+  FDataSet.AddIndex(TEMP_CLIENT_DATASET_INDEX, 'Amount', []);
+  FDataSet.IndexName := TEMP_CLIENT_DATASET_INDEX;
+  FEngine.ApplySorting;
+  Assert.AreEqual('Name', FDataSet.IndexFields[0].FieldName);
+end;
+
+procedure TVittixSortEngineTests.ClientApplyTransitionInvalidatesSort;
+begin
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    FEngine.ToggleSort(FGrid.Columns[1], False);
+    FEngine.ClientApplyEnabled := False;
+    FEngine.ApplySorting;
+    FEngine.ClientApplyEnabled := True;
+    TVittixDBGridDiagnostics.Reset;
+    FEngine.ApplySorting;
+    Assert.AreEqual(Int64(1), TVittixDBGridDiagnostics.Counter[vdcSortIndexBuilds]);
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
+  end;
+end;
+
+procedure TVittixSortEngineTests.FailedChangedSortRecoversPreviousOrder;
+begin
+  FEngine.ToggleSort(FGrid.Columns[1], False);
+  Assert.WillRaise(procedure begin
+    FEngine.ToggleSort(FGrid.Columns[4], False); // Notes is a memo (not indexable)
+  end, EDBClient);
+  Assert.AreEqual(vsoAsc, FColumns.FindByFieldName('Name').SortOrder);
+  Assert.AreEqual(vsoNone, FColumns.FindByFieldName('Notes').SortOrder);
+  Assert.AreEqual('Name', FDataSet.IndexFields[0].FieldName);
+  FEngine.ApplySorting;
+  Assert.AreEqual('Name', FDataSet.IndexFields[0].FieldName);
 end;
 
 end.

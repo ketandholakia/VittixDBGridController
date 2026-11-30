@@ -104,7 +104,10 @@ type
     /// Provider aggregate fetches (SELECT COUNT/SUM/... round trips).
     vdcProviderAggregateCalls,
     /// Page load invocations (paged datasets).
-    vdcPageLoadCalls
+    vdcPageLoadCalls,
+    vdcSortIndexBuilds,
+    vdcSortSkipped,
+    vdcExportCSVNumericParses
   );
 
   /// <summary>Cumulative elapsed-time accumulators. Values are Int64
@@ -291,7 +294,10 @@ const
     'DistinctValueRowsVisited',
     'ProviderQueryCalls',
     'ProviderAggregateCalls',
-    'PageLoadCalls'
+    'PageLoadCalls',
+    'SortIndexBuilds',
+    'SortSkipped',
+    'ExportCSVNumericParses'
   );
 begin
   Result := Names[AIndex];
