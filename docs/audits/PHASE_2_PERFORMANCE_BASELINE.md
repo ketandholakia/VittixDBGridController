@@ -34,7 +34,7 @@ the verification documentation (commit `8eaaae7`):
 | A3 FreeNotification semantics | Re-verified against the installed RTL (`System.Classes.pas` 36.0) **and two standalone probes** (`tests/probes/`): the exporter is created with a *nil* owner (the "same-owner no-op" premise was wrong), owner-child pairs register, and the base `TComponent.Notification` removes the mutual entries in **both death orders**. The Phase 1 destructor-side deregistrations are therefore **defensive**, not the fix of a demonstrated dangling-broadcast defect; the hazard they guard against is a survivor whose `Notification` override skips `inherited`, which would otherwise loop forever inside `TComponent.RemoveFreeNotifications` (demonstrated under a watchdog). | Audit statements corrected; cleanup kept; two regression tests pin the semantics (`FreeNotificationAutoCleanCoversWatcherDeathOrder`, `FreeNotificationDistinguishesSameOwnerFromOwnerChild`). |
 | A4 Functional baseline | Captured: commit, compiler, platform, configuration, suite results, integration tests actually executed, existing warnings/hints. | Recorded here (§2). |
 
-### 2. Functional baseline (A4)
+## 2. Functional baseline (A4)
 
 | Platform | Configuration | Compiler | Found | Passed | Ignored | Failed | Errored | Leaked | Firebird integration |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ introduced by Phase 2 (the diagnostics unit compiles clean).
 Win64; the benchmark application builds in Release for both platforms
 (§13).
 
-### 3. Environment
+## 3. Environment
 
 | Item | Value |
 | --- | --- |
@@ -350,9 +350,11 @@ Observations:
 - `sort_repeat_5x` = 1.40 s at 100k, i.e. 280 ms per identical re-apply:
   the engine deletes and rebuilds the temp index even when the sort
   specification is unchanged (PERF-002).
-- Sorting a filtered view is cheaper than the full set (297.8 vs 280.4 ms
-  for the same string key — statistically equal; the filter reduces rows but
-  the index build is the cost either way).
+- Sorting a **filtered view** costs far more than the same sort unfiltered:
+  NetAmount ASC takes 297.8 ms with `Status=Paid` active vs 38.0 ms
+  unfiltered at 100k — consistent with the filter being re-evaluated during
+  the `DeleteIndex`/`AddIndex` swap (≈2 passes + index build), i.e. the sort
+  and the filter interact per apply.
 
 ---
 
@@ -520,7 +522,7 @@ datasets).
 | ID | Bottleneck | Evidence (measured) | Root cause / hypothesis | Proposed optimization (Phase 3, not implemented) | Est. benefit | Risk |
 | --- | --- | --- | --- | --- | --- | --- |
 | PERF-001 | **Aggregation full scan per recalculation** | ≈1.0-1.25 µs/row — 48.6 ms at 50k, 124 ms at 100k for one column; 462 ms for 20 columns at 100k; 7 scans per 7 recalcs (350k rows visited); fires after every record change (100 ms debounce), sort, filter and editor commit | No incremental path; every recalculation walks the whole view with `Next` and typed field reads; bookmark + DisableControls per scan | Incremental Count/Sum/Min/Max deltas on committed mutations (roadmap 3.1 design), full-scan fallback on filter/sort/layout change | Estimate: full-scan cost removed for record edits; 20-column footer refresh from 462 ms to delta cost (<1 ms typical) | High — needs the committed-mutation adapter; correctness risk is why it was deferred |
-| PERF-002 | **Sort index rebuild per apply (even unchanged)** | 280 ms string / 19.5 ms int at 100k; 554-609 ms for 2-3 columns; 280 ms per identical re-apply (sort_repeat_5x 1.40 s) | `DeleteIndex` + `AddIndex` + `IndexName` switch on every `ApplySorting`; the sort spec is not compared with the active one | Skip the rebuild when the column spec equals the active index; keep the temp index alive across applies; optionally use `IndexFieldNames` directly for single-column int/date sorts | Estimate: unchanged re-apply → microseconds (removes ~280 ms); repeated toggles halve | Low — same spec short-circuit is easy to verify |
+| PERF-002 | **Sort index rebuild per apply (even unchanged)** | 280 ms string / 19.5 ms int at 100k; 554-609 ms for 2-3 columns; 280 ms per identical re-apply (sort_repeat_5x 1.40 s); 297.8 ms for the same currency sort over a filtered view vs 38.0 ms unfiltered | `DeleteIndex` + `AddIndex` + `IndexName` switch on every `ApplySorting`; the sort spec is not compared with the active one; an active filter is re-evaluated during the index swap | Skip the rebuild when the column spec equals the active index; keep the temp index alive across applies; optionally use `IndexFieldNames` directly for single-column int/date sorts | Estimate: unchanged re-apply → microseconds (removes ~280 ms); repeated toggles halve | Low — same spec short-circuit is easy to verify |
 | PERF-003 | **Filter pass cost per apply** | 92-110 ms at 100k rows for one condition regardless of selectivity; 133 ms for 3-condition AND; 446 ms for five re-applies | Every apply re-evaluates all rows; per row `DisplayText` + `UpperCase` (2+ string allocations per condition) and a `TryStrToFloat` pair for numeric text | Typed fast path for numeric/date fields (compare `AsFloat`/`AsDateTime` without display-text formatting); cache the folded display text per record when several conditions share it | Estimate: 30-60% of the per-row cost on numeric/date conditions | Medium — semantics (display-text matching for formatted numbers) must be preserved |
 | PERF-004 | **Export per-row string assembly** | CSV 1.88 s / 50k×30 (37.5 µs/row); XML 2.89 s; XLSX 3.74 s; text 0.82 s | Per-cell `Format`/escape allocations plus `Line := Line + ...` concatenation (O(C²) copying per row); XML re-sanitizes the tag per row; XLSX rebuilds cell references per cell | Per-row `TStringBuilder` (or a reusable buffer) for CSV/HTML/XML/JSON; cache sanitized field names per column; precompute cell reference prefixes per column | Estimate: 20-40% on CSV/HTML/XML (allocation + copying bound) | Low — formatting must stay byte-identical (golden-output tests exist) |
 | PERF-005 | **Paint-bound scrolling** | 802 ms per 50 scroll steps (~16 ms/step); 72% inside `Paint`; 416 cells painted ≈1.16 ms per pass; every cursor move invalidates the full grid | Full-grid invalidate per navigation; no partial-row painting; per-cell controller work | Invalidate only the shifted row band for vertical scrolls; per-row `InvalidateRect` for cursor moves; keep footer sync off the paint path | Estimate: 2-4× scroll responsiveness (paint share × reduced area) | High — VCL internals; must not break frozen columns/selection stripe/DPI |
