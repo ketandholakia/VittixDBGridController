@@ -26,6 +26,7 @@ type
     FEngine: TVittixDBGridSortEngine;
     FValidatedField: string;
     FValidationFound: Boolean;
+    FValidationRaises: Boolean;
     FSortErrorReported: Boolean;
     procedure HandleFieldValidation(const FieldName: string; Found: Boolean);
     procedure HandleSortError(Sender: TObject; Column: TColumn; AError: Exception);
@@ -46,6 +47,8 @@ type
     procedure ExternalIndexDefinitionIsValidated;
     [Test]
     procedure ClientApplyTransitionInvalidatesSort;
+    [Test]
+    procedure FailedRecoveryClearsSortIndicators;
     [Test]
     procedure FailedChangedSortRecoversPreviousOrder;
     [Test]
@@ -147,6 +150,8 @@ procedure TVittixSortEngineTests.HandleFieldValidation(const FieldName: string;
 begin
   FValidatedField := FieldName;
   FValidationFound := Found;
+  if FValidationRaises then
+    raise EVittixSortError.Create('injected validation failure');
 end;
 
 procedure TVittixSortEngineTests.ToggleSortTriState;
@@ -516,6 +521,28 @@ begin
   Assert.AreEqual(vsoNone, FColumns.FindByFieldName('Notes').SortOrder);
   Assert.AreEqual('Name', FDataSet.IndexFields[0].FieldName);
   FEngine.ApplySorting;
+  Assert.AreEqual('Name', FDataSet.IndexFields[0].FieldName);
+end;
+
+procedure TVittixSortEngineTests.FailedRecoveryClearsSortIndicators;
+var
+  Missing: TVittixDBGridColumnInfo;
+begin
+  FEngine.ToggleSort(FGrid.Columns[1], False);
+  Missing := FColumns.Add;
+  Missing.FieldName := 'MissingField';
+  Missing.SortOrder := vsoAsc;
+  Missing.SortIndex := 1;
+  FEngine.ApplySorting; // a missing field is normally reported and skipped
+  FEngine.OnFieldValidation := HandleFieldValidation;
+  FValidationRaises := True;
+  Assert.WillRaise(procedure begin
+    FEngine.ToggleSort(FGrid.Columns[2], True);
+  end, EVittixSortError);
+  Assert.AreEqual(vsoNone, FColumns.FindByFieldName('Name').SortOrder);
+  Assert.AreEqual(vsoNone, Missing.SortOrder);
+  FValidationRaises := False;
+  FEngine.ToggleSort(FGrid.Columns[1], False);
   Assert.AreEqual('Name', FDataSet.IndexFields[0].FieldName);
 end;
 
