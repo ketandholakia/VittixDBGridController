@@ -70,6 +70,12 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
+    procedure CsvParsesOnlyLeadingSigns;
+    [Test]
+    procedure LargeCsvRowPreservesBytes;
+    [Test]
+    procedure StreamFailureRestoresDatasetAndExporter;
+    [Test]
     procedure CsvEscapesDelimiterQuotesAndLineBreaks;
     [Test]
     procedure HtmlAndXmlEscapeSpecialCharactersWithoutLosingUnicode;
@@ -278,7 +284,19 @@ uses
   Winapi.Windows,
   Winapi.Psapi,
   Vittix.Tests.TestData,
-  Vittix.DBGrid.Clipboard;
+  Vittix.DBGrid.Clipboard,
+  Vittix.DBGrid.Diagnostics;
+
+type
+  TFailingExportStream = class(TMemoryStream)
+  public
+    function Write(const Buffer; Count: Longint): Longint; override;
+  end;
+
+function TFailingExportStream.Write(const Buffer; Count: Longint): Longint;
+begin
+  raise EWriteError.Create('injected destination failure');
+end;
 
 function CurrentWorkingSetBytes: SIZE_T;
 var
@@ -2771,6 +2789,71 @@ begin
   Assert.AreEqual(StartRecNo, FQuery.RecNo, 'Position must be restored');
   Assert.IsFalse(FQuery.ControlsDisabled, 'Controls must be re-enabled');
   FQuery.Filtered := False;
+end;
+
+procedure TVittixExportEngineTests.LargeCsvRowPreservesBytes;
+var
+  Value, Expected: string;
+begin
+  FDataSet.EmptyDataSet;
+  Value := StringOfChar('x', 100000) + ',"' + sLineBreak + 'tail';
+  FDataSet.Append;
+  FDataSet.FieldByName('Notes').AsString := Value;
+  FDataSet.Post;
+  FGrid.Columns.Clear;
+  FGrid.Columns.Add.FieldName := 'Notes';
+  FExporter.Options.IncludeHeaders := False;
+  Expected := '"' + StringReplace(Value, '"', '""', [rfReplaceAll]) + '"' + sLineBreak;
+  Assert.AreEqual(Expected, FExporter.ExportToString(vefCSV));
+end;
+
+procedure TVittixExportEngineTests.StreamFailureRestoresDatasetAndExporter;
+var
+  Stream: TFailingExportStream;
+  Format: TVittixExportFormat;
+  SavedID: Integer;
+begin
+  FDataSet.Last;
+  SavedID := FDataSet.FieldByName('ID').AsInteger;
+  for Format in [vefCSV, vefTSV, vefHTML, vefXML, vefJSON] do
+  begin
+    Stream := TFailingExportStream.Create;
+    try
+      Assert.WillRaise(procedure begin
+        FExporter.ExportToStream(Stream, Format);
+      end, EWriteError);
+      Assert.AreEqual(SavedID, FDataSet.FieldByName('ID').AsInteger);
+      Assert.IsFalse(FDataSet.ControlsDisabled);
+      Assert.IsTrue(FExporter.ExportToString(Format) <> '');
+    finally
+      Stream.Free;
+    end;
+  end;
+end;
+
+procedure TVittixExportEngineTests.CsvParsesOnlyLeadingSigns;
+var
+  Text: string;
+begin
+  FGrid.Columns.Clear;
+  FGrid.Columns.Add.FieldName := 'Name';
+  FDataSet.EmptyDataSet;
+  for Text in ['ordinary', '123.45', '', '=formula', '@command', '-12.50', '+123', '-formula'] do
+  begin
+    FDataSet.Append;
+    FDataSet.FieldByName('Name').AsString := Text;
+    FDataSet.Post;
+  end;
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    TVittixDBGridDiagnostics.Reset;
+    Text := FExporter.ExportToString(vefCSV);
+    Assert.AreEqual(Int64(3), TVittixDBGridDiagnostics.Counter[vdcExportCSVNumericParses]);
+    Assert.IsTrue(Text.Contains('-12.50'));
+    Assert.IsTrue(Text.Contains('''-formula'));
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
+  end;
 end;
 
 end.

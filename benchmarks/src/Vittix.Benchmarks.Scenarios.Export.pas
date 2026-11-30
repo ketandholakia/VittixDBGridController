@@ -153,6 +153,14 @@ var
         Bytes := Stream.Size;
       end);
 
+    // Optional golden capture is outside the measured region.
+    if GetEnvironmentVariable('VITTIX_EXPORT_CAPTURE') <> '' then
+    begin
+      ForceDirectories(GetEnvironmentVariable('VITTIX_EXPORT_CAPTURE'));
+      Stream.SaveToFile(TPath.Combine(GetEnvironmentVariable('VITTIX_EXPORT_CAPTURE'),
+        FormatName(AFormat) + '.out'));
+    end;
+
     // Correctness on the last produced stream.
     ExpectedLines := Fixture.DataSet.RecordCount + 1; // + header
     Correct := 'OK';
@@ -225,7 +233,7 @@ var
     R.DiagEnabled := TVittixDBGridDiagnostics.Enabled;
     R.Stats := Stats;
     R.Counters := TBenchRunner.Counters([vdcExportCalls,
-      vdcExportRowsWritten]) + ';BytesWritten=' + IntToStr(Bytes);
+      vdcExportRowsWritten, vdcExportCSVNumericParses]) + ';BytesWritten=' + IntToStr(Bytes);
     R.RowsPerSecond := TBenchRunner.RowsPerSecond(Fixture.DataSet.RecordCount,
       Stats.MedianMicros);
     R.Correctness := Correct;

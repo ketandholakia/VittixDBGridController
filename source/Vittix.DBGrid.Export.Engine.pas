@@ -535,10 +535,19 @@ begin
   // Values that parse as numbers (-5, -12.50, +441234567890) are genuine
   // numeric data and must survive export unchanged so they paste back into
   // Excel as numbers instead of text.
-  if IsNumericValueText(Value) then
-    Result := Value
-  else
-    Result := NeutralizeFormulaInjection(Value);
+  // Only leading signs need numeric parsing: other values either cannot
+  // trigger neutralization, or (= and @) cannot be numeric in the first place.
+  Result := Value;
+  if Value <> '' then
+    case Value[1] of
+      '+', '-':
+        begin
+          TVittixDBGridDiagnostics.Inc(vdcExportCSVNumericParses);
+          if not IsNumericValueText(Value) then
+            Result := NeutralizeFormulaInjection(Value);
+        end;
+      '=', '@': Result := NeutralizeFormulaInjection(Value);
+    end;
 
   NeedsQuotes := (Pos(FOptions.Delimiter, Value) > 0) or
                  (Pos(FOptions.QuoteChar, Value) > 0) or
@@ -578,7 +587,16 @@ function TVittixDBGridExporter.EscapeXML(const Value: string): string;
 var
   SB: TStringBuilder;
   Ch: Char;
+  NeedsEscape: Boolean;
 begin
+  NeedsEscape := False;
+  for Ch in Value do
+    if (Ord(Ch) < $20) or CharInSet(Ch, ['&', '<', '>', '"', '''']) then
+    begin
+      NeedsEscape := True;
+      Break;
+    end;
+  if not NeedsEscape then Exit(Value);
   SB := TStringBuilder.Create(Length(Value) + 8);
   try
     for Ch in Value do
@@ -608,7 +626,16 @@ function TVittixDBGridExporter.EscapeJSON(const Value: string): string;
 var
   SB: TStringBuilder;
   Ch: Char;
+  NeedsEscape: Boolean;
 begin
+  NeedsEscape := False;
+  for Ch in Value do
+    if (Ord(Ch) < $20) or (Ch = '\') or (Ch = '"') then
+    begin
+      NeedsEscape := True;
+      Break;
+    end;
+  if not NeedsEscape then Exit(Value);
   SB := TStringBuilder.Create(Length(Value) + 8);
   try
     for Ch in Value do
@@ -941,7 +968,7 @@ procedure TVittixDBGridExporter.WriteCSVStream(Stream: TStream);
 var
   Writer: TStreamWriter;
   Columns: TList<TColumn>;
-  Line: string;
+  RowBuffer: TStringBuilder;
   I, RowCount: Integer;
   Col: TColumn;
   FooterRow: TArray<string>;
@@ -957,21 +984,23 @@ begin
   FCancelled := False;
 
   SavePos := Stream.Position;
+  RowBuffer := nil;
   Writer := TStreamWriter.Create(Stream, FOptions.Encoding);
   try
+    RowBuffer := TStringBuilder.Create(4096);
     Columns := GetExportColumns;
     try
       // Write header
       if FOptions.IncludeHeaders then
       begin
-        Line := '';
+        RowBuffer.Clear;
         for I := 0 to Columns.Count - 1 do
         begin
           if I > 0 then
-            Line := Line + FOptions.Delimiter;
-          Line := Line + EscapeCSV(HeaderCaptionFor(Columns[I]));
+            RowBuffer.Append(FOptions.Delimiter);
+          RowBuffer.Append(EscapeCSV(HeaderCaptionFor(Columns[I])));
         end;
-        Writer.WriteLine(Line);
+        Writer.WriteLine(RowBuffer.ToString);
       end;
 
       // Prepare iteration: preserve position; when ExportFilteredOnly is False
@@ -992,18 +1021,18 @@ begin
           if FCancelled then
             Break;
 
-          Line := '';
+          RowBuffer.Clear;
           for I := 0 to Columns.Count - 1 do
           begin
             if I > 0 then
-              Line := Line + FOptions.Delimiter;
+              RowBuffer.Append(FOptions.Delimiter);
 
             Col := Columns[I];
             if Assigned(Col.Field) then
-              Line := Line + EscapeCSV(FormatFieldValue(Col.Field, True));
+              RowBuffer.Append(EscapeCSV(FormatFieldValue(Col.Field, True)));
           end;
 
-          Writer.WriteLine(Line);
+          Writer.WriteLine(RowBuffer.ToString);
 
           Inc(RowCount);
           if RowCount mod 100 = 0 then
@@ -1024,20 +1053,21 @@ begin
       if FOptions.IncludeFooter then
       begin
         FooterRow := BuildFooterRow(Columns);
-        Line := '';
+        RowBuffer.Clear;
         for I := 0 to Columns.Count - 1 do
         begin
           if I > 0 then
-            Line := Line + FOptions.Delimiter;
-          Line := Line + EscapeCSV(FooterRow[I]);
+            RowBuffer.Append(FOptions.Delimiter);
+          RowBuffer.Append(EscapeCSV(FooterRow[I]));
         end;
-        Writer.WriteLine(Line);
+        Writer.WriteLine(RowBuffer.ToString);
       end;
 
     finally
       Columns.Free;
     end;
   finally
+    RowBuffer.Free;
     Writer.Free;
   end;
 
@@ -1403,6 +1433,7 @@ var
   I, RowCount: Integer;
   Col: TColumn;
   FieldName: string;
+  TagNames: TArray<string>;
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
   FilteredToggledOff: Boolean;
@@ -1419,6 +1450,10 @@ begin
   try
     Columns := GetExportColumns;
     try
+      SetLength(TagNames, Columns.Count);
+      for I := 0 to Columns.Count - 1 do
+        if Assigned(Columns[I].Field) then
+          TagNames[I] := SanitizeXMLTagName(Columns[I].Field.FieldName);
       Writer.WriteLine('<?xml version="1.0" encoding="UTF-8"?>');
       Writer.WriteLine('<data>');
 
@@ -1446,7 +1481,7 @@ begin
             Col := Columns[I];
             if Assigned(Col.Field) then
             begin
-              FieldName := SanitizeXMLTagName(Col.Field.FieldName);
+              FieldName := TagNames[I];
               Writer.Write('    <'); // Indent for readability
               Writer.Write(FieldName);
               Writer.Write('>');
