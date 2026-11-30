@@ -1,0 +1,60 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{8B0F0E31-6C0E-4E62-9C4A-2D8F5B7A1E44}</ProjectGuid>
+        <MainSource>VittixDBGridBenchmarks.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Release</Config>
+        <Platform Condition="'$(Platform)'==''">Win32</Platform>
+        <ProjectName Condition="'$(ProjectName)'==''">VittixDBGridBenchmarks</ProjectName>
+        <ProjectVersion>20.2</ProjectVersion>
+        <FrameworkType>VCL</FrameworkType>
+        <AppType>Console</AppType>
+        <TargetedPlatforms>1048577</TargetedPlatforms>
+        <DCC_ExeOutput>..\build\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_DcuOutput>..\build\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <DCC_Namespace>System;Vcl;Data;Datasnap;Xml;Winapi;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_UnitSearchPath>src;..\source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UsePackage>vcl;rtl;dbrtl;vcldb;xmlrtl;$(DCC_UsePackage)</DCC_UsePackage>
+        <SanitizedProjectName>VittixDBGridBenchmarks</SanitizedProjectName>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_Optimize>false</DCC_Optimize>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="src\Vittix.Benchmarks.Options.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Stats.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Env.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Report.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Runner.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Dataset.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Fixtures.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Scenarios.Core.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Scenarios.Render.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Scenarios.Export.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Scenarios.Provider.pas"/>
+        <DCCReference Include="src\Vittix.Benchmarks.Scenarios.Memory.pas"/>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType>VCLApplication</Borland.ProjectType>
+    </ProjectExtensions>
+    <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+</Project>
