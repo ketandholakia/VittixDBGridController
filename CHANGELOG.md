@@ -6,6 +6,62 @@ releases only.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Export left the dataset unfiltered on empty datasets.** With
+  `ExportFilteredOnly = False` and an active filter, the export toggles
+  filtering off for the scan; on an empty dataset `GetBookmark` returns
+  nil and the cleanup early-exited on the missing bookmark, never
+  restoring `Filtered`. The filter restore is now decoupled from the
+  bookmark, the bookmark is released in a `finally`, and `GotoBookmark`
+  is skipped for inactive datasets.
+- **A failed export cleanup could leave dataset controls disabled.** If
+  the cleanup raised (e.g. a filter handler raising while the export
+  re-enabled filtering), `EnableControls` at the six export iteration
+  sites was skipped. The restore and the controls re-enable now run in
+  separate `finally` blocks at every site.
+- **Controller went deaf after its dataset was destroyed.** Destroying
+  the watched dataset detached the controller's data link from the
+  grid's data source, so a later `DataSource.DataSet := NewDataset`
+  rebuilt nothing (no sorting, filtering or footer aggregates) until the
+  data source object itself was replaced. The notification now clears
+  only the watched pointer; the data link stays registered.
+- **Partial engine initialization could leak engines.** A failure while
+  creating the sort/filter/aggregation engines or the footer now tears
+  the partial set down (`CreateEngines` is all-or-nothing) instead of
+  leaking the earlier instances into the next creation attempt.
+- **Aggregation scan stops when the dataset deactivates mid-scan** (a
+  dataset event handler closing the dataset during traversal) instead of
+  walking a dead cursor.
+- **Stale selection bookmarks no longer fail selection operations.** The
+  footer selection-aggregate walk and the clipboard row copy skip
+  `SelectedRows` entries whose bookmark is no longer valid (deleted
+  rows, reloaded paging page) instead of raising mid-walk.
+- **Server footer aggregates now match the client baseline for BCD and
+  date columns.** BCD/FMTBCD sums keep the exact Currency accumulator
+  (within the Currency range) instead of a float; date/time Min/Max stay
+  `varDate` values instead of float serials; SUM/AVG on dates and
+  aggregates of types the client ignores (boolean, blobs) stay Null
+  instead of meaningless float conversions.
+- **Dangling free notifications removed.** The exporter deregisters its
+  free notifications from the grid/dataset on destruction (they are
+  normally freed later), and the FireDAC pager bar deregisters from its
+  pager, so later teardown cannot broadcast `opRemove` into freed
+  components. The grid auto-fit also releases its bookmark in a
+  `finally`.
+
+### Tests
+
+- 11 new DUnitX regression tests covering the fixes above (dataset state
+  restoration after export failures including a hostile `SetFiltered`
+  double, empty-dataset exports, dataset-destroyed recovery, pending
+  aggregation timer at controller destruction, aggregation callback
+  exceptions and disable-nesting preservation, server-vs-client BCD/date
+  aggregates on FireDAC/SQLite, exporter teardown notification
+  symmetry). Suite: 535 found, 533 passed, 2 ignored, 0 failed, 0
+  leaked on Win32 and Win64, Debug and Release; all three packages build
+  on both platforms.
+
 ## [2.2.0] - 2026-11-29
 
 ### Added

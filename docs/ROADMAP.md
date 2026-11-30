@@ -668,3 +668,24 @@ Post/Delete/Insert/Cancel, null transitions, filter entry/exit, sort/layout
 changes, close/reopen, failed validation and duplicate notifications. Add
 scan-count instrumentation to prove updates avoid scans without weakening
 those correctness checks. This design adds no event hooks or runtime code.
+
+---
+
+# Phase 1 — Core stability and lifecycle safety (2026-11-30)
+
+A structured stability audit (dataset exception safety, component
+notification/ownership lifecycle, WindowProc hook safety, export state
+restoration, exception-safe initialization, re-entrancy, aggregation
+correctness, and a general safety sweep) was executed against the 2.2.0
+baseline. 14 confirmed findings were fixed with 11 new regression tests;
+the previously identified aggregation `Recalculate` cleanup pattern and
+WindowProc lifecycle concerns were re-verified and found already sound.
+
+Full findings ledger with root causes, rejected claims and build matrix:
+`docs/audits/PHASE_1_CORE_STABILITY_AUDIT.md`. Headline fixes: export
+cleanup restores `Filtered`/controls on failure and on empty datasets;
+destroying the watched dataset no longer leaves the controller deaf to a
+replacement; engine creation is all-or-nothing; server aggregates keep
+exact BCD sums and date-typed Min/Max; exporter/pager-bar free
+notifications are deregistered on teardown. Suite grew from 524 to 535
+tests, all green on Win32/Win64 Debug and Release.
