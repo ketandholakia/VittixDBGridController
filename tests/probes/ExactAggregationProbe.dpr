@@ -4,7 +4,7 @@ uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Variants,
   System.TypInfo, System.Math, System.Diagnostics,
   Data.DB, Data.FmtBcd, Datasnap.DBClient,
-  Vittix.DBGrid.Aggregation.Engine,
+  Vittix.DBGrid.Aggregation.Engine, Vittix.DBGrid.Filter.Engine,
   FireDAC.Stan.Intf, FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Stan.Param,
   FireDAC.Phys.FB, FireDAC.DApt, FireDAC.Comp.Client,
   Vittix.DBGrid.ColumnInfo,
@@ -47,6 +47,7 @@ begin
   Emit('environment', 'SizeOf(TExactBcdSum)', IntToStr(SizeOf(TExactBcdSum)));
   Emit('environment', 'SizeOf(TCheckedScaledSum)', IntToStr(SizeOf(TCheckedScaledSum)));
   Emit('environment', 'roundMode', IntToStr(Ord(GetRoundMode)));
+  R:=B(StringOfChar('9',63)); Emit('observation','63 integer digits TBcd header','precision='+IntToStr(R.Precision)+';scale='+IntToStr(BcdScale(R)));
   CheckAdd('0.1','0.2','0.3');
   CheckAdd('0.00001','0.00002','0.00003');
   CheckAdd('1.2345','-0.2345','1');
@@ -148,6 +149,56 @@ begin
   finally E.Free; Cols.Free; D.Free; end;
 end;
 
+procedure FilterBoundaryEvidence;
+var D:TClientDataSet; Cols:TVittixDBGridColumns; E:TVittixDBGridFilterEngine;
+  Kind,I:Integer; C:Currency; Actual,Expected,Needle:string; Accept:Boolean;
+begin
+  for Kind:=0 to 2 do
+  begin
+    D:=TClientDataSet.Create(nil); Cols:=TVittixDBGridColumns.Create(nil); E:=nil;
+    try
+      D.FieldDefs.Add('ID',ftInteger);
+      case Kind of
+        0:D.FieldDefs.Add('V',ftLargeint);
+        1:D.FieldDefs.Add('V',ftCurrency);
+        2:with D.FieldDefs.AddFieldDef do begin Name:='V'; DataType:=ftFMTBcd; Precision:=32; Size:=8; end;
+      end;
+      D.CreateDataSet;
+      for I:=0 to 1 do
+      begin
+        D.Append; D.FieldByName('ID').AsInteger:=I;
+        case Kind of
+          0:D.FieldByName('V').AsLargeInt:=Int64(9007199254740992)+I;
+          1:begin PInt64(@C)^:=High(Int64)-1+I; D.FieldByName('V').AsCurrency:=C; end;
+          2:D.FieldByName('V').AsBCD:=B('9007199254740992.0000000'+IntToStr(I+1));
+        end;
+        D.Post;
+      end;
+      case Kind of
+        0:Needle:='>9007199254740992';
+        1:begin PInt64(@C)^:=High(Int64); Needle:='>='+CurrToStr(C); end;
+        2:Needle:='>=9007199254740992.00000002';
+      end;
+      with Cols.Add do begin FieldName:='V'; HasFilter:=True; FilterText:=Needle; end;
+      E:=TVittixDBGridFilterEngine.Create(D,Cols); E.Active:=True; D.Filtered:=False;
+      D.First; Actual:=''; Expected:='';
+      while not D.Eof do
+      begin
+        if E.AcceptCurrentRecord then Actual:=Actual+IntToStr(D.FieldByName('ID').AsInteger)+',';
+        case Kind of
+          0:Accept:=D.FieldByName('V').AsLargeInt>Int64(9007199254740992);
+          1:Accept:=D.FieldByName('V').AsCurrency>=C;
+          else Accept:=BcdCompare(D.FieldByName('V').AsBCD,B('9007199254740992.00000002'))>=0;
+        end;
+        if Accept then Expected:=Expected+IntToStr(D.FieldByName('ID').AsInteger)+',';
+        D.Next;
+      end;
+      Emit('known-defect','legacy numeric filter boundary '+IntToStr(Kind),
+        'predicate='+Needle+';exact IDs='+Expected+';legacy-compatible IDs='+Actual);
+    finally E.Free; Cols.Free; D.Free; end;
+  end;
+end;
+
 procedure Firebird;
 const
   Decls:array[0..11] of string=('SMALLINT','INTEGER','BIGINT','NUMERIC(18,4)',
@@ -227,6 +278,7 @@ begin
     try Arithmetic; except on E:Exception do Emit('fatal','Arithmetic',E.ClassName+': '+E.Message,False); end;
     try Timing; except on E:Exception do Emit('fatal','Timing',E.ClassName+': '+E.Message,False); end;
     try LegacyPrecisionEvidence; except on E:Exception do Emit('fatal','LegacyPrecisionEvidence',E.ClassName+': '+E.Message,False); end;
+    try FilterBoundaryEvidence; except on E:Exception do Emit('fatal','FilterBoundaryEvidence',E.ClassName+': '+E.Message,False); end;
     try Firebird; except on E:Exception do Emit('fatal','Firebird',E.ClassName+': '+E.Message,False); end;
     if ParamCount=0 then raise Exception.Create('Output JSON path required');
     ForceDirectories(ExtractFilePath(TPath.GetFullPath(ParamStr(1))));
