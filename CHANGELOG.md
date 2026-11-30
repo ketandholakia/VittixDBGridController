@@ -6,6 +6,19 @@ releases only.
 
 ## [Unreleased]
 
+### Performance — Phase 3 Checkpoint A
+
+- Skip identical ClientDataSet sorting only after validating activation generation,
+  successful application and the active index definition. Recover prior ordering
+  on failed toggles; clear indicators if recovery is unavailable.
+- Reuse a bounded CSV/TSV row builder, avoid redundant numeric parsing for formula
+  protection, cache XML tag names and avoid escape builders for unchanged XML/JSON
+  strings. Output formats, encodings, financial arithmetic and public APIs remain
+  compatible.
+- Added sort/export operation counters (disabled by default), lifecycle and failure
+  regressions, and reproducible byte/logical export comparisons. See
+  `docs/audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md` for measurements and limitations.
+
 ### Added
 
 - **Opt-in performance diagnostics** (`source\Vittix.DBGrid.Diagnostics.pas`).

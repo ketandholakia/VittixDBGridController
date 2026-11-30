@@ -744,3 +744,19 @@ buffering, provider round-trip coalescing) must re-run
 benchmarks\VittixDBGridBenchmarks with identical options before and after
 each change and compare against the stored reference run; no optimization is
 accepted on inspection alone.
+
+# Phase 3 — Checkpoint A (2026-12-01)
+
+Checkpoint A implements PERF-002 for maintained ClientDataSet indexes and
+PERF-004 for CSV/TSV assembly/parsing and XML/JSON allocation reduction. The
+[checkpoint audit](audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md) records paired
+measurements, rejected approaches, correctness checks and scope limitations.
+
+Provider sorting and other dataset types keep their existing conservative paths.
+There is no provider filter/sort coalescing or pagination change in this checkpoint.
+
+**Owner review is required before Checkpoint B.** Typed filtering and the exact
+aggregation design/approval gate remain pending. Typed and incremental aggregation
+design documents belong to Checkpoints B/C; no aggregation implementation is
+authorized by Checkpoint A. Later checkpoints retain the full-scan correctness
+fallback and the existing roadmap 3.1 lifecycle requirements.

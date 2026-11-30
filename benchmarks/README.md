@@ -179,3 +179,32 @@ Rules that keep comparisons honest:
   desktop session; on a service session the measurement aborts with the
   Windows error.
 - **Empty `p95Us`** - `--iterations` below 20.
+
+## Phase 3 Checkpoint A
+
+Paired Checkpoint A results are stored separately in `results/phase3/`; Phase 2
+reference files are unchanged. See that directory's README and
+`docs/audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md`.
+
+The sort cases apply the same specification after warmup. They measure an
+identical re-apply; `sort_toggle_asc_desc` measures actual changed sorting.
+`SortCalls` counts requests; `SortIndexBuilds` counts expensive ClientDataSet
+index-build attempts; `SortSkipped` counts effective-state short circuits.
+Counters include warmup and the existing final verification apply (where used).
+
+Export can capture the last output of each format outside the measured region:
+
+```powershell
+$env:VITTIX_EXPORT_CAPTURE = 'C:\temp\export-reference'
+build\Win32\Release\VittixDBGridBenchmarks.exe --scenario=export --rows=101 --cols=30 --warmup=0 --iterations=1
+Remove-Item Env:VITTIX_EXPORT_CAPTURE
+# Repeat with the candidate executable and a different capture directory.
+benchmarks\Verify-ExportCapture.ps1 -Reference C:\temp\export-reference -Candidate C:\temp\export-candidate
+```
+
+The verifier compares six text formats byte for byte and every XLSX ZIP entry
+after decompression, including worksheet XML and styles. Archive timestamps are
+excluded. Keep the seed, locale and options identical. Ordinary regression tests
+cover special characters, Unicode, nulls, cancellation, filtered views, atomic
+replacement and write failures. `ExportCSVNumericParses` counts numeric probes
+needed for leading-sign formula protection; it stays zero with diagnostics off.

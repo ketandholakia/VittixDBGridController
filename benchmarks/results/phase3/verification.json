@@ -1,0 +1,242 @@
+{
+  "schema": "vittix-phase3-checkpoint-a/1",
+  "date": "2026-12-01",
+  "startingCommit": "ad34adea39c1391520c3014aea36060d9f0241e5",
+  "measuredCommit": "3262ab8d4d941a6017292f664c060ab001b018e6",
+  "compiler": "Delphi 12 Athens 36.0",
+  "functional": [
+    {
+      "version": "baseline",
+      "platform": "Win32",
+      "config": "Debug",
+      "found": 557,
+      "ignored": 2,
+      "passed": 555,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "baseline",
+      "platform": "Win32",
+      "config": "Release",
+      "found": 557,
+      "ignored": 2,
+      "passed": 555,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "baseline",
+      "platform": "Win64",
+      "config": "Debug",
+      "found": 557,
+      "ignored": 2,
+      "passed": 555,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "baseline",
+      "platform": "Win64",
+      "config": "Release",
+      "found": 557,
+      "ignored": 2,
+      "passed": 555,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "candidate",
+      "platform": "Win32",
+      "config": "Debug",
+      "found": 568,
+      "ignored": 2,
+      "passed": 566,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "candidate",
+      "platform": "Win32",
+      "config": "Release",
+      "found": 568,
+      "ignored": 2,
+      "passed": 566,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "candidate",
+      "platform": "Win64",
+      "config": "Debug",
+      "found": 568,
+      "ignored": 2,
+      "passed": 566,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    },
+    {
+      "version": "candidate",
+      "platform": "Win64",
+      "config": "Release",
+      "found": 568,
+      "ignored": 2,
+      "passed": 566,
+      "leaked": 0,
+      "failed": 0,
+      "errored": 0
+    }
+  ],
+  "builds": [
+    {
+      "platform": "Win32",
+      "config": "Debug",
+      "target": "R",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Debug",
+      "target": "FD",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Debug",
+      "target": "D",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Debug",
+      "target": "benchmark",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Release",
+      "target": "R",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Release",
+      "target": "FD",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Release",
+      "target": "D",
+      "result": "built"
+    },
+    {
+      "platform": "Win32",
+      "config": "Release",
+      "target": "benchmark",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Debug",
+      "target": "R",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Debug",
+      "target": "FD",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Debug",
+      "target": "D",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Debug",
+      "target": "benchmark",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Release",
+      "target": "R",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Release",
+      "target": "FD",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Release",
+      "target": "D",
+      "result": "built"
+    },
+    {
+      "platform": "Win64",
+      "config": "Release",
+      "target": "benchmark",
+      "result": "built"
+    }
+  ],
+  "integration": {
+    "Win32": {
+      "executed": 3,
+      "skipped": 0
+    },
+    "Win64": {
+      "executed": 0,
+      "skipped": 3,
+      "reason": "FireDAC -314: no matching fbclient.dll or fbembed.dll"
+    }
+  },
+  "goldenComparison": [
+    "csv byte-identical (C09AD4283C45DB1AED913CB9D50E4BBA05BF83FCC5155FAE526427DD4502F656)",
+    "tsv byte-identical (FD0E4314749FEBDDCBCACB7D5A776FA63855F4B33C1C6C45313398DA598E7BE1)",
+    "text byte-identical (F80AAC50B33A46C831044EA74E7C488FFB86ECE49A782C41E3461056FB9F399E)",
+    "html byte-identical (5F98DB5C68B11767C0465D88734057CAC891E1ADEF3E901F2876E74EFE8B6D17)",
+    "xml byte-identical (CB5C22A6EE73AC23E5716678DCBD57435C6BDEEFAFC1B1C5CDC7BCAA5BF41E67)",
+    "json byte-identical (A3866660BB81565991E9DDA81DEF89CE620FAE5F19D9E2C87A6D04F293C18AE1)",
+    "xlsx/[Content_Types].xml byte-identical",
+    "xlsx/_rels/.rels byte-identical",
+    "xlsx/xl/workbook.xml byte-identical",
+    "xlsx/xl/_rels/workbook.xml.rels byte-identical",
+    "xlsx/xl/styles.xml byte-identical",
+    "xlsx/xl/worksheets/sheet1.xml byte-identical"
+  ],
+  "sourceHashes": {
+    "source/Vittix.DBGrid.Sort.Engine.pas": {
+      "baselineGitBlobSHA256": "5d779d993fe59a6e1bd4bc5d35ac3920e9c59cb2f9b76828cfc10b364073aa64",
+      "candidateGitBlobSHA256": "5e639cf426e282d6dd3c276ea7f7a21a3d9154210b4f213ab7b82a2d3c7b506d"
+    },
+    "source/Vittix.DBGrid.Export.Engine.pas": {
+      "baselineGitBlobSHA256": "5a52de4f0de755ca4957b717d1a56c22949974c4932908eeed20c61c85f5d93c",
+      "candidateGitBlobSHA256": "f63dd8696bf0fd82d528b4ceadc2635ced3518177de605704c7cc5603da11da3"
+    },
+    "source/Vittix.DBGrid.Diagnostics.pas": {
+      "baselineGitBlobSHA256": "f9388c596ea156422b17535c135984c705e892cc0b8c5d328e088a6b8f21bb4a",
+      "candidateGitBlobSHA256": "450f1541a2e66ad4a69441ecdaa3cbfb1deed740fd618a1146b4e66cb24cefd2"
+    }
+  },
+  "performanceClaimLimits": [
+    "No provider query shortcut or coalescing",
+    "No XLSX improvement established",
+    "Win32 paired timings only",
+    "Memory sample is not continuous peak",
+    "No Delphi 10.3 compile",
+    "No Win64 Firebird execution"
+  ]
+}
