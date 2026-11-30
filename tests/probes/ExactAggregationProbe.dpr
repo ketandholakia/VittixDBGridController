@@ -19,7 +19,8 @@ var O: TJSONObject;
 begin
   O := TJSONObject.Create;
   O.AddPair('kind', Kind); O.AddPair('name', Name); O.AddPair('value', Value);
-  O.AddPair('ok', TJSONBool.Create(OK)); Events.AddElement(O);
+  if Kind='known-defect' then O.AddPair('status','characterized existing defect')
+  else O.AddPair('ok', TJSONBool.Create(OK)); Events.AddElement(O);
   if not OK then Inc(Failures);
 end;
 
@@ -82,9 +83,9 @@ begin
   A.Remove(NullBcd,True);
   Emit('check','null transition reversible',IntToStr(A.NullCount),A.NullCount=0);
   Emit('check','prototype empty SUM','Null', VarIsNull(A.SumValue));
-  A:=Default(TExactBcdSum); A.Add(B(StringOfChar('9',63)));
+  A:=Default(TExactBcdSum); A.Add(B(StringOfChar('9',62)));
   try A.Add(B('0.00000001')); Emit('check','alignment capacity guard','not rejected',False);
-  except on E:EBcdException do Emit('check','alignment capacity guard',E.Message,(A.Count=1) and (BcdCompare(A.Sum,B(StringOfChar('9',63)))=0)); end;
+  except on E:EBcdException do Emit('check','alignment capacity guard',E.Message,(A.Count=1) and (BcdCompare(A.Sum,B(StringOfChar('9',62)))=0)); end;
   Scaled := Default(TCheckedScaledSum); Scaled.Add(12,1); Scaled.Add(1,8);
   Emit('check','scaled alignment',IntToStr(Scaled.Units), (Scaled.Units=120000001) and (Scaled.Scale=8));
   try Scaled.Units:=High(Int64); Scaled.Scale:=0; Scaled.Add(1,0); Emit('check','Int64 overflow','not detected',False);
@@ -197,7 +198,7 @@ begin
             O.AddPair('dataType',GetEnumName(TypeInfo(TFieldType),Ord(Field.DataType)));
             O.AddPair('variantType',TJSONNumber.Create(VarType(V))); O.AddPair('value',ValueText);
             O.AddPair('serverText',Q.FieldByName('SERVER_TEXT').AsString);
-            if Field.DataType=ftFloat then
+            if Field.DataType in [ftSingle,ftFloat,ftExtended] then
               O.AddPair('approximate17Digits',FloatToStrF(Field.AsFloat,ffGeneral,17,0,FS))
             else
               try
@@ -223,7 +224,10 @@ end;
 begin
   FS:=TFormatSettings.Invariant; Events:=TJSONArray.Create;
   try
-    Arithmetic; Timing; LegacyPrecisionEvidence; Firebird;
+    try Arithmetic; except on E:Exception do Emit('fatal','Arithmetic',E.ClassName+': '+E.Message,False); end;
+    try Timing; except on E:Exception do Emit('fatal','Timing',E.ClassName+': '+E.Message,False); end;
+    try LegacyPrecisionEvidence; except on E:Exception do Emit('fatal','LegacyPrecisionEvidence',E.ClassName+': '+E.Message,False); end;
+    try Firebird; except on E:Exception do Emit('fatal','Firebird',E.ClassName+': '+E.Message,False); end;
     if ParamCount=0 then raise Exception.Create('Output JSON path required');
     ForceDirectories(ExtractFilePath(TPath.GetFullPath(ParamStr(1))));
     TFile.WriteAllText(ParamStr(1),Events.ToJSON,TEncoding.UTF8);

@@ -245,7 +245,7 @@ begin
   Result.Scenario := AScenario;
   Result.CaseId := ACaseId;
   Result.Params := AParams;
-  Result.DatasetKind := AFixture.DataSet.ClassName;
+  Result.DatasetKind := AOptions.DatasetKindName;
   Result.DatasetSize := AOptions.DatasetSizeName;
   Result.Rows := AOptions.Rows;
   Result.Cols := AOptions.Cols;
@@ -254,6 +254,7 @@ begin
   Result.DiagEnabled := TVittixDBGridDiagnostics.Enabled;
   if Assigned(AFixture) then
   begin
+    Result.DatasetKind := AFixture.DataSet.ClassName;
     Result.Rows := AFixture.Rows;
     Result.Cols := AFixture.Cols;
   end;
