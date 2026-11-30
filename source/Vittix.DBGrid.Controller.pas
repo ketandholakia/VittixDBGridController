@@ -598,7 +598,8 @@ uses
   System.Character,
   System.StrUtils,
   Vittix.DBGrid,
-  Vittix.DBGrid.Export.Engine;
+  Vittix.DBGrid.Export.Engine,
+  Vittix.DBGrid.Diagnostics;
 
 function VittixGrid(AGrid: TDBGrid): TVittixDBGrid;
 begin
@@ -1813,6 +1814,8 @@ end;
 
 procedure TVittixDBGridController.Refresh;
 begin
+  TVittixDBGridDiagnostics.Inc(vdcControllerRefreshCalls);
+
   if FUpdating or FAggregationBusy then Exit;
 
   FAggregationBusy := True;
@@ -1834,6 +1837,7 @@ begin
 
   if Assigned(FGrid) then
   begin
+    TVittixDBGridDiagnostics.Inc(vdcGridInvalidationRequests);
     FGrid.Invalidate;
     // Aggregation values shown in the footer must repaint with the grid:
     // the footer no longer invalidates itself from every grid WM_PAINT.
@@ -2815,6 +2819,8 @@ begin
   Result := False;
   if (not FServerFilterActive) or (FProvider = nil) then
     Exit;
+
+  TVittixDBGridDiagnostics.Inc(vdcServerAggregateCalls);
 
   SetLength(Requests, 0);
   if Assigned(FGrid) then

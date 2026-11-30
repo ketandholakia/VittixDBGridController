@@ -101,7 +101,8 @@ type
 implementation
 
 uses
-  System.Variants;
+  System.Variants,
+  Vittix.DBGrid.Diagnostics;
 
 const
   // Page-scoped bookmarks (virtual mode only): a 16-byte tagged array with
@@ -240,6 +241,7 @@ var
   Scratch: TClientDataSet;
   WasActive: Boolean;
   Committed: Boolean;
+  DiagScope: TVittixDiagScope;
 begin
   if AIndex < 0 then
     raise EArgumentOutOfRangeException.Create('Page index must be nonnegative');
@@ -251,6 +253,9 @@ begin
     raise EInvalidOperation.Create('Post or cancel the edit before changing pages');
   if not Assigned(FOnLoadPage) then
     raise EInvalidOperation.Create('Assign OnLoadPage before opening a page');
+
+  TVittixDBGridDiagnostics.Inc(vdcPageLoadCalls);
+  DiagScope := TVittixDiagScope.Start(vdtPageLoadElapsed);
 
   // Load the page into an internal scratch dataset and adopt its packet
   // through a single atomic Data assignment. The former approach —
@@ -293,6 +298,7 @@ begin
     FreeAndNil(Scratch);
     EnableControls;
     FLoading := False;
+    DiagScope.Stop;
     if not WasActive and not Committed then
       Close;
   end;

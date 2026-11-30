@@ -125,7 +125,8 @@ implementation
 
 uses
   System.StrUtils,
-  FireDAC.Stan.Param;
+  FireDAC.Stan.Param,
+  Vittix.DBGrid.Diagnostics;
 
 { TVittixQueryWatch }
 
@@ -658,9 +659,13 @@ end;
 
 procedure TVittixFireDACProvider.ApplySQL(const ANewSQL: string;
   const AParams: TVittixSQLParams; AOwnParams: Boolean);
+var
+  DiagScope: TVittixDiagScope;
 begin
   // Opening the (replaced) SQL is the point of the operation whether or
   // not the application had the query open before it.
+  TVittixDBGridDiagnostics.Inc(vdcProviderQueryCalls);
+  DiagScope := TVittixDiagScope.Start(vdtProviderElapsed);
   FQuery.DisableControls;
   try
     FQuery.Close;
@@ -673,6 +678,7 @@ begin
     FQuery.Open;
   finally
     FQuery.EnableControls;
+    DiagScope.Stop;
   end;
 end;
 
@@ -708,21 +714,29 @@ begin
 end;
 
 procedure TVittixFireDACProvider.ReopenOriginal;
+var
+  DiagScope: TVittixDiagScope;
 begin
   if not Assigned(FQuery) then
     Exit;
+  TVittixDBGridDiagnostics.Inc(vdcProviderQueryCalls);
+  DiagScope := TVittixDiagScope.Start(vdtProviderElapsed);
   try
-    FQuery.DisableControls;
     try
-      FQuery.Close;
-      FQuery.SQL.Text := FOriginalSQL;
-      RestoreAppParams(FQuery);
-      FQuery.Open;
-    finally
-      FQuery.EnableControls;
+      FQuery.DisableControls;
+      try
+        FQuery.Close;
+        FQuery.SQL.Text := FOriginalSQL;
+        RestoreAppParams(FQuery);
+        FQuery.Open;
+      finally
+        FQuery.EnableControls;
+      end;
+    except
+      // Best effort only; the original error matters more.
     end;
-  except
-    // Best effort only; the original error matters more.
+  finally
+    DiagScope.Stop;
   end;
 end;
 
@@ -906,12 +920,15 @@ var
   FieldName, Col: string;
   RowsField, NullCol: TField;
   Dialect: TVittixSQLDialect;
+  DiagScope: TVittixDiagScope;
 begin
   Result := False;
   SetLength(AResults, 0);
   if (not Assigned(FQuery)) or (FOriginalSQL = '') then
     Exit;
 
+  TVittixDBGridDiagnostics.Inc(vdcProviderAggregateCalls);
+  DiagScope := TVittixDiagScope.Start(vdtProviderElapsed);
   Dialect := Self.Dialect;
   Selects := TStringList.Create;
   SQL := TStringBuilder.Create('SELECT COUNT(*) AS AGG_ROWS');
@@ -991,6 +1008,7 @@ begin
     end;
     SQL.Free;
     Selects.Free;
+    DiagScope.Stop;
   end;
 end;
 

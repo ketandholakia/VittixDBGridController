@@ -105,6 +105,9 @@ type
 
 implementation
 
+uses
+  Vittix.DBGrid.Diagnostics;
+
 const
   // Largest magnitude representable by Currency; BCD values inside this
   // range accumulate exactly.
@@ -369,6 +372,8 @@ var
   // copied in once and written back once, instead of on every row.
   Accums: TArray<TVittixAggregation>;
   SkipAccept: Boolean;
+  RowsVisited: Integer;
+  DiagScope: TVittixDiagScope;
 {$IFDEF DEBUG}
   Stopwatch: TStopwatch;
 {$ENDIF}
@@ -382,80 +387,93 @@ begin
   Stopwatch := TStopwatch.StartNew;
 {$ENDIF}
 
-  // 1. Reset all aggregators
-  Clear;
-
-  // 2. Prepare the optimized field list
-  BuildCache;
-  if Length(FCache) = 0 then Exit; // Nothing to calculate
-
-  SetLength(Accums, Length(FCache));
-  for I := 0 to High(Accums) do
-    Accums[I].Clear;
-
-  // When the filter engine's own OnFilterRecord hook is installed and the
-  // dataset is Filtered, iteration already yields only accepted rows, so the
-  // per-record callback is redundant. Otherwise it still runs.
-  SkipAccept := Assigned(FFilterHookActive) and FFilterHookActive() and
-    FDataSet.Filtered;
-
-  // 3. Disable controls and save position
-  Bookmark := nil;
-  // Safety: If dataset is empty, GetBookmark might fail on some DB components
-  if not FDataSet.IsEmpty then
-    Bookmark := FDataSet.GetBookmark;
-
-  FDataSet.DisableControls;
+  RowsVisited := 0;
+  TVittixDBGridDiagnostics.Inc(vdcAggregationCalls);
+  DiagScope := TVittixDiagScope.Start(vdtAggregationElapsed);
   try
-    Inc(FFullScanCount);
-    FDataSet.First;
-    // A dataset event handler fired during traversal (e.g. OnCalcFields) can
-    // deactivate the dataset mid-scan; stop instead of walking a dead cursor.
-    while FDataSet.Active and not FDataSet.Eof do
-    begin
-      // Filter / selection awareness
-      // (This callback checks the FilterEngine)
-      if (not SkipAccept) and Assigned(FAcceptRecord) and
-         not FAcceptRecord() then
-      begin
-        FDataSet.Next;
-        Continue;
-      end;
+    // 1. Reset all aggregators
+    Clear;
 
-      // Iterate ONLY the cached active aggregation fields
-      for I := 0 to High(FCache) do
+    // 2. Prepare the optimized field list
+    BuildCache;
+    if Length(FCache) = 0 then Exit; // Nothing to calculate
+
+    SetLength(Accums, Length(FCache));
+    for I := 0 to High(Accums) do
+      Accums[I].Clear;
+
+    // When the filter engine's own OnFilterRecord hook is installed and the
+    // dataset is Filtered, iteration already yields only accepted rows, so the
+    // per-record callback is redundant. Otherwise it still runs.
+    SkipAccept := Assigned(FFilterHookActive) and FFilterHookActive() and
+      FDataSet.Filtered;
+
+    // 3. Disable controls and save position
+    Bookmark := nil;
+    // Safety: If dataset is empty, GetBookmark might fail on some DB components
+    if not FDataSet.IsEmpty then
+      Bookmark := FDataSet.GetBookmark;
+
+    FDataSet.DisableControls;
+    try
+      Inc(FFullScanCount);
+      TVittixDBGridDiagnostics.Inc(vdcAggregationFullScans);
+      FDataSet.First;
+      // A dataset event handler fired during traversal (e.g. OnCalcFields) can
+      // deactivate the dataset mid-scan; stop instead of walking a dead cursor.
+      while FDataSet.Active and not FDataSet.Eof do
       begin
-        if FCache[I].Field.IsNull then
+        Inc(RowsVisited);
+        // Filter / selection awareness
+        // (This callback checks the FilterEngine)
+        if (not SkipAccept) and Assigned(FAcceptRecord) and
+           not FAcceptRecord() then
         begin
-          Inc(Accums[I].NullCount);
+          FDataSet.Next;
           Continue;
         end;
 
-        AggregateField(
-          FCache[I].Field,
-          Accums[I],
-          FCache[I].Info.AggregationType
-        );
-      end;
+        // Iterate ONLY the cached active aggregation fields
+        for I := 0 to High(FCache) do
+        begin
+          if FCache[I].Field.IsNull then
+          begin
+            Inc(Accums[I].NullCount);
+            Continue;
+          end;
 
-      FDataSet.Next;
+          AggregateField(
+            FCache[I].Field,
+            Accums[I],
+            FCache[I].Info.AggregationType
+          );
+        end;
+
+        FDataSet.Next;
+      end;
+    finally
+      if Bookmark <> nil then
+      begin
+        try
+          if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
+            FDataSet.GotoBookmark(Bookmark);
+        finally
+          FDataSet.FreeBookmark(Bookmark);
+        end;
+      end;
+      FDataSet.EnableControls;
     end;
+
+    // Write the finished accumulators back once per column.
+    for I := 0 to High(FCache) do
+      FCache[I].Info.Aggregation := Accums[I];
   finally
-    if Bookmark <> nil then
-    begin
-      try
-        if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
-          FDataSet.GotoBookmark(Bookmark);
-      finally
-        FDataSet.FreeBookmark(Bookmark);
-      end;
-    end;
-    FDataSet.EnableControls;
+    // Flush the scan's row count (partial when an exception aborted the
+    // scan - counters are diagnostics, never correctness state) and stop
+    // the exception-safe timing scope.
+    TVittixDBGridDiagnostics.Inc(vdcAggregationRowsVisited, RowsVisited);
+    DiagScope.Stop;
   end;
-
-  // Write the finished accumulators back once per column.
-  for I := 0 to High(FCache) do
-    FCache[I].Info.Aggregation := Accums[I];
 
 {$IFDEF DEBUG}
   OutputDebugString(PChar(Format(

@@ -430,7 +430,8 @@ implementation
 uses
   Vcl.Forms,
   System.Math,
-  Vittix.DBGrid.Styles;
+  Vittix.DBGrid.Styles,
+  Vittix.DBGrid.Diagnostics;
 
 { TVittixDBGrid }
 
@@ -596,6 +597,8 @@ end;
 procedure TVittixDBGrid.DrawColumnCell(const Rect: TRect; DataCol: Integer;
   Column: TColumn; State: TGridDrawState);
 begin
+  TVittixDBGridDiagnostics.Inc(vdcCellDrawCalls);
+
   // Controller tweaks Brush/Font (alternate rows, cell conditions) before
   // any drawing; the application handler (or the default) paints on top.
   if Assigned(FController) then
@@ -867,6 +870,7 @@ var
   W, TestW, Row: Integer;
   Bookmark: TBookmark;
   DataSet: TDataSet;
+  DiagScope: TVittixDiagScope;
 begin
   // Re-entrancy guard: assigning the width (LayoutChanged) and any
   // master-detail requery triggered while walking the dataset must not
@@ -874,6 +878,8 @@ begin
   // grid is not driven by the cursor moves either way.
   if not Assigned(Column) or FAutoFitActive then Exit;
   FAutoFitActive := True;
+  TVittixDBGridDiagnostics.Inc(vdcAutoFitCalls);
+  DiagScope := TVittixDiagScope.Start(vdtAutoFitElapsed);
   try
     // Measure in the fonts the cells are actually drawn with: the title
     // caption in the title font, the data in the column font - the grid
@@ -905,6 +911,7 @@ begin
             DataSet.Next;
             Inc(Row);
           end;
+          TVittixDBGridDiagnostics.Inc(vdcAutoFitRowsVisited, Row);
         finally
           if Assigned(Bookmark) then
           begin
@@ -925,6 +932,7 @@ begin
       W := ScalePx(24);
     Column.Width := W;
   finally
+    DiagScope.Stop;
     FAutoFitActive := False;
   end;
 end;
@@ -1369,40 +1377,47 @@ var
   FooterHeight: Integer;
   I: Integer;
   CellBounds: TRect;
+  DiagScope: TVittixDiagScope;
 begin
-  inherited;
-  if not (csDesigning in ComponentState) or not GetFooterVisible then
-    Exit;
+  TVittixDBGridDiagnostics.Inc(vdcGridPaintCalls);
+  DiagScope := TVittixDiagScope.Start(vdtPaintElapsed);
+  try
+    inherited;
+    if not (csDesigning in ComponentState) or not GetFooterVisible then
+      Exit;
 
-  // The IDE needs only a visual indication of the footer. Painting directly
-  // on the grid avoids creating a child control or starting runtime engines.
-  Canvas.Font.Assign(Font);
-  Canvas.Font.Style := Canvas.Font.Style + [fsBold];
-  FooterHeight := Canvas.TextHeight('Hg') + 8;
-  FooterRect := Rect(0, ClientHeight - FooterHeight, ClientWidth, ClientHeight);
-  if FooterRect.Top < 0 then
-    FooterRect.Top := 0;
+    // The IDE needs only a visual indication of the footer. Painting directly
+    // on the grid avoids creating a child control or starting runtime engines.
+    Canvas.Font.Assign(Font);
+    Canvas.Font.Style := Canvas.Font.Style + [fsBold];
+    FooterHeight := Canvas.TextHeight('Hg') + 8;
+    FooterRect := Rect(0, ClientHeight - FooterHeight, ClientWidth, ClientHeight);
+    if FooterRect.Top < 0 then
+      FooterRect.Top := 0;
 
-  Canvas.Brush.Color := FixedColor;
-  Canvas.FillRect(FooterRect);
-  Canvas.Pen.Color := clBtnShadow;
-  Canvas.MoveTo(FooterRect.Left, FooterRect.Top);
-  Canvas.LineTo(FooterRect.Right, FooterRect.Top);
-  if RowCount > 1 then
-    for I := 0 to ColCount - 1 do
-    begin
-      CellBounds := CellRect(I, 1);
-      if (CellBounds.Right > FooterRect.Left) and
-         (CellBounds.Right < FooterRect.Right) then
+    Canvas.Brush.Color := FixedColor;
+    Canvas.FillRect(FooterRect);
+    Canvas.Pen.Color := clBtnShadow;
+    Canvas.MoveTo(FooterRect.Left, FooterRect.Top);
+    Canvas.LineTo(FooterRect.Right, FooterRect.Top);
+    if RowCount > 1 then
+      for I := 0 to ColCount - 1 do
       begin
-        Canvas.MoveTo(CellBounds.Right - 1, FooterRect.Top);
-        Canvas.LineTo(CellBounds.Right - 1, FooterRect.Bottom);
+        CellBounds := CellRect(I, 1);
+        if (CellBounds.Right > FooterRect.Left) and
+           (CellBounds.Right < FooterRect.Right) then
+        begin
+          Canvas.MoveTo(CellBounds.Right - 1, FooterRect.Top);
+          Canvas.LineTo(CellBounds.Right - 1, FooterRect.Bottom);
+        end;
       end;
-    end;
 
-  Canvas.Brush.Style := bsClear;
-  Canvas.TextOut(FooterRect.Left + 5, FooterRect.Top + 4, 'Footer preview');
-  Canvas.Brush.Style := bsSolid;
+    Canvas.Brush.Style := bsClear;
+    Canvas.TextOut(FooterRect.Left + 5, FooterRect.Top + 4, 'Footer preview');
+    Canvas.Brush.Style := bsSolid;
+  finally
+    DiagScope.Stop;
+  end;
 end;
 
 procedure TVittixDBGrid.LayoutChanged;

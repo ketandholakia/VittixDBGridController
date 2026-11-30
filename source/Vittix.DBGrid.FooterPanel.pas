@@ -140,7 +140,8 @@ uses
   System.Variants,
   Vittix.DBGrid,
   Vittix.DBGrid.Clipboard,
-  Vittix.DBGrid.Styles;
+  Vittix.DBGrid.Styles,
+  Vittix.DBGrid.Diagnostics;
 
 function VittixGrid(AGrid: TDBGrid): TVittixDBGrid;
 begin
@@ -216,6 +217,8 @@ var
 begin
   if not Assigned(FGrid) then Exit;
   if FSyncingLayout then Exit;
+
+  TVittixDBGridDiagnostics.Inc(vdcFooterLayoutSyncCalls);
 
   // DESIGN-TIME SAFETY: Do not access GDI handles or ClientWidth in the IDE.
   if csDesigning in FGrid.ComponentState then Exit;
@@ -382,6 +385,8 @@ var
     HintText: string;
 begin
   if not Assigned(FGrid) or (VittixGrid(FGrid) = nil) then Exit;
+
+  TVittixDBGridDiagnostics.Inc(vdcFooterPaintCalls);
 
   StyleActive := TVittixStylePalette.IsCustomStyleActive(Self);
 

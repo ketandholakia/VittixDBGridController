@@ -283,7 +283,8 @@ uses
   Vcl.Forms,
   Vcl.Dialogs,
   Vittix.DBGrid.Clipboard,
-  Vittix.DBGrid.Controller;
+  Vittix.DBGrid.Controller,
+  Vittix.DBGrid.Diagnostics;
 
 { TVittixExportOptions }
 
@@ -810,6 +811,7 @@ end;
 procedure TVittixDBGridExporter.ExecuteExport(const Action: TProc);
 var
   WasEnabled: Boolean;
+  DiagScope: TVittixDiagScope;
 begin
   if FExporting then
     raise EVittixExportError.Create('An export is already running on this exporter');
@@ -818,6 +820,8 @@ begin
   FProgressTotal := 0;
   WasEnabled := Assigned(FGrid) and FGrid.Enabled;
   FPumpWatch := TStopwatch.StartNew;
+  TVittixDBGridDiagnostics.Inc(vdcExportCalls);
+  DiagScope := TVittixDiagScope.Start(vdtExportElapsed);
   try
     if Assigned(FGrid) then FGrid.Enabled := False;
     Action();
@@ -826,6 +830,7 @@ begin
       if Assigned(FGrid) then FGrid.Enabled := WasEnabled;
     finally
       FExporting := False;
+      DiagScope.Stop;
     end;
   end;
 end;
@@ -942,6 +947,7 @@ var
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
   FilteredToggledOff: Boolean;
+  SavePos: Int64;
 begin
   if not Assigned(FDataset) or not FDataset.Active then
     raise EVittixExportError.Create('Dataset is not active');
@@ -950,6 +956,7 @@ begin
   // as well: one cancelled export must not poison the next.
   FCancelled := False;
 
+  SavePos := Stream.Position;
   Writer := TStreamWriter.Create(Stream, FOptions.Encoding);
   try
     Columns := GetExportColumns;
@@ -1033,6 +1040,9 @@ begin
   finally
     Writer.Free;
   end;
+
+  TVittixDBGridDiagnostics.Inc(vdcExportBytesWritten, Stream.Position - SavePos);
+  TVittixDBGridDiagnostics.Inc(vdcExportRowsWritten, RowCount);
 end;
 
 { TSV Export }
@@ -1058,6 +1068,7 @@ var
   Columns: TList<TColumn>;
   Line: string;
   I, J, RowCount: Integer;
+  SavePos: Int64;
   Col: TColumn;
   MaxLengths: TArray<Integer>;
   // Single traversal: rows are formatted in the first pass so no second
@@ -1074,6 +1085,7 @@ begin
 
   FCancelled := False;
 
+  SavePos := Stream.Position;
   Writer := TStreamWriter.Create(Stream, FOptions.Encoding);
   try
     Columns := GetExportColumns;
@@ -1176,6 +1188,9 @@ begin
   finally
     Writer.Free;
   end;
+
+  TVittixDBGridDiagnostics.Inc(vdcExportBytesWritten, Stream.Position - SavePos);
+  TVittixDBGridDiagnostics.Inc(vdcExportRowsWritten, RowCount);
 end;
 
 procedure TVittixDBGridExporter.ExportToTSVStream(Stream: TStream);
@@ -1237,12 +1252,14 @@ var
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
   FilteredToggledOff: Boolean;
+  SavePos: Int64;
 begin
   if not Assigned(FDataset) or not FDataset.Active then
     raise EVittixExportError.Create('Dataset is not active');
 
   FCancelled := False;
 
+  SavePos := Stream.Position;
   Writer := TStreamWriter.Create(Stream, TEncoding.UTF8);
   try
     Columns := GetExportColumns;
@@ -1357,6 +1374,9 @@ begin
   finally
     Writer.Free;
   end;
+
+  TVittixDBGridDiagnostics.Inc(vdcExportBytesWritten, Stream.Position - SavePos);
+  TVittixDBGridDiagnostics.Inc(vdcExportRowsWritten, RowCount);
 end;
 
 { XML Export }
@@ -1386,11 +1406,14 @@ var
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
   FilteredToggledOff: Boolean;
+  SavePos: Int64;
 begin
   if not Assigned(FDataset) or not FDataset.Active then
     raise EVittixExportError.Create('Dataset is not active');
 
   FCancelled := False;
+
+  SavePos := Stream.Position;
 
   Writer := TStreamWriter.Create(Stream, TEncoding.UTF8);
   try
@@ -1484,6 +1507,9 @@ begin
   finally
     Writer.Free;
   end;
+
+  TVittixDBGridDiagnostics.Inc(vdcExportBytesWritten, Stream.Position - SavePos);
+  TVittixDBGridDiagnostics.Inc(vdcExportRowsWritten, RowCount);
 end;
 
 { JSON Export }
@@ -1536,12 +1562,14 @@ var
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
   FilteredToggledOff: Boolean;
+  SavePos: Int64;
 begin
   if not Assigned(FDataset) or not FDataset.Active then
     raise EVittixExportError.Create('Dataset is not active');
 
   FCancelled := False;
 
+  SavePos := Stream.Position;
   Writer := TStreamWriter.Create(Stream, TEncoding.UTF8);
   try
     Columns := GetExportColumns;
@@ -1649,6 +1677,9 @@ begin
   finally
     Writer.Free;
   end;
+
+  TVittixDBGridDiagnostics.Inc(vdcExportBytesWritten, Stream.Position - SavePos);
+  TVittixDBGridDiagnostics.Inc(vdcExportRowsWritten, RowCount);
 end;
 
 { Excel Export }
@@ -2113,6 +2144,7 @@ begin
 
         FExporter.Dataset.Next;
       end;
+      TVittixDBGridDiagnostics.Inc(vdcExportRowsWritten, RowCount);
     finally
       // Restore must not prevent the controls from being re-enabled.
       try
@@ -2217,6 +2249,7 @@ begin
 
     TempStream.Position := 0;
     Stream.CopyFrom(TempStream, TempStream.Size);
+    TVittixDBGridDiagnostics.Inc(vdcExportBytesWritten, TempStream.Size);
   finally
     Zip.Free;
     TempStream.Free;

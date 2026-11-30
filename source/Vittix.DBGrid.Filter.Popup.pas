@@ -15,7 +15,8 @@ uses
   Vcl.Graphics,
   Winapi.Messages,
   Vittix.DBGrid.ColumnInfo,
-  Vittix.DBGrid.Filter.Engine;
+  Vittix.DBGrid.Filter.Engine,
+  Vittix.DBGrid.Diagnostics;
 
 type
   /// <summary>
@@ -517,6 +518,7 @@ var
   Value: string;
   ValueKey: string;
   HasBlank: Boolean;
+  RowsVisited: Integer;
 begin
   if not (Owner is TDBGrid) then
     Exit;
@@ -534,6 +536,9 @@ begin
   if not Assigned(Field) then
     Exit;
 
+  TVittixDBGridDiagnostics.Inc(vdcDistinctValueScanCalls);
+  RowsVisited := 0;
+
   Values := TStringList.Create;
   Seen := nil;
   try
@@ -548,6 +553,7 @@ begin
       DataSet.First;
       while not DataSet.Eof do
       begin
+        Inc(RowsVisited);
         if Field.IsNull then
           HasBlank := True
         else
@@ -589,6 +595,7 @@ begin
     if Values.Count > 0 then
       FRecentCombo.Items.AddStrings(Values);
   finally
+    TVittixDBGridDiagnostics.Inc(vdcDistinctValueRowsVisited, RowsVisited);
     Seen.Free;
     Values.Free;
   end;

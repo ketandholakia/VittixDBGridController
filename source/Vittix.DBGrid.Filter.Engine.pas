@@ -241,6 +241,9 @@ function VittixFilterTryParseOperatorText(const AText: string;
 
 implementation
 
+uses
+  Vittix.DBGrid.Diagnostics;
+
 { =============================================================================
   SHARED FILTER OPERATOR TABLE
   One authoritative definition of the operator prefix DSL. The engine parses
@@ -814,9 +817,12 @@ var
   I, G, C: Integer;
   HasConditions: Boolean;
   Paged: IInterface;
+  DiagScope: TVittixDiagScope;
 begin
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
   if not Assigned(FColumns) then Exit;
+
+  TVittixDBGridDiagnostics.Inc(vdcFilterApplyCalls);
 
   // Validate all filters before applying; raises on invalid input
   for I := 0 to FColumns.Count - 1 do
@@ -877,7 +883,11 @@ begin
     FFilterInstalled := True;
   end;
 
+  // The Filtered toggle below re-evaluates every record through
+  // DoFilterRecord - that pass, not the compile above, is the application
+  // cost, so the timing scope wraps exactly this block.
   FDataSet.DisableControls;
+  DiagScope := TVittixDiagScope.Start(vdtFilterElapsed);
   try
     if FDataSet.Filtered then
     begin
@@ -890,6 +900,7 @@ begin
     else
       FDataSet.Filtered := True;
   finally
+    DiagScope.Stop;
     FDataSet.EnableControls;
   end;
 end;
@@ -897,10 +908,12 @@ end;
 procedure TVittixDBGridFilterEngine.ClearFilter;
 var
   CurrentHandler, OurHandler: TFilterRecordEvent;
+  DiagScope: TVittixDiagScope;
 begin
   if not Assigned(FDataSet) then Exit;
 
   FDataSet.DisableControls;
+  DiagScope := TVittixDiagScope.Start(vdtFilterElapsed);
   try
     if FFilterInstalled then
     begin
@@ -926,6 +939,7 @@ begin
       FDataSet.Filtered := FSavedFiltered;
     end;
   finally
+    DiagScope.Stop;
     FDataSet.EnableControls;
   end;
 end;
@@ -957,8 +971,12 @@ end;
 procedure TVittixDBGridFilterEngine.DoFilterRecord(
   DataSet: TDataSet; var Accept: Boolean);
 begin
+  TVittixDBGridDiagnostics.Inc(vdcFilterRowsEvaluated);
+
   // 1. Run our internal filter logic first
   Accept := InternalAcceptRecord(DataSet);
+  if Accept then
+    TVittixDBGridDiagnostics.Inc(vdcFilterRowsAccepted);
 
   // 2. If our filter passes, AND the user had their own filter event, check that too.
   // This allows your grid filter to coexist with developer code.
@@ -987,6 +1005,8 @@ var
   GlobalMatched: Boolean;
   GroupMatched: Boolean;
 begin
+  TVittixDBGridDiagnostics.Inc(vdcFilterEvaluationCalls);
+
   Result := True;
 
   if not FActive then Exit;

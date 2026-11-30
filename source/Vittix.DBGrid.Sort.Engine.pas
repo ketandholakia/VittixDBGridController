@@ -68,6 +68,9 @@ type
 
 implementation
 
+uses
+  Vittix.DBGrid.Diagnostics;
+
 type
   // IndexName is protected on TCustomClientDataSet (public only on
   // TClientDataSet). Cracking lets the engine switch indexes directly on
@@ -191,47 +194,54 @@ procedure TVittixDBGridSortEngine.ApplySorting;
 var
   IndexFields: string;
   I: Integer;
+  DiagScope: TVittixDiagScope;
 begin
   // Server sort owns the ORDER BY while disabled; the column state is
   // kept so the UI arrows stay correct and a fallback can re-apply.
   if not FClientApplyEnabled then Exit;
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
 
-  CaptureOriginalIndexState;
-
+  TVittixDBGridDiagnostics.Inc(vdcSortCalls);
+  DiagScope := TVittixDiagScope.Start(vdtSortElapsed);
   try
-    if FDataSet is TCustomClientDataSet then
-    begin
-      ApplyClientDataSetSorting;
-      Exit;
-    end;
+    CaptureOriginalIndexState;
 
-    if not DataSetSupportsIndexFieldNames then
-    begin
-      // A request to actually sort must fail loudly: silently doing nothing
-      // made the grid appear sorted while the data stayed unsorted. Clearing
-      // (no sort configured) stays a harmless no-op here.
-      for I := 0 to FColumns.Count - 1 do
-        if FColumns[I].SortOrder <> vsoNone then
-          raise EVittixSortError.CreateFmt(
-            '%s does not support index-based sorting (no IndexFieldNames ' +
-            'property). Use a dataset that publishes IndexFieldNames, such ' +
-            'as TClientDataSet or a FireDAC dataset.', [FDataSet.ClassName]);
-      Exit;
-    end;
-
-    IndexFields := BuildIndexFieldNames;
-
-    FDataSet.DisableControls;
     try
-      // Use RTTI to set the property safely
-      SetPropValue(FDataSet, 'IndexFieldNames', IndexFields);
-    finally
-      FDataSet.EnableControls;
+      if FDataSet is TCustomClientDataSet then
+      begin
+        ApplyClientDataSetSorting;
+        Exit;
+      end;
+
+      if not DataSetSupportsIndexFieldNames then
+      begin
+        // A request to actually sort must fail loudly: silently doing nothing
+        // made the grid appear sorted while the data stayed unsorted. Clearing
+        // (no sort configured) stays a harmless no-op here.
+        for I := 0 to FColumns.Count - 1 do
+          if FColumns[I].SortOrder <> vsoNone then
+            raise EVittixSortError.CreateFmt(
+              '%s does not support index-based sorting (no IndexFieldNames ' +
+              'property). Use a dataset that publishes IndexFieldNames, such ' +
+              'as TClientDataSet or a FireDAC dataset.', [FDataSet.ClassName]);
+        Exit;
+      end;
+
+      IndexFields := BuildIndexFieldNames;
+
+      FDataSet.DisableControls;
+      try
+        // Use RTTI to set the property safely
+        SetPropValue(FDataSet, 'IndexFieldNames', IndexFields);
+      finally
+        FDataSet.EnableControls;
+      end;
+    except
+      RestoreOriginalIndexState;
+      raise;
     end;
-  except
-    RestoreOriginalIndexState;
-    raise;
+  finally
+    DiagScope.Stop;
   end;
 end;
 

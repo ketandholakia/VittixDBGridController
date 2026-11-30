@@ -34,7 +34,8 @@ uses
   Vittix.Tests.Header in 'src\Vittix.Tests.Header.pas',
   Vittix.Tests.FooterGeometry in 'src\Vittix.Tests.FooterGeometry.pas',
   Vittix.Tests.Layout in 'src\Vittix.Tests.Layout.pas',
-  Vittix.Tests.Controller.Regression in 'src\Vittix.Tests.Controller.Regression.pas';
+  Vittix.Tests.Controller.Regression in 'src\Vittix.Tests.Controller.Regression.pas',
+  Vittix.Tests.Diagnostics in 'src\Vittix.Tests.Diagnostics.pas';
 
 var
   Runner: ITestRunner;
