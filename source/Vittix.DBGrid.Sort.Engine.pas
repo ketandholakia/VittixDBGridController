@@ -586,6 +586,13 @@ begin
     try
       ApplySorting;
     except
+      // If even the previous order cannot be recovered, do not advertise
+      // it as effective. The original failing request still propagates.
+      for I := 0 to FColumns.Count - 1 do
+      begin
+        FColumns[I].SortOrder := vsoNone;
+        FColumns[I].SortIndex := -1;
+      end;
     end;
     raise;
   end;
