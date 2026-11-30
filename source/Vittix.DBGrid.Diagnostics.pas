@@ -107,7 +107,13 @@ type
     vdcPageLoadCalls,
     vdcSortIndexBuilds,
     vdcSortSkipped,
-    vdcExportCSVNumericParses
+    vdcExportCSVNumericParses,
+    vdcFilterConditionCompiles,
+    vdcFilterTypedEvaluations,
+    vdcFilterFallbackEvaluations,
+    vdcFilterDisplayReads,
+    vdcFilterFullScans,
+    vdcFilterLegacyNumericElisions
   );
 
   /// <summary>Cumulative elapsed-time accumulators. Values are Int64
@@ -297,7 +303,13 @@ const
     'PageLoadCalls',
     'SortIndexBuilds',
     'SortSkipped',
-    'ExportCSVNumericParses'
+    'ExportCSVNumericParses',
+    'FilterConditionCompiles',
+    'FilterTypedEvaluations',
+    'FilterFallbackEvaluations',
+    'FilterDisplayReads',
+    'FilterFullScans',
+    'FilterLegacyNumericElisions'
   );
 begin
   Result := Names[AIndex];

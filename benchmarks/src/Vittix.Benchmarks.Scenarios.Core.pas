@@ -724,6 +724,9 @@ var
     R.RowsPerSecond := TBenchRunner.RowsPerSecond(Fixture.Rows,
       Stats.MedianMicros);
     R.Correctness := Correct;
+    R.Counters := R.Counters + ';' + TBenchRunner.Counters([
+      vdcFilterConditionCompiles, vdcFilterTypedEvaluations,
+      vdcFilterFallbackEvaluations, vdcFilterDisplayReads, vdcFilterFullScans, vdcFilterLegacyNumericElisions]);
     R.Notes := 'one clear + re-apply cycle per sample (compile included)';
     AReport.Add(R);
     Fixture.Filter.Active := False;
@@ -759,6 +762,9 @@ var
     R.RowsPerSecond := TBenchRunner.RowsPerSecond(Fixture.Rows,
       Stats.MedianMicros);
     R.Correctness := Correct;
+    R.Counters := R.Counters + ';' + TBenchRunner.Counters([
+      vdcFilterConditionCompiles, vdcFilterTypedEvaluations,
+      vdcFilterFallbackEvaluations, vdcFilterDisplayReads, vdcFilterFullScans]);
     R.Notes := ANotes;
     AReport.Add(R);
     Fixture.Filter.Active := False;
@@ -790,6 +796,12 @@ begin
       // user typing into the popup would.
       DateRangeText := '..' + DateToStr(EncodeDate(2024, 3, 1)) + '|' +
         DateToStr(EncodeDate(2024, 6, 30));
+
+      if Fixture.HasField('Col18') then
+        FilterCase('filter_float', 'Col18 >= 0', 'Col18', '>=0',
+          ExpectedCount('', function(DS: TDataSet): Boolean begin
+            Result := DS.FieldByName('Col18').AsFloat >= 0;
+          end));
 
       FilterCase('filter_integer', 'RecordID >= half',
         TBenchDataset.COL_RECORD_ID, '>=' + IntToStr(AOptions.Rows div 2),

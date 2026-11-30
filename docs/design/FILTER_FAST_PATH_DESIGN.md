@@ -42,7 +42,11 @@ component's predicate accepts a row.
 Numeric comparisons currently convert LargeInt, Currency, BCD and FMTBCD to Double.
 This is an existing precision defect, not an exact numeric contract. A new exact
 comparison would change accepted identities at financial/2^53 boundaries. Therefore
-those numeric fast paths are deferred rather than labeled exact optimizations.
+exact comparisons for those types are deferred rather than labeled exact optimizations.
+A separate legacy-numeric formatting elision can skip unused text for eligible
+standard fields while retaining the identical AsFloat comparison. It counts as
+fallback plus FilterLegacyNumericElisions, never FilterTypedEvaluations. This
+measures a representation optimization without concealing existing precision loss.
 Null tests may avoid text on those standard fields without doing arithmetic.
 Boolean equality/relations use display text in the reference: no Boolean numeric
 shortcut is introduced. Existing temporal comparisons already use typed values.

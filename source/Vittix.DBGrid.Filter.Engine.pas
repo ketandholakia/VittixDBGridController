@@ -124,11 +124,18 @@ type
     FCompiledColumns: TArray<TVittixCompiledFilterCondition>;
     FColumnSnapshotHasFilter: TArray<Boolean>;
     FColumnSnapshotText: TArray<string>;
+    FColumnSnapshotName: TArray<string>;
+    FColumnSnapshotInfo: TArray<TVittixDBGridColumnInfo>;
+    FCompiledLocale: TFormatSettings;
+    FFieldWatch: TComponent;
+    FFieldsStale: Boolean;
 
     // Global search options
     FGlobalSearchIncludeMemo: Boolean;
     FIsFieldVisible: TFunc<string, Boolean>;
 
+    function MatchCondition(const ACond: TVittixCompiledFilterCondition): Boolean;
+    function PlainField(AField: TField): Boolean;
     procedure SetActive(const Value: Boolean);
     procedure SetGlobalSearchText(const Value: string);
     procedure SetGlobalSearchIncludeMemo(const Value: Boolean);
@@ -243,6 +250,20 @@ implementation
 
 uses
   Vittix.DBGrid.Diagnostics;
+
+type
+  TVittixFilterFieldWatch = class(TComponent)
+  public
+    Engine: TVittixDBGridFilterEngine;
+    procedure Notification(AComponent: TComponent; Operation: TOperation); override;
+  end;
+
+procedure TVittixFilterFieldWatch.Notification(AComponent: TComponent; Operation: TOperation);
+begin
+  inherited;
+  if (Operation = opRemove) and Assigned(Engine) then
+    Engine.FFieldsStale := True;
+end;
 
 { =============================================================================
   SHARED FILTER OPERATOR TABLE
@@ -405,12 +426,17 @@ begin
   FUpdating := False;
   FGlobalSearchIncludeMemo := False;
   FIsFieldVisible := nil;
+  FFieldsStale := True;
 end;
 
 destructor TVittixDBGridFilterEngine.Destroy;
 begin
-  ClearFilter;
-  inherited Destroy;
+  try
+    ClearFilter;
+  finally
+    FFieldWatch.Free;
+    inherited Destroy;
+  end;
 end;
 
 procedure TVittixDBGridFilterEngine.SetActive(const Value: Boolean);
@@ -469,6 +495,11 @@ var
   I: Integer;
   Field: TField;
 begin
+  FreeAndNil(FFieldWatch);
+  FFieldWatch := TVittixFilterFieldWatch.Create(nil);
+  TVittixFilterFieldWatch(FFieldWatch).Engine := Self;
+  FFieldsStale := False;
+  FCompiledLocale := FormatSettings;
   SetLength(FFieldCache, 0);
 
   if not Assigned(FDataSet) or not Assigned(FColumns) then
@@ -484,6 +515,7 @@ begin
       SetLength(FFieldCache, Length(FFieldCache) + 1);
       FFieldCache[High(FFieldCache)].Info := FColumns[I];
       FFieldCache[High(FFieldCache)].Field := Field;
+      Field.FreeNotification(FFieldWatch);
       FFieldCache[High(FFieldCache)].IsMemo := FieldIsMemo(Field);
     end;
   end;
@@ -575,6 +607,8 @@ begin
   Field := FDataSet.FindField(ACond.FieldName);
   if not Assigned(Field) then Exit; // an unknown field can never match
 
+  TVittixDBGridDiagnostics.Inc(vdcFilterConditionCompiles);
+  if Assigned(FFieldWatch) then Field.FreeNotification(FFieldWatch);
   ACompiled.Field := Field;
   ACompiled.FieldName := ACond.FieldName;
 
@@ -668,10 +702,14 @@ begin
 
   SetLength(FColumnSnapshotHasFilter, FColumns.Count);
   SetLength(FColumnSnapshotText, FColumns.Count);
+  SetLength(FColumnSnapshotName, FColumns.Count);
+  SetLength(FColumnSnapshotInfo, FColumns.Count);
   for I := 0 to FColumns.Count - 1 do
   begin
     FColumnSnapshotHasFilter[I] := FColumns[I].HasFilter;
     FColumnSnapshotText[I] := FColumns[I].FilterText;
+    FColumnSnapshotName[I] := FColumns[I].FieldName;
+    FColumnSnapshotInfo[I] := FColumns[I];
     if not (FColumns[I].HasFilter and
             (Trim(FColumns[I].FilterText) <> '')) then
       Continue;
@@ -689,6 +727,7 @@ end;
 function TVittixDBGridFilterEngine.ColumnsNeedRecompile: Boolean;
 var
   I: Integer;
+  Info: TVittixDBGridColumnInfo;
 begin
   Result := False;
   if not Assigned(FColumns) then Exit;
@@ -697,9 +736,80 @@ begin
   // Direct edits to FilterText/HasFilter while filtering is active must
   // take effect without an explicit ApplyFilter; detect and recompile.
   for I := 0 to FColumns.Count - 1 do
-    if (FColumnSnapshotHasFilter[I] <> FColumns[I].HasFilter) or
-       (FColumnSnapshotText[I] <> FColumns[I].FilterText) then
+  begin
+    Info := FColumns[I];
+    if (FColumnSnapshotInfo[I] <> Info) or
+       (FColumnSnapshotName[I] <> Info.FieldName) or
+       (FColumnSnapshotHasFilter[I] <> Info.HasFilter) or
+       (FColumnSnapshotText[I] <> Info.FilterText) then
       Exit(True);
+  end;
+end;
+
+function TVittixDBGridFilterEngine.PlainField(AField: TField): Boolean;
+var
+  K: TClass;
+begin
+  Result := False;
+  if (AField = nil) or (AField.FieldKind <> fkData) or
+     Assigned(AField.OnGetText) then Exit;
+  K := AField.ClassType;
+  Result := (K = TIntegerField) or (K = TSmallintField) or
+    (K = TWordField) or (K = TLongWordField) or (K = TAutoIncField) or
+    (K = TShortintField) or (K = TByteField) or (K = TLargeintField) or
+    (K = TFloatField) or (K = TSingleField) or (K = TExtendedField) or
+    (K = TCurrencyField) or (K = TBCDField) or (K = TFMTBCDField) or
+    (K = TDateField) or (K = TTimeField) or (K = TDateTimeField) or
+    (K = TSQLTimeStampField) or (K = TBooleanField) or
+    (K = TStringField) or (K = TWideStringField);
+  if not Result then Exit;
+  if AField is TNumericField then
+    Result := (TNumericField(AField).DisplayFormat = '') and
+      (TNumericField(AField).EditFormat = '')
+  else if AField is TDateTimeField then
+    Result := TDateTimeField(AField).DisplayFormat = ''
+  else if AField is TSQLTimeStampField then
+    Result := TSQLTimeStampField(AField).DisplayFormat = '';
+end;
+
+function TVittixDBGridFilterEngine.MatchCondition(
+  const ACond: TVittixCompiledFilterCondition): Boolean;
+var
+  Typed, LegacyNumeric: Boolean;
+begin
+  // Reject display-dependent modes/types before doing class/format checks.
+  Typed := ACond.HasDateNeedle or
+    (ACond.Mode in [vfmIsNull, vfmIsNotNull]) or
+    ((ACond.Field.DataType in [ftSmallint, ftInteger, ftWord, ftLongWord,
+      ftAutoInc, ftShortint, ftByte, ftSingle, ftFloat, ftExtended]) and
+      (((ACond.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
+        vfmLessThan, vfmLessOrEqual]) and ACond.HasNumNeedle) or
+       ((ACond.Mode in [vfmBetween, vfmNotBetween]) and ACond.HasNumRange)));
+  LegacyNumeric := (ACond.Field.DataType in [ftLargeint, ftCurrency, ftBCD, ftFMTBcd]) and
+    (((ACond.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
+      vfmLessThan, vfmLessOrEqual]) and ACond.HasNumNeedle) or
+     ((ACond.Mode in [vfmBetween, vfmNotBetween]) and ACond.HasNumRange));
+  if Typed or LegacyNumeric then
+    if not PlainField(ACond.Field) then begin Typed := False; LegacyNumeric := False; end;
+  if Typed then
+  begin
+    TVittixDBGridDiagnostics.Inc(vdcFilterTypedEvaluations);
+    Result := MatchCompiled(ACond, ACond.Field, '');
+  end
+  else
+  begin
+    TVittixDBGridDiagnostics.Inc(vdcFilterFallbackEvaluations);
+    // Preserve the legacy AsFloat comparison for exact numeric types.
+    // Only its unused display conversion is elided; this is not exact arithmetic.
+    if LegacyNumeric then
+    begin
+      TVittixDBGridDiagnostics.Inc(vdcFilterLegacyNumericElisions);
+      Result := MatchCompiled(ACond, ACond.Field, '');
+    end
+    else
+      Result := MatchCompiled(ACond, ACond.Field,
+        UpperCase(GetFieldDisplayText(ACond.Field)));
+  end;
 end;
 
 function TVittixDBGridFilterEngine.MatchCompiled(
@@ -889,6 +999,7 @@ begin
   FDataSet.DisableControls;
   DiagScope := TVittixDiagScope.Start(vdtFilterElapsed);
   try
+    TVittixDBGridDiagnostics.Inc(vdcFilterFullScans);
     if FDataSet.Filtered then
     begin
       // Already filtered (the application's own filter): assigning True
@@ -1011,6 +1122,15 @@ begin
 
   if not FActive then Exit;
 
+  if FFieldsStale or not CompareMem(@FCompiledLocale, @FormatSettings,
+    SizeOf(TFormatSettings)) then
+    RebuildFieldCache;
+  // OR groups own their predicates; unrelated classic column metadata
+  // cannot affect them. Global search still needs the column field map.
+  if ((Length(FCompiledGroups) = 0) or (FGlobalSearchText <> '')) and
+     ColumnsNeedRecompile then
+    RebuildFieldCache;
+
   // SAFETY: Check if cache is populated
   if Length(FFieldCache) = 0 then Exit;
 
@@ -1062,9 +1182,7 @@ begin
         GroupMatched := True;
         for C := 0 to High(FCompiledGroups[G]) do
         begin
-          ValueUpper := UpperCase(GetFieldDisplayText(FCompiledGroups[G][C].Field));
-          if not MatchCompiled(FCompiledGroups[G][C],
-            FCompiledGroups[G][C].Field, ValueUpper) then
+          if not MatchCondition(FCompiledGroups[G][C]) then
           begin
             GroupMatched := False;
             Break; // failed an AND condition inside this group
@@ -1081,14 +1199,9 @@ begin
     // ------------------------------------------------
     // Per-column filters (AND), evaluated from the compiled group
     // ------------------------------------------------
-    if ColumnsNeedRecompile then
-      CompileColumnConditions;
-
     for I := 0 to High(FCompiledColumns) do
     begin
-      ValueUpper := UpperCase(GetFieldDisplayText(FCompiledColumns[I].Field));
-      if not MatchCompiled(FCompiledColumns[I], FCompiledColumns[I].Field,
-        ValueUpper) then
+      if not MatchCondition(FCompiledColumns[I]) then
         Exit(False); // Failed an AND condition
     end;
 
@@ -1168,6 +1281,7 @@ end;
 function TVittixDBGridFilterEngine.GetFieldDisplayText(
   AField: TField): string;
 begin
+  TVittixDBGridDiagnostics.Inc(vdcFilterDisplayReads);
   if not Assigned(AField) then Exit('');
 
   case AField.DataType of
