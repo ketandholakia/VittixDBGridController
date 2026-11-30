@@ -22,6 +22,7 @@ type
 function ParseExactBcd(const Text: string): TBcd;
 function CheckedAdd(A, B: Int64): Int64;
 function CheckedTimesTen(A: Int64): Int64;
+function CheckedSubtract(A, B: Int64): Int64;
 
 implementation
 function ParseExactBcd(const Text: string): TBcd;
@@ -81,6 +82,14 @@ begin
      ((B < 0) and (A < Low(Int64) - B)) then
     raise EIntOverflow.Create('scaled Int64 addition overflow');
   Result := A + B;
+end;
+
+function CheckedSubtract(A, B: Int64): Int64;
+begin
+  if ((B > 0) and (A < Low(Int64) + B)) or
+     ((B < 0) and (A > High(Int64) + B)) then
+    raise EIntOverflow.Create('scaled Int64 subtraction overflow');
+  Result := A - B;
 end;
 
 function CheckedTimesTen(A: Int64): Int64;

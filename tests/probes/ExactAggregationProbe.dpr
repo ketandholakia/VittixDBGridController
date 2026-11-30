@@ -89,6 +89,9 @@ begin
   except on E:EBcdException do Emit('check','alignment capacity guard',E.Message,(A.Count=1) and (BcdCompare(A.Sum,B(StringOfChar('9',62)))=0)); end;
   Scaled := Default(TCheckedScaledSum); Scaled.Add(12,1); Scaled.Add(1,8);
   Emit('check','scaled alignment',IntToStr(Scaled.Units), (Scaled.Units=120000001) and (Scaled.Scale=8));
+  Emit('check','scaled subtraction',IntToStr(CheckedSubtract(120000001,1)),CheckedSubtract(120000001,1)=120000000);
+  try CheckedSubtract(Low(Int64),1); Emit('check','subtraction overflow','not rejected',False);
+  except on E:EIntOverflow do Emit('check','subtraction overflow',E.Message); end;
   try Scaled.Units:=High(Int64); Scaled.Scale:=0; Scaled.Add(1,0); Emit('check','Int64 overflow','not detected',False);
   except on E: EIntOverflow do Emit('check','Int64 overflow',E.Message); end;
   Agg.Clear;

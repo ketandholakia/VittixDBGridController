@@ -1,6 +1,6 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
-        <ProjectGuid>{41FAD20C-FB29-42DB-BB75-4F08B55F4023}</ProjectGuid>
+        <ProjectGuid>{9C2AB614-A394-4EE6-AF85-C31C243629B7}</ProjectGuid>
         <MainSource>ExactAggregationProbe.dpr</MainSource>
         <Base>True</Base>
         <Config Condition="'$(Config)'==''">Debug</Config>
