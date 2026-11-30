@@ -8,6 +8,37 @@ releases only.
 
 ### Fixed
 
+- **Server timestamp aggregates broke on the FireDAC SQLite backend.**
+  Aggregate expression columns carry no declared type there, so a
+  TIMESTAMP MIN/MAX arrives as the stored ISO text; assigning it straight
+  into the TDateTime accumulator (which converts through Double) raised
+  "Could not convert variant of type (UnicodeString) into type (Double)"
+  and broke the footer for filtered timestamp columns. The server
+  aggregate path now parses the ISO text invariantly and keeps typed
+  varDate values untouched.
+
+### Tests
+
+- Phase 1.1 verification (see docs/audits/PHASE_1_1_VERIFICATION_GATE.md):
+  chained WindowProc lifecycle contract test; financial precision suite
+  (exact Currency 4-decimal sums, negative Min/Max/Sum, LargeInt exact
+  beyond the Double limit, BCD overflow fallback, Currency AVG rounding,
+  Null semantics); server parity tests for BIGINT beyond 2^53, negative
+  DECIMAL Min/Max/SUM and TIMESTAMP aggregates; Firebird 5 integration
+  over an isolated temporary database (exact DECIMAL sums, negative
+  Min/Max parity, native TIME/TIMESTAMP parity) that skips with a
+  printed notice where no bitness-matching Firebird client exists.
+  Suite: 548 found, 546 passed, 2 ignored, 0 failed, 0 leaked on Win32
+  and Win64, Debug and Release.
+
+### Build
+
+- Generated output is isolated per platform and configuration under
+  `build\<platform>\<config>\` (exe/bpl/dcp, DCUs in a `dcu\`
+  subfolder) — switching between Win32 and Win64 no longer requires
+  manually deleting in-tree DCU files. CI and the test build script
+  point at the new locations; `/build/` is ignored.
+
 - **Export left the dataset unfiltered on empty datasets.** With
   `ExportFilteredOnly = False` and an active filter, the export toggles
   filtering off for the scan; on an empty dataset `GetBookmark` returns

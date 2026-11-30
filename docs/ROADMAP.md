@@ -689,3 +689,27 @@ replacement; engine creation is all-or-nothing; server aggregates keep
 exact BCD sums and date-typed Min/Max; exporter/pager-bar free
 notifications are deregistered on teardown. Suite grew from 524 to 535
 tests, all green on Win32/Win64 Debug and Release.
+
+---
+
+# Phase 1.1 — Verification gate (2026-11-30)
+
+The Phase 1 stability changes were independently verified: the full diff
+was re-reviewed with fail/pass demonstrations against the baseline code,
+the WindowProc chaining contract is now regression-tested (the documented
+limitation — a chained third-party hook must detach before the controller
+deactivates — is confirmed empirically), notification semantics were
+revalidated against the Delphi 12 RTL source with two audit-claim
+corrections, and a financial precision suite was added including real
+Firebird 5 integration over an isolated temp database. The verification
+surfaced and fixed one new defect: server-side TIMESTAMP aggregates on
+the FireDAC SQLite backend raised a variant conversion error (aggregate
+expression columns carry no declared type there — the stored ISO text now
+parses invariantly).
+
+Generated output is now isolated per platform/configuration under
+`build\<platform>\<config>\`, so switching Win32/Win64 no longer requires
+deleting in-tree DCUs; the CI workflow and test build script point at the
+new locations and the full Delphi 12 matrix (packages + tests, Win32/Win64
+× Debug/Release) builds back-to-back and passes. Details and the release
+readiness assessment for 2.2.1: `docs/audits/PHASE_1_1_VERIFICATION_GATE.md`.
