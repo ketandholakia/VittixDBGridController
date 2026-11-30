@@ -713,3 +713,34 @@ deleting in-tree DCUs; the CI workflow and test build script point at the
 new locations and the full Delphi 12 matrix (packages + tests, Win32/Win64
 × Debug/Release) builds back-to-back and passes. Details and the release
 readiness assessment for 2.2.1: `docs/audits/PHASE_1_1_VERIFICATION_GATE.md`.
+
+---
+
+# Phase 2 — Performance instrumentation and benchmarking (2026-11-30)
+
+A reproducible performance baseline was established without changing
+component behavior: Phase 1 verification findings were reconciled first
+(LargeInt oracle, free-notification semantics against the Delphi 12 RTL,
+integration-skip reporting), then opt-in diagnostics and a standalone
+benchmark application were added.
+
+- **Diagnostics** (Vittix.DBGrid.Diagnostics.pas): opt-in counters and
+  elapsed timers across aggregation, filtering, sorting, painting, footer
+  sync, controller refresh, export, distinct-value scans, FireDAC provider
+  round trips and page loads. Disabled by default; overhead measured, not
+  assumed.
+- **Benchmarks** (enchmarks\VittixDBGridBenchmarks): deterministic
+  synthetic datasets (1,000-100,000 rows, opt-in 1,000,000), scenarios for
+  aggregation/filter/sort/render/export/provider/memory, JSON + CSV output
+  with environment metadata and correctness verdicts. Separate from the
+  functional suite.
+- **Baseline**: docs/audits/PHASE_2_PERFORMANCE_BASELINE.md - hotspot
+  inventory, measured results, scaling curves, memory/lifecycle numbers,
+  Firebird coverage, instrumentation overhead, ranked confirmed
+  bottlenecks (PERF-001..) and the Phase 3 priorities.
+
+Phase 3 (incremental aggregation, cached filter contexts, export row
+buffering, provider round-trip coalescing) must re-run
+benchmarks\VittixDBGridBenchmarks with identical options before and after
+each change and compare against the stored reference run; no optimization is
+accepted on inspection alone.

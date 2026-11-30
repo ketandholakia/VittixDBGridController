@@ -6,6 +6,45 @@ releases only.
 
 ## [Unreleased]
 
+### Added
+
+- **Opt-in performance diagnostics** (`source\Vittix.DBGrid.Diagnostics.pas`).
+  An internal, process-wide instrumentation unit: cumulative counters and
+  `TStopwatch` tick accumulators for aggregation, filtering, sorting,
+  grid painting/cell drawing, footer layout/paint, controller refreshes,
+  exports, distinct-value scans, FireDAC provider round trips and page
+  loads. Disabled by default; the off path costs one branch per
+  instrumented site (no allocations, no locks, no logging, no disk IO, no
+  history). `TVittixDiagScope` is a stack record with exception-safe,
+  idempotent timing. No published properties and no API changes; the
+  existing per-engine `FullScanCount` stays. Instrumentation overhead is
+  measured, not assumed (see the Phase 2 baseline audit).
+- **Standalone benchmark application** under `benchmarks\`
+  (`VittixDBGridBenchmarks`): deterministic synthetic accounting/ERP
+  datasets (1,000-100,000 rows, 10-40 columns, opt-in 1,000,000 stress
+  size), aggregation/filter/sort/render/export/provider/memory scenarios
+  with correctness checks, JSON + CSV output with environment metadata,
+  locale-independent numbers and a documented comparison procedure. It is
+  separate from the regression suite and never runs as part of a
+  functional build.
+
+### Tests
+
+- Phase 2C (see docs/audits/PHASE_2_PERFORMANCE_BASELINE.md): seven
+  diagnostics tests - opt-in gating (disabled counters stay zero), Reset
+  semantics, scope idempotence, stable metric names, and two deterministic
+  operation-count checks (aggregation scans/rows on 100 records; filter
+  evaluation/accepted counts). Suite: 557 found, 555 passed, 2 ignored.
+
+### Docs
+
+- `docs/audits/PHASE_2_PERFORMANCE_BASELINE.md`: the Phase 2 performance
+  baseline - hotspot inventory, instrumentation contract, measured
+  scenarios, scaling, memory, Firebird coverage, instrumentation overhead,
+  confirmed bottleneck ranking (PERF-001..) and the Phase 3 plan.
+- `benchmarks\README.md`: prerequisites, build/run, configuration,
+  Firebird setup, output formats, interpretation and comparison rules.
+
 ### Fixed
 
 - **Server timestamp aggregates broke on the FireDAC SQLite backend.**
