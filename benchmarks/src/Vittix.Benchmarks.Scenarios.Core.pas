@@ -48,6 +48,8 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   Datasnap.DBClient,
+  FireDAC.Comp.Client,
+  FireDAC.Comp.DataSet,
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Aggregation.Engine,
   Vittix.DBGrid.Filter.Engine,
@@ -98,6 +100,7 @@ type
 constructor TCoreFixture.Create(AOptions: TBenchOptions);
 var
   DS: TClientDataSet;
+  Mem: TFDMemTable;
   I: Integer;
   Info: TVittixDBGridColumnInfo;
   Spec: TBenchDatasetSpec;
@@ -107,15 +110,29 @@ begin
   Spec.Cols := AOptions.Cols;
   Spec.Seed := AOptions.Seed;
   DS := TBenchDataset.BuildClientDataSet(Spec, GenerationMicros);
-  DataSet := DS;
+  if AOptions.DatasetKind = bdkFDMemTable then
+  begin
+    Mem := TFDMemTable.Create(nil);
+    try
+      Mem.CopyDataSet(DS, [coStructure, coRestart, coAppend]);
+      DataSet := Mem;
+    except
+      Mem.Free;
+      DS.Free;
+      raise;
+    end;
+    DS.Free;
+  end
+  else
+    DataSet := DS;
   Rows := AOptions.Rows;
   Cols := AOptions.Cols;
 
   Columns := TVittixDBGridColumns.Create(nil);
-  for I := 0 to DS.FieldCount - 1 do
+  for I := 0 to DataSet.FieldCount - 1 do
   begin
     Info := Columns.Add;
-    Info.FieldName := DS.Fields[I].FieldName;
+    Info.FieldName := DataSet.Fields[I].FieldName;
   end;
 
   Aggregation := TVittixDBGridAggregationEngine.Create(DataSet, Columns);
@@ -228,7 +245,7 @@ begin
   Result.Scenario := AScenario;
   Result.CaseId := ACaseId;
   Result.Params := AParams;
-  Result.DatasetKind := AOptions.DatasetKindName;
+  Result.DatasetKind := AFixture.DataSet.ClassName;
   Result.DatasetSize := AOptions.DatasetSizeName;
   Result.Rows := AOptions.Rows;
   Result.Cols := AOptions.Cols;
@@ -623,22 +640,49 @@ var
   R: TBenchResult;
   CatField, CatA, CatB: string;
   DateRangeText: string;
+  ExpectedIDs: string;
+
+  function RecordIDs: string;
+  var
+    IDs: TStringBuilder;
+  begin
+    IDs := TStringBuilder.Create;
+    try
+      Fixture.DataSet.First;
+      while not Fixture.DataSet.Eof do
+      begin
+        IDs.Append(Fixture.DataSet.FieldByName(TBenchDataset.COL_RECORD_ID).AsInteger).Append(',');
+        Fixture.DataSet.Next;
+      end;
+      Result := IDs.ToString;
+    finally
+      IDs.Free;
+    end;
+  end;
 
   function ExpectedCount(AField: string;
     const APredicate: TFunc<TDataSet, Boolean>): Integer;
+  var
+    IDs: TStringBuilder;
   begin
     Fixture.ResetFilters;
     Result := 0;
+    IDs := TStringBuilder.Create;
     Fixture.DataSet.DisableControls;
     try
       Fixture.DataSet.First;
       while not Fixture.DataSet.Eof do
       begin
         if APredicate(Fixture.DataSet) then
+        begin
           Inc(Result);
+          IDs.Append(Fixture.DataSet.FieldByName(TBenchDataset.COL_RECORD_ID).AsInteger).Append(',');
+        end;
         Fixture.DataSet.Next;
       end;
     finally
+      ExpectedIDs := IDs.ToString;
+      IDs.Free;
       Fixture.DataSet.EnableControls;
     end;
   end;
@@ -671,6 +715,8 @@ var
     else
       Correct := Format('OK (%d rows)', [Visible]);
 
+    if (AExpected >= 0) and (RecordIDs <> ExpectedIDs) then
+      Correct := 'FAIL: accepted record identities differ';
     R := MakeResult('filter', ACaseId, AParams, AOptions, Fixture);
     R.Stats := Stats;
     R.Counters := TBenchRunner.Counters([vdcFilterApplyCalls,
@@ -744,6 +790,22 @@ begin
       // user typing into the popup would.
       DateRangeText := '..' + DateToStr(EncodeDate(2024, 3, 1)) + '|' +
         DateToStr(EncodeDate(2024, 6, 30));
+
+      FilterCase('filter_integer', 'RecordID >= half',
+        TBenchDataset.COL_RECORD_ID, '>=' + IntToStr(AOptions.Rows div 2),
+        ExpectedCount('', function(DS: TDataSet): Boolean begin
+          Result := DS.FieldByName(TBenchDataset.COL_RECORD_ID).AsInteger >= AOptions.Rows div 2;
+        end));
+      FilterCase('filter_currency', 'NetAmount >= 100',
+        TBenchDataset.COL_NET, '>=100',
+        ExpectedCount('', function(DS: TDataSet): Boolean begin
+          Result := DS.FieldByName(TBenchDataset.COL_NET).AsCurrency >= 100;
+        end));
+      if Fixture.HasField('Col19') then
+        FilterCase('filter_largeint', 'Col19 >= 1000000000', 'Col19', '>=1000000000',
+          ExpectedCount('', function(DS: TDataSet): Boolean begin
+            Result := DS.FieldByName('Col19').AsLargeInt >= Int64(1000000000);
+          end));
 
       FilterCase('filter_numeric_single', 'Rate >= 250 (~50%)',
         TBenchDataset.COL_RATE, '>=250',
@@ -844,7 +906,11 @@ begin
           Fixture.Info(TBenchDataset.COL_NET).FilterText := '>100';
           Fixture.Info(TBenchDataset.COL_QUANTITY).HasFilter := True;
           Fixture.Info(TBenchDataset.COL_QUANTITY).FilterText := '>=10';
-        end, -1);
+        end, ExpectedCount('', function(DS: TDataSet): Boolean begin
+          Result := SameText(DS.FieldByName(CatField).AsString, CatB) and
+            (DS.FieldByName(TBenchDataset.COL_NET).AsCurrency > 100) and
+            (DS.FieldByName(TBenchDataset.COL_QUANTITY).AsInteger >= 10);
+        end));
 
       // Compound OR via saved-style filter groups.
       AddCase('filter_compound_or', CatField + '=' + CatA + ' OR ' +
@@ -862,7 +928,10 @@ begin
           Groups[1][0].FieldName := CatField;
           Groups[1][0].FilterText := '=' + CatB;
           Fixture.Filter.SetFilterGroups(Groups);
-        end, -1);
+        end, ExpectedCount('', function(DS: TDataSet): Boolean begin
+          Result := SameText(DS.FieldByName(CatField).AsString, CatA) or
+            SameText(DS.FieldByName(CatField).AsString, CatB);
+        end));
 
       // Repeated application of the same filter (five re-apply passes).
       begin
