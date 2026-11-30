@@ -11,6 +11,7 @@ uses
   FireDAC.Comp.Client,
   FireDAC.Comp.DataSet,
   FireDAC.Phys.SQLite,
+  FireDAC.Phys.FB,
   FireDAC.Phys.MSSQL,
   FireDAC.DApt,
   Vcl.Forms,
@@ -116,6 +117,12 @@ type
     [Test]
     procedure ServerBCDAndDateAggregatesMatchClient;
     [Test]
+    procedure ServerLargeIntSumMatchesClientBeyondDoublePrecision;
+    [Test]
+    procedure ServerNegativeBCDMinMaxMatchClient;
+    [Test]
+    procedure ServerTimeAndTimestampMinMaxMatchClient;
+    [Test]
     procedure AggregateNullCountMixedNulls;
     [Test]
     procedure AggregateNullCountAllNullsUnderFilter;
@@ -158,6 +165,35 @@ type
     procedure KeywordInsideBlockCommentIsWrappable;
     [Test]
     procedure PlainSelectRemainsWrappable;
+  end;
+
+  [TestFixture]
+  // Firebird 5 integration over an ISOLATED temporary database file
+  // (created in the user temp dir, dropped afterwards; production
+  // databases are never touched). Each test prints a skip notice and
+  // returns when the Firebird service or client library is unavailable,
+  // e.g. on the SQLite-only CI runner.
+  TVittixFirebirdAggregateTests = class
+  private
+    FConnection: TFDConnection;
+    FQuery: TFDQuery;
+    FOwnerForm: TForm;
+    FGrid: TVittixDBGrid;
+    FProvider: TVittixFireDACProvider;
+    FAvailable: Boolean;
+    FDbFile: string;
+    procedure ConnectIsolated;
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure ExactNumericSumIsExactOnBothPaths;
+    [Test]
+    procedure ExactNumericNegativeMinMaxParity;
+    [Test]
+    procedure TimeAndTimestampMinMaxParity;
   end;
 
 implementation
@@ -1261,6 +1297,119 @@ begin
     'server date Min equals the client date');
 end;
 
+procedure TVittixProviderFireDACTests.ServerLargeIntSumMatchesClientBeyondDoublePrecision;
+var
+  ClientSum, ServerSum: Double;
+
+  function AggValue(const AField: string): Variant;
+  begin
+    Result := FGrid.Controller.AggregationEngine.GetAggregation(
+      FGrid.ColumnInfo.FindByFieldName(AField));
+  end;
+
+begin
+  // BIGINT sums beyond the exact-Double limit (2^53): the Int64 accumulator
+  // on both paths must stay exact, which a float conversion would not.
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+
+  FConnection.ExecSQL('CREATE TABLE aggbig (id INTEGER PRIMARY KEY, n BIGINT)');
+  FConnection.ExecSQL(
+    'INSERT INTO aggbig (id, n) VALUES (1, 9007199254740993), (2, 1), (3, 4096)');
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, n FROM aggbig';
+  FQuery.Open;
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  FGrid.Controller.Provider := FProvider;
+
+  Assert.AreEqual(Ord(ftLargeint), Ord(FQuery.FieldByName('n').DataType),
+    'BIGINT must map to ftLargeint');
+
+  FGrid.Controller.SetColumnAggregation(
+    FGrid.Controller.FindColumnByFieldName('n'), vatSum);
+  SetColumnFilter('id', '>=1');
+
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.RefreshFiltering;
+  FGrid.Controller.Refresh;
+  ClientSum := AggValue('n');
+
+  FGrid.FilterMode := vcmServer;
+  FGrid.Controller.RefreshFiltering;
+  FGrid.Controller.Refresh;
+  ServerSum := AggValue('n');
+
+  Assert.AreEqual(Double(9007199254740993 + 1 + 4096), ClientSum, 0,
+    'client BIGINT sum is exact beyond 2^53');
+  Assert.AreEqual(ClientSum, ServerSum, 0,
+    'server BIGINT sum equals the exact client sum');
+end;
+
+procedure TVittixProviderFireDACTests.ServerNegativeBCDMinMaxMatchClient;
+var
+  Info: TVittixDBGridColumnInfo;
+  ClientSum, ServerSum, ClientMin, ClientMax: Double;
+
+  function ReadAgg(AType: TVittixAggregationType): Double;
+  begin
+    FGrid.Controller.SetColumnAggregation(
+      FGrid.Controller.FindColumnByFieldName('v'), AType);
+    FGrid.Controller.Refresh;
+    Result := FGrid.Controller.AggregationEngine.GetAggregation(Info);
+  end;
+
+begin
+  // Negative 4-decimal values: MIN/MAX/SUM parity between the exact
+  // Currency accumulators (client) and the server aggregate. NOTE: SQLite
+  // computes SUM in floating point, so SUM parity is asserted with a small
+  // tolerance; the Firebird fixture provides the exact-decimal backend.
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+
+  FConnection.ExecSQL('CREATE TABLE aggneg (id INTEGER PRIMARY KEY, v DECIMAL(12,4))');
+  FConnection.ExecSQL(
+    'INSERT INTO aggneg (id, v) VALUES ' +
+    '(1, -12345.6789), (2, 45678.9012), (3, -1.0001), (4, 0.0001)');
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, v FROM aggneg';
+  FQuery.Open;
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  FGrid.Controller.Provider := FProvider;
+  Info := FGrid.ColumnInfo.FindByFieldName('v');
+
+  Assert.AreEqual(Ord(ftBCD), Ord(FQuery.FieldByName('v').DataType),
+    'DECIMAL must map to ftBCD');
+  SetColumnFilter('id', '>=1');
+
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.RefreshFiltering;
+  ClientSum := ReadAgg(vatSum);
+  ClientMin := ReadAgg(vatMin);
+  ClientMax := ReadAgg(vatMax);
+
+  FGrid.FilterMode := vcmServer;
+  FGrid.Controller.RefreshFiltering;
+  ServerSum := ReadAgg(vatSum);
+  Assert.AreEqual(Double(-12345.6789), Double(ReadAgg(vatMin)), 1e-9,
+    'server MIN equals the client MIN');
+  Assert.AreEqual(Double(45678.9012), Double(ReadAgg(vatMax)), 1e-9,
+    'server MAX equals the client MAX');
+
+  // Client exactness (Currency accumulator)
+  Assert.AreEqual(Double(-12345.6789), ClientMin, 0,
+    'client MIN is the exact negative minimum');
+  Assert.AreEqual(Double(45678.9012), ClientMax, 0,
+    'client MAX is the exact maximum');
+  Assert.AreEqual(ClientSum, ServerSum, Abs(ClientSum) * 1e-9 + 1e-9,
+    'server SUM parity with the exact client sum (SQLite float backend)');
+end;
+
 procedure TVittixProviderFireDACTests.ServerFooterWithNullsMatchesClientFooter;
 var
   ClientValCount, ServerValCount: Double;
@@ -2019,6 +2168,286 @@ procedure TVittixProviderFireDACTests.PlainSelectRemainsWrappable;
 begin
   Assert.IsTrue(IsWrappableSQL('SELECT id, name FROM customers WHERE id > 1'),
     'a plain SELECT is wrappable');
+end;
+
+procedure TVittixProviderFireDACTests.ServerTimeAndTimestampMinMaxMatchClient;
+var
+  ClientTsMin, ServerTsMin: Double;
+
+  function ReadMin(const AField: string): Double;
+  begin
+    FGrid.Controller.SetColumnAggregation(
+      FGrid.Controller.FindColumnByFieldName(AField), vatMin);
+    FGrid.Controller.Refresh;
+    Result := FGrid.Controller.AggregationEngine.GetAggregation(
+      FGrid.ColumnInfo.FindByFieldName(AField));
+  end;
+
+begin
+  // TIMESTAMP Min/Max must stay date-typed on both paths (the generic
+  // float branch would render them as raw serial numbers). TIME-only
+  // columns are covered on the Firebird fixture: SQLite stores TIME as
+  // text and its value-format detection does not cover time-only strings,
+  // so an aggregate would arrive as a string variant there - a backend
+  // quirk, not a component behavior.
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+
+  FConnection.ExecSQL('CREATE TABLE aggtm (id INTEGER PRIMARY KEY, ' +
+    'ts TIMESTAMP)');
+  FConnection.ExecSQL(
+    'INSERT INTO aggtm (id, ts) VALUES ' +
+    '(1, ''2026-01-15 08:30:00''), ' +
+    '(2, ''2025-12-01 06:15:00''), ' +
+    '(3, ''2026-03-20 23:59:59'')');
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, ts FROM aggtm';
+  FQuery.Open;
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  FGrid.Controller.Provider := FProvider;
+
+  Assert.IsTrue(FQuery.FieldByName('ts').DataType in [ftDateTime, ftTimeStamp],
+    'TIMESTAMP must map to a datetime-typed field');
+  SetColumnFilter('id', '>=1');
+
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.RefreshFiltering;
+  ClientTsMin := ReadMin('ts');
+
+  FGrid.FilterMode := vcmServer;
+  FGrid.Controller.RefreshFiltering;
+  ServerTsMin := ReadMin('ts');
+
+  Assert.AreEqual(Double(ClientTsMin), ServerTsMin, 1e-9,
+    'server TIMESTAMP Min equals the client Min');
+  // The FireDAC SQLite aggregate carries the stored text (ISO); the server
+  // path must parse it into a real date, not raise a variant conversion.
+  Assert.AreEqual(Double(EncodeDate(2025, 12, 1) + EncodeTime(6, 15, 0, 0)),
+    ServerTsMin, 1e-9, 'server TIMESTAMP Min is the exact earliest stamp');
+  Assert.AreEqual(Ord(varDate), Ord(VarType(FGrid.Controller.AggregationEngine.GetAggregation(
+    FGrid.ColumnInfo.FindByFieldName('ts')))),
+    'TIMESTAMP Min stays varDate-typed');
+end;
+
+{ TVittixFirebirdAggregateTests }
+
+procedure TVittixFirebirdAggregateTests.ConnectIsolated;
+const
+  FB_CLIENT = 'C:\Program Files (x86)\Firebird\Firebird_5_0\fbclient.dll';
+begin
+  FConnection := TFDConnection.Create(nil);
+  FConnection.DriverName := 'FB';
+  if TFile.Exists(FB_CLIENT) then
+    FConnection.Params.Values['VendorLib'] := FB_CLIENT;
+  // Isolated by construction: a fresh GUID-named file in the user temp
+  // dir, created and dropped by this fixture only.
+  FDbFile := TPath.Combine(TPath.GetTempPath,
+    'vittix-fb-' + TGuid.NewGuid.ToString + '.fdb');
+  FConnection.Params.Values['Database'] := 'localhost:' + FDbFile;
+  FConnection.Params.Values['User_Name'] := 'SYSDBA';
+  FConnection.Params.Values['Password'] := 'masterkey';
+  FConnection.Params.Values['OpenMode'] := 'OpenOrCreate';
+  try
+    FConnection.Connected := True;
+    FAvailable := True;
+  except
+    on E: Exception do
+    begin
+      // No Firebird service/client: print a skip notice, do not fail.
+      FAvailable := False;
+      Writeln(Format('SKIPPED (Firebird unavailable): %s', [E.Message]));
+    end;
+  end;
+end;
+
+procedure TVittixFirebirdAggregateTests.Setup;
+begin
+  FAvailable := False;
+  FProvider := nil;
+  ConnectIsolated;
+  if not FAvailable then
+  begin
+    FConnection.Free;
+    FConnection := nil;
+    Exit;
+  end;
+
+  // DECIMAL(12,4) is stored by Firebird as a scaled 64-bit integer: SUM
+  // runs in exact decimal arithmetic, unlike SQLite's float SUM.
+  // Firebird has no multi-row VALUES clause - one INSERT per row.
+  FConnection.ExecSQL('CREATE TABLE finagg (id INTEGER PRIMARY KEY, ' +
+    'v DECIMAL(12,4))');
+  FConnection.ExecSQL('INSERT INTO finagg (id, v) VALUES (1, 0.1234)');
+  FConnection.ExecSQL('INSERT INTO finagg (id, v) VALUES (2, 999999999.9999)');
+  FConnection.ExecSQL('INSERT INTO finagg (id, v) VALUES (3, -5.4321)');
+  FConnection.ExecSQL('INSERT INTO finagg (id, v) VALUES (4, 0.0001)');
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, v FROM finagg';
+  FQuery.Open;
+
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  FGrid.Controller.Provider := FProvider;
+end;
+
+procedure TVittixFirebirdAggregateTests.TearDown;
+begin
+  if FConnection = nil then
+    Exit;
+  if Assigned(FGrid) then
+    FGrid.Controller.Provider := nil;
+  FProvider := nil;
+  FOwnerForm.Free;
+  FQuery.Free;
+  // No DropDB on TFDConnection: closing the last connection releases the
+  // server's file lock, so deleting the isolated file is the drop.
+  FConnection.Connected := False;
+  FConnection.Free;
+  try
+    if TFile.Exists(FDbFile) then
+      TFile.Delete(FDbFile);
+  except
+    // The temp file is isolated and GUID-named; a locked leftover is
+    // harmless.
+  end;
+end;
+
+procedure TVittixFirebirdAggregateTests.TimeAndTimestampMinMaxParity;
+var
+  Grid: TVittixDBGrid;
+  P: TVittixFireDACProvider;
+  Info: TVittixDBGridColumnInfo;
+begin
+  if not FAvailable then Exit;
+
+  // Firebird has native TIME/TIMESTAMP types, so server aggregates arrive
+  // as true temporal values (SQLite stores TIME as text). Min/Max must
+  // stay date-typed on both paths and agree. Rebuild the query/grid pair
+  // for the second table (the fixture grid was wired to finagg).
+  FConnection.ExecSQL('CREATE TABLE fintm (id INTEGER PRIMARY KEY, ' +
+    't TIME, ts TIMESTAMP)');
+  FConnection.ExecSQL('INSERT INTO fintm (id, t, ts) VALUES ' +
+    '(1, ''08:30:00'', ''2026-01-15 08:30:00'')');
+  FConnection.ExecSQL('INSERT INTO fintm (id, t, ts) VALUES ' +
+    '(2, ''06:15:00'', ''2025-12-01 06:15:00'')');
+  FConnection.ExecSQL('INSERT INTO fintm (id, t, ts) VALUES ' +
+    '(3, ''23:59:59'', ''2026-03-20 23:59:59'')');
+
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, t, ts FROM fintm';
+  FQuery.Open;
+  Grid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  P := TVittixFireDACProvider.Create(FQuery);
+  FGrid := Grid;
+  FProvider := P;
+  Grid.Controller.Provider := P;
+
+  Assert.AreEqual(Ord(ftTime), Ord(FQuery.FieldByName('t').DataType),
+    'TIME must map to ftTime');
+  Assert.IsTrue(FQuery.FieldByName('ts').DataType in [ftDateTime, ftTimeStamp],
+    'TIMESTAMP must map to a datetime-typed field');
+
+  Info := Grid.ColumnInfo.FindByFieldName('id');
+  Info.HasFilter := True;
+  Info.FilterText := '>=1';
+
+  Grid.FilterMode := vcmClient;
+  Grid.Controller.RefreshFiltering;
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('t'), vatMin);
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('ts'), vatMin);
+  Grid.Controller.Refresh;
+  Assert.AreEqual(Ord(varDate), Ord(VarType(Grid.Controller.AggregationEngine.GetAggregation(
+    Grid.ColumnInfo.FindByFieldName('t')))),
+    'client TIME Min is date-typed');
+
+  Grid.FilterMode := vcmServer;
+  Grid.Controller.RefreshFiltering;
+  Grid.Controller.Refresh;
+  Assert.AreEqual(Ord(varDate), Ord(VarType(Grid.Controller.AggregationEngine.GetAggregation(
+    Grid.ColumnInfo.FindByFieldName('t')))),
+    'server TIME Min stays date-typed, not a string');
+  Assert.AreEqual(Double(EncodeTime(6, 15, 0, 0)),
+    Double(Grid.Controller.AggregationEngine.GetAggregation(
+      Grid.ColumnInfo.FindByFieldName('t'))), 1e-9,
+    'server TIME Min equals the earliest time');
+  Assert.AreEqual(Double(EncodeDate(2025, 12, 1) + EncodeTime(6, 15, 0, 0)),
+    Double(Grid.Controller.AggregationEngine.GetAggregation(
+      Grid.ColumnInfo.FindByFieldName('ts'))), 1e-9,
+    'server TIMESTAMP Min equals the earliest timestamp');
+end;
+
+procedure TVittixFirebirdAggregateTests.ExactNumericSumIsExactOnBothPaths;
+var
+  Info: TVittixDBGridColumnInfo;
+  ClientSum, ServerSum: Double;
+begin
+  if not FAvailable then Exit;
+  // DECIMAL must map to a BCD field for the Currency accumulator to engage.
+  Assert.IsTrue(FQuery.FieldByName('v').DataType in [ftBCD, ftFMTBcd],
+    'DECIMAL must map to a BCD-typed field');
+
+  Info := FGrid.ColumnInfo.FindByFieldName('v');
+  FGrid.Controller.SetColumnAggregation(
+    FGrid.Controller.FindColumnByFieldName('v'), vatSum);
+  FGrid.ColumnInfo.FindByFieldName('id').HasFilter := True;
+  FGrid.ColumnInfo.FindByFieldName('id').FilterText := '>=1';
+
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.RefreshFiltering;
+  FGrid.Controller.Refresh;
+  ClientSum := FGrid.Controller.AggregationEngine.GetAggregation(Info);
+
+  FGrid.FilterMode := vcmServer;
+  FGrid.Controller.RefreshFiltering;
+  FGrid.Controller.Refresh;
+  ServerSum := FGrid.Controller.AggregationEngine.GetAggregation(Info);
+
+  Assert.AreEqual(Double(999999994.6913), ClientSum, 1e-6,
+    'client Currency sum of exact DECIMAL values is exact');
+  Assert.AreEqual(ClientSum, ServerSum, 1e-6,
+    'Firebird NUMERIC SUM equals the client sum exactly (4-decimal scale)');
+end;
+
+procedure TVittixFirebirdAggregateTests.ExactNumericNegativeMinMaxParity;
+var
+  Info: TVittixDBGridColumnInfo;
+
+  function ReadAgg(AType: TVittixAggregationType): Double;
+  begin
+    FGrid.Controller.SetColumnAggregation(
+      FGrid.Controller.FindColumnByFieldName('v'), AType);
+    FGrid.Controller.Refresh;
+    Result := FGrid.Controller.AggregationEngine.GetAggregation(Info);
+  end;
+
+begin
+  if not FAvailable then Exit;
+
+  Info := FGrid.ColumnInfo.FindByFieldName('v');
+  FGrid.ColumnInfo.FindByFieldName('id').HasFilter := True;
+  FGrid.ColumnInfo.FindByFieldName('id').FilterText := '>=1';
+
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.RefreshFiltering;
+  Assert.AreEqual(Double(-5.4321), ReadAgg(vatMin), 0,
+    'client MIN is the exact negative minimum');
+
+  FGrid.FilterMode := vcmServer;
+  FGrid.Controller.RefreshFiltering;
+  Assert.AreEqual(Double(-5.4321), ReadAgg(vatMin), 1e-9,
+    'Firebird MIN equals the client MIN');
+  Assert.AreEqual(Double(999999999.9999), ReadAgg(vatMax), 1e-6,
+    'Firebird MAX equals the client MAX');
 end;
 
 end.

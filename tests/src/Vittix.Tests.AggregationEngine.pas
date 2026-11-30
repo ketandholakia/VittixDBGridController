@@ -42,6 +42,20 @@ type
     [Test]
     procedure RecalculatePreservesExternalDisableCount;
 
+    // Phase 1.1: financial precision guarantees of the accumulators.
+    [Test]
+    procedure CurrencyFourDecimalSumStaysExact;
+    [Test]
+    procedure NegativeCurrencyValuesMinMaxAndSum;
+    [Test]
+    procedure LargeIntSumStaysExactBeyondDoublePrecision;
+    [Test]
+    procedure BCDSumOverflowFallsBackToFloat;
+    [Test]
+    procedure AvgOfCurrencyRoundsToFourDecimals;
+    [Test]
+    procedure EmptyDatasetAggregatesAreNull;
+
     // Phase 3: numeric coverage, BCD precision, date Min/Max, accumulator
     // write-back and the filtered-dataset fast path.
     [Test]
@@ -181,6 +195,253 @@ begin
     FDataSet.EnableControls;
   end;
   Assert.IsFalse(FDataSet.ControlsDisabled);
+end;
+
+procedure TVittixAggregationEngineTests.CurrencyFourDecimalSumStaysExact;
+var
+  DS: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  I: Integer;
+begin
+  // Currency is a scaled Int64: 10,000 additions of 0.01 must sum to exactly
+  // 100.0 in the Currency accumulator (a Double accumulator drifts here).
+  DS := TClientDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('C', ftCurrency);
+    DS.CreateDataSet;
+    DS.Open;
+    for I := 1 to 10000 do
+      DS.AppendRecord([0.01]);
+    DS.First;
+
+    Columns := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Columns);
+    try
+      Info := Columns.FindByFieldName('C');
+      Info.AggregationType := vatSum;
+      Engine.Recalculate;
+
+      Assert.IsTrue(Info.Aggregation.HasCurrency,
+        'the Currency accumulator must be used for ftCurrency');
+      Assert.IsFalse(Info.Aggregation.HasFloat,
+        'no float fallback may engage for in-range Currency sums');
+      Assert.AreEqual(Double(100), Double(Info.Aggregation.SumCurrency), 0,
+        'SumCurrency must be exact');
+      Assert.AreEqual(Double(100), Double(Engine.GetAggregation(Info)), 0,
+        'SUM value must be exact');
+    finally
+      Engine.Free;
+      Columns.Free;
+    end;
+  finally
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.NegativeCurrencyValuesMinMaxAndSum;
+var
+  DS: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  DS := TClientDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('C', ftCurrency);
+    DS.CreateDataSet;
+    DS.Open;
+    DS.AppendRecord([-5.5]);
+    DS.AppendRecord([3.25]);
+    DS.AppendRecord([-1.5]);
+    DS.First;
+
+    Columns := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Columns);
+    try
+      Info := Columns.FindByFieldName('C');
+      Info.AggregationType := vatSum;
+      Engine.Recalculate;
+      Assert.AreEqual(Double(-3.75), Double(Info.Aggregation.SumCurrency), 0,
+        'negative sums stay exact');
+      Assert.AreEqual(Double(-5.5), Double(Info.Aggregation.MinCurrency), 0,
+        'MIN picks the negative minimum');
+
+      Info.AggregationType := vatMin;
+      Engine.Recalculate;
+      Assert.AreEqual(Double(-5.5), Double(Engine.GetAggregation(Info)), 0);
+
+      Info.AggregationType := vatMax;
+      Engine.Recalculate;
+      Assert.AreEqual(Double(3.25), Double(Info.Aggregation.MaxCurrency), 0);
+      Assert.AreEqual(Double(3.25), Double(Engine.GetAggregation(Info)), 0);
+    finally
+      Engine.Free;
+      Columns.Free;
+    end;
+  finally
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.LargeIntSumStaysExactBeyondDoublePrecision;
+var
+  DS: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  // 2^53+1 is not representable in Double (rounds to 2^53). The Int64
+  // accumulator must keep 9007199254740993 + 1 exact, which a float path
+  // cannot.
+  DS := TClientDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('N', ftLargeint);
+    DS.CreateDataSet;
+    DS.Open;
+    DS.AppendRecord([Int64(9007199254740993)]);
+    DS.AppendRecord([Int64(1)]);
+    DS.First;
+
+    Columns := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Columns);
+    try
+      Info := Columns.FindByFieldName('N');
+      Info.AggregationType := vatSum;
+      Engine.Recalculate;
+
+      Assert.IsTrue(Info.Aggregation.HasInt);
+      Assert.IsFalse(Info.Aggregation.HasFloat,
+        'no float conversion may engage for ftLargeint sums');
+      Assert.AreEqual<Int64>(9007199254740994, Info.Aggregation.SumInt,
+        'SumInt must be exact beyond the Double-precision limit');
+      Assert.AreEqual<Int64>(9007199254740994,
+        Int64(Engine.GetAggregation(Info)),
+        'SUM value must be exact');
+    finally
+      Engine.Free;
+      Columns.Free;
+    end;
+  finally
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.BCDSumOverflowFallsBackToFloat;
+var
+  DS: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  // 800,000,000,000,000 x 2: each value fits Currency, the sum (1.6e15)
+  // leaves the Currency range - the documented fallback switches the
+  // accumulator to Double. Values below 2^53 keep the result exact even
+  // in Double.
+  DS := TClientDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('D', ftBCD, 2);
+    DS.CreateDataSet;
+    DS.Open;
+    DS.AppendRecord([800000000000000.0]);
+    DS.AppendRecord([800000000000000.0]);
+    DS.First;
+
+    Columns := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Columns);
+    try
+      Info := Columns.FindByFieldName('D');
+      Info.AggregationType := vatSum;
+      Engine.Recalculate;
+
+      Assert.IsTrue(Info.Aggregation.BCDAsFloat,
+        'the Currency-range overflow must engage the float fallback');
+      Assert.AreEqual(Double(1600000000000000),
+        Double(Engine.GetAggregation(Info)), 0,
+        'the float fallback must stay exact for integer-scale values');
+    finally
+      Engine.Free;
+      Columns.Free;
+    end;
+  finally
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.AvgOfCurrencyRoundsToFourDecimals;
+var
+  DS: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  // AVG divides in the Currency domain: 0.0004 / 3 = 0.000133.. rounds to
+  // the Currency scale of four decimals (0.0001). This documents the
+  // deliberate 4-decimal rounding of Currency AVG.
+  DS := TClientDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('C', ftCurrency);
+    DS.CreateDataSet;
+    DS.Open;
+    DS.AppendRecord([0.0001]);
+    DS.AppendRecord([0.0001]);
+    DS.AppendRecord([0.0002]);
+    DS.First;
+
+    Columns := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Columns);
+    try
+      Info := Columns.FindByFieldName('C');
+      Info.AggregationType := vatAvg;
+      Engine.Recalculate;
+
+      Assert.AreEqual(Double(0.0001), Double(Engine.GetAggregation(Info)), 0,
+        'Currency AVG rounds to the 4-decimal Currency scale');
+    finally
+      Engine.Free;
+      Columns.Free;
+    end;
+  finally
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.EmptyDatasetAggregatesAreNull;
+var
+  DS: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  // An empty dataset yields no values: COUNT is Null (not 0 - it counts
+  // non-NULL values of the column), SUM is Null.
+  DS := TClientDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('C', ftCurrency);
+    DS.CreateDataSet;
+    DS.Open;
+
+    Columns := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Columns);
+    try
+      Info := Columns.FindByFieldName('C');
+      Info.AggregationType := vatSum;
+      Engine.Recalculate;
+      Assert.IsTrue(VarIsNull(Engine.GetAggregation(Info)),
+        'SUM over an empty dataset is Null');
+
+      Info.AggregationType := vatCount;
+      Engine.Recalculate;
+      Assert.IsTrue(VarIsNull(Engine.GetAggregation(Info)),
+        'COUNT over an empty dataset is Null');
+    finally
+      Engine.Free;
+      Columns.Free;
+    end;
+  finally
+    DS.Free;
+  end;
 end;
 
 procedure TVittixAggregationEngineTests.StringMinAndMaxUseExpectedOrdering;

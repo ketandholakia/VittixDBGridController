@@ -610,6 +610,35 @@ begin
     Result := nil;
 end;
 
+function AggregateValueAsDateTime(const AValue: Variant): TDateTime;
+var
+  S: string;
+  FS: TFormatSettings;
+begin
+  case VarType(AValue) of
+    varDate:
+      Exit(TDateTime(AValue));
+  end;
+  // FireDAC SQLite aggregate expressions carry no declared column type,
+  // so a datetime MIN/MAX arrives as the stored text (ISO 'YYYY-MM-DD
+  // HH:MM:SS[.zzz]'). The implicit variant-to-TDateTime assignment would
+  // route through varDouble and raise on the text, so parse the ISO text
+  // invariantly - with and without a fractional-second part.
+  S := VarToStr(AValue);
+  FS := TFormatSettings.Create(1033);
+  FS.DateSeparator := '-';
+  FS.ShortDateFormat := 'yyyy-mm-dd';
+  FS.TimeSeparator := ':';
+  FS.LongTimeFormat := 'hh:nn:ss.zzz';
+  FS.DecimalSeparator := '.';
+  if not TryStrToDateTime(S, Result, FS) then
+  begin
+    FS.LongTimeFormat := 'hh:nn:ss';
+    if not TryStrToDateTime(S, Result, FS) then
+      Result := VarToDateTime(AValue); // last resort: let the engine raise
+  end;
+end;
+
 function IsAsciiText(const S: string): Boolean;
 var
   I: Integer;
@@ -2905,12 +2934,12 @@ begin
                 vatMin:
                   begin
                     Agg.HasDate := True;
-                    Agg.MinDate := Results[I].Value;
+                    Agg.MinDate := AggregateValueAsDateTime(Results[I].Value);
                   end;
                 vatMax:
                   begin
                     Agg.HasDate := True;
-                    Agg.MaxDate := Results[I].Value;
+                    Agg.MaxDate := AggregateValueAsDateTime(Results[I].Value);
                   end;
               end;
             end;
