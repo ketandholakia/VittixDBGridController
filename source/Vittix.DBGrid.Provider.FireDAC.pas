@@ -1061,6 +1061,15 @@ begin
     end;
 
     Count := LegacyResults[I].Count - LegacyResults[I].NullCount;
+    if (Count <= 0) and (ARequests[I].AggType = vatCount) then
+    begin
+      AResults[I].Result.Status := veasEmpty;
+      AResults[I].Result.Kind := veakNone;
+      AResults[I].Result.Value := Null;
+      AResults[I].Result.NonNullCount := 0;
+      AResults[I].Result.NullCount := LegacyResults[I].NullCount;
+      Continue;
+    end;
     if ARequests[I].AggType = vatCount then
     begin
       AResults[I].Result.Status := veasValid;
@@ -1072,6 +1081,8 @@ begin
       AResults[I].Result.Scale := 0;
       Continue;
     end;
+    if (Count <= 0) and not VarIsNull(LegacyResults[I].Value) then
+      Count := 1;
     if Count <= 0 then
     begin
       AResults[I].Result.Status := veasEmpty;

@@ -469,6 +469,7 @@ begin
   if Length(FCache) = 0 then Exit;
 
   SetLength(FExactAccums, Length(FCache));
+  SetLength(FExactResults, Length(FCache));
   for I := 0 to High(FExactAccums) do
     FExactAccums[I].Clear;
 
@@ -684,6 +685,10 @@ begin
     FExactResults[I].Status := veasUnsupported;
     FExactResults[I].Kind := veakNone;
     FExactResults[I].Value := Null;
+    FExactResults[I].NonNullCount := 0;
+    FExactResults[I].NullCount := 0;
+    FExactResults[I].Precision := 0;
+    FExactResults[I].Scale := 0;
   end;
 end;
 

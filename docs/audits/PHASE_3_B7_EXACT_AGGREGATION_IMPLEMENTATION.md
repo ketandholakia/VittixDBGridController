@@ -124,6 +124,8 @@ Win32 Release, debugger detached, Delphi 36.0, i7-8700, `TClientDataSet`,
 | Rows | Legacy SUM median | Exact SUM median |
 |---:|---:|---:|
 | 1,000 | 689 us (correct sum 1,934,521.9000) | 2383 us (independent exact Currency oracle) |
+| 10,000 | 7012 us (1-column legacy) | 24307 us (1 exact Currency column) |
+| 50,000 | 35502 us (1-column legacy) | 118746 us (1 exact Currency column) |
 | 100,000 | 71611 us (correct sum 190,744,094.5600) | 243261 us (independent exact Currency oracle) |
 
 The exact-mode overhead is measured for the production exact scan, not the
@@ -139,10 +141,10 @@ footer-refresh and Firebird-server exact benchmark cases are NOT MEASURED.
 
 | Platform | Configuration | Discovered | Executed | Passed | Ignored | Failed | Errored | Leaked |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Win32 | Debug | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
-| Win32 | Release | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
-| Win64 | Debug | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
-| Win64 | Release | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
+| Win32 | Debug | 621 | 619 | 619 | 2 | 0 | 0 | 0 |
+| Win32 | Release | 621 | 619 | 619 | 2 | 0 | 0 | 0 |
+| Win64 | Debug | 621 | 619 | 619 | 2 | 0 | 0 | 0 |
+| Win64 | Release | 621 | 619 | 619 | 2 | 0 | 0 | 0 |
 
 Environment-skipped Firebird integration: Win64 = matching 64-bit client absent.
 Win32 isolated Firebird 5 execution was available and passed the production
@@ -168,6 +170,20 @@ The boundary tests calculate:
 
 The test name is
 `TVittixAggregationEngineTests.ExactAvgRequiredBoundaryCases`.
+
+## Remaining-verification Firebird evidence
+
+Actual isolated Win32 Firebird 5 tests executed:
+
+- `TVittixFirebirdAggregateTests.ExactNumericSumIsExactOnBothPaths`
+- `TVittixFirebirdAggregateTests.ExactNumericNegativeMinMaxParity`
+- `TVittixFirebirdAggregateTests.FirebirdExactTypesNormalizedAvgAndCounts`
+- `TVittixFirebirdAggregateTests.FirebirdExactNullEmptyAndProviderFailureRecovery`
+
+The last suite verifies INTEGER/BIGINT exact SUM, the high-precision
+`123456789012345678901234567890.12345679` DECIMAL/NUMERIC pipeline, normalized
+AVG, all-null and empty inputs, and provider recovery. Unsupported/deferred
+cases remain DECIMAL(38,8) breadth, full INT128 extrema and DECFLOAT.
 
 ## Package and tool matrix
 
