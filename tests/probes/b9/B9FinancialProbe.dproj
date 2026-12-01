@@ -1,0 +1,19 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>B9FinancialProbe.dpr</MainSource><Base>True</Base>
+    <Config Condition="'$(Config)'==''">Release</Config>
+    <Platform Condition="'$(Platform)'==''">Win32</Platform>
+    <ProjectVersion>20.2</ProjectVersion><FrameworkType>VCL</FrameworkType><AppType>Console</AppType>
+    <DCC_ExeOutput>..\..\..\build\$(Platform)\$(Config)\b9</DCC_ExeOutput>
+    <DCC_DcuOutput>..\..\..\build\$(Platform)\$(Config)\b9\dcu</DCC_DcuOutput>
+    <DCC_Namespace>System;Vcl;Data;Datasnap;Xml;Winapi;$(DCC_Namespace)</DCC_Namespace>
+    <DCC_UnitSearchPath>.;..\..\..\build\b9-generated;..\..\..\source;..\..\..\benchmarks\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_UsePackage>vcl;rtl;dbrtl;vcldb;xmlrtl;$(DCC_UsePackage)</DCC_UsePackage>
+    <DCC_Define Condition="'$(Config)'=='Release'">RELEASE;$(DCC_Define)</DCC_Define>
+    <DCC_Define Condition="'$(Config)'=='Debug'">DEBUG;$(DCC_Define)</DCC_Define>
+    <DCC_Optimize Condition="'$(Config)'=='Release'">true</DCC_Optimize>
+    <DCC_Optimize Condition="'$(Config)'=='Debug'">false</DCC_Optimize>
+  </PropertyGroup>
+  <ItemGroup><DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile></ItemGroup>
+  <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+</Project>
