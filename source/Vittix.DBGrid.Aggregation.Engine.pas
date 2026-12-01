@@ -50,6 +50,7 @@ type
     FExactAvgOutputScale: Integer;
     FExactAccums: TArray<TVittixExactAccumulator>;
     FExactResults: TArray<TVittixExactAggregateResult>;
+    FExactFilterInvalid: Boolean;
 
     // Optional callback to decide whether a record participates
     // (filters, selection, etc.)
@@ -100,6 +101,7 @@ type
     procedure ApplyExactProviderResults(
       const AResults: TArray<TVittixExactAggResult>);
     procedure MarkExactProviderUnsupported;
+    procedure SetExactFilterInvalid(Value: Boolean);
 
     function GetAggregationDisplayText(
       Info: TVittixDBGridColumnInfo
@@ -720,6 +722,11 @@ begin
   Result.NullCount := 0;
   Result.Precision := 0;
   Result.Scale := 0;
+  if FExactFilterInvalid then
+  begin
+    Result.Status := veasInvalid;
+    Exit;
+  end;
   if not Assigned(Info) then Exit;
   if FNumericMode <> vanExact then
   begin
@@ -735,6 +742,11 @@ begin
         Result.Status := veasEmpty;
       Exit;
     end;
+end;
+
+procedure TVittixDBGridAggregationEngine.SetExactFilterInvalid(Value: Boolean);
+begin
+  FExactFilterInvalid := Value;
 end;
 
 function IsIntegerDataType(AType: TFieldType): Boolean;

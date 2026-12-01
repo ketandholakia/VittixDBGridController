@@ -6,7 +6,9 @@ uses
   System.Classes,
   System.SysUtils,
   Data.DB,
+  Data.FmtBcd,
   Vittix.DBGrid.ColumnInfo,
+  Vittix.DBGrid.Exact.Aggregation,
   Vittix.DBGrid.Paging.GlobalScroll;
 
 type
@@ -43,6 +45,16 @@ type
     vfmDoesNotContain
   );
 
+  /// <summary>Additive numeric comparison policy. vfnLegacy preserves the
+  /// existing numeric/financial relational behavior; vfnExact uses lossless
+  /// integral and bounded TBcd comparisons for relational operators.</summary>
+  EVittixExactFilterError = class(Exception);
+
+  TVittixFilterNumericMode = (
+    vfnLegacy,
+    vfnExact
+  );
+
   /// <summary>
   /// Single authoritative description of one filter operator: the DSL prefix,
   /// the popup display caption, the match mode it selects, and whether it is
@@ -74,6 +86,8 @@ type
     HasNumRange: Boolean;
     DateNeedle, DateHigh: TDateTime;
     HasDateNeedle: Boolean;
+    ExactNeedle, ExactLow, ExactHigh: TBcd;
+    HasExactNeedle, HasExactRange: Boolean;
   end;
 
   // Filter validation event
@@ -129,14 +143,19 @@ type
     FCompiledLocale: TFormatSettings;
     FFieldWatch: TComponent;
     FFieldsStale: Boolean;
+    FNumericMode: TVittixFilterNumericMode;
+    FExactFilterError: string;
+    FOnExactFilterInvalid: TNotifyEvent;
 
     // Global search options
     FGlobalSearchIncludeMemo: Boolean;
     FIsFieldVisible: TFunc<string, Boolean>;
 
     function MatchCondition(const ACond: TVittixCompiledFilterCondition): Boolean;
+    procedure ExactFilterFailed(const MessageText: string);
     function PlainField(AField: TField): Boolean;
     procedure SetActive(const Value: Boolean);
+    procedure SetNumericMode(const Value: TVittixFilterNumericMode);
     procedure SetGlobalSearchText(const Value: string);
     procedure SetGlobalSearchIncludeMemo(const Value: Boolean);
     procedure DoFilterRecord(DataSet: TDataSet; var Accept: Boolean);
@@ -145,6 +164,7 @@ type
     function MatchText(const SearchUpper, ValueUpper: string): Boolean;
     function MatchCompiled(const ACond: TVittixCompiledFilterCondition;
       AField: TField; const ValueText: string): Boolean;
+    function MatchExactNumeric(const ACond: TVittixCompiledFilterCondition): Boolean;
     function CompileCondition(const ACond: TVittixFilterCondition;
       out ACompiled: TVittixCompiledFilterCondition): Boolean;
     procedure RebuildCompiledGroups;
@@ -214,6 +234,11 @@ type
 
     property Active: Boolean read FActive write SetActive;
     property GlobalSearchText: string read FGlobalSearchText write SetGlobalSearchText;
+    property ExactFilterError: string read FExactFilterError;
+    property OnExactFilterInvalid: TNotifyEvent
+      read FOnExactFilterInvalid write FOnExactFilterInvalid;
+    property NumericMode: TVittixFilterNumericMode
+      read FNumericMode write SetNumericMode;
 
     /// <summary>Include memo/blob fields in the global search. Default
     /// False: global search matches visible non-memo columns only.</summary>
@@ -427,6 +452,27 @@ begin
   FGlobalSearchIncludeMemo := False;
   FIsFieldVisible := nil;
   FFieldsStale := True;
+  FNumericMode := vfnLegacy;
+  FExactFilterError := '';
+end;
+
+procedure TVittixDBGridFilterEngine.SetNumericMode(
+  const Value: TVittixFilterNumericMode);
+var
+  Previous: TVittixFilterNumericMode;
+begin
+  if FNumericMode = Value then Exit;
+  Previous := FNumericMode;
+  FNumericMode := Value;
+  FExactFilterError := '';
+  FFieldsStale := True;
+  try
+    if FActive then ApplyFilter;
+  except
+    FNumericMode := Previous;
+    FFieldsStale := True;
+    raise;
+  end;
 end;
 
 destructor TVittixDBGridFilterEngine.Destroy;
@@ -528,7 +574,10 @@ begin
   // Compile the classic per-column filters once; the per-record path then
   // only evaluates them. Direct metadata edits are detected by
   // ColumnsNeedRecompile and recompiled lazily.
-  CompileColumnConditions;
+  if Length(FCompiledGroups) = 0 then
+    CompileColumnConditions
+  else
+    SetLength(FCompiledColumns, 0);
 end;
 
 procedure TVittixDBGridFilterEngine.SetFilterGroups(
@@ -595,6 +644,7 @@ var
   OperatorIndex: Integer;
   Field: TField;
   Parts: TArray<string>;
+  P, S: Integer;
 begin
   Result := False;
   ACompiled := Default(TVittixCompiledFilterCondition);
@@ -605,7 +655,13 @@ begin
   if not Assigned(FDataSet) then Exit;
 
   Field := FDataSet.FindField(ACond.FieldName);
-  if not Assigned(Field) then Exit; // an unknown field can never match
+  if not Assigned(Field) then
+  begin
+    if FNumericMode = vfnExact then
+      raise EVittixExactFilterError.CreateFmt('Unknown exact filter field "%s"',
+        [ACond.FieldName]);
+    Exit;
+  end;
 
   TVittixDBGridDiagnostics.Inc(vdcFilterConditionCompiles);
   if Assigned(FFieldWatch) then Field.FreeNotification(FFieldWatch);
@@ -624,14 +680,55 @@ begin
   // Keep group and classic-column substring matching on the same
   // case-folded needle representation.
   ACompiled.NeedleUpper := UpperCase(ACompiled.Needle);
-  ACompiled.HasNumNeedle := TryParseNumericText(ACompiled.Needle,
-    ACompiled.NumNeedle);
-
   Parts := ACompiled.Needle.Split(['|']);
-  if (Length(Parts) = 2) and
-     TryParseNumericText(Trim(Parts[0]), ACompiled.NumLow) and
-     TryParseNumericText(Trim(Parts[1]), ACompiled.NumHigh) then
-    ACompiled.HasNumRange := True;
+  if not ((FNumericMode = vfnExact) and
+    (Field.DataType in [ftShortint, ftByte, ftSmallint, ftWord,
+      ftInteger, ftLongWord, ftLargeint, ftAutoInc, ftBCD, ftFMTBcd, ftCurrency]) and
+    (ACompiled.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
+      vfmLessThan, vfmLessOrEqual, vfmBetween, vfmNotBetween])) then
+  begin
+    ACompiled.HasNumNeedle := TryParseNumericText(ACompiled.Needle,
+      ACompiled.NumNeedle);
+    if (Length(Parts) = 2) and
+       TryParseNumericText(Trim(Parts[0]), ACompiled.NumLow) and
+       TryParseNumericText(Trim(Parts[1]), ACompiled.NumHigh) then
+      ACompiled.HasNumRange := True;
+  end;
+
+  if (FNumericMode = vfnExact) and
+     (ACompiled.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
+       vfmLessThan, vfmLessOrEqual, vfmBetween, vfmNotBetween]) then
+  begin
+    if Field.DataType = ftCurrency then
+      raise EVittixExactFilterError.Create(
+        'Exact filtering requires native BCD; floating-backed Currency is unsupported');
+    if Field.DataType in [ftShortint, ftByte, ftSmallint, ftWord,
+      ftInteger, ftLongWord, ftLargeint, ftAutoInc, ftBCD, ftFMTBcd] then
+    begin
+      // CDS does not make calculated/lookup values available consistently
+      // during dsFilter. Do not mistake an unavailable value for a real NULL.
+      if Field.FieldKind <> fkData then
+        raise EVittixExactFilterError.Create(
+          'Exact relational filtering requires a stored data field; calculated and lookup fields are unsupported');
+      if ACompiled.Mode in [vfmBetween, vfmNotBetween] then
+      begin
+        if (Length(Parts) <> 2) or
+           not TryParseExactDecimalText(Parts[0], FormatSettings,
+             ACompiled.ExactLow, P, S) or
+           not TryParseExactDecimalText(Parts[1], FormatSettings,
+             ACompiled.ExactHigh, P, S) then
+          raise EVittixExactFilterError.Create('Invalid exact numeric range operand');
+        ACompiled.HasExactRange := True;
+      end
+      else
+      begin
+        if not TryParseExactDecimalText(ACompiled.Needle, FormatSettings,
+          ACompiled.ExactNeedle, P, S) then
+          raise EVittixExactFilterError.Create('Invalid exact numeric operand');
+        ACompiled.HasExactNeedle := True;
+      end;
+    end;
+  end;
 
   if (Field.DataType in [ftDate, ftTime, ftDateTime, ftTimeStamp]) and
      (ACompiled.Mode in [vfmEquals, vfmNotEquals, vfmLessThan, vfmGreaterThan,
@@ -659,8 +756,9 @@ var
 
   procedure AddCompiled;
   begin
-    SetLength(FCompiledGroups[G], Length(FCompiledGroups[G]) + 1);
-    FCompiledGroups[G][High(FCompiledGroups[G])] := Compiled;
+    SetLength(FCompiledGroups[High(FCompiledGroups)],
+      Length(FCompiledGroups[High(FCompiledGroups)]) + 1);
+    FCompiledGroups[High(FCompiledGroups)][High(FCompiledGroups[High(FCompiledGroups)])] := Compiled;
   end;
 
 begin
@@ -775,7 +873,7 @@ end;
 function TVittixDBGridFilterEngine.MatchCondition(
   const ACond: TVittixCompiledFilterCondition): Boolean;
 var
-  Typed, LegacyNumeric: Boolean;
+  Typed, LegacyNumeric, ExactNumeric: Boolean;
 begin
   // Reject display-dependent modes/types before doing class/format checks.
   Typed := ACond.HasDateNeedle or
@@ -789,9 +887,21 @@ begin
     (((ACond.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
       vfmLessThan, vfmLessOrEqual]) and ACond.HasNumNeedle) or
      ((ACond.Mode in [vfmBetween, vfmNotBetween]) and ACond.HasNumRange));
+  ExactNumeric := (FNumericMode = vfnExact) and
+    (ACond.Field.DataType in [ftShortint, ftByte, ftSmallint, ftWord,
+      ftInteger, ftLongWord, ftLargeint, ftAutoInc, ftBCD, ftFMTBcd]) and
+    (((ACond.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
+      vfmLessThan, vfmLessOrEqual]) and ACond.HasExactNeedle) or
+     ((ACond.Mode in [vfmBetween, vfmNotBetween]) and ACond.HasExactRange));
   if Typed or LegacyNumeric then
     if not PlainField(ACond.Field) then begin Typed := False; LegacyNumeric := False; end;
-  if Typed then
+  if ExactNumeric then
+  begin
+    TVittixDBGridDiagnostics.Inc(vdcFilterTypedEvaluations);
+    TVittixDBGridDiagnostics.Inc(vdcFilterExactComparisons);
+    Result := MatchExactNumeric(ACond);
+  end
+  else if Typed then
   begin
     TVittixDBGridDiagnostics.Inc(vdcFilterTypedEvaluations);
     Result := MatchCompiled(ACond, ACond.Field, '');
@@ -809,6 +919,66 @@ begin
     else
       Result := MatchCompiled(ACond, ACond.Field,
         UpperCase(GetFieldDisplayText(ACond.Field)));
+  end;
+end;
+
+function TVittixDBGridFilterEngine.MatchExactNumeric(
+  const ACond: TVittixCompiledFilterCondition): Boolean;
+var
+  FieldBcd: TBcd;
+  FieldInt: Int64;
+  Comparison: Integer;
+begin
+  Result := False;
+  if ACond.Field = nil then Exit;
+  if ACond.Field.IsNull then Exit;
+
+  try
+  if ACond.Field.DataType in [ftShortint, ftByte, ftSmallint, ftWord,
+    ftInteger, ftLongWord, ftLargeint, ftAutoInc] then
+  begin
+    FieldInt := ACond.Field.AsLargeInt;
+    FieldBcd := StrToBcd(IntToStr(FieldInt),
+      TFormatSettings.Invariant);
+  end
+  else if ACond.Field.DataType in [ftBCD, ftFMTBcd] then
+  begin
+    if not TryGetFieldBcd(ACond.Field, FieldBcd) then
+      raise EVittixExactFilterError.CreateFmt(
+        'Invalid or unsupported exact source representation for "%s"',
+        [ACond.FieldName]);
+  end
+  else
+    Exit;
+
+  if ACond.Mode in [vfmGreaterThan, vfmGreaterOrEqual,
+    vfmLessThan, vfmLessOrEqual] then
+  begin
+    if not ACond.HasExactNeedle then Exit;
+    Comparison := BcdCompare(FieldBcd, ACond.ExactNeedle);
+    case ACond.Mode of
+      vfmGreaterThan: Result := Comparison > 0;
+      vfmGreaterOrEqual: Result := Comparison >= 0;
+      vfmLessThan: Result := Comparison < 0;
+      vfmLessOrEqual: Result := Comparison <= 0;
+    end;
+  end
+  else if ACond.Mode in [vfmBetween, vfmNotBetween] then
+  begin
+    if not ACond.HasExactRange then Exit;
+    case ACond.Mode of
+      vfmBetween:
+        Result := (BcdCompare(FieldBcd, ACond.ExactLow) >= 0) and
+          (BcdCompare(FieldBcd, ACond.ExactHigh) <= 0);
+      vfmNotBetween:
+        Result := (BcdCompare(FieldBcd, ACond.ExactLow) < 0) or
+          (BcdCompare(FieldBcd, ACond.ExactHigh) > 0);
+    end;
+  end;
+  except
+    on E: Exception do
+      raise EVittixExactFilterError.CreateFmt('Exact comparison failed for "%s": %s',
+        [ACond.FieldName, E.Message]);
   end;
 end;
 
@@ -926,94 +1096,124 @@ procedure TVittixDBGridFilterEngine.ApplyFilter;
 var
   I, G, C: Integer;
   HasConditions: Boolean;
-  Paged: IInterface;
   DiagScope: TVittixDiagScope;
 begin
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
   if not Assigned(FColumns) then Exit;
 
   TVittixDBGridDiagnostics.Inc(vdcFilterApplyCalls);
+  FExactFilterError := '';
+  try
 
-  // Validate all filters before applying; raises on invalid input
-  for I := 0 to FColumns.Count - 1 do
-  begin
-    if FColumns[I].HasFilter then
+    // Validate all filters before applying; raises on invalid input
+    for I := 0 to FColumns.Count - 1 do
     begin
-      try
-        ValidateFilterText(FColumns[I].FieldName, FColumns[I].FilterText);
-      except
-        on E: Exception do
-        begin
-          // Surface validation error to caller; do not apply broken filter
-          raise;
+      if FColumns[I].HasFilter then
+      begin
+        try
+          ValidateFilterText(FColumns[I].FieldName, FColumns[I].FilterText);
+        except
+          on E: Exception do
+          begin
+            // Surface validation error to caller; do not apply broken filter
+            raise;
+          end;
         end;
       end;
     end;
-  end;
 
-  // For page-backed datasets (global page scrolling) an apply without any
-  // condition must not set Filtered := True: it would hijack the
-  // application's Filtered flag for a no-op pass, and virtual mode
-  // legitimately treats an active Filtered as "not global" (positions
-  // would be meaningless). Verified in the demo self test: dataset churn
-  // (close + reopen under a bound grid) ran RefreshFiltering in client
-  // mode, which engaged the engine without conditions and silently
-  // flipped Filtered on the bound paged TClientDataSet. Datasets without
-  // global page scrolling keep the shipped behavior unchanged.
-  if Supports(FDataSet, IVittixGlobalPageScroll) then
-  begin
-    HasConditions := Trim(FGlobalSearchText) <> '';
-    if not HasConditions then
-      for G := 0 to High(FFilterGroups) do
-        for C := 0 to High(FFilterGroups[G]) do
-          if Trim(FFilterGroups[G][C].FilterText) <> '' then
-            HasConditions := True;
-    if not HasConditions then
-      for I := 0 to FColumns.Count - 1 do
-        if FColumns[I].HasFilter and (Trim(FColumns[I].FilterText) <> '') then
-          HasConditions := True;
-    if not HasConditions then
-      Exit;
-  end;
-
-  // Group conditions go through the same validation
-  for G := 0 to High(FFilterGroups) do
-    for C := 0 to High(FFilterGroups[G]) do
-      ValidateFilterText(FFilterGroups[G][C].FieldName, FFilterGroups[G][C].FilterText);
-
-  // 1. Rebuild cache before enabling filter to ensure field pointers are fresh
-  RebuildFieldCache;
-
-  // 2. Install the hook if not already done
-  if not FFilterInstalled then
-  begin
-    FOldOnFilterRecord := FDataSet.OnFilterRecord;
-    FSavedFiltered := FDataSet.Filtered;
-    FDataSet.OnFilterRecord := DoFilterRecord;
-    FFilterInstalled := True;
-  end;
-
-  // The Filtered toggle below re-evaluates every record through
-  // DoFilterRecord - that pass, not the compile above, is the application
-  // cost, so the timing scope wraps exactly this block.
-  FDataSet.DisableControls;
-  DiagScope := TVittixDiagScope.Start(vdtFilterElapsed);
-  try
-    TVittixDBGridDiagnostics.Inc(vdcFilterFullScans);
-    if FDataSet.Filtered then
+    // For page-backed datasets (global page scrolling) an apply without any
+    // condition must not set Filtered := True: it would hijack the
+    // application's Filtered flag for a no-op pass, and virtual mode
+    // legitimately treats an active Filtered as "not global" (positions
+    // would be meaningless). Verified in the demo self test: dataset churn
+    // (close + reopen under a bound grid) ran RefreshFiltering in client
+    // mode, which engaged the engine without conditions and silently
+    // flipped Filtered on the bound paged TClientDataSet. Datasets without
+    // global page scrolling keep the shipped behavior unchanged.
+    if Supports(FDataSet, IVittixGlobalPageScroll) then
     begin
-      // Already filtered (the application's own filter): assigning True
-      // again is a no-op and would never re-evaluate the records against
-      // the new filter. Toggle to force a fresh pass.
-      FDataSet.Filtered := False;
-      FDataSet.Filtered := True;
-    end
-    else
-      FDataSet.Filtered := True;
-  finally
-    DiagScope.Stop;
-    FDataSet.EnableControls;
+      HasConditions := Trim(FGlobalSearchText) <> '';
+      if not HasConditions then
+        for G := 0 to High(FFilterGroups) do
+          for C := 0 to High(FFilterGroups[G]) do
+            if Trim(FFilterGroups[G][C].FilterText) <> '' then
+              HasConditions := True;
+      if not HasConditions then
+        for I := 0 to FColumns.Count - 1 do
+          if FColumns[I].HasFilter and (Trim(FColumns[I].FilterText) <> '') then
+            HasConditions := True;
+      if not HasConditions then
+        Exit;
+    end;
+
+    // Group conditions go through the same validation
+    for G := 0 to High(FFilterGroups) do
+      for C := 0 to High(FFilterGroups[G]) do
+        ValidateFilterText(FFilterGroups[G][C].FieldName, FFilterGroups[G][C].FilterText);
+
+    // 1. Rebuild cache before enabling filter to ensure field pointers are fresh
+    RebuildFieldCache;
+
+    // 2. Install the hook if not already done
+    if not FFilterInstalled then
+    begin
+      FOldOnFilterRecord := FDataSet.OnFilterRecord;
+      FSavedFiltered := FDataSet.Filtered;
+      FDataSet.OnFilterRecord := DoFilterRecord;
+      FFilterInstalled := True;
+    end;
+
+    // The Filtered toggle below re-evaluates every record through
+    // DoFilterRecord - that pass, not the compile above, is the application
+    // cost, so the timing scope wraps exactly this block.
+    FDataSet.DisableControls;
+    DiagScope := TVittixDiagScope.Start(vdtFilterElapsed);
+    try
+      TVittixDBGridDiagnostics.Inc(vdcFilterFullScans);
+      if FDataSet.Filtered then
+      begin
+        // Already filtered (the application's own filter): assigning True
+        // again is a no-op and would never re-evaluate the records against
+        // the new filter. Toggle to force a fresh pass.
+        FDataSet.Filtered := False;
+        FDataSet.Filtered := True;
+      end
+      else
+        FDataSet.Filtered := True;
+      // Some datasets evaluate lazily. Validate every selected candidate now,
+      // while ApplyFilter is the explicit error boundary, before success returns.
+      if FNumericMode = vfnExact then
+      begin
+        FDataSet.First;
+        while not FDataSet.Eof do FDataSet.Next;
+        FDataSet.First;
+        if FExactFilterError <> '' then
+          raise EVittixExactFilterError.Create(FExactFilterError);
+      end;
+    finally
+      DiagScope.Stop;
+      FDataSet.EnableControls;
+    end;
+  except
+    on E: Exception do
+    begin
+      if FNumericMode = vfnExact then
+      begin
+        ExactFilterFailed(E.Message);
+        // Failed installations are explicitly invalid, detached, and require
+        // a successful reapply. Application controls/events are restored.
+        ClearFilter;
+      end;
+      raise;
+    end;
   end;
+end;
+
+procedure TVittixDBGridFilterEngine.ExactFilterFailed(const MessageText: string);
+begin
+  FExactFilterError := MessageText;
+  if Assigned(FOnExactFilterInvalid) then FOnExactFilterInvalid(Self);
 end;
 
 procedure TVittixDBGridFilterEngine.ClearFilter;
@@ -1059,6 +1259,7 @@ procedure TVittixDBGridFilterEngine.Clear;
 var
   I: Integer;
 begin
+  FExactFilterError := '';
   SetGlobalSearchText('');
   // Clearing all filters also removes any applied filter set
   SetLength(FFilterGroups, 0);
@@ -1085,8 +1286,22 @@ procedure TVittixDBGridFilterEngine.DoFilterRecord(
 begin
   TVittixDBGridDiagnostics.Inc(vdcFilterRowsEvaluated);
 
-  // 1. Run our internal filter logic first
-  Accept := InternalAcceptRecord(DataSet);
+  // Data-dependent exact failures invalidate the result. Raise from ApplyFilter
+  // or AcceptCurrentRecord, never from a dataset callback invoked by painting.
+  if (FNumericMode = vfnExact) and (FExactFilterError <> '') then
+  begin
+    Accept := False;
+    Exit;
+  end;
+  try
+    Accept := InternalAcceptRecord(DataSet);
+  except
+    on E: EVittixExactFilterError do
+    begin
+      ExactFilterFailed(E.Message);
+      Accept := False;
+    end;
+  end;
   if Accept then
     TVittixDBGridDiagnostics.Inc(vdcFilterRowsAccepted);
 
@@ -1098,10 +1313,20 @@ end;
 
 function TVittixDBGridFilterEngine.AcceptCurrentRecord: Boolean;
 begin
+  if (FNumericMode = vfnExact) and (FExactFilterError <> '') then
+    raise EVittixExactFilterError.Create(FExactFilterError);
   if not Assigned(FDataSet) or not FActive then
     Exit(True);
 
-  Result := InternalAcceptRecord(FDataSet);
+  try
+    Result := InternalAcceptRecord(FDataSet);
+  except
+    on E: EVittixExactFilterError do
+    begin
+      ExactFilterFailed(E.Message);
+      raise;
+    end;
+  end;
 end;
 
 function TVittixDBGridFilterEngine.FilterHookInstalled: Boolean;
@@ -1278,6 +1503,7 @@ begin
     ftShortint, ftByte, ftSingle, ftFloat, ftCurrency, ftBCD, ftFMTBcd,
     ftExtended:
       begin
+        TVittixDBGridDiagnostics.Inc(vdcFilterApproximateComparisons);
         V := AField.AsFloat;
         Result := True;
       end;

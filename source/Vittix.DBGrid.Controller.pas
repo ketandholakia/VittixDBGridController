@@ -157,6 +157,7 @@ type
     FAggregationBusy: Boolean;
     FAggregationNumericMode: TVittixAggregationNumericMode;
     FExactAvgOutputScale: Integer;
+    FFilterNumericMode: TVittixFilterNumericMode;
     // One-shot timer that coalesces bursts of record changes into a
     // single footer recalculation (created on first use).
     FAggDebounceTimer: TTimer;
@@ -224,6 +225,8 @@ type
     procedure SetAggregationNumericMode(
       Value: TVittixAggregationNumericMode);
     procedure SetExactAvgOutputScale(Value: Integer);
+    procedure SetFilterNumericMode(Value: TVittixFilterNumericMode);
+    procedure ExactFilterInvalid(Sender: TObject);
 
     /// <summary>Pushes a layout-restore DisplayFormat onto the column's
     /// backing field (numeric and datetime fields only; empty leaves the
@@ -521,6 +524,8 @@ type
       read FAggregationNumericMode write SetAggregationNumericMode;
     property ExactAvgOutputScale: Integer
       read FExactAvgOutputScale write SetExactAvgOutputScale;
+    property FilterNumericMode: TVittixFilterNumericMode
+      read FFilterNumericMode write SetFilterNumericMode;
     function GetExactAggregation(
       Info: TVittixDBGridColumnInfo): TVittixExactAggregateResult;
 
@@ -707,6 +712,33 @@ end;
 { LIFECYCLE }
 { ============================================================================= }
 
+procedure TVittixDBGridController.SetFilterNumericMode(
+  Value: TVittixFilterNumericMode);
+begin
+  if FFilterNumericMode = Value then Exit;
+  if (Value = vfnExact) and (FilterMode <> vcmClient) then
+    raise EVittixExactFilterError.Create(
+      'Exact filtering requires FilterMode=vcmClient');
+  if (Value = vfnExact) and (FServerFilterActive or FServerSortActive) then
+    DeactivateServerState;
+  if Assigned(FFilterEngine) then
+    FFilterEngine.NumericMode := Value;
+  FFilterNumericMode := Value;
+  if Assigned(FAggregationEngine) then
+    FAggregationEngine.SetExactFilterInvalid(False);
+  SetAggregationDirty;
+  if FActive and Assigned(FFilterEngine) and not FFilterEngine.Active then
+    RefreshFiltering;
+  if FActive then Refresh;
+end;
+
+procedure TVittixDBGridController.ExactFilterInvalid(Sender: TObject);
+begin
+  if Assigned(FAggregationEngine) then
+    FAggregationEngine.SetExactFilterInvalid(True);
+  SetAggregationDirty;
+end;
+
 procedure TVittixDBGridController.SetAggregationNumericMode(
   Value: TVittixAggregationNumericMode);
 begin
@@ -761,6 +793,7 @@ begin
   FAggregationDirty := True;
   FAggregationNumericMode := vanLegacy;
   FExactAvgOutputScale := -1;
+  FFilterNumericMode := vfnLegacy;
   FDataLink := TVittixGridDataLink.Create(Self);
   FLastSelectionCount := -1;
   FStripeCacheTop := -1;
@@ -1148,6 +1181,8 @@ begin
     FSortEngine.OnFieldValidation := FOnFieldValidation;
     FFilterEngine.OnValidateFilter := FOnValidateFilter;
     FFilterEngine.GlobalSearchIncludeMemo := FGlobalSearchIncludeMemo;
+    FFilterEngine.NumericMode := FFilterNumericMode;
+    FFilterEngine.OnExactFilterInvalid := ExactFilterInvalid;
     FAggregationEngine.OnFormatAggregation := FOnFormatAggregation;
 
     FAggregationEngine.OnAcceptRecord :=
@@ -2004,6 +2039,8 @@ begin
   // Clearing also drops any applied filter set (the engine's Clear removes
   // the OR-groups and the per-column texts) and the server WHERE.
   FFilterEngine.Clear;
+  if Assigned(FAggregationEngine) then
+    FAggregationEngine.SetExactFilterInvalid(False);
   FActiveFilterSetName := '';
   if FServerFilterActive then
   begin
@@ -2559,9 +2596,26 @@ procedure TVittixDBGridController.ApplyClientFiltering;
 begin
   // The client engine takes over with the same texts (the per-column Info
   // texts and the stored groups stay in place).
-  if Assigned(FFilterEngine) and not FFilterEngine.Active and
+  if FUpdating then Exit;
+  if Assigned(FFilterEngine) and FFilterEngine.Active and
+     (FFilterNumericMode = vfnLegacy) then Exit;
+  if Assigned(FFilterEngine) and
      Assigned(FDataset) and FDataset.Active then
-    FFilterEngine.Active := True;
+  begin
+    FUpdating := True;
+    try
+    if not FFilterEngine.Active then
+      FFilterEngine.Active := True
+    else if FFilterNumericMode = vfnExact then
+      FFilterEngine.ApplyFilter;
+    if Assigned(FAggregationEngine) then
+      FAggregationEngine.SetExactFilterInvalid(False);
+    finally
+      FUpdating := False;
+    end;
+    SetAggregationDirty;
+    Refresh;
+  end;
 end;
 
 procedure TVittixDBGridController.RestoreClientFiltering(
@@ -2631,6 +2685,13 @@ begin
   if FUpdating then Exit;
 
   Mode := FilterMode;
+  if (FFilterNumericMode = vfnExact) and (Mode <> vcmClient) then
+  begin
+    ExactFilterInvalid(Self);
+    raise EVittixExactFilterError.Create(
+      'Exact numeric filtering is not supported in server provider mode; ' +
+      'use FilterMode=vcmClient');
+  end;
   if Mode = vcmClient then
   begin
     if FServerFilterActive or FServerSortActive then

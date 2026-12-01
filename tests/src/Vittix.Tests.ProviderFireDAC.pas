@@ -139,6 +139,8 @@ type
     [Test]
     procedure ExactSQLiteIntegerIsExactDecimalIsApproximate;
     [Test]
+    procedure ExactSQLiteFilterUsesStoredInt64AndKeepsRealApproximate;
+    [Test]
     procedure UnknownExactProviderResultIsUnsupported;
     [Test]
     procedure ServerBCDAndDateAggregatesMatchClient;
@@ -222,6 +224,8 @@ type
     procedure FirebirdExactTypesNormalizedAvgAndCounts;
     [Test]
     procedure FirebirdExactNullEmptyAndProviderFailureRecovery;
+    [Test]
+    procedure FirebirdExactFilterLocalParityAndServerRejection;
     [Test]
     procedure TimeAndTimestampMinMaxParity;
   end;
@@ -391,6 +395,7 @@ procedure TVittixProviderFireDACTests.SetColumnFilter(const AFieldName,
   AFilterText: string);
 var
   Info: TVittixDBGridColumnInfo;
+  Count: Integer;
 begin
   Info := FGrid.ColumnInfo.FindByFieldName(AFieldName);
   Assert.IsNotNull(Info, AFieldName);
@@ -550,18 +555,62 @@ begin
   FGrid.Controller.RefreshFiltering;
   FGrid.Controller.Refresh;
   R := FGrid.Controller.GetExactAggregation(Info);
-  FGrid.Controller.ServerAggregateRefresh;
-  R := FGrid.Controller.GetExactAggregation(Info);
-  R := FGrid.Controller.GetExactAggregation(Info);
   Assert.AreEqual(Ord(veasUnsupported), Ord(R.Status));
   Assert.AreEqual(Ord(veakNone), Ord(R.Kind));
   Assert.IsTrue(VarIsNull(R.Value));
+  Assert.WillRaise(procedure begin FGrid.Controller.FilterNumericMode := vfnExact; end,
+    EVittixExactFilterError);
+  Assert.AreEqual(Ord(vfnLegacy), Ord(FGrid.Controller.FilterNumericMode));
   FGrid.Controller.Provider := Original;
   FGrid.Controller.RefreshFiltering;
   FGrid.Controller.Refresh;
   R := FGrid.Controller.GetExactAggregation(Info);
   Assert.AreEqual(Ord(veasValid), Ord(R.Status),
     'restoring a retained provider recovers exact aggregation');
+end;
+
+procedure TVittixProviderFireDACTests.ExactSQLiteFilterUsesStoredInt64AndKeepsRealApproximate;
+var
+  Info: TVittixDBGridColumnInfo;
+  Accepted: string;
+begin
+  FOwnerForm.Free;
+  FQuery.Free;
+  FProvider := nil;
+  FConnection.ExecSQL('CREATE TABLE b8_affinity (id INTEGER, n BIGINT, r NUMERIC)');
+  FConnection.ExecSQL('INSERT INTO b8_affinity VALUES (1, 9007199254740992, 1.00000000000000001)');
+  FConnection.ExecSQL('INSERT INTO b8_affinity VALUES (2, 9007199254740993, 1.00000000000000002)');
+  // Numeric affinity normalizes those rounded decimal literals to INTEGER 1.
+  Assert.AreEqual('integer', VarToStr(FConnection.ExecSQLScalar(
+    'SELECT typeof(r) FROM b8_affinity WHERE id=1')));
+  FConnection.ExecSQL('UPDATE b8_affinity SET r=1.25 WHERE id=1');
+  Assert.AreEqual('real', VarToStr(FConnection.ExecSQLScalar(
+    'SELECT typeof(r) FROM b8_affinity WHERE id=1')));
+  FQuery := TFDQuery.Create(nil); FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, n, CAST(r AS REAL) AS r FROM b8_affinity ORDER BY id';
+  FQuery.Open;
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  FGrid.Controller.Provider := FProvider;
+  Assert.AreEqual(Ord(ftLargeint), Ord(FQuery.FieldByName('n').DataType));
+  Assert.IsTrue(FQuery.FieldByName('r').DataType in [ftFloat, ftSingle, ftExtended]);
+  FGrid.Controller.FilterNumericMode := vfnExact;
+  Info := FGrid.ColumnInfo.FindByFieldName('n');
+  Info.HasFilter := True; Info.FilterText := '>9007199254740992';
+  FGrid.Controller.RefreshFiltering;
+  Accepted := '';
+  FQuery.DisableControls;
+  try
+    FQuery.First;
+    while not FQuery.Eof do
+    begin
+      Accepted := Accepted + FQuery.FieldByName('id').AsString + ',';
+      FQuery.Next;
+    end;
+  finally
+    FQuery.EnableControls;
+  end;
+  Assert.AreEqual('2,', Accepted);
 end;
 
 { TVittixProviderFireDACTests }
@@ -2814,6 +2863,70 @@ begin
   Assert.AreEqual<Int64>(0, R.NonNullCount);
   Assert.AreEqual<Int64>(0, R.NullCount);
 
+end;
+
+procedure TVittixFirebirdAggregateTests.FirebirdExactFilterLocalParityAndServerRejection;
+var
+  Info: TVittixDBGridColumnInfo;
+  Accepted, OriginalSQL: string;
+  R: TVittixExactAggregateResult;
+  K: Integer;
+const
+  Types: array[0..4] of TVittixAggregationType = (vatSum, vatCount, vatAvg, vatMin, vatMax);
+  Expected: array[0..4] of string = ('1000000000.1234', '3', '333333333.37446667',
+    '0.0001', '999999999.9999');
+begin
+  if not FAvailable then
+    Assert.Pass;
+
+  FGrid.Controller.FilterNumericMode := vfnExact;
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.FilterEngine.Active := True;
+  Info := FGrid.ColumnInfo.FindByFieldName('v');
+  Info.HasFilter := True;
+  Info.FilterText := '>-5.0';
+  FGrid.Controller.RefreshFiltering;
+  Accepted := '';
+  FQuery.DisableControls;
+  try
+  FQuery.First;
+  while not FQuery.Eof do
+  begin
+    Accepted := Accepted + FQuery.FieldByName('id').AsString + ',';
+    FQuery.Next;
+  end;
+  finally
+    FQuery.EnableControls;
+  end;
+  Assert.AreEqual('1,2,4,', Accepted);
+  FGrid.Controller.AggregationNumericMode := vanExact;
+  FGrid.Controller.ExactAvgOutputScale := 8;
+  for K := 0 to High(Types) do
+  begin
+    FGrid.Controller.SetColumnAggregation(FGrid.Controller.FindColumnByFieldName('v'), Types[K]);
+    FGrid.Controller.Refresh;
+    R := FGrid.Controller.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+    if Types[K] = vatCount then Assert.AreEqual<Int64>(3, R.NonNullCount)
+    else Assert.AreEqual(Expected[K], BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+  end;
+
+  OriginalSQL := FQuery.SQL.Text;
+  FGrid.FilterMode := vcmServer;
+  Assert.WillRaise(
+    procedure
+    begin
+      FGrid.Controller.RefreshFiltering;
+    end,
+    EVittixExactFilterError);
+  Assert.AreEqual(OriginalSQL, FQuery.SQL.Text, 'rejection does not requery or fall back');
+  Assert.AreEqual(Ord(veasInvalid), Ord(FGrid.Controller.GetExactAggregation(Info).Status));
+  FGrid.FilterMode := vcmAuto;
+  Assert.WillRaise(procedure begin FGrid.Controller.RefreshFiltering; end, EVittixExactFilterError);
+  Assert.AreEqual(OriginalSQL, FQuery.SQL.Text);
+  FGrid.FilterMode := vcmClient;
+  FGrid.Controller.RefreshFiltering;
+  Assert.AreEqual(Ord(veasValid), Ord(FGrid.Controller.GetExactAggregation(Info).Status));
 end;
 
 end.

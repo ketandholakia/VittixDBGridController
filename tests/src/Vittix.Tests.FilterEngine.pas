@@ -13,7 +13,9 @@ uses
   DUnitX.TestFramework,
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Filter.Popup,
-  Vittix.DBGrid.Filter.Engine;
+  Vittix.DBGrid.Filter.Engine,
+  Vittix.DBGrid.Exact.Aggregation,
+  Vittix.DBGrid.Aggregation.Engine;
 
 type
   [TestFixture]
@@ -128,6 +130,16 @@ type
     procedure FilterPopupBlankDistinctSelectionPersistsCleanToken;
     [Test]
     procedure FilterPopupBlankDistinctSelectionReloadsAsDisplayLabel;
+    [Test]
+    procedure ExactLargeIntRelationalFilterBeyondDoublePrecision;
+    [Test]
+    procedure ExactFractionalOperandAgainstIntegerPreservesComparison;
+    [Test]
+    procedure ExactInvalidOperandRaisesBeforeFiltering;
+    [Test]
+    procedure LegacyAndExactNumericEqualityRemainCompatible;
+    [Test]
+    procedure ExactFilterAndAggregationUseSameAcceptedRecords;
   end;
 
 implementation
@@ -1418,6 +1430,215 @@ begin
     OwnerForm.Free;
     if FileExists(TempFile) then
       DeleteFile(TempFile);
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactLargeIntRelationalFilterBeyondDoublePrecision;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+  Accepted: string;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('ID', ftInteger);
+    DS.FieldDefs.Add('V', ftLargeint);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('ID').AsInteger := 1;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740992); DS.Post;
+    DS.Append; DS.FieldByName('ID').AsInteger := 2;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740993); DS.Post;
+    DS.Append; DS.FieldByName('ID').AsInteger := 3;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740994); DS.Post;
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>9007199254740992';
+    Engine.ApplyFilter;
+
+    Accepted := '';
+    DS.First;
+    while not DS.Eof do
+    begin
+      if Engine.AcceptCurrentRecord then
+        Accepted := Accepted + DS.FieldByName('ID').AsString + ',';
+      DS.Next;
+    end;
+    Assert.AreEqual('2,3,', Accepted);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactFractionalOperandAgainstIntegerPreservesComparison;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+  Accepted: string;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('ID', ftInteger);
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('ID').AsInteger := 1;
+    DS.FieldByName('V').AsInteger := 10; DS.Post;
+    DS.Append; DS.FieldByName('ID').AsInteger := 2;
+    DS.FieldByName('V').AsInteger := 11; DS.Post;
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>10.5';
+    Engine.ApplyFilter;
+
+    Accepted := '';
+    DS.First;
+    while not DS.Eof do
+    begin
+      if Engine.AcceptCurrentRecord then
+        Accepted := Accepted + DS.FieldByName('ID').AsString + ',';
+      DS.Next;
+    end;
+    Assert.AreEqual('2,', Accepted);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactInvalidOperandRaisesBeforeFiltering;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('V').AsInteger := 10; DS.Post;
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>not-a-number';
+    Assert.WillRaise(procedure begin Engine.ApplyFilter; end, EVittixExactFilterError);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.LegacyAndExactNumericEqualityRemainCompatible;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+  Accepted: Integer;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('V').AsInteger := 10; DS.Post;
+    DS.Append; DS.FieldByName('V').AsInteger := 11; DS.Post;
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '=10';
+    Engine.ApplyFilter;
+    Accepted := 0;
+    DS.First;
+    while not DS.Eof do
+    begin
+      if Engine.AcceptCurrentRecord then Inc(Accepted);
+      DS.Next;
+    end;
+    Assert.AreEqual(1, Accepted);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactFilterAndAggregationUseSameAcceptedRecords;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  FilterEngine: TVittixDBGridFilterEngine;
+  AggEngine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  Result: TVittixExactAggregateResult;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  FilterEngine := nil;
+  AggEngine := nil;
+  try
+    DS.FieldDefs.Add('V', ftLargeint);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('V').AsLargeInt := Int64(1); DS.Post;
+    DS.Append; DS.FieldByName('V').AsLargeInt := Int64(2); DS.Post;
+    DS.Append; DS.FieldByName('V').AsLargeInt := Int64(3); DS.Post;
+    Cols := CreateMatchingColumns(DS);
+    FilterEngine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    FilterEngine.NumericMode := vfnExact;
+    FilterEngine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>1';
+    FilterEngine.ApplyFilter;
+
+    AggEngine := TVittixDBGridAggregationEngine.Create(DS, Cols);
+    AggEngine.NumericMode := vanExact;
+    AggEngine.OnAcceptRecord :=
+      function: Boolean
+      begin
+        Result := FilterEngine.AcceptCurrentRecord;
+      end;
+    Info.AggregationType := vatSum;
+    AggEngine.Recalculate;
+    Result := AggEngine.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(Result.Status));
+    Assert.AreEqual(Ord(veakInt64), Ord(Result.Kind));
+    Assert.AreEqual<Int64>(5, Int64(Result.Value));
+  finally
+    AggEngine.Free;
+    FilterEngine.Free;
+    Cols.Free;
+    DS.Free;
   end;
 end;
 

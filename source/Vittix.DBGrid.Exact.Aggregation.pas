@@ -87,6 +87,10 @@ type
 function TryValidateExactBcd(const AValue: TBcd;
   out APrecision, AScale: Integer): Boolean;
 function TryGetFieldBcd(AField: TField; out AValue: TBcd): Boolean;
+function TryParseExactDecimalText(const Text: string;
+  const Settings: TFormatSettings;
+  out AValue: TBcd;
+  out APrecision, AScale: Integer): Boolean;
 
 implementation
 
@@ -565,6 +569,103 @@ begin
     Result := False;
   end;
 end;
+
+function TryParseExactDecimalText(const Text: string;
+  const Settings: TFormatSettings;
+  out AValue: TBcd;
+  out APrecision, AScale: Integer): Boolean;
+var
+  S, Integral, Fraction, Digits: string;
+  I, DecimalPos, GroupLength, GroupCount: Integer;
+  Negative: Boolean;
+begin
+  Result := False;
+  AValue := StrToBcd('0', TFormatSettings.Invariant);
+  APrecision := 0;
+  AScale := 0;
+  S := Trim(Text);
+  if S = '' then Exit;
+  // Currency may occur once at an edge, never within the digits.
+  if Settings.CurrencyString <> '' then
+  begin
+    if SameText(Copy(S, 1, Length(Settings.CurrencyString)),
+      Settings.CurrencyString) then
+      S := Trim(Copy(S, Length(Settings.CurrencyString) + 1, MaxInt))
+    else if SameText(Copy(S, Length(S) - Length(Settings.CurrencyString) + 1,
+      MaxInt), Settings.CurrencyString) then
+      S := Trim(Copy(S, 1, Length(S) - Length(Settings.CurrencyString)));
+  end;
+  Negative := (S <> '') and (S[1] = '-');
+  if (S <> '') and CharInSet(S[1], ['+', '-']) then Delete(S, 1, 1);
+  if S = '' then Exit;
+  DecimalPos := Pos(Settings.DecimalSeparator, S);
+  if DecimalPos > 0 then
+  begin
+    Integral := Copy(S, 1, DecimalPos - 1);
+    Fraction := Copy(S, DecimalPos + 1, MaxInt);
+    if Fraction = '' then Exit;
+  end
+  else
+  begin
+    Integral := S;
+    Fraction := '';
+  end;
+  if (Integral = '') and (Fraction = '') then Exit;
+  // Strict groups of three after an initial group of one to three.
+  // Reject malformed grouping instead of silently removing separators.
+  Digits := '';
+  GroupLength := 0;
+  GroupCount := 0;
+  if (Settings.ThousandSeparator = Settings.DecimalSeparator) and
+     (Settings.ThousandSeparator <> #0) then Exit;
+  for I := 1 to Length(Integral) do
+  begin
+    if (Settings.ThousandSeparator <> #0) and
+       (Integral[I] = Settings.ThousandSeparator) then
+    begin
+      if (GroupLength = 0) or
+         ((GroupCount = 0) and (GroupLength > 3)) or
+         ((GroupCount > 0) and (GroupLength <> 3)) then Exit;
+      Inc(GroupCount);
+      GroupLength := 0;
+    end
+    else
+    begin
+      if not CharInSet(Integral[I], ['0'..'9']) then Exit;
+      Digits := Digits + Integral[I];
+      Inc(GroupLength);
+    end;
+  end;
+  if (GroupCount > 0) and (GroupLength <> 3) then Exit;
+  for I := 1 to Length(Fraction) do
+    if not CharInSet(Fraction[I], ['0'..'9']) then Exit;
+  if Length(Fraction) > 28 then Exit;
+  while (Length(Digits) > 1) and (Digits[1] = '0') do Delete(Digits, 1, 1);
+  if Digits = '' then Digits := '0';
+  // Bound the text before RTL parsing can round or normalize it.
+  if Length(Digits) + Length(Fraction) > 63 then Exit;
+  // Pack the validated digits directly into the existing TBcd format.
+  // StrToBcd normalizes some long inputs to a precision-64 header, which
+  // falls outside the approved domain even when the input has 63 digits.
+  S := Digits + Fraction;
+  AValue := Default(TBcd);
+  AValue.Precision := Length(S);
+  AValue.SignSpecialPlaces := Length(Fraction);
+  if Negative then AValue.SignSpecialPlaces := AValue.SignSpecialPlaces or $80;
+  for I := 1 to Length(S) do
+    if Odd(I) then
+      AValue.Fraction[(I - 1) div 2] := (Ord(S[I]) - Ord('0')) shl 4
+    else
+      AValue.Fraction[(I - 1) div 2] := AValue.Fraction[(I - 1) div 2] or
+        (Ord(S[I]) - Ord('0'));
+  Result := TryValidateExactBcd(AValue, APrecision, AScale);
+end;
+
+{ The parser intentionally excludes exponents, parentheses, embedded spaces,
+  repeated signs and non-locale decimal separators. No floating conversion is
+  used. Leading zeros, plus signs and signed zero are valid decimal inputs. }
+
+
 
 procedure TVittixExactAccumulator.AddBcd(const AValue: TBcd);
 var

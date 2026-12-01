@@ -113,7 +113,9 @@ type
     vdcFilterFallbackEvaluations,
     vdcFilterDisplayReads,
     vdcFilterFullScans,
-    vdcFilterLegacyNumericElisions
+    vdcFilterLegacyNumericElisions,
+    vdcFilterExactComparisons,
+    vdcFilterApproximateComparisons
   );
 
   /// <summary>Cumulative elapsed-time accumulators. Values are Int64
@@ -309,7 +311,9 @@ const
     'FilterFallbackEvaluations',
     'FilterDisplayReads',
     'FilterFullScans',
-    'FilterLegacyNumericElisions'
+    'FilterLegacyNumericElisions',
+    'FilterExactComparisons',
+    'FilterApproximateComparisons'
   );
 begin
   Result := Names[AIndex];
