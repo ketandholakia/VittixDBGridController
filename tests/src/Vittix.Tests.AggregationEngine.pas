@@ -8,7 +8,8 @@ uses
   Datasnap.DBClient,
   DUnitX.TestFramework,
   Vittix.DBGrid.ColumnInfo,
-  Vittix.DBGrid.Aggregation.Engine;
+  Vittix.DBGrid.Aggregation.Engine,
+  Vittix.DBGrid.Exact.Aggregation;
 
 type
   [TestFixture]
@@ -70,12 +71,25 @@ type
     procedure FilterHookActiveSkipsAcceptCallback;
     [Test]
     procedure WithoutFilterHookTheAcceptCallbackStillRuns;
+    [Test]
+    procedure ExactIntegerSumStaysExactBeyondDoublePrecision;
+    [Test]
+    procedure ExactAvgIntegerUsesHalfEvenScaleEight;
+    [Test]
+    procedure ExactBcdPromotionAndModeSwitch;
+    [Test]
+    procedure ExactInt64MinMaxRemainAvailableAfterSumOverflow;
+    [Test]
+    procedure ExactAvgHalfEvenScaleZeroCases;
+    [Test]
+    procedure ExactInvalidTbcdFlagsAreRejected;
   end;
 
 implementation
-
 uses
   System.Variants,
+  System.Math,
+  Data.FmtBcd,
   Vittix.Tests.TestData;
 
 procedure TVittixAggregationEngineTests.Setup;
@@ -754,6 +768,200 @@ begin
     Cols.Free;
     DataSet.Free;
   end;
+end;
+
+procedure TVittixAggregationEngineTests.ExactIntegerSumStaysExactBeyondDoublePrecision;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  Result: TVittixExactAggregateResult;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftLargeint);
+    DS.CreateDataSet;
+    DS.Append;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740993);
+    DS.Post;
+    DS.Append;
+    DS.FieldByName('V').AsLargeInt := 2;
+    DS.Post;
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Cols);
+    Engine.NumericMode := vanExact;
+    Info := Cols.FindByFieldName('V');
+    Info.AggregationType := vatSum;
+    Engine.Recalculate;
+
+    Result := Engine.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(Result.Status));
+    Assert.AreEqual(Ord(veakInt64), Ord(Result.Kind));
+    Assert.AreEqual<Int64>(9007199254740995, Int64(Result.Value));
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.ExactAvgIntegerUsesHalfEvenScaleEight;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  Result: TVittixExactAggregateResult;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.AppendRecord([1]);
+    DS.AppendRecord([0]);
+    DS.AppendRecord([0]);
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Cols);
+    Engine.NumericMode := vanExact;
+    Engine.ExactAvgOutputScale := 8;
+    Info := Cols.FindByFieldName('V');
+    Info.AggregationType := vatAvg;
+    Engine.Recalculate;
+
+    Result := Engine.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(Result.Status));
+    Assert.AreEqual(Ord(veakDecimal), Ord(Result.Kind));
+    Assert.AreEqual('0.33333333',
+      BcdToStr(VarToBcd(Result.Value), TFormatSettings.Invariant));
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.ExactBcdPromotionAndModeSwitch;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  Result: TVittixExactAggregateResult;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftFMTBcd);
+    DS.FieldDefs[0].Precision := 18;
+    DS.FieldDefs[0].Size := 8;
+    DS.CreateDataSet;
+    DS.Append;
+    TFMTBCDField(DS.FieldByName('V')).AsBCD :=
+      StrToBcd('1.00000001', TFormatSettings.Invariant);
+    DS.Post;
+    DS.Append;
+    TFMTBCDField(DS.FieldByName('V')).AsBCD :=
+      StrToBcd('2.00000002', TFormatSettings.Invariant);
+    DS.Post;
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridAggregationEngine.Create(DS, Cols);
+    Info := Cols.FindByFieldName('V');
+    Info.AggregationType := vatSum;
+    Engine.NumericMode := vanExact;
+    Engine.Recalculate;
+    Result := Engine.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(Result.Status));
+    Assert.AreEqual(Ord(veakDecimal), Ord(Result.Kind));
+
+    Engine.NumericMode := vanLegacy;
+    Assert.AreEqual(Ord(veasUnsupported),
+      Ord(Engine.GetExactAggregation(Info).Status));
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixAggregationEngineTests.ExactInt64MinMaxRemainAvailableAfterSumOverflow;
+var
+  A: TVittixExactAccumulator;
+  R: TVittixExactAggregateResult;
+  B: TBcd;
+begin
+  A.Clear;
+  A.AddInt(High(Int64));
+  A.AddInt(1);
+  R := A.Finish(4, -1);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  R := A.Finish(5, -1);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  B := VarToBcd(R.Value);
+  Assert.IsTrue(BcdToStr(B, TFormatSettings.Invariant) <> '');
+
+  A.Clear;
+  A.AddInt(Low(Int64));
+  A.AddInt(-1);
+  R := A.Finish(4, -1);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+end;
+
+procedure TVittixAggregationEngineTests.ExactAvgHalfEvenScaleZeroCases;
+var
+  A: TVittixExactAccumulator;
+  R: TVittixExactAggregateResult;
+  B: TBcd;
+begin
+  A.Clear;
+  A.AddInt(5);
+  A.AddInt(0);
+  R := A.Finish(3, 0);
+  B := VarToBcd(R.Value);
+  Assert.AreEqual('2', BcdToStr(B, TFormatSettings.Invariant));
+
+  A.Clear;
+  A.AddInt(7);
+  A.AddInt(0);
+  R := A.Finish(3, 0);
+  B := VarToBcd(R.Value);
+  Assert.AreEqual('4', BcdToStr(B, TFormatSettings.Invariant));
+
+  A.Clear;
+  A.AddInt(-5);
+  A.AddInt(0);
+  R := A.Finish(3, 0);
+  B := VarToBcd(R.Value);
+  Assert.AreEqual('-2', BcdToStr(B, TFormatSettings.Invariant));
+
+  A.Clear;
+  A.AddInt(-7);
+  A.AddInt(0);
+  R := A.Finish(3, 0);
+  B := VarToBcd(R.Value);
+  Assert.AreEqual('-4', BcdToStr(B, TFormatSettings.Invariant));
+end;
+
+procedure TVittixAggregationEngineTests.ExactInvalidTbcdFlagsAreRejected;
+var
+  B: TBcd;
+  P, S: Integer;
+begin
+  B := StrToBcd('1.25', TFormatSettings.Invariant);
+  B.SignSpecialPlaces := B.SignSpecialPlaces or $40;
+  Assert.IsFalse(TryValidateExactBcd(B, P, S));
+
+  B := StrToBcd('1.25', TFormatSettings.Invariant);
+  B.Fraction[0] := $AF;
+  Assert.IsFalse(TryValidateExactBcd(B, P, S));
 end;
 
 end.

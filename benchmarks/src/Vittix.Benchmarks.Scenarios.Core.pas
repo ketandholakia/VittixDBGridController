@@ -52,6 +52,7 @@ uses
   FireDAC.Comp.DataSet,
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Aggregation.Engine,
+  Vittix.DBGrid.Exact.Aggregation,
   Vittix.DBGrid.Filter.Engine,
   Vittix.DBGrid.Sort.Engine,
   Vittix.DBGrid.Diagnostics,
@@ -384,6 +385,30 @@ begin
           Format('aggregatedColumns=%d', [ColsToAgg]),
           TBenchDataset.COL_NET, ColsToAgg);
       end;
+
+      Fixture.ResetAggregations;
+      Fixture.Aggregation.NumericMode := vanExact;
+      Fixture.Info(TBenchDataset.COL_NET).AggregationType := vatSum;
+      TVittixDBGridDiagnostics.Reset;
+      R := MakeResult('aggregation', 'agg_exact_sum_1col',
+        'NetAmount exact SUM', AOptions, Fixture);
+      R.Stats := TBenchRunner.Measure(AOptions.Warmup, AOptions.Iterations,
+        procedure
+        begin
+          Fixture.Aggregation.Recalculate;
+        end);
+      R.Counters := TBenchRunner.Counters([vdcAggregationCalls,
+        vdcAggregationFullScans, vdcAggregationRowsVisited]);
+      R.RowsPerSecond := TBenchRunner.RowsPerSecond(Fixture.Rows,
+        R.Stats.MedianMicros);
+      if Fixture.Aggregation.GetExactAggregation(
+        Fixture.Info(TBenchDataset.COL_NET)).Status = veasValid then
+        R.Correctness := 'OK'
+      else
+        R.Correctness := 'FAIL';
+      AReport.Add(R);
+
+      Fixture.Aggregation.NumericMode := vanLegacy;
 
       // One case per aggregation type over NetAmount.
       for I := Low(AGG_TYPES) to High(AGG_TYPES) do

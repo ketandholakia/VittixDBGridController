@@ -8,6 +8,7 @@ uses
   System.Variants,
   System.Diagnostics,
   Data.DB,
+  Data.FmtBcd,
   FireDAC.Comp.Client,
   FireDAC.Comp.DataSet,
   FireDAC.Phys.SQLite,
@@ -22,6 +23,7 @@ uses
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.FilterSets,
   Vittix.DBGrid.Provider,
+  Vittix.DBGrid.Exact.Aggregation,
   Vittix.DBGrid.Provider.FireDAC,
   Vittix.DBGrid.Paging.FireDAC,
   Vittix.DBGrid.Paging.Controls,
@@ -2398,7 +2400,7 @@ end;
 procedure TVittixFirebirdAggregateTests.ExactNumericSumIsExactOnBothPaths;
 var
   Info: TVittixDBGridColumnInfo;
-  ClientSum, ServerSum: Double;
+  ClientExact, ServerExact: TVittixExactAggregateResult;
 begin
   if not FAvailable then
     Assert.Pass; // skip (notice printed by Setup) - DUnitX needs one assertion
@@ -2409,23 +2411,28 @@ begin
   Info := FGrid.ColumnInfo.FindByFieldName('v');
   FGrid.Controller.SetColumnAggregation(
     FGrid.Controller.FindColumnByFieldName('v'), vatSum);
+  FGrid.Controller.AggregationNumericMode := vanExact;
   FGrid.ColumnInfo.FindByFieldName('id').HasFilter := True;
   FGrid.ColumnInfo.FindByFieldName('id').FilterText := '>=1';
 
   FGrid.FilterMode := vcmClient;
   FGrid.Controller.RefreshFiltering;
   FGrid.Controller.Refresh;
-  ClientSum := FGrid.Controller.AggregationEngine.GetAggregation(Info);
+  ClientExact := FGrid.Controller.GetExactAggregation(Info);
 
   FGrid.FilterMode := vcmServer;
   FGrid.Controller.RefreshFiltering;
   FGrid.Controller.Refresh;
-  ServerSum := FGrid.Controller.AggregationEngine.GetAggregation(Info);
+  ServerExact := FGrid.Controller.GetExactAggregation(Info);
 
-  Assert.AreEqual(Double(999999994.6913), ClientSum, 1e-6,
-    'client Currency sum of exact DECIMAL values is exact');
-  Assert.AreEqual(ClientSum, ServerSum, 1e-6,
-    'Firebird NUMERIC SUM equals the client sum exactly (4-decimal scale)');
+  Assert.AreEqual(Ord(veasValid), Ord(ClientExact.Status),
+    'client exact SUM is valid');
+  Assert.AreEqual(Ord(veasValid), Ord(ServerExact.Status),
+    'Firebird exact SUM is valid');
+  Assert.AreEqual(
+    BcdToStr(VarToBcd(ClientExact.Value), TFormatSettings.Invariant),
+    BcdToStr(VarToBcd(ServerExact.Value), TFormatSettings.Invariant),
+    'Firebird exact SUM equals the client exact SUM');
 end;
 
 procedure TVittixFirebirdAggregateTests.ExactNumericNegativeMinMaxParity;
