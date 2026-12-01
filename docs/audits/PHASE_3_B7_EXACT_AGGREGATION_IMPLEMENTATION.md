@@ -185,6 +185,21 @@ The last suite verifies INTEGER/BIGINT exact SUM, the high-precision
 AVG, all-null and empty inputs, and provider recovery. Unsupported/deferred
 cases remain DECIMAL(38,8) breadth, full INT128 extrema and DECFLOAT.
 
+## Remaining-sprint backend and footer evidence
+
+Executed tests include:
+
+- `TVittixProviderFireDACTests.ExactSQLiteIntegerIsExactDecimalIsApproximate`
+- `TVittixProviderFireDACTests.UnknownExactProviderResultIsUnsupported`
+- `TVittixAggregationEngineTests.ExactBcdPromotionAndModeSwitch`
+- `TVittixAggregationEngineTests.ExactAvgRequiredBoundaryCases`
+- `TVittixAggregationEngineTests.ExactHighScaleAndUnsupportedStatusCases`
+- `TVittixAggregationEngineTests.ExactInvalidTbcdFlagsAreRejected`
+
+SQLite integer SUM is verified in exact client mode; SQLite REAL AVG is labeled
+approximate. Unknown providers return explicit unsupported status and do not
+silently invoke an exact provider path.
+
 ## Package and tool matrix
 
 The final source was rebuilt with canonical MSBuild/Delphi 36.0 project

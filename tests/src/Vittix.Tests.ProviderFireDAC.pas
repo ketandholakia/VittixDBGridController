@@ -2669,6 +2669,41 @@ begin
   Assert.AreEqual(Ord(veakInt64), Ord(R.Kind));
   Assert.AreEqual<Int64>(-1, Int64(R.Value));
 
+  Info := Grid.ColumnInfo.FindByFieldName('si');
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('si'), vatSum);
+  Grid.Controller.Refresh;
+  R := Grid.Controller.GetExactAggregation(Info);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  Assert.AreEqual<Int64>(-1, Int64(R.Value));
+
+  Info := Grid.ColumnInfo.FindByFieldName('n18');
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('n18'), vatSum);
+  Grid.Controller.Refresh;
+  R := Grid.Controller.GetExactAggregation(Info);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  Assert.AreEqual('3.5801',
+    BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+
+  Info := Grid.ColumnInfo.FindByFieldName('d18');
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('d18'), vatSum);
+  Grid.Controller.Refresh;
+  R := Grid.Controller.GetExactAggregation(Info);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  Assert.AreEqual('3.580245',
+    BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+
+  Info := Grid.ColumnInfo.FindByFieldName('d38');
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('d38'), vatSum);
+  Grid.Controller.Refresh;
+  R := Grid.Controller.GetExactAggregation(Info);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  Assert.AreEqual('0',
+    BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+
   Info := Grid.ColumnInfo.FindByFieldName('bi');
   Grid.Controller.SetColumnAggregation(
     Grid.Controller.FindColumnByFieldName('bi'), vatSum);
@@ -2686,6 +2721,14 @@ begin
   Assert.AreEqual(
     '123456789012345678901234567890.12345679',
     BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+
+  Grid.Controller.SetColumnAggregation(
+    Grid.Controller.FindColumnByFieldName('huge'), vatCount);
+  Grid.Controller.Refresh;
+  R := Grid.Controller.GetExactAggregation(Info);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  Assert.AreEqual<Int64>(1, R.NonNullCount);
+  Assert.AreEqual<Int64>(1, R.NullCount);
 
   Grid.Controller.SetColumnAggregation(
     Grid.Controller.FindColumnByFieldName('huge'), vatAvg);
