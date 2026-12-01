@@ -1,5 +1,12 @@
 # B9 financial migration proposal — owner decision required
 
+**B9-A update:** Owner-approved safety corrections supersede the historical
+proposal status for FIN-008, FIN-018 and FIN-019 below. Conservative custom/derived
+source admission is enforced, and FIN-021 explicit decimal AVG rounding is fixed.
+See [the B9-A implementation report](../audits/PHASE_3_B9A_FINANCIAL_SAFETY_IMPLEMENTATION.md).
+Legacy arithmetic/default migration remains unapproved and financial production
+release remains NO-GO. No B9-B/B9-C/B9-D or Checkpoint C work is authorized.
+
 Investigation baseline: `cf5ede9`, 2026-12-01. This document proposes behavior;
 none of the corrections below is implemented by B9. Production source, defaults,
 published properties, DFM/layout schemas and provider routing remain unchanged.
@@ -156,6 +163,12 @@ Source identifiers used in the cards resolve to these exact files:
 
 ### FIN-008 — exact Currency result trust gap
 
+**B9-A: CLOSED for exact admission.** Floating-backed Currency numeric aggregates
+publish Unsupported; they do not read AsCurrency and claim exact provenance.
+Count remains a nullness count. Positive/negative boundary fixtures in both
+datasets recover through native stored FMTBCD. This does not repair FIN-005
+source retention, nor authorize a trusted custom adapter.
+
 - Source: `Aggregation.Engine.AggregateExactField`, `ftCurrency` calls
   `Acc.AddCurrency(AField.AsCurrency)`; `Exact.Aggregation.AddCurrency/Finish`.
 - Type/operation/mode: floating-backed Currency aggregates, exact mode.
@@ -175,6 +188,13 @@ Source identifiers used in the cards resolve to these exact files:
 
 ### FIN-018 — stale valid exact results after aborted scan
 
+**B9-A: CLOSED.** Failed application/source/navigation/bookmark-restoration scans
+leave Invalid/Null, including reentrant getters and footer text; controls and
+caller disable depth balance. Completed generations publish atomically. Provider
+publication rebuilds current columns and leaves missing entries Unsupported.
+Exact provider SQL exceptions invalidate, propagate and remain dirty for retry.
+Independent regressions and actual Firebird recovery are recorded in B9-A.
+
 - Source: `Aggregation.Engine.RecalculateExact`, `Clear`, `GetExactAggregation`.
 - Types/operations/mode: all exact aggregate sources and operations; reproduced
   with stored LargeInt SUM, independent of the B8 filter-error latch.
@@ -193,6 +213,12 @@ Source identifiers used in the cards resolve to these exact files:
   footer, successful recovery and publication generation consistency.
 
 ### FIN-019 — exact FireDAC decimal AVG/count mapping
+
+**B9-A: CLOSED.** Every supported mapped accumulator receives the actual server
+non-null/null counts before Finish. AVG normalizes SUM/count; the controller
+applies its explicit scale. Widened native BCD integer sums are retained. Signed
+decimal, approximate, all-null/empty, SQL error and recovery fixtures execute
+against actual Firebird on both architectures/configurations.
 
 - Source: `source/Vittix.DBGrid.Provider.FireDAC.pas`, `FetchExactAggregates`.
   Integer mapping calls `SetCounts`; decimal/Currency/approximate branches add one
@@ -215,16 +241,25 @@ Source identifiers used in the cards resolve to these exact files:
   all operations, signed high-scale values, widened integer SUM, explicit AVG scale,
   matching independent IDs and values, unsupported types and provider failures.
 
+### FIN-021 - explicit exact decimal AVG scale ignored
+
+- Newly confirmed in B9-A: decimal Finish applied a minimum scale of eight even
+  when the caller explicitly requested scale zero. SUM 5/count 2 returned 2.5
+  rather than half-even 2; 7/2 returned 3.5 rather than 4; negative ties also failed.
+- **CLOSED B9-A:** apply the minimum-eight policy only to the default (-1) scale;
+  honor explicit 0..28. Independent signed regressions fail before/pass after.
+  Integer/Currency scale policies and successful result Variant kinds are retained.
+
 ## Application source guidance
 
 | Dataset / field-accessor combination | Actual B9 evidence | Financial policy |
 |---|---|---|
-| ClientDataSet / TCurrencyField.AsCurrency | Small fixture matches; adjacent high-magnitude values lose digits or change sign | No general trustworthy four-place source contract |
-| TFDMemTable / TCurrencyField.AsCurrency | Same loss cases | Keep exact-filter rejection; decide exact-aggregation source trust |
+| ClientDataSet / TCurrencyField.AsCurrency | Small fixture matches; adjacent high-magnitude values lose digits or change sign | B9-A rejects exact numeric arithmetic/relations; Count is nullness only |
+| TFDMemTable / TCurrencyField.AsCurrency | Same loss cases | B9-A rejects exact numeric arithmetic/relations; use verified native BCD |
 | ClientDataSet / native TBCDField.AsBCD and TFMTBCDField.AsBCD | Tested four-place values, including near Currency limits, retain original digits | Use native access and validate actual representation; respect dataset capacity |
 | TFDMemTable / native TBCDField.AsBCD and TFMTBCDField.AsBCD | Tested four-place values retain digits; native 38-digit FMTBCD fixture retained | Prefer native exact access inside validated bounds |
 | Firebird TFDQuery / native BCD/FMTBCD access | Local exact identities and server mapped decimal values distinguish low digits and high-precision values | Inspect actual mapping; use native access, not AsCurrency/AsFloat coercion |
-| Any custom/derived source | Some fixtures consistent; others unavailable or intentionally volatile | No blanket approval based on FieldKind/class/header alone |
+| Any custom/derived source | Some fixtures consistent; others unavailable or intentionally volatile | B9-A rejects unproven numeric arithmetic/relations; no custom adapter approved |
 
 The experiments do not establish a universal safe floating-backed Currency
 subdomain. A finite set of successful small round trips cannot prove provenance,

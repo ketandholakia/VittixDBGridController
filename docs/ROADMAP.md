@@ -8,10 +8,27 @@ Legend: **[B]** bug fix · **[R]** refactor · **[P]** performance · **[F]** fe
 
 ---
 
-## Phase 3 B9 investigation - OWNER DECISION GATE
+## Phase 3 B9-A financial safety - IMPLEMENTED, FINANCIAL RELEASE NO-GO
 
-- Investigation and test-only feasibility are complete; production implementation
-  is not approved. See `audits/PHASE_3_B9_FINANCIAL_CORRECTNESS_GATE.md` and the
+- Owner accepted B9 at `b4b6936` and approved only B9-A financial safety.
+  See [the implementation report](audits/PHASE_3_B9A_FINANCIAL_SAFETY_IMPLEMENTATION.md)
+  for independent before/after regressions, actual Firebird integration and the
+  complete Win32/Win64 Debug/Release test/package matrix.
+- FIN-018 failed-scan/provider publication and FIN-019 decimal AVG/count mapping
+  are corrected. Exact numeric source admission rejects unproven Currency,
+  custom and derived getters; native validated BCD remains available. Explicit
+  decimal AVG scale is honored (FIN-021). Legacy defaults and public contracts,
+  DFM/layout formats and existing filter fast paths are preserved.
+- Exact provider exceptions invalidate publication and propagate for retry;
+  they cannot substitute a local aggregate for a failed server scope. No exact
+  server-filter capability or B9 performance prototype is integrated.
+- B9-B, B9-C, B9-D and Checkpoint C are **not started**. Legacy financial
+  defects remain open. Financial production release remains **NO-GO**.
+
+## Phase 3 B9 investigation - ACCEPTED at b4b6936; subsequent B9-A above
+
+- Investigation and test-only feasibility are complete; only the subsequent
+  B9-A safety implementation is approved. See `audits/PHASE_3_B9_FINANCIAL_CORRECTNESS_GATE.md` and the
   exact-server, performance and legacy-migration design proposals.
 - FIN-001 through FIN-007 legacy/source risks remain open. Newly reproduced
   exact-mode blockers include stale valid results after a failed scan (FIN-018),
@@ -23,8 +40,9 @@ Legend: **[B]** bug fix · **[R]** refactor · **[P]** performance · **[F]** fe
 - Measured test-only integral and validated-reader candidates improve filtering
   without removing validation. All 768 exact-candidate identity checks in the
   896-row performance matrix pass; no production optimization is integrated.
-- Owner decisions are required for exact safety fixes, source trust, checked legacy
-  arithmetic/default migration, local optimizations and server capability/API.
+- B9-A authorizes exact safety fixes and conservative source admission. Further
+  owner decisions are required for checked legacy arithmetic/default migration,
+  local optimizations and server capability/API.
   Financial release and Checkpoint C remain NO-GO under unresolved contracts;
   unsupported features are classified separately from confirmed wrong results.
 

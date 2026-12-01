@@ -1,12 +1,18 @@
 # B9 financial correctness investigation — owner decision gate
 
+**B9-A follow-up:** The owner accepted this investigation at `b4b6936` and approved
+financial safety implementation only. The ledger below now records B9-A closures;
+the original observations and proposal evidence remain historical B9 evidence.
+See [the implementation report](PHASE_3_B9A_FINANCIAL_SAFETY_IMPLEMENTATION.md).
+Financial production release, B9-B/B9-C/B9-D and Checkpoint C remain unauthorized.
+
 Date: 2026-12-01, Asia/Calcutta. Starting SHA:
 `cf5ede9018d2eddeea597538021a491f4c63d173`, clean working tree. B8's reported
 baseline is reconciled against committed source/results. Historical B7 notes
 that say production code is proposal-only or all provider mapping is absent are
 not current implementation evidence; the actual units and later B8 audit prevail.
 
-**Investigation complete; financial defects remain OPEN.** Recommend a scoped
+**Historical B9 disposition: investigation complete; financial defects OPEN.** Recommended a scoped
 **GO for owner review/approval of B9 implementation**, prioritizing exact result
 publication/count fixes and arithmetic/source safety. This is not authorization
 to implement the proposals. Production financial release and Checkpoint C remain
@@ -51,19 +57,20 @@ Full fifteen-part adjudication cards for confirmed defects/source risks are in
 | FIN-005 | S | Floating-backed Currency retention/accessor | Adjacent values can collapse or change sign | Block financial use of that source / require trusted-source scope |
 | FIN-006 | D | Legacy LargeInt numeric relations | Wrong local identities reproduced beyond 2^53 | Critical blocker / blocker until approved policy/scope |
 | FIN-007 | D | Legacy decimal numeric relations | Wrong local identities reproduced at low decimal digits | Critical blocker / blocker until approved policy/scope |
-| FIN-008 | D/S | Exact Currency trusts already-lossy accessor | veasValid can accompany wrong original-source value | Exact-Currency blocker / source-contract blocker |
+| FIN-008 | D/S | Exact Currency trusts already-lossy accessor | B9-A closes unsafe exact admission: Currency arithmetic is Unsupported; native BCD alternative verified | Admission defect closed; source loss FIN-005 remains |
 | FIN-009 | U | Exact server/auto filtering | Explicitly rejected by B8; feasibility now demonstrated for guarded domains | Not a hidden wrong result / owner scope decision |
 | FIN-010 | U/S | Derived numeric exact relations | Explicit rejection; availability varies by dataset/field kind | Not a component defect / owner scope decision |
 | FIN-011 | B | SQLite high-precision NUMERIC retention | Affinity may use INTEGER/REAL and lose original decimal digits | No unsupported exact-decimal claim / restrict backend scope |
 | FIN-012 | I | Numeric display-text equality/inequality | Preserved deliberately; SQL mathematical equality is not equivalent | Not a defect / preserve compatibility |
-| FIN-013 | S/V | Custom stored-field accessor stability | Valid TBcd headers alone cannot prove repeatable/original source values | Reject unproven exactness claims / source contract required |
+| FIN-013 | S/V | Custom stored-field accessor stability | B9-A rejects unproven custom numeric accessors in exact aggregation/relations | Admission gap closed by rejection; no custom adapter approved |
 | FIN-014 | B | Native Firebird AVG scale semantics | Native decimal AVG differs from approved normalized AVG | Not a DB defect / normalize before server contract approval |
-| FIN-015 | V/E | Wider type/platform breadth | Win64 Firebird and Delphi 10.3 unverified; INT128 extrema comparisons now verified on Win32, not unrestricted arithmetic/DECFLOAT | No unsupported claims / explicit scope acceptance |
+| FIN-015 | V/E | Wider type/platform breadth | B9-A actual Firebird regression matrix now verifies Win64 Debug/Release as well as Win32; Delphi 10.3 and unrestricted INT128/DECFLOAT remain unverified | No extension of B9 candidate binding-matrix or broader backend claims |
 | FIN-016 | B | Exact binding comparison-context coercion/capacity | Bare typed parameters fail; CASTs/rewrite work within measured domains | Test-only candidate restriction, production still rejects / preflight requirement |
 | FIN-017 | I | Empty COUNT contract versus SQL COUNT=0 | Component established Null/Empty behavior differs intentionally | Not a defect / normalize explicitly |
-| FIN-018 | D | Exact stale publication after scan exception | Reproduced veasValid/value=3 after failed recalculation | Critical exact-mode release/C blocker |
-| FIN-019 | D | Exact provider decimal AVG/count mapping | Reproduced AVG=SUM, counts 1/0 instead of 2/1 | Critical exact-provider release/C blocker |
-| FIN-020 | V | Exact-provider exception fallback scope | Source has a client fallback on exception; arbitrary limited-fetch equivalence is not demonstrated | No new confirmed wrong-result claim / failure-scope verification required before C |
+| FIN-018 | D | Exact stale/partial publication after scan/provider failure | CLOSED B9-A: invalid before scan, atomic completed publication, balanced cleanup, missing/current provider-column handling and recovery verified | This defect closed; financial release/C remain NO-GO |
+| FIN-019 | D | Exact provider decimal AVG/count mapping | CLOSED B9-A: actual non-null/null counts restored in supported branches; normalized AVG and widened integer SUM verified on Firebird | This defect closed; financial release/C remain NO-GO |
+| FIN-020 | V | Exact-provider exception fallback scope | B9-A removes the risky exact exception fallback: invalidate, propagate and retain dirty retry; actual SQL failure/recovery verified | No arbitrary limited-fetch parity claimed; legacy fallback unchanged |
+| FIN-021 | D | Exact decimal AVG ignored explicit output scale below eight | NEW/CLOSED B9-A: signed half-even scale-zero cases fail before/pass after; default minimum-eight policy preserved | This defect closed; no legacy/default migration authorized |
 
 No defect is closed merely because an opt-in exact alternative exists. For legacy
 blockers, a narrower future C scope could be reviewed, but no such exception has
