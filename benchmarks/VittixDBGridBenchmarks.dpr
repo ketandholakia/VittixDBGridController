@@ -36,6 +36,7 @@ uses
   Vittix.Benchmarks.Dataset,
   Vittix.Benchmarks.Fixtures,
   Vittix.Benchmarks.Scenarios.Core,
+  Vittix.Benchmarks.Scenarios.ExactFilter,
   Vittix.Benchmarks.Scenarios.Render,
   Vittix.Benchmarks.Scenarios.Export,
   Vittix.Benchmarks.Scenarios.Provider,
@@ -48,7 +49,7 @@ begin
   Writeln('Usage: VittixDBGridBenchmarks [options]');
   Writeln;
   Writeln('  --scenario=<id>   all|aggregation|filter|sort|render|export|');
-  Writeln('                    provider|memory|overhead   (default: all)');
+  Writeln('                    provider|memory|exactfilter|overhead   (default: all)');
   Writeln('  --size=<name>     small|medium|large|verylarge|stress');
   Writeln('  --rows=N          explicit row count (overrides --size)');
   Writeln('  --cols=N          explicit column count (overrides --size)');
@@ -78,6 +79,8 @@ begin
     RunAggregation(AOptions, AReport, AEnv)
   else if SameText(AName, 'filter') then
     RunFiltering(AOptions, AReport, AEnv)
+  else if SameText(AName, 'exactfilter') then
+    RunExactFiltering(AOptions, AReport)
   else if SameText(AName, 'sort') then
     RunSorting(AOptions, AReport, AEnv)
   else if SameText(AName, 'render') then

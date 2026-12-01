@@ -112,8 +112,8 @@ type
 
 const
   /// <summary>Scenario identifiers implemented by this application.</summary>
-  BENCH_SCENARIOS: array[0..6] of string = (
-    'aggregation', 'filter', 'sort', 'render', 'export', 'provider', 'memory'
+  BENCH_SCENARIOS: array[0..7] of string = (
+    'aggregation', 'filter', 'sort', 'render', 'export', 'provider', 'memory', 'exactfilter'
   );
 
 implementation
