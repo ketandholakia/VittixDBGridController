@@ -15,7 +15,11 @@ $logs = Join-Path $repo 'build/b9a-verification/matrix'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $commit = git rev-parse HEAD
 $entries = [Collections.Generic.List[object]]::new()
-$sourceFiles = @(git ls-files source packages tests benchmarks/src benchmarks/VittixDBGridBenchmarks.dpr benchmarks/VittixDBGridBenchmarks.dproj)
+$sourceFiles = @(git ls-files source packages tests benchmarks/src benchmarks/VittixDBGridBenchmarks.dpr benchmarks/VittixDBGridBenchmarks.dproj | Where-Object {$_ -notlike '*.res'})
+$resources = @{}
+foreach ($path in @(git ls-files packages tests benchmarks | Where-Object {$_ -like '*.res'})) {
+  $resources[$path] = [IO.File]::ReadAllBytes((Join-Path $repo $path))
+}
 $hashes = @($sourceFiles | ForEach-Object {
   [pscustomobject]@{path=$_; sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash}
 })
@@ -80,6 +84,9 @@ try {
     sourceFiles=$hashes; entries=$entries.ToArray()} | ConvertTo-Json -Depth 7 |
     Set-Content -LiteralPath (Join-Path $logs 'manifest.json') -Encoding UTF8
 } finally {
+  # MSBuild regenerates tracked project version resources per platform. Preserve
+  # the caller's original bytes; they are build outputs, not edited DFM assets.
+  foreach ($path in $resources.Keys) { [IO.File]::WriteAllBytes((Join-Path $repo $path), $resources[$path]) }
   $env:VITTIX_FIREBIRD_CLIENT = $previousClient
   $env:VITTIX_FIREBIRD_AUDIT_FILE = $previousAudit
 }
