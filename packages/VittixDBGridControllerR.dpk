@@ -44,6 +44,7 @@ contains
   Vittix.DBGrid.Sort.Engine in '..\source\Vittix.DBGrid.Sort.Engine.pas',
   Vittix.DBGrid.Filter.Engine in '..\source\Vittix.DBGrid.Filter.Engine.pas',
   Vittix.DBGrid.Aggregation.Engine in '..\source\Vittix.DBGrid.Aggregation.Engine.pas',
+  Vittix.DBGrid.Exact.Aggregation in '..\source\Vittix.DBGrid.Exact.Aggregation.pas',
   Vittix.DBGrid.FooterPanel in '..\source\Vittix.DBGrid.FooterPanel.pas',
   Vittix.DBGrid.ColumnChooser in '..\source\Vittix.DBGrid.ColumnChooser.pas',
   Vittix.DBGrid.Editors in '..\source\Vittix.DBGrid.Editors.pas',

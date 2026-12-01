@@ -23,8 +23,10 @@ uses
   Winapi.Messages,
   Vcl.Menus,
   Data.DB,
+  Data.FmtBcd,
   Vittix.DBGrid.ColumnInfo,
-  Vittix.DBGrid.Aggregation.Engine;
+  Vittix.DBGrid.Aggregation.Engine,
+  Vittix.DBGrid.Exact.Aggregation;
 
 type
   TVittixDBGridFooterPanel = class(TCustomControl)
@@ -54,6 +56,8 @@ type
     // recomputed per paint while a multi-row selection is active.
     FSelectionFields: TArray<TField>;
     FSelectionAggregates: TArray<TVittixAggregation>;
+    FSelectionExactAggregates: TArray<TVittixExactAccumulator>;
+    FSelectionExactTypes: TArray<TVittixAggregationType>;
 
     procedure BuildPopup;
     procedure PopupClick(Sender: TObject);
@@ -947,9 +951,13 @@ var
   Dataset: TDataSet;
   Bookmark: TBookmark;
   Agg: TVittixAggregation;
+  Exact: TVittixExactAccumulator;
+  BcdValue: TBcd;
 begin
   SetLength(FSelectionFields, 0);
   SetLength(FSelectionAggregates, 0);
+  SetLength(FSelectionExactAggregates, 0);
+  SetLength(FSelectionExactTypes, 0);
   if not SelectionAggregateActive then Exit;
 
   for I := 0 to FGrid.Columns.Count - 1 do
@@ -957,8 +965,13 @@ begin
     begin
       SetLength(FSelectionFields, Length(FSelectionFields) + 1);
       SetLength(FSelectionAggregates, Length(FSelectionAggregates) + 1);
+      SetLength(FSelectionExactAggregates,
+        Length(FSelectionExactAggregates) + 1);
+      SetLength(FSelectionExactTypes, Length(FSelectionExactTypes) + 1);
       FSelectionFields[High(FSelectionFields)] := FGrid.Columns[I].Field;
       FSelectionAggregates[High(FSelectionAggregates)].Clear;
+      FSelectionExactAggregates[High(FSelectionExactAggregates)].Clear;
+      FSelectionExactTypes[High(FSelectionExactTypes)] := vatSum;
     end;
 
   if Length(FSelectionFields) = 0 then Exit;
@@ -986,6 +999,32 @@ begin
         else
           AggregateSelectionValue(FSelectionFields[I], Agg);
         FSelectionAggregates[I] := Agg;
+
+        if Assigned(FAggregationEngine) and
+           (FAggregationEngine.NumericMode = vanExact) then
+        begin
+          Exact := FSelectionExactAggregates[I];
+          if FSelectionFields[I].IsNull then
+            Exact.AddNull
+          else
+            case FSelectionFields[I].DataType of
+              ftShortint, ftByte, ftSmallint, ftWord,
+              ftInteger, ftLongWord, ftLargeint, ftAutoInc:
+                Exact.AddInt(FSelectionFields[I].AsLargeInt);
+              ftCurrency:
+                Exact.AddCurrency(FSelectionFields[I].AsCurrency);
+              ftBCD, ftFMTBcd:
+                if TryGetFieldBcd(FSelectionFields[I], BcdValue) then
+                  Exact.AddBcd(BcdValue)
+                else
+                  Exact.MarkInvalid;
+              ftFloat, ftSingle, ftExtended:
+                Exact.AddApprox(FSelectionFields[I].AsFloat);
+            else
+              Exact.MarkUnsupported;
+            end;
+          FSelectionExactAggregates[I] := Exact;
+        end;
       end;
     end;
   finally
@@ -1022,9 +1061,43 @@ function TVittixDBGridFooterPanel.SelectionAggregateTextFor(
 var
   Agg: TVittixAggregation;
   Value: Variant;
+  Exact: TVittixExactAggregateResult;
 begin
   Result := '';
   if (AIndex < 0) or (AIndex > High(FSelectionAggregates)) then Exit;
+
+  if Assigned(FAggregationEngine) and
+     (FAggregationEngine.NumericMode = vanExact) then
+  begin
+    if (AIndex > High(FSelectionExactAggregates)) then Exit;
+    Exact := FSelectionExactAggregates[AIndex].Finish(2,
+      FAggregationEngine.ExactAvgOutputScale);
+    case Exact.Status of
+      veasEmpty: Exit;
+      veasOverflow:
+        begin
+          Result := 'Sum: Overflow';
+          Exit;
+        end;
+      veasInvalid:
+        begin
+          Result := 'Sum: Invalid value';
+          Exit;
+        end;
+      veasUnsupported:
+        begin
+          Result := 'Sum: Unsupported';
+          Exit;
+        end;
+    end;
+    if VarIsNull(Exact.Value) then Exit;
+    if VarType(Exact.Value) = varFMTBcd then
+      Result := 'Sum: ' + BcdToStr(VarToBcd(Exact.Value),
+        TFormatSettings.Invariant)
+    else
+      Result := 'Sum: ' + VarToStr(Exact.Value);
+    Exit;
+  end;
 
   Agg := FSelectionAggregates[AIndex];
   if Agg.Count = 0 then Exit;

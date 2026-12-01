@@ -7,9 +7,12 @@ uses
   System.Classes,
   System.Diagnostics,
   System.SysUtils,
+  System.Math,
   System.Variants,
   Data.DB,
-  Vittix.DBGrid.ColumnInfo;
+  Vittix.DBGrid.ColumnInfo,
+  Vittix.DBGrid.Exact.Aggregation,
+  Vittix.DBGrid.Provider;
 
 type
   /// <summary>
@@ -43,6 +46,10 @@ type
     // all columns or call FindField during the loop.
     FCache: TArray<TAggregationFieldMap>;
     FFullScanCount: Int64;
+    FNumericMode: TVittixAggregationNumericMode;
+    FExactAvgOutputScale: Integer;
+    FExactAccums: TArray<TVittixExactAccumulator>;
+    FExactResults: TArray<TVittixExactAggregateResult>;
 
     // Optional callback to decide whether a record participates
     // (filters, selection, etc.)
@@ -65,12 +72,21 @@ type
       var Agg: TVittixAggregation;
       AggType: TVittixAggregationType
     );
+    procedure AggregateExactField(
+      AField: TField;
+      var Acc: TVittixExactAccumulator;
+      AggType: TVittixAggregationType
+    );
+    procedure RecalculateExact;
+    procedure PublishExactResults;
 
   public
     constructor Create(
       ADataSet: TDataSet;
       AColumns: TVittixDBGridColumns
     );
+    procedure SetNumericMode(Value: TVittixAggregationNumericMode);
+    procedure SetExactAvgOutputScale(Value: Integer);
 
     procedure Clear;
     procedure Recalculate;
@@ -78,6 +94,12 @@ type
     function GetAggregation(
       Info: TVittixDBGridColumnInfo
     ): Variant;
+    function GetExactAggregation(
+      Info: TVittixDBGridColumnInfo
+    ): TVittixExactAggregateResult;
+    procedure ApplyExactProviderResults(
+      const AResults: TArray<TVittixExactAggResult>);
+    procedure MarkExactProviderUnsupported;
 
     function GetAggregationDisplayText(
       Info: TVittixDBGridColumnInfo
@@ -87,6 +109,10 @@ type
 
     /// <summary>Number of full dataset scans performed by this engine.</summary>
     property FullScanCount: Int64 read FFullScanCount;
+    property NumericMode: TVittixAggregationNumericMode
+      read FNumericMode write SetNumericMode;
+    property ExactAvgOutputScale: Integer
+      read FExactAvgOutputScale write SetExactAvgOutputScale;
 
     property OnAcceptRecord: TFunc<Boolean>
       read FAcceptRecord write FAcceptRecord;
@@ -106,7 +132,8 @@ type
 implementation
 
 uses
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Diagnostics,
+  Data.FmtBcd;
 
 const
   // Largest magnitude representable by Currency; BCD values inside this
@@ -135,6 +162,30 @@ begin
   inherited Create;
   FDataSet := ADataSet;
   FColumns := AColumns;
+  FNumericMode := vanLegacy;
+  FExactAvgOutputScale := -1;
+end;
+
+procedure TVittixDBGridAggregationEngine.SetNumericMode(
+  Value: TVittixAggregationNumericMode);
+begin
+  if FNumericMode = Value then Exit;
+  FNumericMode := Value;
+  SetLength(FExactAccums, 0);
+  SetLength(FExactResults, 0);
+  Clear;
+end;
+
+procedure TVittixDBGridAggregationEngine.SetExactAvgOutputScale(
+  Value: Integer);
+begin
+  if (Value < -1) or (Value > 28) then
+    raise EArgumentOutOfRangeException.Create(
+      'Exact AVG output scale must be between 0 and 28');
+  if FExactAvgOutputScale = Value then Exit;
+  FExactAvgOutputScale := Value;
+  SetLength(FExactAccums, 0);
+  SetLength(FExactResults, 0);
 end;
 
 procedure TVittixDBGridAggregationEngine.Clear;
@@ -364,6 +415,132 @@ begin
   end;
 end;
 
+procedure TVittixDBGridAggregationEngine.AggregateExactField(
+  AField: TField;
+  var Acc: TVittixExactAccumulator;
+  AggType: TVittixAggregationType);
+var
+  BcdValue: TBcd;
+begin
+  if AggType = vatCount then
+  begin
+    Acc.AddCount;
+    Exit;
+  end;
+
+  case AField.DataType of
+    ftShortint, ftByte, ftSmallint, ftWord,
+    ftInteger, ftLongWord, ftLargeint, ftAutoInc:
+      Acc.AddInt(AField.AsLargeInt);
+    ftCurrency:
+      Acc.AddCurrency(AField.AsCurrency);
+    ftBCD, ftFMTBcd:
+      if TryGetFieldBcd(AField, BcdValue) then
+        Acc.AddBcd(BcdValue)
+      else
+        Acc.MarkInvalid;
+    ftFloat, ftSingle, ftExtended:
+      Acc.AddApprox(AField.AsFloat);
+    ftDate, ftTime, ftDateTime, ftTimeStamp:
+      if AggType in [vatMin, vatMax] then
+        Acc.AddTemporal(AField.AsDateTime);
+    ftString, ftWideString, ftFixedChar,
+    ftFixedWideChar, ftMemo, ftWideMemo:
+      if AggType in [vatMin, vatMax] then
+        Acc.AddText(AField.AsString);
+  else
+    // Unsupported numeric or field types never become exact.
+    Acc.AddApprox(NaN);
+  end;
+end;
+
+procedure TVittixDBGridAggregationEngine.RecalculateExact;
+var
+  Bookmark: TBookmark;
+  I: Integer;
+  SkipAccept: Boolean;
+  RowsVisited: Integer;
+begin
+  if not Assigned(FDataSet) or not FDataSet.Active then Exit;
+  if FDataSet.State in dsEditModes then Exit;
+
+  Clear;
+  BuildCache;
+  if Length(FCache) = 0 then Exit;
+
+  SetLength(FExactAccums, Length(FCache));
+  for I := 0 to High(FExactAccums) do
+    FExactAccums[I].Clear;
+
+  SkipAccept := Assigned(FFilterHookActive) and FFilterHookActive() and
+    FDataSet.Filtered;
+  RowsVisited := 0;
+  Bookmark := nil;
+  if not FDataSet.IsEmpty then Bookmark := FDataSet.GetBookmark;
+  FDataSet.DisableControls;
+  try
+    Inc(FFullScanCount);
+    FDataSet.First;
+    while FDataSet.Active and not FDataSet.Eof do
+    begin
+      Inc(RowsVisited);
+      if (not SkipAccept) and Assigned(FAcceptRecord) and
+         not FAcceptRecord() then
+      begin
+        FDataSet.Next;
+        Continue;
+      end;
+      for I := 0 to High(FCache) do
+      begin
+        if FCache[I].Field.IsNull then
+          FExactAccums[I].AddNull
+        else
+          AggregateExactField(
+            FCache[I].Field,
+            FExactAccums[I],
+            FCache[I].Info.AggregationType
+          );
+      end;
+      FDataSet.Next;
+    end;
+  finally
+    if Bookmark <> nil then
+    begin
+      try
+        if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
+          FDataSet.GotoBookmark(Bookmark);
+      finally
+        FDataSet.FreeBookmark(Bookmark);
+      end;
+    end;
+    FDataSet.EnableControls;
+  end;
+  PublishExactResults;
+  TVittixDBGridDiagnostics.Inc(vdcAggregationRowsVisited, RowsVisited);
+  TVittixDBGridDiagnostics.Inc(vdcAggregationFullScans);
+end;
+
+procedure TVittixDBGridAggregationEngine.PublishExactResults;
+var
+  I, Operation: Integer;
+begin
+  SetLength(FExactResults, Length(FCache));
+  for I := 0 to High(FCache) do
+  begin
+    case FCache[I].Info.AggregationType of
+      vatCount: Operation := 1;
+      vatSum: Operation := 2;
+      vatAvg: Operation := 3;
+      vatMin: Operation := 4;
+      vatMax: Operation := 5;
+    else
+      Operation := 0;
+    end;
+    FExactResults[I] := FExactAccums[I].Finish(
+      Operation, FExactAvgOutputScale);
+  end;
+end;
+
 procedure TVittixDBGridAggregationEngine.Recalculate;
 var
   Bookmark: TBookmark;
@@ -378,6 +555,11 @@ var
   Stopwatch: TStopwatch;
 {$ENDIF}
 begin
+  if FNumericMode = vanExact then
+  begin
+    RecalculateExact;
+    Exit;
+  end;
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
   // Navigation would implicitly post an edit or insert before scanning.
   if FDataSet.State in dsEditModes then Exit;
@@ -492,6 +674,64 @@ begin
     Result := Null;
 end;
 
+procedure TVittixDBGridAggregationEngine.MarkExactProviderUnsupported;
+var
+  I: Integer;
+begin
+  SetLength(FExactResults, Length(FCache));
+  for I := 0 to High(FExactResults) do
+  begin
+    FExactResults[I].Status := veasUnsupported;
+    FExactResults[I].Kind := veakNone;
+    FExactResults[I].Value := Null;
+  end;
+end;
+
+procedure TVittixDBGridAggregationEngine.ApplyExactProviderResults(
+  const AResults: TArray<TVittixExactAggResult>);
+var
+  I, J: Integer;
+begin
+  for I := 0 to High(AResults) do
+    for J := 0 to High(FCache) do
+      if SameText(FCache[J].Info.FieldName, AResults[I].FieldName) and
+         (FCache[J].Info.AggregationType = AResults[I].AggType) then
+      begin
+        if J <= High(FExactResults) then
+          FExactResults[J] := AResults[I].Result;
+        Break;
+      end;
+end;
+
+function TVittixDBGridAggregationEngine.GetExactAggregation(
+  Info: TVittixDBGridColumnInfo): TVittixExactAggregateResult;
+var
+  I: Integer;
+begin
+  Result.Status := veasEmpty;
+  Result.Kind := veakNone;
+  Result.Value := Null;
+  Result.NonNullCount := 0;
+  Result.NullCount := 0;
+  Result.Precision := 0;
+  Result.Scale := 0;
+  if not Assigned(Info) then Exit;
+  if FNumericMode <> vanExact then
+  begin
+    Result.Status := veasUnsupported;
+    Exit;
+  end;
+  for I := 0 to High(FCache) do
+    if FCache[I].Info = Info then
+    begin
+      if I <= High(FExactResults) then
+        Result := FExactResults[I]
+      else
+        Result.Status := veasEmpty;
+      Exit;
+    end;
+end;
+
 function IsIntegerDataType(AType: TFieldType): Boolean;
 begin
   Result := AType in [
@@ -522,11 +762,37 @@ var
   Field: TField;
   Fmt: string;
   HasFmt: Boolean;
+  Exact: TVittixExactAggregateResult;
 begin
   Result := '';
   if not Assigned(Info) then Exit;
 
-  V := GetAggregation(Info);
+  if FNumericMode = vanExact then
+  begin
+    Exact := GetExactAggregation(Info);
+    case Exact.Status of
+      veasEmpty: Exit;
+      veasOverflow:
+        begin
+          Result := 'Overflow';
+          Exit;
+        end;
+      veasInvalid:
+        begin
+          Result := 'Invalid value';
+          Exit;
+        end;
+      veasUnsupported:
+        begin
+          Result := 'Unsupported';
+          Exit;
+        end;
+    end;
+    V := Exact.Value;
+  end
+  else
+    V := GetAggregation(Info);
+
   if VarIsNull(V) then Exit;
 
   // Allow custom formatting
@@ -547,7 +813,10 @@ begin
 
     vatSum, vatAvg:
       begin
-        if HasFmt then
+        if (FNumericMode = vanExact) and
+           (VarType(V) = varFMTBcd) then
+          Result := BcdToStr(VarToBcd(V), TFormatSettings.Invariant)
+        else if HasFmt then
           Result := FormatFloat(Fmt, V)
         else if Assigned(Field) and IsIntegerDataType(Field.DataType) then
         begin

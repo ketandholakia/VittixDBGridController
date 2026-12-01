@@ -33,12 +33,14 @@ uses
   System.SysUtils,
   System.Variants,
   Data.DB,
+  Data.FmtBcd,
   FireDAC.Comp.Client,
   FireDAC.Comp.DataSet,
   FireDAC.Stan.Intf,
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Filter.Engine,
-  Vittix.DBGrid.Provider;
+  Vittix.DBGrid.Provider,
+  Vittix.DBGrid.Exact.Aggregation;
 
 type
   { Forward declaration: the query-lifetime watcher (see TVittixQueryWatch). }
@@ -64,7 +66,8 @@ type
   /// never takes ownership of the query and observes its destruction
   /// through TVittixQueryWatch, so destroying the query first leaves the
   /// provider inert (no dangling reference) instead of crashing later.</summary>
-  TVittixFireDACProvider = class(TInterfacedObject, IVittixDataProvider)
+  TVittixFireDACProvider = class(TInterfacedObject,
+    IVittixDataProvider, IVittixExactAggregateProvider)
   private
     FQuery: TFDQuery;
     FQueryWatch: TVittixQueryWatch;
@@ -115,6 +118,9 @@ type
     procedure RestoreOriginal;
     function FetchAggregates(const ARequests: TArray<TVittixAggRequest>;
       out AResults: TArray<TVittixAggResult>): Boolean;
+    function FetchExactAggregates(
+      const ARequests: TArray<TVittixAggRequest>;
+      out AResults: TArray<TVittixExactAggResult>): Boolean;
     function GetLastSQLWhere: string;
     function GetLastSQLOrderBy: string;
     function GetLastFallbackReason: string;
@@ -1010,6 +1016,130 @@ begin
     Selects.Free;
     DiagScope.Stop;
   end;
+end;
+
+function TVittixFireDACProvider.FetchExactAggregates(
+  const ARequests: TArray<TVittixAggRequest>;
+  out AResults: TArray<TVittixExactAggResult>): Boolean;
+var
+  I: Integer;
+  ExactRequests: TArray<TVittixAggRequest>;
+  LegacyResults: TArray<TVittixAggResult>;
+  Acc: TVittixExactAccumulator;
+  SourceField: TField;
+  BcdValue: TBcd;
+  Count: Int64;
+  Operation: Integer;
+begin
+  Result := False;
+  SetLength(AResults, 0);
+  if (not Assigned(FQuery)) or (FOriginalSQL = '') then Exit;
+
+  SetLength(ExactRequests, Length(ARequests));
+  for I := 0 to High(ARequests) do
+  begin
+    ExactRequests[I] := ARequests[I];
+    if ExactRequests[I].AggType = vatAvg then
+      ExactRequests[I].AggType := vatSum;
+  end;
+
+  if not FetchAggregates(ExactRequests, LegacyResults) then Exit;
+
+  SetLength(AResults, Length(ARequests));
+  for I := 0 to High(ARequests) do
+  begin
+    AResults[I].FieldName := ARequests[I].FieldName;
+    AResults[I].AggType := ARequests[I].AggType;
+    Acc.Clear;
+
+    if I > High(LegacyResults) then
+    begin
+      AResults[I].Result.Status := veasUnsupported;
+      AResults[I].Result.Kind := veakNone;
+      AResults[I].Result.Value := Null;
+      Continue;
+    end;
+
+    Count := LegacyResults[I].Count - LegacyResults[I].NullCount;
+    if ARequests[I].AggType = vatCount then
+    begin
+      AResults[I].Result.Status := veasValid;
+      AResults[I].Result.Kind := veakInt64;
+      AResults[I].Result.Value := Count;
+      AResults[I].Result.NonNullCount := Count;
+      AResults[I].Result.NullCount := LegacyResults[I].NullCount;
+      AResults[I].Result.Precision := 20;
+      AResults[I].Result.Scale := 0;
+      Continue;
+    end;
+    if Count <= 0 then
+    begin
+      AResults[I].Result.Status := veasEmpty;
+      AResults[I].Result.Kind := veakNone;
+      AResults[I].Result.Value := Null;
+      AResults[I].Result.NonNullCount := 0;
+      AResults[I].Result.NullCount := LegacyResults[I].NullCount;
+      Continue;
+    end;
+
+    SourceField := FQuery.FindField(ARequests[I].FieldName);
+    if VarIsNull(LegacyResults[I].Value) then
+    begin
+      AResults[I].Result.Status := veasEmpty;
+      AResults[I].Result.Kind := veakNone;
+      AResults[I].Result.Value := Null;
+      Continue;
+    end;
+
+    if Assigned(SourceField) then
+    begin
+      case SourceField.DataType of
+        ftShortint, ftByte, ftSmallint, ftWord,
+        ftInteger, ftLongWord, ftLargeint, ftAutoInc:
+          begin
+            if VarType(LegacyResults[I].Value) in
+              [varSmallint, varInteger, varInt64] then
+              Acc.AddInt(Int64(LegacyResults[I].Value))
+            else
+              Acc.MarkUnsupported;
+            Acc.SetCounts(Count, LegacyResults[I].NullCount);
+          end;
+        ftCurrency:
+          if VarType(LegacyResults[I].Value) = varCurrency then
+            Acc.AddCurrency(Currency(LegacyResults[I].Value))
+          else
+            Acc.MarkUnsupported;
+        ftBCD, ftFMTBcd:
+          begin
+            if VarIsFMTBcd(LegacyResults[I].Value) then
+            begin
+              BcdValue := VarToBcd(LegacyResults[I].Value);
+              Acc.AddBcd(BcdValue);
+            end
+            else
+              Acc.MarkUnsupported;
+          end;
+        ftFloat, ftSingle, ftExtended:
+          Acc.AddApprox(Double(LegacyResults[I].Value));
+      else
+        Acc.MarkUnsupported;
+      end;
+    end
+    else
+      Acc.MarkUnsupported;
+
+    case ARequests[I].AggType of
+      vatCount: Operation := 1;
+      vatSum: Operation := 2;
+      vatAvg: Operation := 3;
+      vatMin: Operation := 4;
+      vatMax: Operation := 5;
+    else
+      Operation := 0;
+    end;
+    AResults[I].Result := Acc.Finish(Operation, -1);
+  end;
+  Result := True;
 end;
 
 function TVittixFireDACProvider.GetLastSQLWhere: string;

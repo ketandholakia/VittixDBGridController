@@ -29,7 +29,8 @@ uses
   System.Variants,
   Data.DB,
   Vittix.DBGrid.ColumnInfo,
-  Vittix.DBGrid.Filter.Engine;
+  Vittix.DBGrid.Filter.Engine,
+  Vittix.DBGrid.Exact.Aggregation;
 
 type
   /// <summary>Data routing mode. vcmClient (default) evaluates everything
@@ -83,6 +84,14 @@ type
     Value: Variant;
     Count: Integer;
     NullCount: Integer;
+  end;
+
+  /// <summary>Additive exact-provider contract. Existing provider and
+  /// TVittixAggResult records remain unchanged for legacy callers.</summary>
+  TVittixExactAggResult = record
+    FieldName: string;
+    AggType: TVittixAggregationType;
+    Result: TVittixExactAggregateResult;
   end;
 
   /// <summary>A typed SQL parameter. Values never appear in the generated
@@ -216,6 +225,16 @@ type
     function GetLastFallbackReason: string;
     /// <summary>Dialect name for diagnostics and the footer hint.</summary>
     function GetDialectName: string;
+  end;
+
+  /// <summary>Optional exact-aggregate provider capability. A provider that
+  /// does not implement this interface is explicitly unsupported in exact
+  /// aggregation mode; it never receives a silent client fallback.</summary>
+  IVittixExactAggregateProvider = interface
+    ['{B17A1D43-3AFA-4F54-9D09-71E5C6E2C44D}']
+    function FetchExactAggregates(
+      const ARequests: TArray<TVittixAggRequest>;
+      out AResults: TArray<TVittixExactAggResult>): Boolean;
   end;
 
   /// <summary>Raised by nothing in this unit; kept as the shared base for

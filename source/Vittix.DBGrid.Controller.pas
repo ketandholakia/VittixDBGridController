@@ -39,6 +39,7 @@ uses
   Vittix.DBGrid.FilterSets,
   Vittix.DBGrid.Provider,
   Vittix.DBGrid.Aggregation.Engine,
+  Vittix.DBGrid.Exact.Aggregation,
   Vittix.DBGrid.Filter.Popup,
   Vittix.DBGrid.FooterPanel,
   Vittix.DBGrid.Layout;
@@ -154,6 +155,8 @@ type
     FEnginesCreated: Boolean;
     FFooterPanel: TVittixDBGridFooterPanel;
     FAggregationBusy: Boolean;
+    FAggregationNumericMode: TVittixAggregationNumericMode;
+    FExactAvgOutputScale: Integer;
     // One-shot timer that coalesces bursts of record changes into a
     // single footer recalculation (created on first use).
     FAggDebounceTimer: TTimer;
@@ -218,6 +221,9 @@ type
     function FindInfoByColumn(AColumn: TColumn): TVittixDBGridColumnInfo;
     function FindColumnByField(AField: TField): TColumn;
     procedure InvalidateStripeCache;
+    procedure SetAggregationNumericMode(
+      Value: TVittixAggregationNumericMode);
+    procedure SetExactAvgOutputScale(Value: Integer);
 
     /// <summary>Pushes a layout-restore DisplayFormat onto the column's
     /// backing field (numeric and datetime fields only; empty leaves the
@@ -511,6 +517,12 @@ type
     /// <summary>Footer aggregation engine, or nil before runtime engine
     /// creation.</summary>
     property AggregationEngine: TVittixDBGridAggregationEngine read FAggregationEngine;
+    property AggregationNumericMode: TVittixAggregationNumericMode
+      read FAggregationNumericMode write SetAggregationNumericMode;
+    property ExactAvgOutputScale: Integer
+      read FExactAvgOutputScale write SetExactAvgOutputScale;
+    function GetExactAggregation(
+      Info: TVittixDBGridColumnInfo): TVittixExactAggregateResult;
 
     /// <summary>Include memo/blob columns in global search. Default False:
     /// global search only examines visible non-memo columns. The value is
@@ -695,6 +707,46 @@ end;
 { LIFECYCLE }
 { ============================================================================= }
 
+procedure TVittixDBGridController.SetAggregationNumericMode(
+  Value: TVittixAggregationNumericMode);
+begin
+  if FAggregationNumericMode = Value then Exit;
+  FAggregationNumericMode := Value;
+  if Assigned(FAggregationEngine) then
+    FAggregationEngine.NumericMode := Value;
+  FAggregationDirty := True;
+  if FActive then Refresh;
+end;
+
+procedure TVittixDBGridController.SetExactAvgOutputScale(Value: Integer);
+begin
+  if (Value < -1) or (Value > 28) then
+    raise EArgumentOutOfRangeException.Create(
+      'Exact AVG output scale must be between 0 and 28');
+  if Assigned(FAggregationEngine) then
+    FAggregationEngine.ExactAvgOutputScale := Value;
+  FExactAvgOutputScale := Value;
+  FAggregationDirty := True;
+  if FActive then Refresh;
+end;
+
+function TVittixDBGridController.GetExactAggregation(
+  Info: TVittixDBGridColumnInfo): TVittixExactAggregateResult;
+begin
+  if Assigned(FAggregationEngine) then
+    Result := FAggregationEngine.GetExactAggregation(Info)
+  else
+  begin
+    Result.Status := veasUnsupported;
+    Result.Kind := veakNone;
+    Result.Value := Null;
+    Result.NonNullCount := 0;
+    Result.NullCount := 0;
+    Result.Precision := 0;
+    Result.Scale := 0;
+  end;
+end;
+
 constructor TVittixDBGridController.Create(AOwner: TComponent);
 begin
   inherited;
@@ -707,6 +759,8 @@ begin
   FUpdating := False;
 
   FAggregationDirty := True;
+  FAggregationNumericMode := vanLegacy;
+  FExactAvgOutputScale := -1;
   FDataLink := TVittixGridDataLink.Create(Self);
   FLastSelectionCount := -1;
   FStripeCacheTop := -1;
@@ -1086,6 +1140,8 @@ begin
 
     FAggregationEngine :=
       TVittixDBGridAggregationEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
+    FAggregationEngine.NumericMode := FAggregationNumericMode;
+    FAggregationEngine.ExactAvgOutputScale := FExactAvgOutputScale;
 
     // Engines are recreated on dataset churn — re-attach the cached engine
     // event handlers so assignments made earlier are not lost.
@@ -2812,6 +2868,8 @@ var
   Info: TVittixDBGridColumnInfo;
   Agg: TVittixAggregation;
   Field: TField;
+  ExactProvider: IVittixExactAggregateProvider;
+  ExactResults: TArray<TVittixExactAggResult>;
 begin
   // Server-side footer aggregates: one SELECT COUNT/SUM/... against the
   // same WHERE the provider applied. Any failure falls back to the client
@@ -2836,6 +2894,27 @@ begin
     end;
   if Length(Requests) = 0 then
     Exit(False);
+
+  if Assigned(FAggregationEngine) and
+     (FAggregationEngine.NumericMode = vanExact) then
+  begin
+    try
+      if Supports(FProvider, IVittixExactAggregateProvider) then
+      begin
+        ExactProvider := FProvider as IVittixExactAggregateProvider;
+        if ExactProvider.FetchExactAggregates(Requests, ExactResults) then
+        begin
+          FAggregationEngine.ApplyExactProviderResults(ExactResults);
+          Result := True;
+          Exit;
+        end;
+      end;
+    except
+      Exit(False);
+    end;
+    FAggregationEngine.MarkExactProviderUnsupported;
+    Exit(False);
+  end;
 
   try
     if not FProvider.FetchAggregates(Requests, Results) then

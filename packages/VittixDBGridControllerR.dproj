@@ -118,6 +118,7 @@
         <DCCReference Include="..\source\Vittix.DBGrid.Sort.Engine.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Filter.Engine.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Aggregation.Engine.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Exact.Aggregation.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.FooterPanel.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.ColumnChooser.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Editors.pas"/>
