@@ -47,3 +47,25 @@ Together these pin the corrected audit semantics: the destructor-side
 orders (no dangling broadcast is reachable), and the hazard the
 deregistration actually guards against is the non-inherited-survivor
 infinite loop demonstrated by the hang probe.
+
+## Checkpoint B exact arithmetic and mapping probe
+
+Build `ExactAggregationProbe.dproj` with Delphi 12 MSBuild for the desired
+platform/configuration, then run:
+
+```text
+build\Win32\Release\probes\ExactAggregationProbe.exe benchmarks\results\checkpoint-b\prototype-Win32-Release.json
+```
+
+Outputs contain checks, observations, arithmetic-only timings, characterized
+existing defects, and actual Firebird field/result mappings. `known-defect` is
+an observation of an existing production limitation, not a claim of exactness.
+The probe exits nonzero for failed checks/unexpected errors or an exact mapping
+mismatch. Approximate Single/Double results are not compared as exact decimals.
+A missing matching Firebird client is a SKIPPED event and does not count as real
+integration coverage. Databases use synthetic bound values in a GUID-named temp
+file and are deleted after connection teardown. Production databases are untouched.
+
+The strict parser and bounded accumulator are test-only feasibility code. Default
+TBcd parsing/division are not assumed safe financial policies. Production design
+and owner decisions are in `docs/design/TYPED_AGGREGATION_DESIGN.md`.

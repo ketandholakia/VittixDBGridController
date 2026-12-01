@@ -69,7 +69,11 @@ notifications; application events and dataset ownership remain untouched.
 Snapshot column item identity, field name, HasFilter and FilterText; changes
 rebuild both field maps and compiled conditions. Controller replacement/reopen
 already recreates engines; standalone engines self-rebuild when fields are freed
-or detached. Group fields register with the same watcher. ApplyFilter and explicit
+or detached. Active compiled conditions and global-search field maps also validate
+the actual field name against the requested binding, covering persistent fields
+renamed across reopen without destruction. A rebuild exits the old iteration and
+re-evaluates against the new arrays, avoiding changed-array loop bounds. Group
+fields register with the same watcher. ApplyFilter and explicit
 ResetFieldCache rebuild normally. Locale is snapshotted as a managed TFormatSettings
 record and compared without allocating; differing bytes trigger recompilation.
 Pointer differences for equal managed strings cause only conservative extra
@@ -99,3 +103,14 @@ and display reads. Baseline and candidate raw results remain separate from Phase
 Final evidence, actual eligibility and deviations are recorded in
 ../audits/PHASE_3_CHECKPOINT_B.md. The aggregation prototype/design is separate;
 no production aggregation redesign or mutation tracking is authorized here.
+
+Group model edits use SetFilterGroups (or explicit ApplyFilter after caller-side
+model edits), as in the existing API. This checkpoint does not add a record-mutation
+tracker or claim to observe arbitrary edits to shared nested arrays between those
+calls. ISO parser behavior remains unchanged pending a separate correctness decision.
+
+Final implementation validates dataset/name bindings for actually evaluated
+conditions and global-search fields. The watcher handles destruction; it is not
+necessary to re-walk unused fields per record. ResetFieldCache marks invalidity
+even while closed so the next active evaluation rebuilds. Dedicated failures
+before the fixes demonstrate both persistent renames and inactive resets.
