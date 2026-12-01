@@ -83,6 +83,10 @@ type
     procedure ExactAvgHalfEvenScaleZeroCases;
     [Test]
     procedure ExactInvalidTbcdFlagsAreRejected;
+    [Test]
+    procedure ExactAvgRequiredBoundaryCases;
+    [Test]
+    procedure ExactHighScaleAndUnsupportedStatusCases;
   end;
 
 implementation
@@ -962,6 +966,76 @@ begin
   B := StrToBcd('1.25', TFormatSettings.Invariant);
   B.Fraction[0] := $AF;
   Assert.IsFalse(TryValidateExactBcd(B, P, S));
+end;
+
+procedure TVittixAggregationEngineTests.ExactAvgRequiredBoundaryCases;
+var
+  A: TVittixExactAccumulator;
+  R: TVittixExactAggregateResult;
+  B: TBcd;
+  procedure CheckAverage(ASum, ACount, AScale: Int64;
+    const AExpected: string);
+  begin
+    A.Clear;
+    A.AddInt(ASum);
+    A.SetCounts(ACount, 0);
+    R := A.Finish(3, Integer(AScale));
+    Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+    B := VarToBcd(R.Value);
+    Assert.AreEqual(AExpected,
+      BcdToStr(B, TFormatSettings.Invariant));
+  end;
+begin
+  CheckAverage(1, 3, 8, '0.33333333');
+  CheckAverage(2, 3, 8, '0.66666667');
+  CheckAverage(1, 8, 8, '0.125');
+  CheckAverage(5, 2, 0, '2');
+  CheckAverage(7, 2, 0, '4');
+  CheckAverage(-5, 2, 0, '-2');
+  CheckAverage(-7, 2, 0, '-4');
+  CheckAverage(24, 10, 0, '2');
+  CheckAverage(26, 10, 0, '3');
+  CheckAverage(1, 3, 4, '0.3333');
+  CheckAverage(1, 3, 28, '0.3333333333333333333333333333');
+  CheckAverage(123456789012345678, 2, 8,
+    '61728394506172839');
+end;
+
+procedure TVittixAggregationEngineTests.ExactHighScaleAndUnsupportedStatusCases;
+var
+  A: TVittixExactAccumulator;
+  R: TVittixExactAggregateResult;
+  B: TBcd;
+begin
+  A.Clear;
+  A.AddBcd(StrToBcd('0.00001', TFormatSettings.Invariant));
+  A.AddBcd(StrToBcd('0.00002', TFormatSettings.Invariant));
+  R := A.Finish(2, -1);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  B := VarToBcd(R.Value);
+  Assert.AreEqual('0.00003',
+    BcdToStr(B, TFormatSettings.Invariant));
+
+  A.Clear;
+  A.AddInt(1);
+  A.AddApprox(0.1);
+  R := A.Finish(2, -1);
+  Assert.AreEqual(Ord(veasUnsupported), Ord(R.Status));
+
+  A.Clear;
+  B := StrToBcd('1.25', TFormatSettings.Invariant);
+  B.SignSpecialPlaces := B.SignSpecialPlaces or $40;
+  A.AddBcd(B);
+  R := A.Finish(2, -1);
+  Assert.AreEqual(Ord(veasInvalid), Ord(R.Status));
+  Assert.IsTrue(VarIsNull(R.Value));
+
+  A.Clear;
+  A.AddApprox(0.1);
+  A.AddApprox(0.2);
+  R := A.Finish(2, -1);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+  Assert.AreEqual(Ord(veakApproximate), Ord(R.Kind));
 end;
 
 end.

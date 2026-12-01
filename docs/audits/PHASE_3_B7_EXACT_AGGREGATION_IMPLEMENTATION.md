@@ -65,7 +65,9 @@ classification.
 Win32 Debug compiler: Embarcadero Delphi compiler 36.0.
 
 - Existing suite before B7 additions: 609 found, 607 passed, 2 ignored.
-- Final suite after exact regressions: 612 found, 610 passed, 2 ignored.
+- Final canonical suite after B7 boundary additions: 617 found, 615 executed
+  passed, 2 ignored, 0 failed, 0 errored, 0 leaked in each of Win32/Win64
+  Debug/Release.
 - 0 failed, 0 errored, 0 leaked.
 - Added exact coverage for values beyond 2^53, exact integer SUM, 1/3 AVG with
   scale-8 half-even output, FMTBCD use and exact/legacy mode switching.
@@ -99,6 +101,7 @@ with matching client coverage.
 | Firebird INT128/DECIMAL(38,8) | NOT VERIFIED |
 | SQLite exact/approximate policy | PARTIAL |
 | Unknown-provider policy | COMPLETE |
+| SQLite approximate/exact policy | IMPLEMENTED BUT PARTIAL VERIFICATION |
 | Production benchmark matrix | PARTIAL |
 | Full Win32/Win64 package/build matrix | COMPLETE for Delphi 12 runtime/design/FD/test/benchmark |
 | Git commits | IN PROGRESS |
@@ -120,8 +123,14 @@ Win32 Release, debugger detached, Delphi 36.0, i7-8700, `TClientDataSet`,
 
 | Rows | Legacy SUM median | Exact SUM median |
 |---:|---:|---:|
-| 1,000 | 742 us | 3079 us |
-| 100,000 | 76524 us | 249600 us |
+| 1,000 | 689 us (correct sum 1,934,521.9000) | 2383 us (independent exact Currency oracle) |
+| 100,000 | 71611 us (correct sum 190,744,094.5600) | 243261 us (independent exact Currency oracle) |
 
 The exact-mode overhead is measured for the production exact scan, not the
 standalone arithmetic prototype.
+
+Measured benchmark coverage currently consists of 1,000 and 100,000
+`TClientDataSet` rows, 20 columns, one exact SUM column, plus the existing
+legacy 1/5/10-column and operation matrix. 10,000 and 50,000 exact samples,
+promotion-heavy/high-scale exact Currency/BCD, AVG/MIN/MAX, selected-row,
+footer-refresh and Firebird-server exact benchmark cases are NOT MEASURED.

@@ -272,6 +272,8 @@ var
   Fixture: TCoreFixture;
   R: TBenchResult;
   I, ColsToAgg: Integer;
+  ExpectedExact: Currency;
+  GotExact: TVittixExactAggregateResult;
 
   procedure AddSumCase(const ACaseId, AParams, AField: string;
     AColumnCount: Integer);
@@ -387,6 +389,19 @@ begin
       end;
 
       Fixture.ResetAggregations;
+      ExpectedExact := 0;
+      Fixture.DataSet.DisableControls;
+      try
+        Fixture.DataSet.First;
+        while not Fixture.DataSet.Eof do
+        begin
+          ExpectedExact := ExpectedExact +
+            Fixture.DataSet.FindField(TBenchDataset.COL_NET).AsCurrency;
+          Fixture.DataSet.Next;
+        end;
+      finally
+        Fixture.DataSet.EnableControls;
+      end;
       Fixture.Aggregation.NumericMode := vanExact;
       Fixture.Info(TBenchDataset.COL_NET).AggregationType := vatSum;
       TVittixDBGridDiagnostics.Reset;
@@ -401,8 +416,12 @@ begin
         vdcAggregationFullScans, vdcAggregationRowsVisited]);
       R.RowsPerSecond := TBenchRunner.RowsPerSecond(Fixture.Rows,
         R.Stats.MedianMicros);
-      if Fixture.Aggregation.GetExactAggregation(
-        Fixture.Info(TBenchDataset.COL_NET)).Status = veasValid then
+      GotExact := Fixture.Aggregation.GetExactAggregation(
+        Fixture.Info(TBenchDataset.COL_NET));
+      if (GotExact.Status = veasValid) and
+         (GotExact.Kind = veakCurrency) and
+         (not VarIsNull(GotExact.Value)) and
+         (Abs(Currency(GotExact.Value) - ExpectedExact) < 0.0001) then
         R.Correctness := 'OK'
       else
         R.Correctness := 'FAIL';
