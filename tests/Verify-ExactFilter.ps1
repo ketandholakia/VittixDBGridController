@@ -24,12 +24,21 @@ foreach ($platform in @('Win32','Win64')) {
     $exe = Join-Path $repo "build/$platform/$config/VittixDBGridTests.exe"
     $log = Join-Path $logs "tests-$platform-$config.log"
     $xml = Join-Path $logs "tests-$platform-$config.xml"
-    & $exe -cm:Quiet "-xml:$xml" > $log 2>&1
+    $availability = Join-Path $logs "firebird-$platform-$config.txt"
+    [IO.File]::WriteAllText($availability, '')
+    $previousAuditFile = $env:VITTIX_FIREBIRD_AUDIT_FILE
+    try {
+      $env:VITTIX_FIREBIRD_AUDIT_FILE = $availability
+      & $exe -cm:Quiet "-xml:$xml" > $log 2>&1
+    } finally {
+      $env:VITTIX_FIREBIRD_AUDIT_FILE = $previousAuditFile
+    }
     if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath $log -Tail 30; throw "Tests failed: $platform $config" }
-    $content = Get-Content -LiteralPath $log -Raw
-    $notices = ([regex]::Matches($content, 'SKIPPED \(Firebird unavailable\)')).Count
-    $entries.Add([pscustomobject]@{ kind='tests'; platform=$platform; config=$config; sourceCommit=$sha; passed=$true; firebirdEnvironmentNotices=$notices; exeSHA256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash; log=$log; xml=$xml })
-    Write-Output "PASS tests $platform $config; Firebird environment notices=$notices"
+    $states = @(Get-Content -LiteralPath $availability)
+    $notices = @($states | Where-Object { $_ -eq 'unavailable' }).Count
+    $integrations = @($states | Where-Object { $_ -eq 'available' }).Count
+    $entries.Add([pscustomobject]@{ kind='tests'; platform=$platform; config=$config; sourceCommit=$sha; passed=$true; firebirdEnvironmentSkips=$notices; firebirdExecuted=$integrations; exeSHA256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash; log=$log; xml=$xml; firebirdAvailability=$availability })
+    Write-Output "PASS tests $platform $config; Firebird executed=$integrations; environment skipped=$notices"
   }
 }
 foreach ($platform in @('Win32','Win64')) {

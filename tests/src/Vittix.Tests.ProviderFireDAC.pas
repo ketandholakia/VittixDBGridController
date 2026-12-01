@@ -2441,7 +2441,7 @@ end;
 
 procedure TVittixFirebirdAggregateTests.ConnectIsolated;
 var
-  FBClient: string;
+  FBClient, AuditFile: string;
 begin
   FConnection := TFDConnection.Create(nil);
   FConnection.DriverName := 'FB';
@@ -2474,6 +2474,13 @@ begin
       Writeln(Format('SKIPPED (Firebird unavailable): %s', [E.Message]));
     end;
   end;
+  // DUnitX's quiet logger captures setup Writeln, so stdout alone cannot
+  // establish integration execution. The verification runner opts into an
+  // explicit per-setup availability record in its isolated build directory.
+  AuditFile := GetEnvironmentVariable('VITTIX_FIREBIRD_AUDIT_FILE');
+  if AuditFile <> '' then
+    if FAvailable then TFile.AppendAllText(AuditFile, 'available' + sLineBreak)
+    else TFile.AppendAllText(AuditFile, 'unavailable' + sLineBreak);
 end;
 
 procedure TVittixFirebirdAggregateTests.Setup;
