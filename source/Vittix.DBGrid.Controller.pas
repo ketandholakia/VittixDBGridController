@@ -2791,6 +2791,10 @@ begin
       if Assigned(FFilterEngine) and FFilterEngine.Active then
         FFilterEngine.Active := False;
       FServerFilterActive := True;
+      // Activation can detach the client hook and synchronously refresh
+      // totals before the provider becomes authoritative. Recompute against
+      // the completed server state even when the provider did not requery.
+      SetAggregationDirty;
       UpdateServerHint('Server filter (' + FProvider.GetDialectName + ')');
     end
     else
