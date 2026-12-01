@@ -227,6 +227,8 @@ type
     [Test]
     procedure FirebirdExactFilterLocalParityAndServerRejection;
     [Test]
+    procedure FirebirdExactFilterLargeIntAndHighScaleBoundaries;
+    [Test]
     procedure TimeAndTimestampMinMaxParity;
   end;
 
@@ -2870,6 +2872,70 @@ begin
   Assert.AreEqual<Int64>(0, R.NonNullCount);
   Assert.AreEqual<Int64>(0, R.NullCount);
 
+end;
+
+procedure TVittixFirebirdAggregateTests.FirebirdExactFilterLargeIntAndHighScaleBoundaries;
+var
+  Info: TVittixDBGridColumnInfo;
+  Accepted, Actual: string;
+  R: TVittixExactAggregateResult;
+const
+  Types: array[0..4] of TVittixAggregationType = (vatSum, vatCount, vatAvg, vatMin, vatMax);
+  procedure Verify(const FieldName, Expression, ExpectedIDs, ExpectedValue: string);
+  var
+    K: Integer;
+  begin
+    FGrid.Controller.ClearFilters;
+    Info := FGrid.ColumnInfo.FindByFieldName(FieldName);
+    Info.HasFilter := True; Info.FilterText := Expression;
+    FGrid.Controller.RefreshFiltering;
+    Accepted := '';
+    FQuery.DisableControls;
+    try
+      FQuery.First;
+      while not FQuery.Eof do
+      begin
+        Accepted := Accepted + FQuery.FieldByName('id').AsString + ',';
+        FQuery.Next;
+      end;
+    finally
+      FQuery.EnableControls;
+    end;
+    Assert.AreEqual(ExpectedIDs, Accepted);
+    for K := 0 to High(Types) do
+    begin
+      FGrid.Controller.SetColumnAggregation(FGrid.Controller.FindColumnByFieldName(FieldName), Types[K]);
+      FGrid.Controller.Refresh;
+      R := FGrid.Controller.GetExactAggregation(Info);
+      Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+      if Types[K] = vatCount then Assert.AreEqual<Int64>(1, R.NonNullCount)
+      else
+      begin
+        if R.Kind = veakInt64 then Actual := IntToStr(Int64(R.Value))
+        else Actual := BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant);
+        Assert.AreEqual(ExpectedValue, Actual);
+      end;
+    end;
+  end;
+begin
+  if not FAvailable then Assert.Pass;
+  FOwnerForm.Free; FQuery.Free; FProvider := nil;
+  FConnection.ExecSQL('INSERT INTO fb_b7_types (id, bi, huge) VALUES ' +
+    '(3, -9007199254740993, -123456789012345678901234567890.12345679)');
+  FQuery := TFDQuery.Create(nil); FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, bi, huge FROM fb_b7_types ORDER BY id';
+  FQuery.Open;
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FProvider := TVittixFireDACProvider.Create(FQuery);
+  FGrid.Controller.Provider := FProvider;
+  FGrid.Controller.FilterNumericMode := vfnExact;
+  FGrid.Controller.AggregationNumericMode := vanExact;
+  Verify('bi', '>9007199254740994', '2,', '9007199254740995');
+  Verify('bi', '<-9007199254740992', '3,', '-9007199254740993');
+  Verify('huge', '..123456789012345678901234567890.12345678|123456789012345678901234567890.12345680',
+    '1,', '123456789012345678901234567890.12345679');
+  Verify('huge', '<-123456789012345678901234567890.12345678', '3,',
+    '-123456789012345678901234567890.12345679');
 end;
 
 procedure TVittixFirebirdAggregateTests.FirebirdExactFilterLocalParityAndServerRejection;
