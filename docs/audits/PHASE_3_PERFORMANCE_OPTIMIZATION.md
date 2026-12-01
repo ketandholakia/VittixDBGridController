@@ -268,3 +268,13 @@ throughput has not been profiled.
 No typed/incremental aggregation design or implementation was performed: the
 requested design documents and compatibility/owner approval gates remain for
 Checkpoints B/C. Stop here for Checkpoint A review.
+
+## Checkpoint B follow-up
+
+Checkpoint A was explicitly accepted with CONDITIONAL PASS. Authorized B1–B6
+results are recorded in [PHASE_3_CHECKPOINT_B.md](PHASE_3_CHECKPOINT_B.md).
+Sorting/export implementations and their original reference results are preserved.
+Filter representation work and cache safety changes are implemented; exact numeric
+comparison limitations remain characterized. The exact aggregation prototype and
+[design](../design/TYPED_AGGREGATION_DESIGN.md) stop at the B7 owner approval gate.
+No production aggregation redesign or Checkpoint C work is included.

@@ -755,8 +755,27 @@ measurements, rejected approaches, correctness checks and scope limitations.
 Provider sorting and other dataset types keep their existing conservative paths.
 There is no provider filter/sort coalescing or pagination change in this checkpoint.
 
-**Owner review is required before Checkpoint B.** Typed filtering and the exact
+**Historical A gate (satisfied by the owner authorization recorded below):** Typed filtering and the exact
 aggregation design/approval gate remain pending. Typed and incremental aggregation
 design documents belong to Checkpoints B/C; no aggregation implementation is
 authorized by Checkpoint A. Later checkpoints retain the full-scan correctness
 fallback and the existing roadmap 3.1 lifecycle requirements.
+
+# Phase 3 — Checkpoint B / B7 gate (2026-12-01)
+
+Checkpoint A was accepted with CONDITIONAL PASS. Authorized B1–B6 implement
+filter representation fast paths and investigate exact aggregation. See
+[the B audit](audits/PHASE_3_CHECKPOINT_B.md),
+[filter semantics](design/FILTER_FAST_PATH_DESIGN.md), and
+[the typed aggregation proposal](design/TYPED_AGGREGATION_DESIGN.md).
+
+Typed filter operand compilation already existed; the confirmed work was unused
+display conversion, conservative dispatch and safe cache invalidation. Legacy
+LargeInt/decimal comparison defects remain explicit approval decisions.
+
+**Stop at B7 for owner approval.** Production decimal aggregation, public result
+contracts, overflow/AVG changes and Checkpoint C are not implemented. The proposal
+compares checked scaled integers and bounded TBcd, records real Firebird 5.0.4
+field/result mappings, and identifies public-record and backend AVG incompatibilities.
+Future incremental work still requires a reliable committed-mutation adapter;
+RecordChanged or Field.NewValue alone cannot establish that a post succeeded.

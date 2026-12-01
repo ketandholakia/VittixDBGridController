@@ -208,3 +208,33 @@ excluded. Keep the seed, locale and options identical. Ordinary regression tests
 cover special characters, Unicode, nulls, cancellation, filtered views, atomic
 replacement and write failures. `ExportCSVNumericParses` counts numeric probes
 needed for leading-sign formula protection; it stays zero with diagnostics off.
+
+## Checkpoint B measurements and probes
+
+`results/checkpoint-b/` preserves the separate before/after filter scaling matrix
+and 20-sample runs for p95. Diagnostics on/off comparisons are separate. The
+reference algorithm is 6cdb18a with counter-only instrumentation and the same
+corrected harness; the audit records source provenance and measurement variability.
+
+The old core fixture ignored `--dataset=fdmemtable`. Core aggregation/filter/sort
+now construct that dataset when requested and report the actual runtime class.
+Export and memory scenarios still have their own ClientDataSet fixtures: do not
+interpret `--dataset=fdmemtable` as FireDAC coverage for those scenarios. Provider
+scenarios use their own query fixtures. Original historical results are unchanged.
+
+Filter cases now include integer, approximate float, Currency and LargeInt, and
+compare accepted record identities against independent numeric/date/string/compound
+oracles. The LargeInt performance fixture values stay within Double integer
+precision; beyond-2^53 correctness limitations are characterized separately.
+New counters: FilterConditionCompiles, FilterTypedEvaluations,
+FilterFallbackEvaluations, FilterLegacyNumericElisions, FilterDisplayReads and
+FilterFullScans. LegacyNumericElisions remains a fallback arithmetic path and
+does not mean exact financial comparison. Counters include warmup/verification.
+
+The standalone `tests/probes/ExactAggregationProbe.dproj` builds to
+`build/<platform>/<config>/probes/`. Run its executable with an output JSON path.
+It tests decimal arithmetic and creates/drops only a GUID-named synthetic Firebird
+database. Missing clients are explicitly SKIPPED. It is not production code or
+part of the ordinary DUnitX suite. Timing events are arithmetic-only; mapping
+events distinguish exact decimal/Int64 comparisons from approximate float values.
+The prototype does not authorize production aggregation implementation.

@@ -6,6 +6,23 @@ releases only.
 
 ## [Unreleased]
 
+### Performance and investigation — Phase 3 Checkpoint B
+
+- Avoid unused filter display conversion for eligible built-in numeric/date/null
+  predicates. Preserve display-dependent equality/string behavior and custom
+  handlers. Exact numeric legacy conversion remains explicitly characterized,
+  with formatting elision counted separately from safe typed evaluations.
+- Rebuild stale field caches through free notifications, snapshot column identity
+  and field name, and recompile operands after relevant locale changes.
+- Honor the benchmark dataset selector in core scenarios; add accepted-identity
+  oracles, integer/float/Currency/LargeInt cases and opt-in compilation/dispatch
+  diagnostics. Preserve Phase 2 and Checkpoint A reference results.
+- Add a frozen test evaluator, differential/independent regressions, test-only
+  bounded decimal prototypes and real isolated Firebird numeric mapping probes.
+- Proposed exact aggregation architecture is at the owner approval gate. No
+  production aggregation, public record, AVG/overflow policy or result contract
+  changed. See `docs/audits/PHASE_3_CHECKPOINT_B.md` and the two design documents.
+
 ### Performance — Phase 3 Checkpoint A
 
 - Skip identical ClientDataSet sorting only after validating activation generation,
