@@ -43,8 +43,9 @@ begin
   if TVittixDBGridDiagnostics.Enabled then Inc(FComparisons);
   Result:=False;
   if ACond.Field.IsNull then Exit;
+  try
   Fast:=False; LowComparison:=0; HighComparison:=0;
-  if (FPrototypeMode in [1,2]) and
+  if (FPrototypeMode in [1,2,4]) and
     (ACond.Field.DataType in [ftShortint,ftByte,ftSmallint,ftWord,ftInteger,ftLongWord,ftLargeint,ftAutoInc]) then
   begin
     Value:=ACond.Field.AsLargeInt;
@@ -52,12 +53,18 @@ begin
     else begin LowComparison:=CompareInt(Value,ACond.FastLow); HighComparison:=CompareInt(Value,ACond.FastHigh); end;
     Fast:=True;
   end
-  else if (FPrototypeMode=2) and (ACond.Field.DataType in [ftBCD,ftFMTBcd]) then
+  else if (FPrototypeMode in [2,3,4]) and (ACond.Field.DataType in [ftBCD,ftFMTBcd]) then
   begin
-    if not TryGetFieldBcd(ACond.Field,Decimal) then
+    if FPrototypeMode in [3,4] then begin
+      if not ReadValidatedBcd(ACond.Field,Decimal) then
+        raise EVittixExactFilterError.Create('Invalid exact source in validated-reader prototype');
+    end else if not TryGetFieldBcd(ACond.Field,Decimal) then
       raise EVittixExactFilterError.Create('Invalid exact source in test-only prototype');
-    if TVittixDBGridDiagnostics.Enabled then Inc(FConversions);
-    Fast:=DecodeUnits(Decimal,Units,Scale);
+    Fast:=False;
+    if FPrototypeMode=2 then begin
+      if TVittixDBGridDiagnostics.Enabled then Inc(FConversions);
+      Fast:=DecodeUnits(Decimal,Units,Scale);
+    end;
     if Fast then
       if ACond.HasExactNeedle then Fast:=CompareScaled(Units,Scale,ACond.FastNeedle,LowComparison)
       else Fast:=CompareScaled(Units,Scale,ACond.FastLow,LowComparison) and
@@ -85,6 +92,9 @@ begin
     vfmLessOrEqual: Result:=LowComparison<=0;
     vfmBetween: Result:=(LowComparison>=0) and (HighComparison<=0);
     vfmNotBetween: Result:=(LowComparison<0) or (HighComparison>0);
+  end;
+  except on E:Exception do
+    raise EVittixExactFilterError.CreateFmt('Test-only exact comparison failed: %s',[E.Message]);
   end;
 end;
 

@@ -26,14 +26,21 @@ native TBcd rejection and recovery in each clone mode.
 
 `Run-Investigation.ps1` builds/runs probes in all four configurations, reruns the
 unchanged Release regression suite on both platforms, profiles individual scan
-stages, then runs 640 paired performance cases (two actual containers, four sizes,
-eight cases, five evaluators, diagnostics off/on). Five samples follow two
+stages, then runs 896 paired performance cases (two actual containers, four sizes,
+eight cases, seven evaluators, diagnostics off/on). Five samples follow two
 warmups. p95 is intentionally unavailable. `-SkipPerformance` is for iteration.
 
 Outputs: `benchmarks/results/b9`; logs/DCUs/executables: isolated `build` folders.
 Use standalone probe modes `all`, `evidence`, `server`, `fastmath`, `sources`,
 `profile`, or `performance` when investigating one area. Run modes manually from
-the repo root so the generated oracle path resolves.
+the repo root so the generated oracle path resolves. A third argument limits the
+maximum row count for performance smoke runs only.
+
+The additional `validated_reader` prototype replaces repeated zero-TBcd parsing
+with a once-initialized immutable numeric zero. Native reads, every original
+source-validation check and failure behavior remain. `combined_fast` adds native
+integral comparison to that reader. This follows the measured helper/validation
+microprofile; it does not cache any dataset record or aggregate.
 
 Known wrong production results and unsuccessful binding candidates are evidence,
 not assertions that a broken implementation is correct. `unexpectedFailures`

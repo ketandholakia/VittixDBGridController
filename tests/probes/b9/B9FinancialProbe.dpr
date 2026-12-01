@@ -2,13 +2,14 @@ program B9FinancialProbe;
 {$APPTYPE CONSOLE}
 uses System.SysUtils,System.Classes,System.IOUtils,System.JSON,Vcl.Forms,
   B9.Evidence,B9.LedgerProbe,B9.ServerProbe,B9.PerformanceProbe,B9.SourceProbe,B9.ProfileProbe;
-var Root:TJSONObject; Mode:string;
+var Root:TJSONObject; Mode:string; MaximumRows:Integer;
 begin
   Application.Initialize; Application.ShowMainForm:=False;
   FormatSettings:=TFormatSettings.Create('en-US');
   if ParamCount<1 then raise Exception.Create('Usage: B9FinancialProbe output-directory [evidence|server|all]');
   OutputDirectory:=TPath.GetFullPath(ParamStr(1)); ForceDirectories(OutputDirectory);
   Mode:='all'; if ParamCount>1 then Mode:=ParamStr(2);
+  MaximumRows:=100000; if ParamCount>2 then MaximumRows:=StrToInt(ParamStr(3));
   Events:=TJSONArray.Create; Root:=TJSONObject.Create;
   try
     if (Mode='all') or (Mode='evidence') then
@@ -22,7 +23,7 @@ begin
     if Mode='profile' then
       try RunProfileProbes; except on E:Exception do begin Observe('fatal','profile','completed',E.ClassName+': '+E.Message,'FAIL'); Inc(Failures); end; end;
     if Mode='performance' then
-      try RunPerformanceProbes; except on E:Exception do begin Observe('fatal','performance','completed',E.ClassName+': '+E.Message,'FAIL'); Inc(Failures); end; end;
+      try RunPerformanceProbes(MaximumRows); except on E:Exception do begin Observe('fatal','performance','completed',E.ClassName+': '+E.Message,'FAIL'); Inc(Failures); end; end;
     Root.AddPair('schema','vittix-b9-investigation/1');
     Root.AddPair('productionBaseline','cf5ede9018d2eddeea597538021a491f4c63d173');
     Root.AddPair('probeSourceCommit',GetEnvironmentVariable('VITTIX_B9_RUN_COMMIT'));

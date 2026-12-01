@@ -7,11 +7,13 @@ uses System.SysUtils,System.JSON,System.Variants,Data.DB,Data.FmtBcd,
   Vittix.DBGrid.Diagnostics,Vittix.Benchmarks.Runner,Vittix.Benchmarks.Stats;
 procedure RunProfileProbes;
 const Rows=100000;
-  Names:array[0..9] of string=('integer_empty_scan','integer_typed_read','integer_read_inttostr',
+  Names:array[0..13] of string=('integer_empty_scan','integer_typed_read','integer_read_inttostr',
     'integer_read_construct_bcd','integer_read_construct_compare','decimal_native_read',
-    'decimal_read_validate','decimal_read_validate_scaled','decimal_read_validate_compare','integer_generic_variant_read');
-var DataI,DataD,Data:TDataSet; Values:TArray<string>; I,Stage,Scale:Integer;
-  Native,Units,Sink:Int64; Decimal,Needle:TBcd; Text:string; V:Variant;
+    'decimal_read_validate','decimal_read_validate_scaled','decimal_read_validate_compare','integer_generic_variant_read',
+    'decimal_read_validate_direct','decimal_read_plus_zero_construction',
+    'decimal_read_validated_reader','decimal_validated_reader_compare');
+var DataI,DataD,Data:TDataSet; Values:TArray<string>; I,Stage,Scale,Precision:Integer;
+  Native,Units,Sink:Int64; Decimal,Needle,Zero:TBcd; Text:string; V:Variant;
   Stats:TBenchStats; Obj:TJSONObject;
 begin
   SetLength(Values,Rows);
@@ -23,7 +25,7 @@ begin
     DataI.DisableControls; DataD.DisableControls;
     TVittixDBGridDiagnostics.Enabled:=False;
     for Stage:=0 to High(Names) do begin
-      Data:=DataI; if Stage in [5,6,7,8] then Data:=DataD;
+      Data:=DataI; if Stage in [5,6,7,8,10,11,12,13] then Data:=DataD;
       Sink:=0;
       Stats:=TBenchRunner.Measure(2,5,procedure
         var F:TField;
@@ -41,6 +43,10 @@ begin
               7: begin if TryGetFieldBcd(F,Decimal) and DecodeUnits(Decimal,Units,Scale) then Sink:=Sink xor Units; end;
               8: begin if TryGetFieldBcd(F,Decimal) then Inc(Sink,BcdCompare(Decimal,Needle)); end;
               9: begin V:=F.Value; Native:=V; Sink:=Sink xor Native; end;
+              10: begin Decimal:=F.AsBCD; if TryValidateExactBcd(Decimal,Precision,Scale) then Inc(Sink,Decimal.Precision); end;
+              11: begin Decimal:=F.AsBCD; Zero:=StrToBcd('0',TFormatSettings.Invariant); Inc(Sink,Decimal.Precision+Zero.Precision); end;
+              12: begin if ReadValidatedBcd(F,Decimal) then Inc(Sink,Decimal.Precision); end;
+              13: begin if ReadValidatedBcd(F,Decimal) then Inc(Sink,BcdCompare(Decimal,Needle)); end;
             end;
             Data.Next;
           end;

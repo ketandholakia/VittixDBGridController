@@ -1,7 +1,7 @@
 unit B9.FastMath;
 // Investigation only. No production package references this unit.
 interface
-uses Data.FmtBcd;
+uses Data.DB,Data.FmtBcd;
 type
   TB9Operand = record
     Integral: Int64;
@@ -16,8 +16,25 @@ function CompileOperand(const Value: TBcd): TB9Operand;
 function CompareInt(Value: Int64; const Operand: TB9Operand): Integer;
 function CompareScaled(Units: Int64; Scale: Integer; const Operand: TB9Operand;
   out Comparison: Integer): Boolean;
+function ReadValidatedBcd(Field:TField; out Value:TBcd):Boolean;
 implementation
-uses System.SysUtils;
+uses System.SysUtils,Vittix.DBGrid.Exact.Aggregation;
+var ExactZero:TBcd;
+function ReadValidatedBcd(Field:TField; out Value:TBcd):Boolean;
+var Precision,Scale:Integer;
+begin
+  // Same zero output, native access and strict validation as the production
+  // helper. Only its repeated zero-text parsing is replaced by an immutable
+  // constant initialized once. No dataset row value is cached.
+  Value:=ExactZero; Result:=False;
+  if (Field=nil) or Field.IsNull then Exit;
+  try
+    if Field is TBCDField then Value:=TBCDField(Field).AsBCD
+    else if Field is TFMTBCDField then Value:=TFMTBCDField(Field).AsBCD
+    else Exit;
+    Result:=TryValidateExactBcd(Value,Precision,Scale);
+  except Result:=False; end;
+end;
 function DecodeUnits(const Value: TBcd; out Units: Int64; out Scale: Integer): Boolean;
 var I, Digit: Integer; Limit, Acc: Int64; Negative: Boolean;
 begin
@@ -82,4 +99,6 @@ begin
   if Units<Other then Comparison:=-1 else if Units>Other then Comparison:=1;
   Result:=True;
 end;
+initialization
+  ExactZero:=StrToBcd('0',TFormatSettings.Invariant);
 end.

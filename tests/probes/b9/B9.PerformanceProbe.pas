@@ -1,6 +1,6 @@
 unit B9.PerformanceProbe;
 interface
-procedure RunPerformanceProbes;
+procedure RunPerformanceProbes(MaximumRows:Integer=100000);
 procedure RunFastMathChecks;
 implementation
 uses System.SysUtils,System.Classes,System.IOUtils,System.JSON,System.Diagnostics,
@@ -15,7 +15,11 @@ procedure RunFastMathChecks;
 var Root:TJSONObject; Cases:TJSONArray; Item:TJSONValue; O:TJSONObject;
   Expected,Actual,Comparison,Scale:Integer; Op:TB9Operand; Units:Int64;
   Decimal:TBcd; Text,Value:string;
+  OriginalZero,PrototypeZero:TBcd;
 begin
+  TryGetFieldBcd(nil,OriginalZero); ReadValidatedBcd(nil,PrototypeZero);
+  Check('prototype-reader','failure zero output is unchanged','True',
+    BoolToStr(CompareMem(@OriginalZero,@PrototypeZero,SizeOf(TBcd)),True));
   Observe('prototype-memory','compiled condition bytes',
     IntToStr(SizeOf(Vittix.DBGrid.Filter.Engine.TVittixCompiledFilterCondition)),
     IntToStr(SizeOf(B9.FilterPrototype.TVittixCompiledFilterCondition)),
@@ -71,11 +75,12 @@ begin
     end;
   except Result.Free; raise; end;
 end;
-procedure RunPerformanceProbes;
+procedure RunPerformanceProbes(MaximumRows:Integer);
 const Sizes:array[0..3] of Integer=(1000,10000,50000,100000);
   Names:array[0..7] of string=('integer_relation','largeint_relation','bcd_range','fmtbcd_relation',
     'fmtbcd_range','compound_and','compound_or','high_precision_fallback');
-  Evaluators:array[0..4] of string=('legacy','current_exact','integral_fast','scaled_fast','guarded_fallback');
+  Evaluators:array[0..6] of string=('legacy','current_exact','integral_fast','scaled_fast','guarded_fallback',
+    'validated_reader','combined_fast');
 var Memory,Diag:Boolean; Rows,I,CaseIndex,Evaluator,AcceptedCount:Integer;
   Data:TDataSet; Cols:TVittixDBGridColumns; Current:TCurrentFilter; Proto:TPrototypeFilter;
   G:Vittix.DBGrid.Filter.Engine.TVittixFilterConditionGroups;
@@ -113,6 +118,7 @@ begin
   try
     for Memory:=False to True do
       for Rows in Sizes do begin
+        if Rows>MaximumRows then Continue;
         Data:=BuildFixture(Memory,Rows); Cols:=TVittixDBGridColumns.Create(nil);
         try
           for I:=0 to Data.FieldCount-1 do begin Info:=Cols.Add; Info.FieldName:=Data.Fields[I].FieldName; end;
@@ -152,7 +158,12 @@ begin
                   end else begin
                     Proto:=TPrototypeFilter.Create(Data,Cols);
                     Proto.NumericMode:=B9.FilterPrototype.vfnExact;
-                    if Evaluator=2 then Proto.PrototypeMode:=1 else if Evaluator=3 then Proto.PrototypeMode:=2;
+                    case Evaluator of
+                      2: Proto.PrototypeMode:=1;
+                      3: Proto.PrototypeMode:=2;
+                      5: Proto.PrototypeMode:=3;
+                      6: Proto.PrototypeMode:=4;
+                    end;
                     if Length(PG)>0 then Proto.SetFilterGroups(PG);
                     Proto.Active:=True;
                   end;

@@ -128,7 +128,7 @@ var Data:TFDMemTable; ID:TIntegerField; V:TVolatileBcdField;
   Cols:TVittixDBGridColumns; Engine:TVittixDBGridFilterEngine;
   Mode,Failure:Integer; LabelText:string;
 begin
-  for Mode:=0 to 2 do for Failure:=1 to 4 do begin
+  for Mode:=0 to 4 do for Failure:=1 to 4 do begin
     Data:=TFDMemTable.Create(nil); Cols:=TVittixDBGridColumns.Create(nil); Engine:=nil;
     try
       ID:=TIntegerField.Create(Data); ID.FieldName:='ID'; ID.DataSet:=Data;
