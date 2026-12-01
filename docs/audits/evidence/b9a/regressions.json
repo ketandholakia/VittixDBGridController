@@ -1,0 +1,725 @@
+{
+  "schema": "vittix-b9a-regressions/1",
+  "baselineCommit": "b4b69363e4bd139f6bab42f52325099575c56d82",
+  "measuredSourceCommit": "cfd827d40786a332fccea2f8fdc81530b9d14c8e",
+  "before": [
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "executed": 694,
+      "passed": 662,
+      "failed": 32,
+      "errors": 0,
+      "ignored": 2,
+      "firebirdExecuted": 12,
+      "firebirdSkipped": 0,
+      "exeSHA256": "02D101B7A4FF7A08889A9FD9DB1596DEFA9810E68B25B1F729DDD0B5A30A0A73"
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "executed": 694,
+      "passed": 662,
+      "failed": 32,
+      "errors": 0,
+      "ignored": 2,
+      "firebirdExecuted": 12,
+      "firebirdSkipped": 0,
+      "exeSHA256": "FE42A136153EAE93BFB6A68C3559119953CF2DB22961ABE2D6C96CB92C7569DD"
+    }
+  ],
+  "after": [
+    {
+      "kind": "tests",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "executed": 694,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 12,
+      "firebirdSkipped": 0,
+      "exeSHA256": "C33A59FFA310846845A129525CA6442EB6234694A29DC03BB0D1200B59A8663E",
+      "clientSHA256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Debug.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Debug.xml"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "executed": 694,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 12,
+      "firebirdSkipped": 0,
+      "exeSHA256": "B224BBE8AA7F549189F1570D92E17863DEEB2D5CA902A0665C4B68EA9FACC883",
+      "clientSHA256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Release.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Release.xml"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "executed": 694,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 12,
+      "firebirdSkipped": 0,
+      "exeSHA256": "3E11133714987799C2A62B728EF77E4579604B26D9369D84811F1DD30E328059",
+      "clientSHA256": "0B8B81B733820008A0287498912C0A308CFCC35370DE8CC4D496538DF7AA93A6",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Debug.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Debug.xml"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "executed": 694,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 12,
+      "firebirdSkipped": 0,
+      "exeSHA256": "9BC84F3845D86E23101D19BA6D0A812B1D28BCD9E20DC424B77539A957C08864",
+      "clientSHA256": "0B8B81B733820008A0287498912C0A308CFCC35370DE8CC4D496538DF7AA93A6",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Release.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Release.xml"
+    }
+  ],
+  "sharedTestSources": [
+    {
+      "path": "tests/VittixDBGridTests.dpr",
+      "sha256": "77F17284477ED7845E48802B7C264ECF08F2B818EC031AFEFFCFC724C952462A"
+    },
+    {
+      "path": "tests/VittixDBGridTests.dproj",
+      "sha256": "34BC364E515044B10AB56CB8C35EC6B7A3B88C779745A140B62A371F1340CB9F"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FinancialSafety.pas",
+      "sha256": "3E278F7C696CAE0A36A71BC90516F5E579C8B59DD4204F1D511DB692B013F82B"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ProviderFireDAC.pas",
+      "sha256": "A04AC8412148EAAAD0B26D3699BEA523952E5D35D1375C2C06C48A3C0198715B"
+    }
+  ],
+  "newRegressions": [
+    {
+      "test": "TVittixFinancialSafetyTests.ClearCloseAndColumnChangeCannotReturnOldGeneration",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Condition is False when True expected. [Clear] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Condition is False when True expected. [Clear] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.CDS negative",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.CDS positive",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.FD negative",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.FD positive",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.negative tie even",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [-2] but got [-2.5]  "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [-2] but got [-2.5]  "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.negative tie odd",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [-4] but got [-3.5]  "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [-4] but got [-3.5]  "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.positive tie even",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [2] but got [2.5]  "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [2] but got [2.5]  "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.positive tie odd",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [3.5]  "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [3.5]  "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.CDS first",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.CDS last",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.CDS middle",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.FD first",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.FD last",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.FD middle",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.ProviderPublicationRebuildsAndRejectsMissingEntries",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [1] but got [0] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [1] but got [0] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.RestoreFailureBalancesControlsAndInvalidates",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Condition is True when False expected. "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Condition is True when False expected. "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.SourceNavigationFailureInvalidatesAndRecovers.CDS",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.SourceNavigationFailureInvalidatesAndRecovers.FDMemTable",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [4] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS calculated",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS custom",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS internalcalc",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS lookup",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD calculated",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD custom",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD internalcalc",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [0] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD lookup",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [3] but got [1] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFirebirdAggregateTests.FinancialSafetyControllerAvgScaleAndFailureRecovery",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [1] but got [0] New server column must be published "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [1] but got [0] New server column must be published "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFirebirdAggregateTests.FinancialSafetyDecimalAvgAndCounts.negative",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [2] but got [1] Decimal non-null count "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [2] but got [1] Decimal non-null count "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFirebirdAggregateTests.FinancialSafetyDecimalAvgAndCounts.positive",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [2] but got [1] Decimal non-null count "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [2] but got [1] Decimal non-null count "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFirebirdAggregateTests.FinancialSafetyDirectDecimalAvg",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [249999998.672825] but got [999999994.6913] Independent AVG literal, not client/server parity "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [249999998.672825] but got [999999994.6913] Independent AVG literal, not client/server parity "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    },
+    {
+      "test": "TVittixFirebirdAggregateTests.FinancialSafetyWidenedIntegerSum",
+      "before": {
+        "Win32": {
+          "result": "Failure",
+          "message": " Expected [1] but got [3] "
+        },
+        "Win64": {
+          "result": "Failure",
+          "message": " Expected [1] but got [3] "
+        }
+      },
+      "after": {
+        "Win32-Debug": "Success",
+        "Win32-Release": "Success",
+        "Win64-Debug": "Success",
+        "Win64-Release": "Success"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1279 @@
+{
+  "schema": "vittix-b9a-performance/1",
+  "baselineCommit": "b4b69363e4bd139f6bab42f52325099575c56d82",
+  "measuredSourceCommit": "cfd827d40786a332fccea2f8fdc81530b9d14c8e",
+  "baselineExecutableSHA256": "17da99b9c806f29c2b94e4f5577237283fd3511a02b0c7b2e8f95f9528abf236",
+  "afterExecutableSHA256": "2196457f83a2af4674d8839296a5148b49c8e0bcc4afa4330a07c448641ccdf9",
+  "pairedCases": 112,
+  "exactIdentityPassesPerVersion": 56,
+  "legacyKnownMismatchesPerVersion": 32,
+  "medianPairedRatio": 0.9965990433260278,
+  "medianExactRatio": 0.9965990433260278,
+  "medianLegacyRatio": 0.9965741709134543,
+  "minimumRatio": 0.6004759386567954,
+  "maximumRatio": 1.8936599841583275,
+  "at100k": [
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 35323,
+      "afterMedianUs": 36165,
+      "ratio": 1.0238371599241287,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "integer_exact",
+      "beforeMedianUs": 139647,
+      "afterMedianUs": 148460,
+      "ratio": 1.0631091251512743,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 36495,
+      "afterMedianUs": 40202,
+      "ratio": 1.101575558295657,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 183972,
+      "afterMedianUs": 181097,
+      "ratio": 0.984372621920727,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 64518,
+      "afterMedianUs": 59163,
+      "ratio": 0.916999907002697,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 179974,
+      "afterMedianUs": 204189,
+      "ratio": 1.1345472123751208,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 54154,
+      "afterMedianUs": 57065,
+      "ratio": 1.0537541086531004,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 240025,
+      "afterMedianUs": 267497,
+      "ratio": 1.114454744297469,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 67601,
+      "afterMedianUs": 66711,
+      "ratio": 0.9868345142823332,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 255946,
+      "afterMedianUs": 254269,
+      "ratio": 0.993447836653044,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "range_legacy",
+      "beforeMedianUs": 52027,
+      "afterMedianUs": 52096,
+      "ratio": 1.0013262344551868,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "range_exact",
+      "beforeMedianUs": 209421,
+      "afterMedianUs": 178035,
+      "ratio": 0.8501296431589955,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 180577,
+      "afterMedianUs": 179364,
+      "ratio": 0.9932826439690547,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 691688,
+      "afterMedianUs": 709189,
+      "ratio": 1.0253018702073768,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 31884,
+      "afterMedianUs": 31604,
+      "ratio": 0.9912181658512106,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "integer_exact",
+      "beforeMedianUs": 138744,
+      "afterMedianUs": 127712,
+      "ratio": 0.9204866516750274,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 34149,
+      "afterMedianUs": 33002,
+      "ratio": 0.9664119007877244,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 155655,
+      "afterMedianUs": 154547,
+      "ratio": 0.9928816934888054,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 45798,
+      "afterMedianUs": 45217,
+      "ratio": 0.9873138565002838,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 151150,
+      "afterMedianUs": 152330,
+      "ratio": 1.0078068144227588,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 53152,
+      "afterMedianUs": 52631,
+      "ratio": 0.9901979229379891,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 219408,
+      "afterMedianUs": 223418,
+      "ratio": 1.0182764530008022,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 59310,
+      "afterMedianUs": 59733,
+      "ratio": 1.0071320182094081,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 236945,
+      "afterMedianUs": 232199,
+      "ratio": 0.9799700352402456,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "range_legacy",
+      "beforeMedianUs": 44451,
+      "afterMedianUs": 43229,
+      "ratio": 0.9725090549144001,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "range_exact",
+      "beforeMedianUs": 157823,
+      "afterMedianUs": 154075,
+      "ratio": 0.9762518771028303,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 162110,
+      "afterMedianUs": 165280,
+      "ratio": 1.0195546234038615,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 627459,
+      "afterMedianUs": 1188194,
+      "ratio": 1.8936599841583275,
+      "correctness": "OK (independent accepted identities)"
+    }
+  ],
+  "pairs": [
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 354,
+      "afterMedianUs": 354,
+      "ratio": 1,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "integer_exact",
+      "beforeMedianUs": 1352,
+      "afterMedianUs": 1331,
+      "ratio": 0.9844674556213018,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 368,
+      "afterMedianUs": 363,
+      "ratio": 0.9864130434782609,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 1726,
+      "afterMedianUs": 1726,
+      "ratio": 1,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 625,
+      "afterMedianUs": 576,
+      "ratio": 0.9216,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 1719,
+      "afterMedianUs": 1729,
+      "ratio": 1.0058173356602675,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 541,
+      "afterMedianUs": 532,
+      "ratio": 0.9833641404805915,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 2246,
+      "afterMedianUs": 2223,
+      "ratio": 0.9897595725734639,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 666,
+      "afterMedianUs": 663,
+      "ratio": 0.9954954954954955,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 2483,
+      "afterMedianUs": 2650,
+      "ratio": 1.067257349979863,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "range_legacy",
+      "beforeMedianUs": 516,
+      "afterMedianUs": 514,
+      "ratio": 0.9961240310077519,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "range_exact",
+      "beforeMedianUs": 1763,
+      "afterMedianUs": 1771,
+      "ratio": 1.0045377197958025,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 1783,
+      "afterMedianUs": 1775,
+      "ratio": 0.9955131800336512,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 1000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 6858,
+      "afterMedianUs": 6737,
+      "ratio": 0.9823563721201517,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 3479,
+      "afterMedianUs": 5512,
+      "ratio": 1.5843633227939062,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "integer_exact",
+      "beforeMedianUs": 14154,
+      "afterMedianUs": 13584,
+      "ratio": 0.9597286986011022,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 3596,
+      "afterMedianUs": 3624,
+      "ratio": 1.0077864293659622,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 17467,
+      "afterMedianUs": 17693,
+      "ratio": 1.0129386843762525,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 5705,
+      "afterMedianUs": 5728,
+      "ratio": 1.0040315512708151,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 26984,
+      "afterMedianUs": 17238,
+      "ratio": 0.6388230062259117,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 5696,
+      "afterMedianUs": 5269,
+      "ratio": 0.9250351123595506,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 30322,
+      "afterMedianUs": 22192,
+      "ratio": 0.7318778444693622,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 6630,
+      "afterMedianUs": 6568,
+      "ratio": 0.9906485671191554,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 25487,
+      "afterMedianUs": 24700,
+      "ratio": 0.9691215129281594,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "range_legacy",
+      "beforeMedianUs": 5292,
+      "afterMedianUs": 5163,
+      "ratio": 0.9756235827664399,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "range_exact",
+      "beforeMedianUs": 18003,
+      "afterMedianUs": 17766,
+      "ratio": 0.986835527412098,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 17597,
+      "afterMedianUs": 17894,
+      "ratio": 1.016877876910837,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 10000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 68166,
+      "afterMedianUs": 66705,
+      "ratio": 0.9785670275503917,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 17811,
+      "afterMedianUs": 17758,
+      "ratio": 0.9970243108191567,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "integer_exact",
+      "beforeMedianUs": 68889,
+      "afterMedianUs": 69650,
+      "ratio": 1.0110467563761993,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 18441,
+      "afterMedianUs": 18648,
+      "ratio": 1.0112249877989263,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 88917,
+      "afterMedianUs": 90140,
+      "ratio": 1.013754400170946,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 28757,
+      "afterMedianUs": 39446,
+      "ratio": 1.371700803282679,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 87114,
+      "afterMedianUs": 87033,
+      "ratio": 0.9990701838969626,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 26820,
+      "afterMedianUs": 26756,
+      "ratio": 0.997613721103654,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 114416,
+      "afterMedianUs": 113105,
+      "ratio": 0.9885418123339393,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 34759,
+      "afterMedianUs": 33115,
+      "ratio": 0.9527028970914008,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 126152,
+      "afterMedianUs": 126317,
+      "ratio": 1.001307945969941,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "range_legacy",
+      "beforeMedianUs": 25789,
+      "afterMedianUs": 25780,
+      "ratio": 0.9996510139982163,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "range_exact",
+      "beforeMedianUs": 89009,
+      "afterMedianUs": 88659,
+      "ratio": 0.9960678133671876,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 88727,
+      "afterMedianUs": 90316,
+      "ratio": 1.0179088665231553,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 50000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 347971,
+      "afterMedianUs": 346831,
+      "ratio": 0.9967238649197778,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 35323,
+      "afterMedianUs": 36165,
+      "ratio": 1.0238371599241287,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "integer_exact",
+      "beforeMedianUs": 139647,
+      "afterMedianUs": 148460,
+      "ratio": 1.0631091251512743,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 36495,
+      "afterMedianUs": 40202,
+      "ratio": 1.101575558295657,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 183972,
+      "afterMedianUs": 181097,
+      "ratio": 0.984372621920727,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 64518,
+      "afterMedianUs": 59163,
+      "ratio": 0.916999907002697,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 179974,
+      "afterMedianUs": 204189,
+      "ratio": 1.1345472123751208,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 54154,
+      "afterMedianUs": 57065,
+      "ratio": 1.0537541086531004,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 240025,
+      "afterMedianUs": 267497,
+      "ratio": 1.114454744297469,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 67601,
+      "afterMedianUs": 66711,
+      "ratio": 0.9868345142823332,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 255946,
+      "afterMedianUs": 254269,
+      "ratio": 0.993447836653044,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "range_legacy",
+      "beforeMedianUs": 52027,
+      "afterMedianUs": 52096,
+      "ratio": 1.0013262344551868,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "range_exact",
+      "beforeMedianUs": 209421,
+      "afterMedianUs": 178035,
+      "ratio": 0.8501296431589955,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 180577,
+      "afterMedianUs": 179364,
+      "ratio": 0.9932826439690547,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TClientDataSet",
+      "rows": 100000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 691688,
+      "afterMedianUs": 709189,
+      "ratio": 1.0253018702073768,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 321,
+      "afterMedianUs": 321,
+      "ratio": 1,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "integer_exact",
+      "beforeMedianUs": 1250,
+      "afterMedianUs": 1275,
+      "ratio": 1.02,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 333,
+      "afterMedianUs": 345,
+      "ratio": 1.0360360360360361,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 1557,
+      "afterMedianUs": 1536,
+      "ratio": 0.9865125240847784,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 502,
+      "afterMedianUs": 455,
+      "ratio": 0.9063745019920318,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 1513,
+      "afterMedianUs": 1519,
+      "ratio": 1.0039656311962988,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 544,
+      "afterMedianUs": 527,
+      "ratio": 0.96875,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 2170,
+      "afterMedianUs": 2150,
+      "ratio": 0.9907834101382489,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 593,
+      "afterMedianUs": 588,
+      "ratio": 0.9915682967959528,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 3782,
+      "afterMedianUs": 2271,
+      "ratio": 0.6004759386567954,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "range_legacy",
+      "beforeMedianUs": 432,
+      "afterMedianUs": 434,
+      "ratio": 1.0046296296296295,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "range_exact",
+      "beforeMedianUs": 1545,
+      "afterMedianUs": 1540,
+      "ratio": 0.9967637540453075,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 1602,
+      "afterMedianUs": 1609,
+      "ratio": 1.0043695380774031,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 1000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 6261,
+      "afterMedianUs": 6198,
+      "ratio": 0.9899377096310493,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 3259,
+      "afterMedianUs": 3132,
+      "ratio": 0.9610309911015649,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "integer_exact",
+      "beforeMedianUs": 12377,
+      "afterMedianUs": 12106,
+      "ratio": 0.9781045487597964,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 3225,
+      "afterMedianUs": 3268,
+      "ratio": 1.0133333333333334,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 15488,
+      "afterMedianUs": 15403,
+      "ratio": 0.9945118801652892,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 4448,
+      "afterMedianUs": 4475,
+      "ratio": 1.006070143884892,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 15032,
+      "afterMedianUs": 15307,
+      "ratio": 1.0182943054816391,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 5312,
+      "afterMedianUs": 5174,
+      "ratio": 0.9740210843373494,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 21407,
+      "afterMedianUs": 21388,
+      "ratio": 0.9991124398561219,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 5826,
+      "afterMedianUs": 5778,
+      "ratio": 0.9917610710607621,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 22554,
+      "afterMedianUs": 22607,
+      "ratio": 1.002349915757737,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "range_legacy",
+      "beforeMedianUs": 4176,
+      "afterMedianUs": 4177,
+      "ratio": 1.0002394636015326,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "range_exact",
+      "beforeMedianUs": 15437,
+      "afterMedianUs": 15442,
+      "ratio": 1.0003238971302715,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 16116,
+      "afterMedianUs": 15938,
+      "ratio": 0.9889550757011666,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 10000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 62999,
+      "afterMedianUs": 62423,
+      "ratio": 0.9908569977301227,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 15903,
+      "afterMedianUs": 21301,
+      "ratio": 1.339432811419229,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "integer_exact",
+      "beforeMedianUs": 62532,
+      "afterMedianUs": 63550,
+      "ratio": 1.0162796648116164,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 16505,
+      "afterMedianUs": 16554,
+      "ratio": 1.0029687973341412,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 76988,
+      "afterMedianUs": 77267,
+      "ratio": 1.003623941393464,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 23184,
+      "afterMedianUs": 22533,
+      "ratio": 0.9719202898550725,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 75500,
+      "afterMedianUs": 75453,
+      "ratio": 0.9993774834437086,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 26447,
+      "afterMedianUs": 26311,
+      "ratio": 0.9948576398079177,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 109763,
+      "afterMedianUs": 109376,
+      "ratio": 0.9964742217322777,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 29507,
+      "afterMedianUs": 29178,
+      "ratio": 0.9888501033653031,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 118699,
+      "afterMedianUs": 116031,
+      "ratio": 0.9775229782896233,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "range_legacy",
+      "beforeMedianUs": 21159,
+      "afterMedianUs": 21147,
+      "ratio": 0.9994328654473273,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "range_exact",
+      "beforeMedianUs": 77090,
+      "afterMedianUs": 76510,
+      "ratio": 0.9924763263717733,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 78998,
+      "afterMedianUs": 127230,
+      "ratio": 1.61054710245829,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 50000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 316136,
+      "afterMedianUs": 329639,
+      "ratio": 1.0427126300073386,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "integer_legacy",
+      "beforeMedianUs": 31884,
+      "afterMedianUs": 31604,
+      "ratio": 0.9912181658512106,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "integer_exact",
+      "beforeMedianUs": 138744,
+      "afterMedianUs": 127712,
+      "ratio": 0.9204866516750274,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "largeint_boundary_legacy",
+      "beforeMedianUs": 34149,
+      "afterMedianUs": 33002,
+      "ratio": 0.9664119007877244,
+      "correctness": "LEGACY DEFECT (independent exact accepted identities differ)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "largeint_boundary_exact",
+      "beforeMedianUs": 155655,
+      "afterMedianUs": 154547,
+      "ratio": 0.9928816934888054,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "decimal_legacy",
+      "beforeMedianUs": 45798,
+      "afterMedianUs": 45217,
+      "ratio": 0.9873138565002838,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "decimal_exact",
+      "beforeMedianUs": 151150,
+      "afterMedianUs": 152330,
+      "ratio": 1.0078068144227588,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_and_legacy",
+      "beforeMedianUs": 53152,
+      "afterMedianUs": 52631,
+      "ratio": 0.9901979229379891,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_and_exact",
+      "beforeMedianUs": 219408,
+      "afterMedianUs": 223418,
+      "ratio": 1.0182764530008022,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_or_legacy",
+      "beforeMedianUs": 59310,
+      "afterMedianUs": 59733,
+      "ratio": 1.0071320182094081,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "compound_or_exact",
+      "beforeMedianUs": 236945,
+      "afterMedianUs": 232199,
+      "ratio": 0.9799700352402456,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "range_legacy",
+      "beforeMedianUs": 44451,
+      "afterMedianUs": 43229,
+      "ratio": 0.9725090549144001,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "range_exact",
+      "beforeMedianUs": 157823,
+      "afterMedianUs": 154075,
+      "ratio": 0.9762518771028303,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "repeat_5x_legacy",
+      "beforeMedianUs": 162110,
+      "afterMedianUs": 165280,
+      "ratio": 1.0195546234038615,
+      "correctness": "OK (independent accepted identities)"
+    },
+    {
+      "dataset": "TFDMemTable",
+      "rows": 100000,
+      "case": "repeat_5x_exact",
+      "beforeMedianUs": 627459,
+      "afterMedianUs": 1188194,
+      "ratio": 1.8936599841583275,
+      "correctness": "OK (independent accepted identities)"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "path": "before-Win32-build.log",
+    "sha256": "F85EB138E969680E5544CF14568DA7D7CE0A4039F32BDEA329FF8F4824360708"
+  },
+  {
+    "path": "before-Win32-firebird.txt",
+    "sha256": "0604C2E6325AAD86A7979E28E9BF97911EF438080FE6999D54312E51E7D777ED"
+  },
+  {
+    "path": "before-Win32.log",
+    "sha256": "BA5DC2F0F9DFC2F3DAACF30BB888FA5AE693A94C8B03C955E0B96DB8486F53E8"
+  },
+  {
+    "path": "before-Win32.xml",
+    "sha256": "6B470D7D7BB3BBD78FDBB576AEE8B85B41C04BC831A8AA6C2CBBDFE5B9440EE1"
+  },
+  {
+    "path": "before-Win64-build.log",
+    "sha256": "F85EB138E969680E5544CF14568DA7D7CE0A4039F32BDEA329FF8F4824360708"
+  },
+  {
+    "path": "before-Win64-firebird.txt",
+    "sha256": "0604C2E6325AAD86A7979E28E9BF97911EF438080FE6999D54312E51E7D777ED"
+  },
+  {
+    "path": "before-Win64.log",
+    "sha256": "BA5DC2F0F9DFC2F3DAACF30BB888FA5AE693A94C8B03C955E0B96DB8486F53E8"
+  },
+  {
+    "path": "before-Win64.xml",
+    "sha256": "83342243731D0E07FF8135A93F62DB4A1250C192B18CCC486FA45D30C5F80EC0"
+  },
+  {
+    "path": "regressions.json",
+    "sha256": "3DA10D99EB95BBD2DC54CEA69C7990DF36DACC75966FCA1AFDFC1913CCEDEF77"
+  },
+  {
+    "path": "matrix/ExactAggregationProbe-Win32-Release-build.log",
+    "sha256": "D331D40C41FFB3D2EAF7361B9149F7AC1D8496C00BE95195263BC21348D29581"
+  },
+  {
+    "path": "matrix/ExactAggregationProbe-Win64-Release-build.log",
+    "sha256": "D331D40C41FFB3D2EAF7361B9149F7AC1D8496C00BE95195263BC21348D29581"
+  },
+  {
+    "path": "matrix/firebird-Win32-Debug.txt",
+    "sha256": "0604C2E6325AAD86A7979E28E9BF97911EF438080FE6999D54312E51E7D777ED"
+  },
+  {
+    "path": "matrix/firebird-Win32-Release.txt",
+    "sha256": "0604C2E6325AAD86A7979E28E9BF97911EF438080FE6999D54312E51E7D777ED"
+  },
+  {
+    "path": "matrix/firebird-Win64-Debug.txt",
+    "sha256": "0604C2E6325AAD86A7979E28E9BF97911EF438080FE6999D54312E51E7D777ED"
+  },
+  {
+    "path": "matrix/firebird-Win64-Release.txt",
+    "sha256": "0604C2E6325AAD86A7979E28E9BF97911EF438080FE6999D54312E51E7D777ED"
+  },
+  {
+    "path": "matrix/manifest.json",
+    "sha256": "8B68D8E5C6191E2165C04B3DD8DC2024270CF125B575B6D1DC08CD48C293B95C"
+  },
+  {
+    "path": "matrix/tests-Win32-Debug.log",
+    "sha256": "477D788063B91EF539017F5D531AB05D423047D5EEB98E8AD2CB4AD7B4F309A8"
+  },
+  {
+    "path": "matrix/tests-Win32-Debug.xml",
+    "sha256": "6978BA0705B53AC67D9592274B1E85B778BE04ACC46F64D67CD29F6DC6955E5A"
+  },
+  {
+    "path": "matrix/tests-Win32-Release.log",
+    "sha256": "477D788063B91EF539017F5D531AB05D423047D5EEB98E8AD2CB4AD7B4F309A8"
+  },
+  {
+    "path": "matrix/tests-Win32-Release.xml",
+    "sha256": "181C805C27540956F4DA8B27C3FD2E906D4DA4396168C0871BB5D72631CE1444"
+  },
+  {
+    "path": "matrix/tests-Win64-Debug.log",
+    "sha256": "477D788063B91EF539017F5D531AB05D423047D5EEB98E8AD2CB4AD7B4F309A8"
+  },
+  {
+    "path": "matrix/tests-Win64-Debug.xml",
+    "sha256": "05753E384FA1D87AFC8D12B1E1F36336AA0975C36C936398AEAE1449347418CD"
+  },
+  {
+    "path": "matrix/tests-Win64-Release.log",
+    "sha256": "477D788063B91EF539017F5D531AB05D423047D5EEB98E8AD2CB4AD7B4F309A8"
+  },
+  {
+    "path": "matrix/tests-Win64-Release.xml",
+    "sha256": "096AD99EC9156FD2C4D5A8BF04739CDF10336DA7B67A474DB6CB9624413ACFBE"
+  },
+  {
+    "path": "matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+    "sha256": "1AADDB30EB2CB4B813EC944FFE51B46B0312ED3805285D811D3BA8BC33116C99"
+  },
+  {
+    "path": "matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+    "sha256": "1AADDB30EB2CB4B813EC944FFE51B46B0312ED3805285D811D3BA8BC33116C99"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+    "sha256": "FA988CBF99668083DF9753BE9F7D81A35F07AF12837B8BBF61367652C683E827"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerD-Win32-Release-build.log",
+    "sha256": "FA988CBF99668083DF9753BE9F7D81A35F07AF12837B8BBF61367652C683E827"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+    "sha256": "FA988CBF99668083DF9753BE9F7D81A35F07AF12837B8BBF61367652C683E827"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerD-Win64-Release-build.log",
+    "sha256": "FA988CBF99668083DF9753BE9F7D81A35F07AF12837B8BBF61367652C683E827"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+    "sha256": "ECFC07B0D3DAB02E2BC5B535F468B87459A90A38CF426BAB5B8365E87F0C186E"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+    "sha256": "ECFC07B0D3DAB02E2BC5B535F468B87459A90A38CF426BAB5B8365E87F0C186E"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+    "sha256": "ECFC07B0D3DAB02E2BC5B535F468B87459A90A38CF426BAB5B8365E87F0C186E"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+    "sha256": "ECFC07B0D3DAB02E2BC5B535F468B87459A90A38CF426BAB5B8365E87F0C186E"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+    "sha256": "704F56C7FDA1131CD071364A09A7F229071A454683D70A0C19CC823614B4BAFA"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerR-Win32-Release-build.log",
+    "sha256": "704F56C7FDA1131CD071364A09A7F229071A454683D70A0C19CC823614B4BAFA"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+    "sha256": "704F56C7FDA1131CD071364A09A7F229071A454683D70A0C19CC823614B4BAFA"
+  },
+  {
+    "path": "matrix/VittixDBGridControllerR-Win64-Release-build.log",
+    "sha256": "704F56C7FDA1131CD071364A09A7F229071A454683D70A0C19CC823614B4BAFA"
+  },
+  {
+    "path": "matrix/VittixDBGridTests-Win32-Debug-build.log",
+    "sha256": "006E4E9ED93B19053A4A03A960466A4D4A0C15DC073481066659AFE2EEED50D1"
+  },
+  {
+    "path": "matrix/VittixDBGridTests-Win32-Release-build.log",
+    "sha256": "006E4E9ED93B19053A4A03A960466A4D4A0C15DC073481066659AFE2EEED50D1"
+  },
+  {
+    "path": "matrix/VittixDBGridTests-Win64-Debug-build.log",
+    "sha256": "006E4E9ED93B19053A4A03A960466A4D4A0C15DC073481066659AFE2EEED50D1"
+  },
+  {
+    "path": "matrix/VittixDBGridTests-Win64-Release-build.log",
+    "sha256": "006E4E9ED93B19053A4A03A960466A4D4A0C15DC073481066659AFE2EEED50D1"
+  }
+]

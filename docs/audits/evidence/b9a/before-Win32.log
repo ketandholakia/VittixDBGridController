@@ -1,0 +1,116 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F..........................................................................................................................................................................................................I........I.............................................................................................................................................F.F.F.F.F..................................................................................................................................................................................................................................
+
+Tests Found   : 696
+Tests Ignored : 2
+Tests Passed  : 662
+Tests Leaked  : 0
+Tests Failed  : 32
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.CDS first
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.CDS middle
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.CDS last
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.FD first
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.FD middle
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn.FD last
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.RestoreFailureBalancesControlsAndInvalidates
+  Message: Condition is True when False expected.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SourceNavigationFailureInvalidatesAndRecovers.CDS
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SourceNavigationFailureInvalidatesAndRecovers.FDMemTable
+  Message: Expected [4] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.ClearCloseAndColumnChangeCannotReturnOldGeneration
+  Message: Condition is False when True expected. [Clear]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.ProviderPublicationRebuildsAndRejectsMissingEntries
+  Message: Expected [1] but got [0]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.CDS positive
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.CDS negative
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.FD positive
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.CurrencyIsUnsupportedAndNativeBcdRecovers.FD negative
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS custom
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD custom
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS calculated
+  Message: Expected [3] but got [0]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD calculated
+  Message: Expected [3] but got [0]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS internalcalc
+  Message: Expected [3] but got [0]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD internalcalc
+  Message: Expected [3] but got [0]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.CDS lookup
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.UnprovenNumericSourcesAreRejected.FD lookup
+  Message: Expected [3] but got [1]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.positive tie even
+  Message: Expected [2] but got [2.5] 
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.positive tie odd
+  Message: Expected [4] but got [3.5] 
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.negative tie even
+  Message: Expected [-2] but got [-2.5] 
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.DecimalAvgHonorsExplicitScale.negative tie odd
+  Message: Expected [-4] but got [-3.5] 
+
+  Vittix.Tests.ProviderFireDAC.TVittixFirebirdAggregateTests.FinancialSafetyDecimalAvgAndCounts.positive
+  Message: Expected [2] but got [1] Decimal non-null count
+
+  Vittix.Tests.ProviderFireDAC.TVittixFirebirdAggregateTests.FinancialSafetyDecimalAvgAndCounts.negative
+  Message: Expected [2] but got [1] Decimal non-null count
+
+  Vittix.Tests.ProviderFireDAC.TVittixFirebirdAggregateTests.FinancialSafetyControllerAvgScaleAndFailureRecovery
+  Message: Expected [1] but got [0] New server column must be published
+
+  Vittix.Tests.ProviderFireDAC.TVittixFirebirdAggregateTests.FinancialSafetyWidenedIntegerSum
+  Message: Expected [1] but got [3]
+
+  Vittix.Tests.ProviderFireDAC.TVittixFirebirdAggregateTests.FinancialSafetyDirectDecimalAvg
+  Message: Expected [249999998.672825] but got [999999994.6913] Independent AVG literal, not client/server parity
+
+
