@@ -57,7 +57,7 @@ type
     [TestCase('Precision64', '3')]
     [TestCase('ConversionError', '4')]
     [TestCase('InvalidDigit', '5')]
-    procedure InvalidNativeSourceAndCallbackRecovery(InvalidKind: Integer);
+    procedure UntrustedNativeSourceValidationAndRecovery(InvalidKind: Integer);
     [Test] procedure SavedFiltersLayoutAndDatasetReplacement;
     [Test] procedure PersistentFieldRename;
     [Test] procedure CompilationCountsAndNullTransitions;
@@ -417,14 +417,14 @@ begin
   end;
 end;
 
-procedure TVittixExactFilterTests.InvalidNativeSourceAndCallbackRecovery(InvalidKind: Integer);
+procedure TVittixExactFilterTests.UntrustedNativeSourceValidationAndRecovery(InvalidKind: Integer);
 var
   Field: TInvalidExactSource;
   ID: TIntegerField;
   Form: TForm;
   Grid: TVittixDBGrid;
   Info: TVittixDBGridColumnInfo;
-  Accept: Boolean;
+  B: TBcd;
 begin
   FData := TFDMemTable.Create(nil);
   ID := TIntegerField.Create(FData); ID.FieldName := 'ID'; ID.DataSet := FData;
@@ -433,6 +433,12 @@ begin
   Field.FieldName := 'V'; Field.Precision := 18; Field.Size := 8; Field.DataSet := FData;
   TFDMemTable(FData).CreateDataSet;
   FData.AppendRecord([1, VarFMTBcdCreate('1.00000001', 18, 8)]);
+  // Keep independent representation/conversion guard coverage. B9-A rejects
+  // this custom accessor before installing an exact relational predicate.
+  Field.Invalid := True;
+  Assert.IsFalse(TryGetFieldBcd(Field, B));
+  Field.Invalid := False;
+  Assert.IsTrue(TryGetFieldBcd(Field, B));
   Grid := CreateHeadlessGrid(FData, Form);
   try
     Grid.Controller.AggregationNumericMode := vanExact;
@@ -440,18 +446,14 @@ begin
     Info := Grid.ColumnInfo.FindByFieldName('V');
     Info.HasFilter := True; Info.FilterText := '>1';
     Grid.Controller.SetColumnAggregation(Grid.Controller.FindColumnByFieldName('V'), vatSum);
-    Grid.Controller.RefreshFiltering;
-    Assert.AreEqual(Ord(veasValid), Ord(Grid.Controller.GetExactAggregation(Info).Status));
-    Field.Invalid := True;
-    Accept := True;
-    // A callback reached by painting/navigation must not leak an exception.
-    FData.OnFilterRecord(FData, Accept);
-    Assert.IsFalse(Accept);
+    Assert.AreEqual(Ord(veasUnsupported), Ord(Grid.Controller.GetExactAggregation(Info).Status));
+    Assert.WillRaise(procedure begin Grid.Controller.RefreshFiltering; end, EVittixExactFilterError);
     Assert.IsTrue(Grid.Controller.FilterEngine.ExactFilterError <> '');
     Assert.AreEqual(Ord(veasInvalid), Ord(Grid.Controller.AggregationEngine.GetExactAggregation(Info).Status));
     Assert.WillRaise(procedure begin Grid.Controller.RefreshFiltering; end, EVittixExactFilterError);
     Assert.IsFalse(FData.ControlsDisabled);
-    Field.Invalid := False;
+    // Reuse the controller with a trusted stored field and recover.
+    Info.FieldName := 'ID'; Info.FilterText := '>0';
     Grid.Controller.RefreshFiltering;
     Assert.AreEqual('1,', IDs);
     Assert.AreEqual(Ord(veasValid), Ord(Grid.Controller.GetExactAggregation(Info).Status));

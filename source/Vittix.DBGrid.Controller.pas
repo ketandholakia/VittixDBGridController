@@ -613,6 +613,7 @@ uses
   // interface (strongly typed Controller property), so this unit must not
   // reference Vittix.DBGrid in its own interface section.
   System.Character,
+  Data.FmtBcd,
   System.StrUtils,
   Vittix.DBGrid,
   Vittix.DBGrid.Export.Engine,
@@ -1916,24 +1917,22 @@ begin
        not (FDataset.State in dsEditModes) then
     begin
       // Server mode first: one SELECT COUNT/SUM/... against the applied
-      // WHERE. Any failure falls back to the client full scan (the
-      // correctness baseline).
+      // WHERE. Legacy failures retain the client full-scan fallback;
+      // exact failures invalidate and propagate without changing scope.
       if not ServerAggregateRefresh then
         FAggregationEngine.Recalculate;
       FAggregationDirty := False;
     end;
   finally
     FAggregationBusy := False;
-  end;
-
-  if Assigned(FGrid) then
-  begin
-    TVittixDBGridDiagnostics.Inc(vdcGridInvalidationRequests);
-    FGrid.Invalidate;
-    // Aggregation values shown in the footer must repaint with the grid:
-    // the footer no longer invalidates itself from every grid WM_PAINT.
-    if Assigned(FFooterPanel) then
-      FFooterPanel.Invalidate;
+    // Repaint invalid results on exceptional exits as well as success.
+    if Assigned(FGrid) then
+    begin
+      TVittixDBGridDiagnostics.Inc(vdcGridInvalidationRequests);
+      FGrid.Invalidate;
+      if Assigned(FFooterPanel) then
+        FFooterPanel.Invalidate;
+    end;
   end;
 end;
 
@@ -2935,10 +2934,13 @@ var
   Field: TField;
   ExactProvider: IVittixExactAggregateProvider;
   ExactResults: TArray<TVittixExactAggResult>;
+  ExactRequests: TArray<TVittixAggRequest>;
+  ExactAcc: TVittixExactAccumulator;
+  J: Integer;
 begin
   // Server-side footer aggregates: one SELECT COUNT/SUM/... against the
-  // same WHERE the provider applied. Any failure falls back to the client
-  // scan (the correctness baseline).
+  // same WHERE the provider applied. Only legacy failures permit the client
+  // fallback; an exact server scope must not become a partial local scope.
   Result := False;
   if (not FServerFilterActive) or (FProvider = nil) then
     Exit;
@@ -2963,19 +2965,54 @@ begin
   if Assigned(FAggregationEngine) and
      (FAggregationEngine.NumericMode = vanExact) then
   begin
+    FAggregationEngine.Clear;
     try
       if Supports(FProvider, IVittixExactAggregateProvider) then
       begin
         ExactProvider := FProvider as IVittixExactAggregateProvider;
-        if ExactProvider.FetchExactAggregates(Requests, ExactResults) then
+        // Request exact SUM/count metadata so the engine's selected AVG
+        // scale and half-even policy also apply to server results. The
+        // existing provider interface and direct-provider AVG stay intact.
+        ExactRequests := Copy(Requests);
+        for I := 0 to High(ExactRequests) do
+          if ExactRequests[I].AggType = vatAvg then
+            ExactRequests[I].AggType := vatSum;
+        if ExactProvider.FetchExactAggregates(ExactRequests, ExactResults) then
         begin
+          for I := 0 to High(Requests) do
+            if Requests[I].AggType = vatAvg then
+              for J := 0 to High(ExactResults) do
+                if SameText(ExactResults[J].FieldName, Requests[I].FieldName) and
+                   (ExactResults[J].AggType = vatSum) then
+                begin
+                  if ExactResults[J].Result.Status = veasValid then
+                  begin
+                    ExactAcc.Clear;
+                    case ExactResults[J].Result.Kind of
+                      veakInt64: ExactAcc.AddInt(Int64(ExactResults[J].Result.Value));
+                      veakCurrency: ExactAcc.AddCurrency(Currency(ExactResults[J].Result.Value));
+                      veakDecimal: ExactAcc.AddBcd(VarToBcd(ExactResults[J].Result.Value));
+                      veakApproximate: ExactAcc.AddApprox(Double(ExactResults[J].Result.Value));
+                    else
+                      ExactAcc.MarkUnsupported;
+                    end;
+                    ExactAcc.SetCounts(ExactResults[J].Result.NonNullCount,
+                      ExactResults[J].Result.NullCount);
+                    ExactResults[J].Result := ExactAcc.Finish(3, FExactAvgOutputScale);
+                  end;
+                  ExactResults[J].AggType := vatAvg;
+                  Break;
+                end;
           FAggregationEngine.ApplyExactProviderResults(ExactResults);
           Result := True;
           Exit;
         end;
       end;
     except
-      Exit(False);
+      // A failed server scope must never be replaced by a possibly partial
+      // local fetch. Keep dirty for retry and preserve the original error.
+      FAggregationEngine.Clear;
+      raise;
     end;
     FAggregationEngine.MarkExactProviderUnsupported;
     // This is a final result, not permission for Refresh to publish a

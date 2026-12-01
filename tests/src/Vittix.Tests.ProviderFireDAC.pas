@@ -203,6 +203,7 @@ type
   // e.g. on the SQLite-only CI runner.
   TVittixFirebirdAggregateTests = class
   private
+    FDriverLink: TFDPhysFBDriverLink;
     FConnection: TFDConnection;
     FQuery: TFDQuery;
     FOwnerForm: TForm;
@@ -228,6 +229,12 @@ type
     procedure FirebirdExactFilterLocalParityAndServerRejection;
     [Test]
     procedure FirebirdExactFilterLargeIntAndHighScaleBoundaries;
+    [TestCase('positive', 'False')]
+    [TestCase('negative', 'True')]
+    procedure FinancialSafetyDecimalAvgAndCounts(Negative: Boolean);
+    [Test] procedure FinancialSafetyControllerAvgScaleAndFailureRecovery;
+    [Test] procedure FinancialSafetyWidenedIntegerSum;
+    [Test] procedure FinancialSafetyDirectDecimalAvg;
     [Test]
     procedure TimeAndTimestampMinMaxParity;
   end;
@@ -2455,8 +2462,16 @@ begin
   {$ELSE}
   FBClient := 'C:\Program Files (x86)\Firebird\Firebird_5_0\fbclient.dll';
   {$ENDIF}
+  // The matrix runner can supply a portable client of matching bitness;
+  // this changes no installed driver/service or production connection.
+  if GetEnvironmentVariable('VITTIX_FIREBIRD_CLIENT') <> '' then
+    FBClient := GetEnvironmentVariable('VITTIX_FIREBIRD_CLIENT');
   if TFile.Exists(FBClient) then
+  begin
+    FDriverLink := TFDPhysFBDriverLink.Create(nil);
+    FDriverLink.VendorLib := FBClient;
     FConnection.Params.Values['VendorLib'] := FBClient;
+  end;
   // Isolated by construction: a fresh GUID-named file in the user temp
   // dir, created and dropped by this fixture only.
   FDbFile := TPath.Combine(TPath.GetTempPath,
@@ -2538,7 +2553,10 @@ end;
 procedure TVittixFirebirdAggregateTests.TearDown;
 begin
   if FConnection = nil then
+  begin
+    FreeAndNil(FDriverLink);
     Exit;
+  end;
   if Assigned(FGrid) then
     FGrid.Controller.Provider := nil;
   FProvider := nil;
@@ -2548,6 +2566,7 @@ begin
   // server's file lock, so deleting the isolated file is the drop.
   FConnection.Connected := False;
   FConnection.Free;
+  FreeAndNil(FDriverLink);
   try
     if TFile.Exists(FDbFile) then
       TFile.Delete(FDbFile);
@@ -2872,6 +2891,169 @@ begin
   Assert.AreEqual<Int64>(0, R.NonNullCount);
   Assert.AreEqual<Int64>(0, R.NullCount);
 
+end;
+
+procedure TVittixFirebirdAggregateTests.FinancialSafetyDecimalAvgAndCounts(Negative: Boolean);
+var
+  Q: TFDQuery;
+  P: TVittixFireDACProvider;
+  Keep: IVittixDataProvider;
+  Requests: TArray<TVittixAggRequest>;
+  Results: TArray<TVittixExactAggResult>;
+  Op, Stage, I: Integer;
+  Actual, Sign: string;
+const
+  Operations: array[0..4] of TVittixAggregationType = (vatSum, vatAvg, vatMin, vatMax, vatCount);
+  Positive: array[0..4] of string = ('2.246913', '1.1234565', '1.123456', '1.123457', '2');
+  NegativeValues: array[0..4] of string = ('-2.246913', '-1.1234565', '-1.123457', '-1.123456', '2');
+begin
+  if not FAvailable then begin Assert.Pass; Exit; end;
+  FConnection.ExecSQL('CREATE TABLE b9a_safety (id INTEGER PRIMARY KEY, d DECIMAL(18,6), f DOUBLE PRECISION)');
+  if Negative then Sign := '-' else Sign := '';
+  FConnection.ExecSQL('INSERT INTO b9a_safety VALUES (1, 99, 99)');
+  FConnection.ExecSQL('INSERT INTO b9a_safety VALUES (2, '+Sign+'1.123456, 1.25)');
+  FConnection.ExecSQL('INSERT INTO b9a_safety VALUES (3, '+Sign+'1.123457, 2.5)');
+  FConnection.ExecSQL('INSERT INTO b9a_safety VALUES (4, NULL, NULL)');
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection; Q.SQL.Text := 'SELECT * FROM b9a_safety'; Q.Open;
+    P := TVittixFireDACProvider.Create(Q); Keep := P;
+    Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=2'), '', FieldsOf(Q)));
+    Actual := ''; Q.First;
+    while not Q.Eof do begin Actual := Actual + Q.FieldByName('id').AsString + ','; Q.Next; end;
+    Assert.AreEqual('2,3,4,', Actual, 'Independent selected IDs');
+    SetLength(Requests, 10);
+    for Op := 0 to 4 do
+    begin
+      Requests[Op].FieldName := Q.FieldByName('d').FieldName; Requests[Op].AggType := Operations[Op];
+      Requests[Op+5].FieldName := Q.FieldByName('f').FieldName; Requests[Op+5].AggType := Operations[Op];
+    end;
+    Assert.IsTrue(P.FetchExactAggregates(Requests, Results));
+    for Op := 0 to 4 do
+    begin
+      Assert.AreEqual(Ord(veasValid), Ord(Results[Op].Result.Status));
+      Assert.AreEqual<Int64>(2, Results[Op].Result.NonNullCount, 'Decimal non-null count');
+      Assert.AreEqual<Int64>(1, Results[Op].Result.NullCount, 'Decimal null count');
+      if Op = 4 then Actual := IntToStr(Int64(Results[Op].Result.Value))
+      else Actual := BcdToStr(VarToBcd(Results[Op].Result.Value), TFormatSettings.Invariant);
+      if Negative then Assert.AreEqual(NegativeValues[Op], Actual)
+      else Assert.AreEqual(Positive[Op], Actual);
+      Assert.AreEqual<Int64>(2, Results[Op+5].Result.NonNullCount, 'Approximate non-null count');
+      Assert.AreEqual<Int64>(1, Results[Op+5].Result.NullCount, 'Approximate null count');
+    end;
+    Assert.AreEqual(1.875, Double(Results[6].Result.Value), 0.0, 'Approximate AVG divisor');
+    for Stage := 0 to 1 do
+    begin
+      if Stage = 0 then Actual := '>=4' else Actual := '>4';
+      Assert.IsTrue(P.ApplyFilter(OneGroup('id', Actual), '', FieldsOf(Q)));
+      Assert.IsTrue(P.FetchExactAggregates(Requests, Results));
+      for I := 0 to High(Results) do
+      begin
+        Assert.AreEqual(Ord(veasEmpty), Ord(Results[I].Result.Status));
+        Assert.IsTrue(VarIsNull(Results[I].Result.Value));
+        Assert.AreEqual<Int64>(0, Results[I].Result.NonNullCount);
+        Assert.AreEqual<Int64>(1-Stage, Results[I].Result.NullCount);
+      end;
+    end;
+    Requests[0].FieldName := 'missing_b9a_column';
+    Assert.WillRaise(procedure begin P.FetchExactAggregates(Requests, Results); end);
+    Assert.AreEqual<Integer>(0, Length(Results), 'Failure must not expose previous/partial results');
+    Requests[0].FieldName := Q.FieldByName('d').FieldName;
+    Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=2'), '', FieldsOf(Q)));
+    Assert.IsTrue(P.FetchExactAggregates(Requests, Results));
+    Assert.AreEqual<Int64>(2, Results[1].Result.NonNullCount, 'SQL error recovery');
+    Actual := ''; Q.First;
+    while not Q.Eof do begin Actual := Actual+Q.FieldByName('id').AsString+','; Q.Next; end;
+    Assert.AreEqual('2,3,4,', Actual);
+    Assert.IsFalse(Q.ControlsDisabled);
+  finally Keep := nil; Q.Free; end;
+end;
+
+procedure TVittixFirebirdAggregateTests.FinancialSafetyControllerAvgScaleAndFailureRecovery;
+var Q: TFDQuery; P: TVittixFireDACProvider; Keep: IVittixDataProvider;
+    Grid: TVittixDBGrid; Form: TForm; Info, FilterInfo: TVittixDBGridColumnInfo;
+    R: TVittixExactAggregateResult;
+begin
+  if not FAvailable then begin Assert.Pass; Exit; end;
+  FConnection.ExecSQL('CREATE TABLE b9a_live (id INTEGER PRIMARY KEY, d DECIMAL(18,6))');
+  FConnection.ExecSQL('INSERT INTO b9a_live VALUES (1, 99)');
+  FConnection.ExecSQL('INSERT INTO b9a_live VALUES (2, 1.123456)');
+  FConnection.ExecSQL('INSERT INTO b9a_live VALUES (3, 1.123457)');
+  FConnection.ExecSQL('INSERT INTO b9a_live VALUES (4, NULL)');
+  Q := TFDQuery.Create(nil); Form := nil;
+  try
+    Q.Connection := FConnection; Q.SQL.Text := 'SELECT * FROM b9a_live'; Q.Open;
+    Grid := CreateHeadlessGrid(Q, Form);
+    P := TVittixFireDACProvider.Create(Q); Keep := P; Grid.Controller.Provider := Keep;
+    Grid.Controller.AggregationNumericMode := vanExact; Grid.FilterMode := vcmServer;
+    FilterInfo := Grid.ColumnInfo.FindByFieldName('id'); FilterInfo.HasFilter := True; FilterInfo.FilterText := '>=2';
+    Grid.Controller.RefreshFiltering;
+    Assert.IsTrue(P.GetLastSQLWhere <> '', 'Actual server route required');
+    Grid.Controller.SetColumnAggregation(Grid.Controller.FindColumnByFieldName('d'), vatAvg);
+    Info := Grid.ColumnInfo.FindByFieldName('d');
+    R := Grid.Controller.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(R.Status), 'New server column must be published');
+    Assert.AreEqual('1.1234565', BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+    Assert.AreEqual<Int64>(2, R.NonNullCount); Assert.AreEqual<Int64>(1, R.NullCount);
+    Grid.Controller.ExactAvgOutputScale := 0; Grid.Controller.Refresh;
+    R := Grid.Controller.GetExactAggregation(Info);
+    Assert.AreEqual('1', BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+    // Failed real SQL aggregate (invalid column), while the local rows remain readable.
+    // A client fallback would publish the unrelated local ID sum as valid.
+    Info.FieldName := 'missing_b9a_column';
+    Assert.WillRaise(procedure begin Grid.Controller.ExactAvgOutputScale := 1; end);
+    R := Grid.Controller.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasInvalid), Ord(R.Status)); Assert.IsTrue(VarIsNull(R.Value));
+    Assert.AreEqual('Invalid value', Grid.Controller.AggregationEngine.GetAggregationDisplayText(Info));
+    Assert.IsFalse(Q.ControlsDisabled);
+    Info.FieldName := Q.FieldByName('d').FieldName; Grid.Controller.ExactAvgOutputScale := 0; Grid.Controller.Refresh;
+    R := Grid.Controller.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(R.Status));
+    Assert.AreEqual('1', BcdToStr(VarToBcd(R.Value), TFormatSettings.Invariant));
+    Assert.AreEqual<Int64>(2, R.NonNullCount); Assert.AreEqual<Int64>(1, R.NullCount);
+  finally Form.Free; Keep := nil; Q.Free; end;
+end;
+
+procedure TVittixFirebirdAggregateTests.FinancialSafetyDirectDecimalAvg;
+var Requests: TArray<TVittixAggRequest>; Results: TArray<TVittixExactAggResult>;
+begin
+  if not FAvailable then begin Assert.Pass; Exit; end;
+  Assert.IsTrue(FProvider.ApplyFilter(OneGroup('id', '>=1'), '', FieldsOf(FQuery)));
+  SetLength(Requests, 1); Requests[0].FieldName := FQuery.FieldByName('v').FieldName;
+  Requests[0].AggType := vatAvg;
+  Assert.IsTrue(FProvider.FetchExactAggregates(Requests, Results));
+  Assert.AreEqual('249999998.672825', BcdToStr(VarToBcd(Results[0].Result.Value), TFormatSettings.Invariant),
+    'Independent AVG literal, not client/server parity');
+  Assert.AreEqual<Int64>(4, Results[0].Result.NonNullCount);
+  Assert.AreEqual<Int64>(0, Results[0].Result.NullCount);
+end;
+
+procedure TVittixFirebirdAggregateTests.FinancialSafetyWidenedIntegerSum;
+var Q: TFDQuery; P: TVittixFireDACProvider; Keep: IVittixDataProvider;
+    Requests: TArray<TVittixAggRequest>; Results: TArray<TVittixExactAggResult>;
+begin
+  if not FAvailable then begin Assert.Pass; Exit; end;
+  FConnection.ExecSQL('CREATE TABLE b9a_wide (id INTEGER PRIMARY KEY, v BIGINT)');
+  FConnection.ExecSQL('INSERT INTO b9a_wide VALUES (1, 9223372036854775807)');
+  FConnection.ExecSQL('INSERT INTO b9a_wide VALUES (2, 1)');
+  FConnection.ExecSQL('INSERT INTO b9a_wide VALUES (3, NULL)');
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection; Q.SQL.Text := 'SELECT * FROM b9a_wide'; Q.Open;
+    P := TVittixFireDACProvider.Create(Q); Keep := P;
+    Assert.IsTrue(P.CanHandle(Q));
+    Assert.IsTrue(P.ApplyFilter(OneGroup('id', '>=1'), '', FieldsOf(Q)));
+    SetLength(Requests, 2); Requests[0].FieldName := Q.FieldByName('v').FieldName; Requests[0].AggType := vatSum;
+    Requests[1].FieldName := Q.FieldByName('v').FieldName; Requests[1].AggType := vatAvg;
+    Assert.IsTrue(P.FetchExactAggregates(Requests, Results));
+    Assert.AreEqual(Ord(veasValid), Ord(Results[0].Result.Status));
+    Assert.AreEqual('9223372036854775808', BcdToStr(VarToBcd(Results[0].Result.Value), TFormatSettings.Invariant));
+    Assert.AreEqual('4611686018427387904', BcdToStr(VarToBcd(Results[1].Result.Value), TFormatSettings.Invariant));
+    Assert.AreEqual<Int64>(2, Results[0].Result.NonNullCount);
+    Assert.AreEqual<Int64>(1, Results[0].Result.NullCount);
+    Assert.AreEqual<Int64>(2, Results[1].Result.NonNullCount);
+    Assert.AreEqual<Int64>(1, Results[1].Result.NullCount);
+  finally Keep := nil; Q.Free; end;
 end;
 
 procedure TVittixFirebirdAggregateTests.FirebirdExactFilterLargeIntAndHighScaleBoundaries;

@@ -4,6 +4,7 @@ program VittixDBGridTests;
 {$STRONGLINKTYPES ON}
 
 uses
+  Vittix.Tests.FinancialSafety in 'src\Vittix.Tests.FinancialSafety.pas',
   Vittix.Tests.ExactFilter in 'src\Vittix.Tests.ExactFilter.pas',
   System.SysUtils,
   Vcl.Forms,

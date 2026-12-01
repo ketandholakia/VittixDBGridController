@@ -51,6 +51,10 @@ type
     FExactAccums: TArray<TVittixExactAccumulator>;
     FExactResults: TArray<TVittixExactAggregateResult>;
     FExactFilterInvalid: Boolean;
+    FExactPublicationInvalid: Boolean;
+    FExactAggTypes: TArray<TVittixAggregationType>;
+    FExactFieldNames: TArray<string>;
+    FExactSourceSupported: TArray<Boolean>;
 
     // Optional callback to decide whether a record participates
     // (filters, selection, etc.)
@@ -79,6 +83,7 @@ type
       AggType: TVittixAggregationType
     );
     procedure RecalculateExact;
+    procedure PrepareExactCalculation;
     procedure PublishExactResults;
 
   public
@@ -195,6 +200,10 @@ var
   I: Integer;
   Agg: TVittixAggregation;
 begin
+  // Invalid during calculation, including reentrant footer/getter reads.
+  FExactPublicationInvalid := True;
+  SetLength(FExactResults, 0);
+  SetLength(FExactAccums, 0);
   if Assigned(FColumns) then
     for I := 0 to FColumns.Count - 1 do
     begin
@@ -456,6 +465,28 @@ begin
   end;
 end;
 
+procedure TVittixDBGridAggregationEngine.PrepareExactCalculation;
+var I: Integer;
+begin
+  Clear;
+  BuildCache;
+  SetLength(FExactAccums, Length(FCache));
+  SetLength(FExactAggTypes, Length(FCache));
+  SetLength(FExactFieldNames, Length(FCache));
+  SetLength(FExactSourceSupported, Length(FCache));
+  for I := 0 to High(FCache) do
+  begin
+    FExactAccums[I].Clear;
+    FExactAggTypes[I] := FCache[I].Info.AggregationType;
+    FExactFieldNames[I] := FCache[I].Info.FieldName;
+    FExactSourceSupported[I] := (FExactAggTypes[I] = vatCount) or
+      not IsNumericField(FCache[I].Field) or
+      IsTrustedStoredNumericField(FCache[I].Field);
+    if not FExactSourceSupported[I] then
+      FExactAccums[I].MarkUnsupported;
+  end;
+end;
+
 procedure TVittixDBGridAggregationEngine.RecalculateExact;
 var
   Bookmark: TBookmark;
@@ -463,17 +494,20 @@ var
   SkipAccept: Boolean;
   RowsVisited: Integer;
 begin
-  if not Assigned(FDataSet) or not FDataSet.Active then Exit;
-  if FDataSet.State in dsEditModes then Exit;
+  FExactPublicationInvalid := True;
+  if not Assigned(FDataSet) or not FDataSet.Active then
+  begin
+    Clear;
+    Exit;
+  end;
+  if FDataSet.State in dsEditModes then
+  begin
+    Clear;
+    Exit;
+  end;
 
-  Clear;
-  BuildCache;
+  PrepareExactCalculation;
   if Length(FCache) = 0 then Exit;
-
-  SetLength(FExactAccums, Length(FCache));
-  SetLength(FExactResults, Length(FCache));
-  for I := 0 to High(FExactAccums) do
-    FExactAccums[I].Clear;
 
   SkipAccept := Assigned(FFilterHookActive) and FFilterHookActive() and
     FDataSet.Filtered;
@@ -493,30 +527,38 @@ begin
         FDataSet.Next;
         Continue;
       end;
+      if not FDataSet.Active then
+        raise EInvalidOp.Create('Exact aggregation source closed during callback');
       for I := 0 to High(FCache) do
       begin
+        if not FExactSourceSupported[I] then Continue;
         if FCache[I].Field.IsNull then
           FExactAccums[I].AddNull
         else
           AggregateExactField(
             FCache[I].Field,
             FExactAccums[I],
-            FCache[I].Info.AggregationType
+            FExactAggTypes[I]
           );
       end;
       FDataSet.Next;
     end;
+    if not FDataSet.Active then
+      raise EInvalidOp.Create('Exact aggregation source closed during scan');
   finally
-    if Bookmark <> nil then
-    begin
-      try
-        if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
-          FDataSet.GotoBookmark(Bookmark);
-      finally
-        FDataSet.FreeBookmark(Bookmark);
+    try
+      if Bookmark <> nil then
+      begin
+        try
+          if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
+            FDataSet.GotoBookmark(Bookmark);
+        finally
+          FDataSet.FreeBookmark(Bookmark);
+        end;
       end;
+    finally
+      FDataSet.EnableControls;
     end;
-    FDataSet.EnableControls;
   end;
   PublishExactResults;
   TVittixDBGridDiagnostics.Inc(vdcAggregationRowsVisited, RowsVisited);
@@ -526,11 +568,12 @@ end;
 procedure TVittixDBGridAggregationEngine.PublishExactResults;
 var
   I, Operation: Integer;
+  Completed: TArray<TVittixExactAggregateResult>;
 begin
-  SetLength(FExactResults, Length(FCache));
+  SetLength(Completed, Length(FCache));
   for I := 0 to High(FCache) do
   begin
-    case FCache[I].Info.AggregationType of
+    case FExactAggTypes[I] of
       vatCount: Operation := 1;
       vatSum: Operation := 2;
       vatAvg: Operation := 3;
@@ -539,9 +582,11 @@ begin
     else
       Operation := 0;
     end;
-    FExactResults[I] := FExactAccums[I].Finish(
+    Completed[I] := FExactAccums[I].Finish(
       Operation, FExactAvgOutputScale);
   end;
+  FExactResults := Completed;
+  FExactPublicationInvalid := False;
 end;
 
 procedure TVittixDBGridAggregationEngine.Recalculate;
@@ -681,6 +726,7 @@ procedure TVittixDBGridAggregationEngine.MarkExactProviderUnsupported;
 var
   I: Integer;
 begin
+  PrepareExactCalculation;
   SetLength(FExactResults, Length(FCache));
   for I := 0 to High(FExactResults) do
   begin
@@ -692,22 +738,31 @@ begin
     FExactResults[I].Precision := 0;
     FExactResults[I].Scale := 0;
   end;
+  FExactPublicationInvalid := False;
 end;
 
 procedure TVittixDBGridAggregationEngine.ApplyExactProviderResults(
   const AResults: TArray<TVittixExactAggResult>);
 var
   I, J: Integer;
+  Completed: TArray<TVittixExactAggregateResult>;
 begin
+  // Rebuild changed columns even when no client scan preceded this request.
+  // Missing entries remain Unsupported rather than retaining old values.
+  MarkExactProviderUnsupported;
+  FExactPublicationInvalid := True;
+  Completed := Copy(FExactResults);
   for I := 0 to High(AResults) do
     for J := 0 to High(FCache) do
       if SameText(FCache[J].Info.FieldName, AResults[I].FieldName) and
          (FCache[J].Info.AggregationType = AResults[I].AggType) then
       begin
-        if J <= High(FExactResults) then
-          FExactResults[J] := AResults[I].Result;
+        if FExactSourceSupported[J] then
+          Completed[J] := AResults[I].Result;
         Break;
       end;
+  FExactResults := Completed;
+  FExactPublicationInvalid := False;
 end;
 
 function TVittixDBGridAggregationEngine.GetExactAggregation(
@@ -733,9 +788,22 @@ begin
     Result.Status := veasUnsupported;
     Exit;
   end;
+  if FExactPublicationInvalid or not Assigned(FDataSet) or not FDataSet.Active then
+  begin
+    Result.Status := veasInvalid;
+    Exit;
+  end;
   for I := 0 to High(FCache) do
     if FCache[I].Info = Info then
     begin
+      if (I > High(FExactAggTypes)) or
+         (FExactAggTypes[I] <> Info.AggregationType) or
+         not SameText(FExactFieldNames[I], Info.FieldName) or
+         (FDataSet.FindField(Info.FieldName) <> FCache[I].Field) then
+      begin
+        Result.Status := veasInvalid;
+        Exit;
+      end;
       if I <= High(FExactResults) then
         Result := FExactResults[I]
       else

@@ -87,6 +87,8 @@ type
 function TryValidateExactBcd(const AValue: TBcd;
   out APrecision, AScale: Integer): Boolean;
 function TryGetFieldBcd(AField: TField; out AValue: TBcd): Boolean;
+// Internal shared source contract; custom accessors require a verified adapter.
+function IsTrustedStoredNumericField(AField: TField): Boolean;
 function TryParseExactDecimalText(const Text: string;
   const Settings: TFormatSettings;
   out AValue: TBcd;
@@ -550,6 +552,27 @@ begin
   Result := True;
 end;
 
+function IsTrustedStoredNumericField(AField: TField): Boolean;
+var K: TClass;
+begin
+  Result := False;
+  if (AField = nil) or (AField.FieldKind <> fkData) then Exit;
+  K := AField.ClassType;
+  Result := (K = TSmallintField) or (K = TIntegerField) or
+    (K = TWordField) or (K = TLongWordField) or (K = TAutoIncField) or
+    (K = TShortintField) or (K = TByteField) or (K = TLargeintField) or
+    (K = TBCDField) or (K = TFMTBCDField) or
+    (K = TFloatField) or (K = TSingleField) or (K = TExtendedField);
+  // FireDAC's concrete AutoInc adds generation settings, with no numeric
+  // getter overrides. Keep the core package free of a FireDAC dependency.
+  // Exact qualified identity excludes custom descendants of that class.
+  if not Result then
+    Result := (K.ClassParent = TAutoIncField) and
+      (K.QualifiedClassName = 'FireDAC.Comp.DataSet.TFDAutoIncField');
+  // Floats remain approximate. TCurrencyField's floating accessor cannot
+  // establish that the original scaled units survived the source conversion.
+end;
+
 function TryGetFieldBcd(AField: TField; out AValue: TBcd): Boolean;
 var
   Precision, Scale: Integer;
@@ -986,10 +1009,12 @@ begin
               Copy(Text, Dot + 1, S);
           end;
           if AOutputScale < 0 then
-            TargetScale := FScale
+          begin
+            TargetScale := FScale;
+            if TargetScale < 8 then TargetScale := 8;
+          end
           else
             TargetScale := AOutputScale;
-          if TargetScale < 8 then TargetScale := 8;
           if TargetScale > 28 then TargetScale := 28;
           if not TryBuildExactAverage(Coefficient, S, FNonNullCount,
             TargetScale, Negative, B) then

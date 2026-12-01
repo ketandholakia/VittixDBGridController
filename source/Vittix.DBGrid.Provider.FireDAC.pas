@@ -1025,6 +1025,7 @@ var
   I: Integer;
   ExactRequests: TArray<TVittixAggRequest>;
   LegacyResults: TArray<TVittixAggResult>;
+  Completed: TArray<TVittixExactAggResult>;
   Acc: TVittixExactAccumulator;
   SourceField: TField;
   BcdValue: TBcd;
@@ -1045,60 +1046,65 @@ begin
 
   if not FetchAggregates(ExactRequests, LegacyResults) then Exit;
 
-  SetLength(AResults, Length(ARequests));
+  SetLength(Completed, Length(ARequests));
   for I := 0 to High(ARequests) do
   begin
-    AResults[I].FieldName := ARequests[I].FieldName;
-    AResults[I].AggType := ARequests[I].AggType;
+    Completed[I].FieldName := ARequests[I].FieldName;
+    Completed[I].AggType := ARequests[I].AggType;
     Acc.Clear;
 
     if I > High(LegacyResults) then
     begin
-      AResults[I].Result.Status := veasUnsupported;
-      AResults[I].Result.Kind := veakNone;
-      AResults[I].Result.Value := Null;
+      Completed[I].Result.Status := veasUnsupported;
+      Completed[I].Result.Kind := veakNone;
+      Completed[I].Result.Value := Null;
       Continue;
     end;
 
     Count := LegacyResults[I].Count - LegacyResults[I].NullCount;
     if (Count <= 0) and (ARequests[I].AggType = vatCount) then
     begin
-      AResults[I].Result.Status := veasEmpty;
-      AResults[I].Result.Kind := veakNone;
-      AResults[I].Result.Value := Null;
-      AResults[I].Result.NonNullCount := 0;
-      AResults[I].Result.NullCount := LegacyResults[I].NullCount;
+      Completed[I].Result.Status := veasEmpty;
+      Completed[I].Result.Kind := veakNone;
+      Completed[I].Result.Value := Null;
+      Completed[I].Result.NonNullCount := 0;
+      Completed[I].Result.NullCount := LegacyResults[I].NullCount;
       Continue;
     end;
     if ARequests[I].AggType = vatCount then
     begin
-      AResults[I].Result.Status := veasValid;
-      AResults[I].Result.Kind := veakInt64;
-      AResults[I].Result.Value := Count;
-      AResults[I].Result.NonNullCount := Count;
-      AResults[I].Result.NullCount := LegacyResults[I].NullCount;
-      AResults[I].Result.Precision := 20;
-      AResults[I].Result.Scale := 0;
+      Completed[I].Result.Status := veasValid;
+      Completed[I].Result.Kind := veakInt64;
+      Completed[I].Result.Value := Count;
+      Completed[I].Result.NonNullCount := Count;
+      Completed[I].Result.NullCount := LegacyResults[I].NullCount;
+      Completed[I].Result.Precision := 20;
+      Completed[I].Result.Scale := 0;
       Continue;
     end;
-    if (Count <= 0) and not VarIsNull(LegacyResults[I].Value) then
-      Count := 1;
+    SourceField := FQuery.FindField(ARequests[I].FieldName);
+    if not IsTrustedStoredNumericField(SourceField) then
+    begin
+      Acc.MarkUnsupported;
+      Acc.SetCounts(Count, LegacyResults[I].NullCount);
+      Completed[I].Result := Acc.Finish(2, -1);
+      Continue;
+    end;
     if Count <= 0 then
     begin
-      AResults[I].Result.Status := veasEmpty;
-      AResults[I].Result.Kind := veakNone;
-      AResults[I].Result.Value := Null;
-      AResults[I].Result.NonNullCount := 0;
-      AResults[I].Result.NullCount := LegacyResults[I].NullCount;
+      Completed[I].Result.Status := veasEmpty;
+      Completed[I].Result.Kind := veakNone;
+      Completed[I].Result.Value := Null;
+      Completed[I].Result.NonNullCount := 0;
+      Completed[I].Result.NullCount := LegacyResults[I].NullCount;
       Continue;
     end;
 
-    SourceField := FQuery.FindField(ARequests[I].FieldName);
     if VarIsNull(LegacyResults[I].Value) then
     begin
-      AResults[I].Result.Status := veasEmpty;
-      AResults[I].Result.Kind := veakNone;
-      AResults[I].Result.Value := Null;
+      Completed[I].Result.Status := veasEmpty;
+      Completed[I].Result.Kind := veakNone;
+      Completed[I].Result.Value := Null;
       Continue;
     end;
 
@@ -1111,15 +1117,16 @@ begin
             if VarType(LegacyResults[I].Value) in
               [varSmallint, varInteger, varInt64] then
               Acc.AddInt(Int64(LegacyResults[I].Value))
+            else if VarIsFMTBcd(LegacyResults[I].Value) then
+            begin
+              // Firebird widens BIGINT SUM to a native decimal/INT128.
+              // Preserve its exact representation instead of coercing Int64.
+              BcdValue := VarToBcd(LegacyResults[I].Value);
+              Acc.AddBcd(BcdValue);
+            end
             else
               Acc.MarkUnsupported;
-            Acc.SetCounts(Count, LegacyResults[I].NullCount);
           end;
-        ftCurrency:
-          if VarType(LegacyResults[I].Value) = varCurrency then
-            Acc.AddCurrency(Currency(LegacyResults[I].Value))
-          else
-            Acc.MarkUnsupported;
         ftBCD, ftFMTBcd:
           begin
             if VarIsFMTBcd(LegacyResults[I].Value) then
@@ -1139,6 +1146,9 @@ begin
     else
       Acc.MarkUnsupported;
 
+    // AddBcd/AddApprox describe the one mapped aggregate, not its row scope.
+    // AVG divides SUM by the actual non-null count in every supported branch.
+    Acc.SetCounts(Count, LegacyResults[I].NullCount);
     case ARequests[I].AggType of
       vatCount: Operation := 1;
       vatSum: Operation := 2;
@@ -1148,8 +1158,9 @@ begin
     else
       Operation := 0;
     end;
-    AResults[I].Result := Acc.Finish(Operation, -1);
+    Completed[I].Result := Acc.Finish(Operation, -1);
   end;
+  AResults := Completed;
   Result := True;
 end;
 

@@ -707,9 +707,9 @@ begin
     begin
       // CDS does not make calculated/lookup values available consistently
       // during dsFilter. Do not mistake an unavailable value for a real NULL.
-      if Field.FieldKind <> fkData then
+      if not IsTrustedStoredNumericField(Field) then
         raise EVittixExactFilterError.Create(
-          'Exact relational filtering requires a stored data field; calculated and lookup fields are unsupported');
+          'Exact relational filtering requires a trusted stored numeric field; derived and custom accessors are unsupported');
       if ACompiled.Mode in [vfmBetween, vfmNotBetween] then
       begin
         if (Length(Parts) <> 2) or

@@ -40,6 +40,7 @@
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
         <DCCReference Include="src\Vittix.Tests.TestData.pas"/>
+        <DCCReference Include="src\Vittix.Tests.FinancialSafety.pas"/>
         <DCCReference Include="src\Vittix.Tests.ColumnInfo.pas"/>
         <DCCReference Include="src\Vittix.Tests.SortEngine.pas"/>
         <DCCReference Include="src\Vittix.Tests.FilterEngine.pas"/>
