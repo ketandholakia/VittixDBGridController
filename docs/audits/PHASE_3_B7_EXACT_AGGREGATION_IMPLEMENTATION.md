@@ -113,8 +113,13 @@ with matching client coverage.
 | Unchecked Int64 SUM wraparound | `MaxInt64 + 1` wraps negative | RELEASE BLOCKER | Legacy unchanged; exact mode promotes to BCD |
 | High-scale BCD/FMTBCD loss | `1.00000001` can project to Currency `1` | RELEASE BLOCKER | Use native BCD exact mode |
 | Currency field accessor loss | near-limit Currency reads through Float backing | RELEASE BLOCKER | Exact mode validates native source where available |
-| LargeInt filter beyond 2^53 | legacy filter compares lossy Double values | RELEASE BLOCKER | Deferred exact filter checkpoint |
-| Legacy decimal relational filters | mixed-scale/financial boundary defects | RELEASE BLOCKER | Deferred exact filter checkpoint |
+| LargeInt filter beyond 2^53 | legacy filter compares lossy Double values | RELEASE BLOCKER in legacy mode | B8 resolves supported stored-field exact mode; legacy unchanged |
+| Legacy decimal relational filters | mixed-scale/financial boundary defects | RELEASE BLOCKER in legacy mode | B8 resolves validated native BCD exact mode; legacy unchanged |
+
+B8 adds an updated source/backend/migration ledger in
+`PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md`. Opt-in availability does not
+close any legacy release blocker. Floating-backed Currency and already-rounded
+dataset inputs still require a trustworthy source representation.
 
 ## Production benchmark evidence
 

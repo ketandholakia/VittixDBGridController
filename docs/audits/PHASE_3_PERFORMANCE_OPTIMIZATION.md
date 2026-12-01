@@ -1,5 +1,18 @@
 # Phase 3 performance optimization — Checkpoint A
 
+## B8 completion addendum
+
+B8 exact numeric filtering is separately authorized and implemented. Its paired
+1K/10K/50K/100K ClientDataSet/TFDMemTable results are under
+`benchmarks/results/b8`, separate from the historical A/B/B7 measurements below.
+All 56 exact case/size/container combinations match independent record identities;
+32 legacy combinations expose still-open numeric defects. Exact single-condition
+filtering costs approximately 3–5x in these workloads, including different selected
+row counts where legacy results are wrong. Min/median/max, counters and retained
+heap deltas are recorded; five samples do not support p95. No exactness was traded
+for performance. See [the B8 audit](PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md)
+for configuration, evidence, unsupported cases and environmental limits.
+
 Date: 2026-12-01. Scope: baseline verification, Phase 3A and Phase 3B only.
 Typed filters, financial/incremental aggregation, provider coalescing and pagination
 remain outside this checkpoint. Owner review is required before Checkpoint B.

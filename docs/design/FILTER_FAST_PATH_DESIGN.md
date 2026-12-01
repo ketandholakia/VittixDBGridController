@@ -1,5 +1,19 @@
 # Filter fast paths — Checkpoint B design
 
+## B8 amendment (2026-12-01)
+
+The B8 owner gate supersedes this document's earlier restriction on additive
+compiled-condition fields and exact numeric semantics. Legacy remains the default
+and retains the Checkpoint B dispatch/arithmetic below. Opt-in `vfnExact` uses
+native integral/TBcd relations and ranges, including formatted fields, while
+equality/text/date/null semantics and persistence remain unchanged. Compiled
+operands reuse the watcher/snapshot invalidation paths. Stored groups ignore
+unrelated column predicates and empty-group removal uses surviving array indexes.
+No per-record operand parsing is introduced. Dependent binary packages must be
+rebuilt for the additive compiled record. The complete source/operand/error/backend
+contract is in [the B8 design](EXACT_NUMERIC_FILTER_CORRECTION.md), and measured
+overhead is in the B8 implementation audit.
+
 Baseline: 6cdb18a. No public/published property, enum ordinal, serialized filter,
 or TVittixCompiledFilterCondition layout changes are proposed.
 

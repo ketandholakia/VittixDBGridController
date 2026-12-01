@@ -6,6 +6,23 @@ releases only.
 
 ## [Unreleased]
 
+### Exact numeric filtering - Phase 3 Checkpoint B8
+
+- Added independent opt-in controller `FilterNumericMode` and standalone engine
+  `NumericMode`. Legacy remains the default. Stored integral and native bounded
+  BCD/FMTBCD relational/range comparisons preserve exact operands and values;
+  textual equality, persisted expressions, date behavior and schemas are unchanged.
+- Added strict locale-aware decimal compilation, explicit unsupported-source and
+  server/auto rejection, latched callback errors and invalid aggregate publication.
+  Floating-backed Currency and numeric calculated/lookup relations are unsupported.
+- Corrected provider fixture lifetime, unsupported aggregate fallback/publication,
+  server activation invalidation, empty compiled groups and exact client reapply.
+- Verified accepted identities with integrated exact aggregates, isolated Firebird
+  financial boundaries, SQLite affinity and four Delphi 12 build/test configurations.
+  Measured 1K–100K legacy/exact filtering on both local dataset types; legacy
+  wrong-result cases remain tracked as release blockers. Win64 Firebird and Delphi
+  10.3 remain unverified. See the B8 implementation audit for evidence and limits.
+
 ### Exact aggregation — Phase 3 Checkpoint B7
 
 - Added opt-in exact aggregation mode, exact result status/kind declarations,

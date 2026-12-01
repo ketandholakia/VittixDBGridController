@@ -8,6 +8,22 @@ Legend: **[B]** bug fix · **[R]** refactor · **[P]** performance · **[F]** fe
 
 ---
 
+## Phase 3 B8 exact numeric filtering - CONDITIONAL PASS
+
+- Independent opt-in exact filtering is implemented for stored integral and
+  validated native BCD/FMTBCD relations/ranges. Defaults and display equality stay
+  unchanged. Server/auto, floating-backed Currency and numeric derived fields
+  reject explicitly; unsupported sources are not relabeled exact.
+- Exact identities and integrated financial aggregates are verified locally and
+  on isolated Win32 Firebird 5. Win64 Firebird remains environment-blocked and
+  Delphi 10.3 unverified. Four functional configurations and all package builds pass.
+- Paired 1K/10K/50K/100K production filtering benchmarks measure the additional
+  cost; legacy numeric defects remain release blockers. Future default migration
+  and checked legacy-overflow behavior require separate compatibility approval.
+- See `audits/PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md`. Checkpoint C is
+  **NO-GO without a new owner gate**. No incremental aggregation, mutation tracking,
+  aggregate caching, provider coalescing or pagination optimization was started.
+
 ## Phase 3 B7 exact aggregation — CONDITIONAL PASS
 
 - Exact mode is available additively on the aggregation engine/controller.

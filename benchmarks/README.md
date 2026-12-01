@@ -41,6 +41,13 @@ The project links the component sources directly (unit search path `src` +
 
 ## Running
 
+B8 adds `--scenario=exactfilter`, a paired legacy/exact identity-correctness
+matrix over deterministic integral, LargeInt and native eight-place BCD values,
+AND/OR, ranges and repeated application. Use explicit rows 1000/10000/50000/100000,
+either dataset kind, Release, warmup 2, iterations 5 and diagnostics on. Results
+and reproducible commands are in `results/b8/README.md`. A `LEGACY DEFECT` verdict
+records an independent mathematical identity mismatch; it is not an exact pass.
+
 ```
 cd <repo root>
 build\Win32\Release\VittixDBGridBenchmarks.exe --scenario=all

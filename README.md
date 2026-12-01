@@ -33,7 +33,7 @@
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (490 tests)
+- DUnitX regression suite (664 tests)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
@@ -333,6 +333,13 @@ popup):
 
 Comparisons run numerically when both sides parse as numbers, otherwise as
 case-insensitive text. The popup persists the chosen operator per column.
+
+Exact financial relations/ranges are available separately with
+`Grid.Controller.FilterNumericMode := vfnExact` in explicit `vcmClient` mode.
+This preserves stored integers beyond 2^53 and validated native BCD/FMTBCD values;
+legacy remains the default and equality keeps its display-text semantics.
+See the [exact filtering contract](docs/design/EXACT_NUMERIC_FILTER_CORRECTION.md)
+for operand syntax, source requirements, rejection/recovery and provider limits.
 
 ---
 
