@@ -134,3 +134,48 @@ Measured benchmark coverage currently consists of 1,000 and 100,000
 legacy 1/5/10-column and operation matrix. 10,000 and 50,000 exact samples,
 promotion-heavy/high-scale exact Currency/BCD, AVG/MIN/MAX, selected-row,
 footer-refresh and Firebird-server exact benchmark cases are NOT MEASURED.
+
+## Final canonical test matrix
+
+| Platform | Configuration | Discovered | Executed | Passed | Ignored | Failed | Errored | Leaked |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Win32 | Debug | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
+| Win32 | Release | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
+| Win64 | Debug | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
+| Win64 | Release | 617 | 615 | 615 | 2 | 0 | 0 | 0 |
+
+Environment-skipped Firebird integration: Win64 = matching 64-bit client absent.
+Win32 isolated Firebird 5 execution was available and passed the production
+exact SUM parity test.
+
+## AVG evidence
+
+The boundary tests calculate:
+
+| Input quotient | Scale | Expected canonical result |
+|---|---:|---|
+| 1/3 | 8 | 0.33333333 |
+| 2/3 | 8 | 0.66666667 |
+| 1/8 | 8 | 0.125 |
+| 5/2 | 0 | 2 |
+| 7/2 | 0 | 4 |
+| -5/2 | 0 | -2 |
+| -7/2 | 0 | -4 |
+| 24/10 | 0 | 2 |
+| 26/10 | 0 | 3 |
+| 1/3 | 4 | 0.3333 |
+| 1/3 | 28 | 0.3333333333333333333333333333 |
+
+The test name is
+`TVittixAggregationEngineTests.ExactAvgRequiredBoundaryCases`.
+
+## Package and tool matrix
+
+The final source was rebuilt with canonical MSBuild/Delphi 36.0 project
+configurations:
+
+- Runtime package: Win32 Debug, Win32 Release, Win64 Debug, Win64 Release.
+- FireDAC package: Win32 Debug.
+- Design-time package: Win32 Debug.
+- Benchmark application: Win32 Release.
+- Standalone exact aggregation probe: Win32 Release.
