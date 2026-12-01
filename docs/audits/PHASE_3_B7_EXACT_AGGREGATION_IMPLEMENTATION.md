@@ -125,4 +125,3 @@ Win32 Release, debugger detached, Delphi 36.0, i7-8700, `TClientDataSet`,
 
 The exact-mode overhead is measured for the production exact scan, not the
 standalone arithmetic prototype.
-

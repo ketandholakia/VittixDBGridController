@@ -39,4 +39,3 @@ Recommended approach:
 - Invalid TBcd headers and special flags.
 - Display-format equality unchanged under legacy mode.
 - Local and provider differential results.
-
