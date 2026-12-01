@@ -56,6 +56,10 @@ type
     procedure DerivedFieldsStayOnFallback(const Kind:string);
     [Test] procedure LiveHandlerAndFormatChanges;
     [Test] procedure DeterministicRandomIntegerIdentities;
+    [TestCase('Column','column')]
+    [TestCase('Group','group')]
+    [TestCase('Global','global')]
+    procedure PersistentFieldRenameUsesCurrentBinding(const Kind:string);
   end;
 implementation
 function TFilterFastPathTests.MakeData(const Kind:string; FieldType:TFieldType):TDataSet;
@@ -344,6 +348,26 @@ begin
       end;
     end;
   finally R.Free; D.Free; end;
+end;
+
+procedure TFilterFastPathTests.PersistentFieldRenameUsesCurrentBinding(const Kind:string);
+var D:TClientDataSet; C:TVittixDBGridColumns; E:Vittix.DBGrid.Filter.Engine.TVittixDBGridFilterEngine;
+  F:TIntegerField; G:Vittix.DBGrid.Filter.Engine.TVittixFilterConditionGroups; BeforeApply:Boolean;
+begin
+  D:=TClientDataSet.Create(nil); C:=TVittixDBGridColumns.Create(nil); E:=nil;
+  try
+    D.FieldDefs.Add('V',ftInteger); F:=TIntegerField.Create(D); F.FieldName:='V'; F.DataSet:=D;
+    D.CreateDataSet; D.AppendRecord([100]);
+    with C.Add do begin FieldName:='V'; HasFilter:=Kind='column'; FilterText:='>50'; end;
+    E:=Vittix.DBGrid.Filter.Engine.TVittixDBGridFilterEngine.Create(D,C);
+    if Kind='group' then begin SetLength(G,1); SetLength(G[0],1); G[0][0].FieldName:='V'; G[0][0].FilterText:='>50'; E.SetFilterGroups(G); end;
+    if Kind='global' then E.GlobalSearchText:='no-match';
+    E.Active:=True; D.Filtered:=False; D.Close;
+    F.FieldName:='W'; D.FieldDefs.Find('V').Name:='W'; D.CreateDataSet; D.AppendRecord([1]); D.First;
+    BeforeApply:=E.AcceptCurrentRecord;
+    E.ApplyFilter; D.Filtered:=False; D.First;
+    Assert.AreEqual(E.AcceptCurrentRecord,BeforeApply,'a persistent rename must not retain the previous field binding');
+  finally E.Free; C.Free; D.Free; end;
 end;
 
 initialization

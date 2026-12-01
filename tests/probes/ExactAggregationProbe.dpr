@@ -39,7 +39,7 @@ begin
 end;
 
 procedure Arithmetic;
-var R: TBcd; A: TExactBcdSum; Scaled: TCheckedScaledSum; Agg: TVittixAggregation;
+var R, ParsedMax: TBcd; V:Variant; A: TExactBcdSum; Scaled: TCheckedScaledSum; Agg: TVittixAggregation;
   SavedMode: TRoundingMode;
 begin
   Emit('environment', 'BcdOverflowChecks', BoolToStr(BcdOverflowChecks, True));
@@ -60,7 +60,9 @@ begin
   CheckAdd('1.2','0.00000001','1.20000001');
   Emit('check','exact comparison beyond 2^53','distinct', BcdCompare(B('9007199254740993'), B('9007199254740992')) > 0);
   try
-    BcdAdd(B(StringOfChar('9',64)), B('1'), R);
+    ParsedMax:=B(StringOfChar('9',64));
+    Emit('observation','64 nines parsed header','precision='+IntToStr(ParsedMax.Precision)+';scale='+IntToStr(BcdScale(ParsedMax)));
+    BcdAdd(ParsedMax, B('1'), R);
     Emit('check','64 digit overflow','no exception',False);
   except on E: EBcdException do Emit('check','64 digit overflow',E.ClassName+': '+E.Message); end;
   try
@@ -77,6 +79,14 @@ begin
     Emit('check','half-even +1.23445',S(BCDRoundTo(B('1.23445'),-4)), BcdCompare(BCDRoundTo(B('1.23445'),-4),B('1.2344'))=0);
     Emit('check','half-even -1.23455',S(BCDRoundTo(B('-1.23455'),-4)), BcdCompare(BCDRoundTo(B('-1.23455'),-4),B('-1.2346'))=0);
   finally SetRoundMode(SavedMode); end;
+  V:=VarFMTBcdCreate(B('9007199254740993'));
+  Emit('check','native BCD Variant round trip',S(VarToBcd(V)),BcdCompare(VarToBcd(V),B('9007199254740993'))=0);
+  V:=Int64(9007199254740993); R:=VarToBcd(V);
+  Emit('observation','generic Int64 Variant to BCD',S(R));
+  V:=VarAsType(V,VarFMTBcd);
+  Emit('observation','explicit FMTBCD Variant cast from Int64',S(VarToBcd(V)));
+  R:=CurrencyToBcd(StrToCurr('922337203685477.5807',FS));
+  Emit('check','typed Currency to BCD',S(R),BcdCompare(R,B('922337203685477.5807'))=0);
   A := Default(TExactBcdSum);
   A.Add(B('0.1')); A.Add(B('0.2')); A.Remove(B('0.1')); A.Add(NullBcd,True);
   Emit('check','prototype add/remove/null',S(A.Sum), (BcdCompare(A.Sum,B('0.2'))=0) and (A.Count=1) and (A.NullCount=1));
@@ -154,7 +164,7 @@ end;
 
 procedure FilterBoundaryEvidence;
 var D:TClientDataSet; Cols:TVittixDBGridColumns; E:TVittixDBGridFilterEngine;
-  Kind,I:Integer; C:Currency; Actual,Expected,Needle:string; Accept:Boolean;
+  Kind,I:Integer; C:Currency; Actual,Expected,Needle:string;
 begin
   for Kind:=0 to 2 do
   begin
@@ -184,16 +194,17 @@ begin
       end;
       with Cols.Add do begin FieldName:='V'; HasFilter:=True; FilterText:=Needle; end;
       E:=TVittixDBGridFilterEngine.Create(D,Cols); E.Active:=True; D.Filtered:=False;
-      D.First; Actual:=''; Expected:='';
+      // Independent oracle: each input pair was constructed so only ID 1 matches.
+      // Do not reconstruct an exact oracle from a potentially lossy field accessor.
+      D.First; Actual:=''; Expected:='1,';
       while not D.Eof do
       begin
         if E.AcceptCurrentRecord then Actual:=Actual+IntToStr(D.FieldByName('ID').AsInteger)+',';
-        case Kind of
-          0:Accept:=D.FieldByName('V').AsLargeInt>Int64(9007199254740992);
-          1:Accept:=D.FieldByName('V').AsCurrency>=C;
-          else Accept:=BcdCompare(D.FieldByName('V').AsBCD,B('9007199254740992.00000002'))>=0;
-        end;
-        if Accept then Expected:=Expected+IntToStr(D.FieldByName('ID').AsInteger)+',';
+        if Kind=1 then Emit('observation',
+          'Currency accessor row '+IntToStr(D.FieldByName('ID').AsInteger),
+          'assigned units='+IntToStr(High(Int64)-1+D.FieldByName('ID').AsInteger)+
+          ';readCurrency='+CurrToStr(D.FieldByName('V').AsCurrency,FS)+
+          ';fieldClass='+D.FieldByName('V').ClassName);
         D.Next;
       end;
       Emit('known-defect','legacy numeric filter boundary '+IntToStr(Kind),

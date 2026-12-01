@@ -1151,10 +1151,12 @@ begin
   for G := 0 to High(FCompiledGroups) do
     for C := 0 to High(FCompiledGroups[G]) do
       if (FCompiledGroups[G][C].Field = nil) or
-         (FCompiledGroups[G][C].Field.DataSet <> DataSet) then
+         (FCompiledGroups[G][C].Field.DataSet <> DataSet) or
+         ((FCompiledGroups[G][C].Field.FieldName <> FCompiledGroups[G][C].FieldName) and
+          not SameText(FCompiledGroups[G][C].Field.FieldName, FCompiledGroups[G][C].FieldName)) then
       begin
         RebuildFieldCache;
-        Break;
+        Exit(InternalAcceptRecord(DataSet));
       end;
 
   // We iterate the CACHE, not the Columns collection.
@@ -1201,6 +1203,12 @@ begin
     // ------------------------------------------------
     for I := 0 to High(FCompiledColumns) do
     begin
+      if (FCompiledColumns[I].Field.FieldName <> FCompiledColumns[I].FieldName) and
+         not SameText(FCompiledColumns[I].Field.FieldName, FCompiledColumns[I].FieldName) then
+      begin
+        RebuildFieldCache;
+        Exit(InternalAcceptRecord(DataSet));
+      end;
       if not MatchCondition(FCompiledColumns[I]) then
         Exit(False); // Failed an AND condition
     end;
@@ -1215,6 +1223,12 @@ begin
   GlobalMatched := False;
   for I := 0 to High(FFieldCache) do
   begin
+    if (FFieldCache[I].Field.FieldName <> FFieldCache[I].Info.FieldName) and
+       not SameText(FFieldCache[I].Field.FieldName, FFieldCache[I].Info.FieldName) then
+    begin
+      RebuildFieldCache;
+      Exit(InternalAcceptRecord(DataSet));
+    end;
     if FFieldCache[I].IsMemo and not FGlobalSearchIncludeMemo then
       Continue;
     if Assigned(FIsFieldVisible) and
