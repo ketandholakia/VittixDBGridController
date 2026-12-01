@@ -1074,6 +1074,7 @@ end;
 
 procedure TVittixDBGridFilterEngine.ResetFieldCache;
 begin
+  FFieldsStale := True;
   SetLength(FFieldCache, 0);
   if FActive and Assigned(FDataSet) and FDataSet.Active then
     RebuildFieldCache;
@@ -1134,18 +1135,9 @@ begin
   // SAFETY: Check if cache is populated
   if Length(FFieldCache) = 0 then Exit;
 
-  // STALE-CACHE GUARD: if the dataset was closed/reopened or its fields were
-  // recreated since the cache was built, the cached TField pointers dangle.
-  // A cached field whose DataSet link no longer matches triggers one rebuild.
-  for I := 0 to High(FFieldCache) do
-    if (FFieldCache[I].Field = nil) or (FFieldCache[I].Field.DataSet <> DataSet) then
-    begin
-      RebuildFieldCache;
-      if Length(FFieldCache) = 0 then
-        Exit(True);
-      Break;
-    end;
-
+  // The watcher invalidates destroyed fields before any dereference.
+  // Validate dataset/name bindings only for fields actually evaluated below;
+  // a second walk over all unused columns on every record is unnecessary.
   // STALE-GROUP GUARD: the compiled group conditions hold TField pointers
   // with the same lifetime as the field cache.
   for G := 0 to High(FCompiledGroups) do
@@ -1203,8 +1195,10 @@ begin
     // ------------------------------------------------
     for I := 0 to High(FCompiledColumns) do
     begin
-      if (FCompiledColumns[I].Field.FieldName <> FCompiledColumns[I].FieldName) and
-         not SameText(FCompiledColumns[I].Field.FieldName, FCompiledColumns[I].FieldName) then
+      if (FCompiledColumns[I].Field = nil) or
+         (FCompiledColumns[I].Field.DataSet <> DataSet) or
+         ((FCompiledColumns[I].Field.FieldName <> FCompiledColumns[I].FieldName) and
+          not SameText(FCompiledColumns[I].Field.FieldName, FCompiledColumns[I].FieldName)) then
       begin
         RebuildFieldCache;
         Exit(InternalAcceptRecord(DataSet));
@@ -1223,8 +1217,9 @@ begin
   GlobalMatched := False;
   for I := 0 to High(FFieldCache) do
   begin
-    if (FFieldCache[I].Field.FieldName <> FFieldCache[I].Info.FieldName) and
-       not SameText(FFieldCache[I].Field.FieldName, FFieldCache[I].Info.FieldName) then
+    if (FFieldCache[I].Field = nil) or (FFieldCache[I].Field.DataSet <> DataSet) or
+       ((FFieldCache[I].Field.FieldName <> FFieldCache[I].Info.FieldName) and
+        not SameText(FFieldCache[I].Field.FieldName, FFieldCache[I].Info.FieldName)) then
     begin
       RebuildFieldCache;
       Exit(InternalAcceptRecord(DataSet));

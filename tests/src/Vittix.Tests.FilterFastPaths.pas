@@ -55,6 +55,7 @@ type
     [TestCase('Lookup','lookup')]
     procedure DerivedFieldsStayOnFallback(const Kind:string);
     [Test] procedure LiveHandlerAndFormatChanges;
+    [Test] procedure InactiveResetRebuildsOnReopen;
     [Test] procedure DeterministicRandomIntegerIdentities;
     [TestCase('Column','column')]
     [TestCase('Group','group')]
@@ -367,6 +368,20 @@ begin
     BeforeApply:=E.AcceptCurrentRecord;
     E.ApplyFilter; D.Filtered:=False; D.First;
     Assert.AreEqual(E.AcceptCurrentRecord,BeforeApply,'a persistent rename must not retain the previous field binding');
+  finally E.Free; C.Free; D.Free; end;
+end;
+
+procedure TFilterFastPathTests.InactiveResetRebuildsOnReopen;
+var D:TClientDataSet; C:TVittixDBGridColumns; E:Vittix.DBGrid.Filter.Engine.TVittixDBGridFilterEngine; F:TIntegerField;
+begin
+  D:=TClientDataSet.Create(nil); C:=TVittixDBGridColumns.Create(nil); E:=nil;
+  try
+    D.FieldDefs.Add('V',ftInteger); F:=TIntegerField.Create(D); F.FieldName:='V'; F.DataSet:=D;
+    D.CreateDataSet; D.AppendRecord([100]);
+    with C.Add do begin FieldName:='V'; HasFilter:=True; FilterText:='>50'; end;
+    E:=Vittix.DBGrid.Filter.Engine.TVittixDBGridFilterEngine.Create(D,C); E.Active:=True;
+    D.Filtered:=False; D.Close; E.ResetFieldCache; D.CreateDataSet; D.AppendRecord([1]); D.First;
+    Assert.IsFalse(E.AcceptCurrentRecord,'reset while closed must rebuild before evaluating');
   finally E.Free; C.Free; D.Free; end;
 end;
 
