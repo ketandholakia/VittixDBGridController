@@ -8,6 +8,26 @@ Legend: **[B]** bug fix · **[R]** refactor · **[P]** performance · **[F]** fe
 
 ---
 
+## Phase 3 B9 investigation - OWNER DECISION GATE
+
+- Investigation and test-only feasibility are complete; production implementation
+  is not approved. See `audits/PHASE_3_B9_FINANCIAL_CORRECTNESS_GATE.md` and the
+  exact-server, performance and legacy-migration design proposals.
+- FIN-001 through FIN-007 legacy/source risks remain open. Newly reproduced
+  exact-mode blockers include stale valid results after a failed scan (FIN-018),
+  incorrect FireDAC decimal AVG/count mapping (FIN-019), and an exact Currency
+  source-trust gap (FIN-008). Passing existing tests does not close these defects.
+- Guarded Firebird binding/rewrite feasibility is established for measured domains;
+  bare typed parameters can still coerce incorrectly. Production exact-server
+  rejection remains in place pending approved capability and capacity checks.
+- Measured test-only integral and validated-reader candidates improve filtering
+  without removing validation. All 768 exact-candidate identity checks in the
+  896-row performance matrix pass; no production optimization is integrated.
+- Owner decisions are required for exact safety fixes, source trust, checked legacy
+  arithmetic/default migration, local optimizations and server capability/API.
+  Financial release and Checkpoint C remain NO-GO under unresolved contracts;
+  unsupported features are classified separately from confirmed wrong results.
+
 ## Phase 3 B8 exact numeric filtering - CONDITIONAL PASS
 
 - Independent opt-in exact filtering is implemented for stored integral and
