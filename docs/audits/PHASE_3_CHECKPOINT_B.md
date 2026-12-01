@@ -1,5 +1,12 @@
 # Phase 3 — Checkpoint B verification and B7 design gate
 
+## B7 implementation gate
+
+The owner-approved local exact aggregation implementation is now present behind
+the opt-in `vanExact` mode. Legacy mode remains default. Provider exact mapping
+and full benchmark acceptance remain separate conditional items documented in
+`PHASE_3_B7_EXACT_AGGREGATION_IMPLEMENTATION.md`.
+
 Date: 2026-12-01. **CONDITIONAL PASS — authorized work verified with documented
 limitations.** B1–B6 cover filter optimization, investigation and the test-only
 prototype. Production financial aggregation implementation is **not complete or

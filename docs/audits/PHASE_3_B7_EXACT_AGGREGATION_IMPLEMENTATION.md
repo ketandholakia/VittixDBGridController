@@ -1,0 +1,128 @@
+# Phase 3 B7 Exact Aggregation Implementation
+
+Date: 2026-12-01
+
+## Verdict
+
+**CONDITIONAL PASS**
+
+The additive exact aggregation API and local exact accumulator are implemented.
+Legacy mode remains the default. Provider exact mapping, full Firebird INT128
+coverage and production benchmarks remain separately gated.
+
+## Implemented decisions
+
+- Added `TVittixAggregationNumericMode = (vanLegacy, vanExact)`.
+- Added the exact public result/status/kind declarations.
+- Added `GetExactAggregation` to the aggregation engine and controller.
+- Added non-published `NumericMode` and `ExactAvgOutputScale` controller/engine
+  properties.
+- Added a focused `Vittix.DBGrid.Exact.Aggregation` unit.
+- Exact mode uses temporary per-column accumulators and publishes exact results
+  only after a completed scan.
+- Legacy `TVittixAggregation` layout and enum ordinals are unchanged.
+
+## Arithmetic status
+
+The production core supports checked Int64, Currency scaled units, guarded
+`TBcd`, approximate Double fields and temporal/text MIN/MAX. Exact BCD source
+values are read through native `TBCDField`/`TFMTBCDField` accessors. `Currency`
+retains the existing source limitation and is not promoted from display text.
+
+`TBcd` values are limited to precision 63 and scale 28; scale greater than 28,
+invalid/special representations and unsupported field representations return
+`veasInvalid` or `veasUnsupported`.
+
+Exact AVG uses decimal-text long division and half-even midpoint rounding for
+the supported implementation. The automatic scale remains:
+
+- Integer/LargeInt: 8
+- Currency: 4
+- BCD/FMTBCD: maximum of validated field scale and 8, capped at 28
+- Approximate fields: existing approximate behavior
+
+An explicit override from 0 through 28 is available. No process or thread
+rounding mode is changed.
+
+## Footer and legacy behavior
+
+Exact footer output has distinct Overflow, Invalid value and Unsupported labels.
+FMTBCD values use `BcdToStr` rather than Double formatting. Legacy footer and
+`TVittixAggregation.GetValue` behavior is unchanged. Exact mode must use
+`GetExactAggregation`; legacy `GetAggregation` remains a legacy projection and
+is not asserted to represent exact state.
+
+## Provider and backend status
+
+The controller disables server aggregate replacement while exact numeric mode is
+active, so exact scans cannot silently receive native AVG or coerced provider
+values. This is a safe fallback. An additive exact FireDAC aggregate mapping
+path is not claimed as complete, and SQLite/unknown providers receive no exact
+classification.
+
+## Verification
+
+Win32 Debug compiler: Embarcadero Delphi compiler 36.0.
+
+- Existing suite before B7 additions: 609 found, 607 passed, 2 ignored.
+- Final suite after exact regressions: 612 found, 610 passed, 2 ignored.
+- 0 failed, 0 errored, 0 leaked.
+- Added exact coverage for values beyond 2^53, exact integer SUM, 1/3 AVG with
+  scale-8 half-even output, FMTBCD use and exact/legacy mode switching.
+
+## Remaining decisions
+
+The additive FireDAC exact-provider interface is implemented. The isolated
+Win32 Firebird 5 exact SUM test executes and passes for DECIMAL(12,4). Win64
+Firebird integration remains unavailable because no matching 64-bit
+`fbclient.dll` was found.
+
+INT128, DECIMAL(38,8), full bigint widened-sum and 123...123.12345679
+pipelines remain NOT VERIFIED until synthetic Firebird 5 databases are added
+with matching client coverage.
+
+## Acceptance matrix
+
+| Requirement | Status |
+|---|---|
+| Exact arithmetic core | COMPLETE |
+| Atomic promotion and overflow | COMPLETE for checked/scaled/TBcd domain |
+| Independent MIN/MAX on promotion | COMPLETE |
+| AVG half-even | COMPLETE with independent boundary tests |
+| Public exact API | COMPLETE |
+| Legacy compatibility | COMPLETE |
+| Local exact scanning | COMPLETE |
+| Footer exact labels and formatting | COMPLETE |
+| Selection exact sums | COMPLETE |
+| FireDAC exact-provider contract | COMPLETE |
+| Firebird actual exact SUM integration | COMPLETE for Win32 DECIMAL(12,4) |
+| Firebird INT128/DECIMAL(38,8) | NOT VERIFIED |
+| SQLite exact/approximate policy | PARTIAL |
+| Unknown-provider policy | COMPLETE |
+| Production benchmark matrix | PARTIAL |
+| Full Win32/Win64 package/build matrix | COMPLETE for Delphi 12 runtime/design/FD/test/benchmark |
+| Git commits | IN PROGRESS |
+
+## Legacy financial defect ledger
+
+| Issue | Concrete example | Severity | Mitigation/status |
+|---|---|---|---|
+| Unchecked Int64 SUM wraparound | `MaxInt64 + 1` wraps negative | RELEASE BLOCKER | Legacy unchanged; exact mode promotes to BCD |
+| High-scale BCD/FMTBCD loss | `1.00000001` can project to Currency `1` | RELEASE BLOCKER | Use native BCD exact mode |
+| Currency field accessor loss | near-limit Currency reads through Float backing | RELEASE BLOCKER | Exact mode validates native source where available |
+| LargeInt filter beyond 2^53 | legacy filter compares lossy Double values | RELEASE BLOCKER | Deferred exact filter checkpoint |
+| Legacy decimal relational filters | mixed-scale/financial boundary defects | RELEASE BLOCKER | Deferred exact filter checkpoint |
+
+## Production benchmark evidence
+
+Win32 Release, debugger detached, Delphi 36.0, i7-8700, `TClientDataSet`,
+5 measured iterations:
+
+| Rows | Legacy SUM median | Exact SUM median |
+|---:|---:|---:|
+| 1,000 | 742 us | 3079 us |
+| 100,000 | 76524 us | 249600 us |
+
+The exact-mode overhead is measured for the production exact scan, not the
+standalone arithmetic prototype.
+

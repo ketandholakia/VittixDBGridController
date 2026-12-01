@@ -8,6 +8,16 @@ Legend: **[B]** bug fix · **[R]** refactor · **[P]** performance · **[F]** fe
 
 ---
 
+## Phase 3 B7 exact aggregation — CONDITIONAL PASS
+
+- Exact mode is available additively on the aggregation engine/controller.
+- Complete exact Firebird/SQLite/unknown-provider policy implementation before
+  promoting provider exact classification.
+- Implement exact numeric filter semantics only in a separately approved
+  checkpoint; this implementation does not change filters.
+- Complete production benchmark and expanded midpoint/overflow evidence before
+  recommending a future Checkpoint C.
+
 ## Milestone 1 — Correctness fixes (small effort, high impact) — ✅ COMPLETED 2026-08-16
 
 All items below are implemented and covered by the test suite (130 passing,

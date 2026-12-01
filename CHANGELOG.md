@@ -6,6 +6,18 @@ releases only.
 
 ## [Unreleased]
 
+### Exact aggregation — Phase 3 Checkpoint B7
+
+- Added opt-in exact aggregation mode, exact result status/kind declarations,
+  controller/engine accessors and a focused exact TBcd/Int64 accumulator unit.
+- Legacy mode remains the default and existing `TVittixAggregation` layout,
+  enum ordinals and successful legacy result behavior remain unchanged.
+- Added exact AVG scale and half-even rounding support, exact footer status labels
+  and exact FMTBCD formatting. Server aggregation is bypassed in exact mode until
+  provider exact mapping is complete.
+- Added exact Integer/LargeInt, FMTBCD and mode-switch regressions. See
+  `docs/audits/PHASE_3_B7_EXACT_AGGREGATION_IMPLEMENTATION.md`.
+
 ### Performance and investigation — Phase 3 Checkpoint B
 
 - Avoid unused filter display conversion for eligible built-in numeric/date/null

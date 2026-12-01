@@ -4,6 +4,13 @@ Date: 2026-12-01. Scope: baseline verification, Phase 3A and Phase 3B only.
 Typed filters, financial/incremental aggregation, provider coalescing and pagination
 remain outside this checkpoint. Owner review is required before Checkpoint B.
 
+## B7 implementation note
+
+The B7 exact aggregation implementation is verified by correctness compilation
+and regression tests, but a separate before/after 1K–100K production aggregation
+benchmark matrix has not yet been executed. Exact-mode server aggregates are
+bypassed until provider exact mapping is complete.
+
 ## Provenance and acceptance
 
 Starting tree: clean at `ad34adea39c1391520c3014aea36060d9f0241e5`.

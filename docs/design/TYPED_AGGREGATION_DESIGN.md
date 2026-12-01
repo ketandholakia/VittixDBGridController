@@ -1,5 +1,10 @@
 # Typed aggregation design — Checkpoint B / B7 owner gate
 
+**B7 implementation status (2026-12-01):** production local exact mode is
+additive and opt-in; the legacy public record remains unchanged. Exact
+Firebird provider mapping and the full benchmark matrix remain conditional
+work. Server exact replacement is deliberately bypassed in exact mode.
+
 **Proposal only.** Production Aggregation.Engine, ColumnInfo, Controller and
 Provider.FireDAC aggregation code are unchanged. The executable prototype lives
 only in tests/probes; nothing in this document authorizes its production use.
