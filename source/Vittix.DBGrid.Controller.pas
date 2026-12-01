@@ -2913,7 +2913,9 @@ begin
       Exit(False);
     end;
     FAggregationEngine.MarkExactProviderUnsupported;
-    Exit(False);
+    // This is a final result, not permission for Refresh to publish a
+    // client aggregate for a provider whose exact capability is unknown.
+    Exit(True);
   end;
 
   try

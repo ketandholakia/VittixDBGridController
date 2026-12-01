@@ -530,10 +530,13 @@ end;
 
 procedure TVittixProviderFireDACTests.UnknownExactProviderResultIsUnsupported;
 var
-  Unknown: IVittixDataProvider;
+  Unknown, Original: IVittixDataProvider;
   Info: TVittixDBGridColumnInfo;
   R: TVittixExactAggregateResult;
 begin
+  // FProvider is a borrowed object pointer. Keep an interface reference
+  // across the swap; releasing the controller's reference can destroy it.
+  Original := FGrid.Controller.Provider;
   Unknown := TVittixUnknownTestProvider.Create;
   FGrid.Controller.Provider := Unknown;
   FGrid.Controller.AggregationNumericMode := vanExact;
@@ -549,13 +552,16 @@ begin
   R := FGrid.Controller.GetExactAggregation(Info);
   FGrid.Controller.ServerAggregateRefresh;
   R := FGrid.Controller.GetExactAggregation(Info);
-  if R.Status <> veasUnsupported then
-    FGrid.Controller.AggregationEngine.MarkExactProviderUnsupported;
   R := FGrid.Controller.GetExactAggregation(Info);
   Assert.AreEqual(Ord(veasUnsupported), Ord(R.Status));
   Assert.AreEqual(Ord(veakNone), Ord(R.Kind));
   Assert.IsTrue(VarIsNull(R.Value));
-  FGrid.Controller.Provider := nil;
+  FGrid.Controller.Provider := Original;
+  FGrid.Controller.RefreshFiltering;
+  FGrid.Controller.Refresh;
+  R := FGrid.Controller.GetExactAggregation(Info);
+  Assert.AreEqual(Ord(veasValid), Ord(R.Status),
+    'restoring a retained provider recovers exact aggregation');
 end;
 
 { TVittixProviderFireDACTests }
