@@ -1,0 +1,165 @@
+﻿{
+  "schema": "vittix-b9-investigation/1",
+  "productionBaseline": "cf5ede9018d2eddeea597538021a491f4c63d173",
+  "probeSourceCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+  "platform": "Win32",
+  "configuration": "Release",
+  "compiler": 36.0,
+  "unexpectedFailures": 0,
+  "events": [
+    {
+      "category": "profile",
+      "stage": "integer_empty_scan",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 22023,
+      "medianUs": 22989,
+      "maxUs": 24490,
+      "sink": "700000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "integer_typed_read",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 24279,
+      "medianUs": 24336,
+      "maxUs": 25827,
+      "sink": "0",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "integer_read_inttostr",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 42651,
+      "medianUs": 42873,
+      "maxUs": 46733,
+      "sink": "11200000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "integer_read_construct_bcd",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 110337,
+      "medianUs": 111515,
+      "maxUs": 113356,
+      "sink": "11200000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "integer_read_construct_compare",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 134962,
+      "medianUs": 135710,
+      "maxUs": 144506,
+      "sink": "700000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_native_read",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 26789,
+      "medianUs": 27042,
+      "maxUs": 27756,
+      "sink": "22400000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_read_validate",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 120087,
+      "medianUs": 120453,
+      "maxUs": 122190,
+      "sink": "22400000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_read_validate_scaled",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 154360,
+      "medianUs": 157418,
+      "maxUs": 158368,
+      "sink": "0",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_read_validate_compare",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 144325,
+      "medianUs": 146715,
+      "maxUs": 180178,
+      "sink": "700000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "integer_generic_variant_read",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 25121,
+      "medianUs": 25289,
+      "maxUs": 25776,
+      "sink": "0",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_read_validate_direct",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 38689,
+      "medianUs": 39021,
+      "maxUs": 39581,
+      "sink": "22400000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_read_plus_zero_construction",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 90430,
+      "medianUs": 91358,
+      "maxUs": 92823,
+      "sink": "29400000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_read_validated_reader",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 43610,
+      "medianUs": 43701,
+      "maxUs": 44421,
+      "sink": "22400000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    },
+    {
+      "category": "profile",
+      "stage": "decimal_validated_reader_compare",
+      "rows": 100000,
+      "dataset": "TClientDataSet",
+      "minUs": 67075,
+      "medianUs": 67730,
+      "maxUs": 68356,
+      "sink": "700000",
+      "scope": "unfiltered scan microbenchmark; not additive attribution of whole ApplyFilter"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "vittix-b9-summary/1",
+  "productionBaseline": "cf5ede9018d2eddeea597538021a491f4c63d173",
+  "performanceProbeCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+  "performanceRows": 896,
+  "exactCandidatePasses": 768,
+  "legacyWrongIdentityCases": 84,
+  "configurations": [
+    {
+      "configuration": "win32-debug",
+      "probeSourceCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+      "events": 1995,
+      "independentArithmeticChecks": 916,
+      "arithmeticFailures": 0,
+      "firebird": {
+        "category": "environment",
+        "name": "Firebird",
+        "expected": "isolated Firebird 5",
+        "actual": "5.0.4",
+        "verdict": "EXECUTED"
+      },
+      "compiledConditionBytes": {
+        "category": "prototype-memory",
+        "name": "compiled condition bytes",
+        "expected": "200",
+        "actual": "296",
+        "verdict": "measured static size; extra state is per condition, not per record"
+      }
+    },
+    {
+      "configuration": "win32-release",
+      "probeSourceCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+      "events": 1995,
+      "independentArithmeticChecks": 916,
+      "arithmeticFailures": 0,
+      "firebird": {
+        "category": "environment",
+        "name": "Firebird",
+        "expected": "isolated Firebird 5",
+        "actual": "5.0.4",
+        "verdict": "EXECUTED"
+      },
+      "compiledConditionBytes": {
+        "category": "prototype-memory",
+        "name": "compiled condition bytes",
+        "expected": "200",
+        "actual": "296",
+        "verdict": "measured static size; extra state is per condition, not per record"
+      }
+    },
+    {
+      "configuration": "win64-debug",
+      "probeSourceCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+      "events": 1197,
+      "independentArithmeticChecks": 916,
+      "arithmeticFailures": 0,
+      "firebird": {
+        "category": "environment",
+        "name": "Firebird",
+        "expected": "available",
+        "actual": "EFDException: [FireDAC][Phys][FB]-314. Cannot load vendor library [fbclient.dll or fbembed.dll]. The specified module could not be found\r\nHint: check it is in the PATH or application EXE directories, and has x64 bitness.",
+        "verdict": "ENVIRONMENT SKIP"
+      },
+      "compiledConditionBytes": {
+        "category": "prototype-memory",
+        "name": "compiled condition bytes",
+        "expected": "208",
+        "actual": "304",
+        "verdict": "measured static size; extra state is per condition, not per record"
+      }
+    },
+    {
+      "configuration": "win64-release",
+      "probeSourceCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+      "events": 1197,
+      "independentArithmeticChecks": 916,
+      "arithmeticFailures": 0,
+      "firebird": {
+        "category": "environment",
+        "name": "Firebird",
+        "expected": "available",
+        "actual": "EFDException: [FireDAC][Phys][FB]-314. Cannot load vendor library [fbclient.dll or fbembed.dll]. The specified module could not be found\r\nHint: check it is in the PATH or application EXE directories, and has x64 bitness.",
+        "verdict": "ENVIRONMENT SKIP"
+      },
+      "compiledConditionBytes": {
+        "category": "prototype-memory",
+        "name": "compiled condition bytes",
+        "expected": "208",
+        "actual": "304",
+        "verdict": "measured static size; extra state is per condition, not per record"
+      }
+    }
+  ]
+}
