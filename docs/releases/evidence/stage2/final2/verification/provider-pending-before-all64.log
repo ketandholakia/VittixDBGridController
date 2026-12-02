@@ -1,0 +1,56 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+...........................................F.F.F.F.F.F.F.F.F.F.F.F......................................................................................................................................................
+
+Tests Found   : 108
+Tests Ignored : 0
+Tests Passed  : 96
+Tests Leaked  : 0
+Tests Failed  : 12
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Filter edit
+  Message: Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Filter insert
+  Message: Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Sort edit
+  Message: Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Sort insert
+  Message: Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Clear filter edit
+  Message: Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Clear filter insert
+  Message: Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Clear sort edit
+  Message: Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Clear sort insert
+  Message: Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Restore edit
+  Message: Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Restore insert
+  Message: Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Destroy grid edit
+  Message: Expected [dsEdit] but got [dsInactive] pending query editor must survive provider operation
+
+  Vittix.Tests.ProviderFireDAC.TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor.Destroy grid insert
+  Message: Expected [dsInsert] but got [dsInactive] pending query editor must survive provider operation
+
+

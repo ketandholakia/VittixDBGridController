@@ -1,0 +1,20 @@
+Vittix.DBGrid benchmark
+  scenario=provider rows=10000 cols=20 dataset=TClientDataSet warmup=1 iterations=5 seed=12345 diag=True visible=False provider=SQLite
+  host: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz (12 logical CPUs), Windows 6.2 build 9200, Win32
+  compiler 36.0, Release build, commit unknown
+  rows=10000 cols=20 seed=12345  diagnostics=True
+
+
+case                                               min us  median us     max us     p95 us  correct
+provider_connection_setup_sqlite                      382        400        434          -  OK
+provider_open_sqlite                                23839      24211      25046          -  OK
+provider_filter_status_sqlite                        7426       7495       7558          -  OK
+provider_sort_net_sqlite                            11318      11403      11475          -  OK
+provider_filter_sort_sqlite                         22376      22491      22619          -  OK
+provider_aggregate_sqlite                            3223       3296       3358          -  OK
+provider_clear_sqlite                                   0          0          0          -  OK
+provider_page_first_sqlite                            400        422        440          -  OK
+provider_page_middle_sqlite                           486        486        549          -  OK
+provider_page_last_sqlite                             568        569        578          -  OK
+
+10 results written to J:\Users\Admin\Documents\github\VittixDBGridController\build\release-stage2-2026-12-02T15-32-34-158Z\performance-provider-before\Win32\bench-Win32-Release-20261202-222110490

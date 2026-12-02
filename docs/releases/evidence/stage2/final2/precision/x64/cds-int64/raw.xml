@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <row>
+    <CaseId>C000</CaseId>
+    <N>9007199254740991</N>
+  </row>
+  <row>
+    <CaseId>C001</CaseId>
+    <N>9007199254740992</N>
+  </row>
+  <row>
+    <CaseId>C002</CaseId>
+    <N>9007199254740993</N>
+  </row>
+  <row>
+    <CaseId>C003</CaseId>
+    <N>-9007199254740991</N>
+  </row>
+  <row>
+    <CaseId>C004</CaseId>
+    <N>-9007199254740992</N>
+  </row>
+  <row>
+    <CaseId>C005</CaseId>
+    <N>-9007199254740993</N>
+  </row>
+  <row>
+    <CaseId>C006</CaseId>
+    <N>9223372036854775807</N>
+  </row>
+  <row>
+    <CaseId>C007</CaseId>
+    <N>-9223372036854775808</N>
+  </row>
+  <row>
+    <CaseId>C008</CaseId>
+    <N>0</N>
+  </row>
+  <row>
+    <CaseId>C009</CaseId>
+    <N></N>
+  </row>
+</data>

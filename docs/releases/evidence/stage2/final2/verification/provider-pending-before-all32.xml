@@ -1,0 +1,240 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="108" errors="0" failures="12" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="6.071">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="6.071" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="6.070" asserts="0" >
+          <results>
+              <test-suite type="Namespace" name="ProviderFireDAC" executed="true" result="Failure" success="False" time="6.070" asserts="0" >
+                <results>
+                    <test-suite type="Fixture" name="TVittixFirebirdAggregateTests" executed="True" result="Success" success="True" time="4.188" >
+                      <results>
+                        <test-case name="ExactNumericSumIsExactOnBothPaths" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExactNumericNegativeMinMaxParity" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="FirebirdExactTypesNormalizedAvgAndCounts" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                        <test-case name="FirebirdExactNullEmptyAndProviderFailureRecovery" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                        <test-case name="FirebirdExactFilterLocalAndServerParity" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                        <test-case name="FirebirdExactFilterLargeIntAndHighScaleBoundaries.Client" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="FirebirdExactFilterLargeIntAndHighScaleBoundaries.Server" executed="True" result="Success" success="True" time="0.039" asserts="0" />
+                        <test-case name="FirebirdExactFilterLargeIntAndHighScaleBoundaries.Auto" executed="True" result="Success" success="True" time="0.039" asserts="0" />
+                        <test-case name="FinancialSafetyDecimalAvgAndCounts.positive" executed="True" result="Success" success="True" time="0.021" asserts="0" />
+                        <test-case name="FinancialSafetyDecimalAvgAndCounts.negative" executed="True" result="Success" success="True" time="0.022" asserts="0" />
+                        <test-case name="FinancialSafetyControllerAvgScaleAndFailureRecovery" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                        <test-case name="FinancialSafetyWidenedIntegerSum" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                        <test-case name="FinancialSafetyDirectDecimalAvg" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeNumericServerFiltersPreserveScope" executed="True" result="Success" success="True" time="0.026" asserts="0" />
+                        <test-case name="LegacyNativeServerAggregateSafetyAndRecovery.Integral overflow" executed="True" result="Success" success="True" time="0.020" asserts="0" />
+                        <test-case name="LegacyNativeServerAggregateSafetyAndRecovery.Money average" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                        <test-case name="LegacyNativeServerAggregateSafetyAndRecovery.Decimal precision" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                        <test-case name="LegacyNativeServerAggregateSafetyAndRecovery.Positive Currency capacity" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                        <test-case name="LegacyNativeServerAggregateSafetyAndRecovery.Negative Currency capacity" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                        <test-case name="TimeAndTimestampMinMaxParity" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                      </results>
+                    </test-suite>
+                    <test-suite type="Fixture" name="TVittixProviderFireDACTests" executed="True" result="Failure" success="False" time="1.882" >
+                      <results>
+                        <test-case name="ServerFilterEqualsClientFilter" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ProviderOperationsPreservePendingEditor.Filter edit" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Filter insert" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Sort edit" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Sort insert" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Clear filter edit" executed="True" result="Failure" success="False" time="0.002" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Clear filter insert" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Clear sort edit" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Clear sort insert" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Restore edit" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsEdit] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Restore insert" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsInsert] but got [dsBrowse] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Destroy grid edit" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsEdit] but got [dsInactive] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ProviderOperationsPreservePendingEditor.Destroy grid insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [dsInsert] but got [dsInactive] pending query editor must survive provider operation ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="OrGroupsMatchClientResults" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="GlobalSearchMatchesClientResults" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="GlobalSearchSkipsHiddenColumn" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="GlobalSearchTruncationReported" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="SortAndMultiColumnSortServerSide" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="OriginalSQLRestoredAfterClearFilter" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="OriginalSQLRestoredOnControllerDestruction" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="AutoModeFallsBackWithReason" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="AutoModeFallsBackOnFilterQueryError" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="AutoModeFallsBackOnSortQueryError" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="FailingQueryRestoresSQLOriginal" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="FailingWhereNotKeptForNextWrap" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="FailingOrderByNotKeptForNextWrap" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="ProviderDestroyKeepsMasterDetailSource" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="MacroValuesSurviveRewrap" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="MacroValuesSurviveAggregateQuery" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="SQLServerCTEIsRejectedWithReason" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="CurrentRecordPreservedByKey" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="CurrentRecordPreservedByPrimaryKeyField" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="CurrentRecordKeySkipsUnstableFieldTypes" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="ServerAggregatesEqualClientAggregates" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ServerFooterWithNullsMatchesClientFooter" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="SavedFilterSetAppliesInServerMode" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="LayoutActiveFilterSetAppliesInServerMode" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="EditStateDefersRequery" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="ExportFilteredOnlyWorksInServerMode" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="ServerFilterFasterThanClientOnLargeTable" executed="True" result="Success" success="True" time="0.782" asserts="0" />
+                        <test-case name="ServerAggregateBindsFilterParameters" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExactSQLiteIntegerIsExactDecimalIsApproximate" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExactSQLiteFilterUsesStoredInt64AndKeepsRealApproximate" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="UnknownExactProviderResultIsUnsupported" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="DirectExactCapabilityRejectsFalseMetadata" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="DirectGlobalOnlyFilterIsApplied" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="ExactServerFilterAdmissionAndRecovery.Server" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExactServerFilterAdmissionAndRecovery.Auto" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExactServerRejectsApplicationRefinements.Expression" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                        <test-case name="ExactServerRejectsApplicationRefinements.Saved callback" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                        <test-case name="ExactServerRejectsApplicationRefinements.Replaced callback" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                        <test-case name="ExactServerQueryFailureNeverFallsBack.Server" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ExactServerQueryFailureNeverFallsBack.Auto" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Exception" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Declined scope" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Late conversion" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Wrong mapping" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Invalid counts" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Missing result" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Dataset reopened" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Columns changed" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="LegacyProviderFailureClearsEveryResultAndRecovers.Provider changed" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="LegacyProviderAvgUsesSumCountsAndNamedMapping" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="ProviderDatasetReplacementRebindsBeforeRetry" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="ServerBCDAndDateAggregatesMatchClient" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="ServerLargeIntSumMatchesClientBeyondDoublePrecision" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ServerNegativeBCDMinMaxMatchClient" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="ServerTimeAndTimestampMinMaxMatchClient" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="AggregateNullCountMixedNulls" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="AggregateNullCountAllNullsUnderFilter" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="AggregateNullCountNoNullsUnderFilter" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="AggregateNullCountEmptyDataset" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="QueryFreedFirstLeavesProviderInert" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="QueryFreedWhileFilterActiveIsSafe" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="PagerNavigatesAndRestoresQuery" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="PagerRejectsPageChangeDuringEdit" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="PagerRestoresClosedQueryAndHandlesQueryDestruction" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PagerBarNavigatesAndDetaches" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                        <test-case name="WindowFunctionOrderByIsWrappable" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="TopLevelOrderByStillRejected" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="OrderByAcrossNewlineIsRejected" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="OrderByTabSeparatedIsRejected" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="UnionOnOwnLineIsRejected" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="ExecAtStartAfterNewlineIsRejected" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="KeywordInsideStringLiteralIsWrappable" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="KeywordInsideLineCommentIsWrappable" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="KeywordInsideBlockCommentIsWrappable" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PlainSelectRemainsWrappable" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                      </results>
+                    </test-suite>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

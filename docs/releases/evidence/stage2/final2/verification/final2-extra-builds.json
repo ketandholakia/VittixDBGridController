@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "demo",
+    "platform": "Win32",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "7BE1E0AE1142B4238188BCE257B1814CEC2264827B10D667DEB5E49B04B418D6"
+  },
+  {
+    "kind": "demo",
+    "platform": "Win32",
+    "configuration": "Release",
+    "passed": true,
+    "exeSHA256": "5525C57B5A0599205BA647A77B3C5228D02363221B127D1133BD36AEE15D8AA5"
+  },
+  {
+    "kind": "precision",
+    "platform": "Win32",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "671A7F27F5298759515B1DA4C6F7560DA1619188D6EAA5F3351FA88E2F627C40"
+  },
+  {
+    "kind": "compatibility",
+    "platform": "Win32",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "F5A16F66CA2A9C6AC6B5481BC8EAA6F488F089420A75ED4274DC2A5FD7922459"
+  },
+  {
+    "kind": "demo",
+    "platform": "Win64",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "AB7BD2EBA3AA44C1581D9DB204F67AA4FD73150777A830939826B270B570ECEB"
+  },
+  {
+    "kind": "demo",
+    "platform": "Win64",
+    "configuration": "Release",
+    "passed": true,
+    "exeSHA256": "39E97FBA4D4797938FEEF154BCDE82776E061ED499D8C023A8669BC5BE7581D5"
+  },
+  {
+    "kind": "precision",
+    "platform": "Win64",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "5EEB5F478358E9CC12643334B627165DA49C47E22A03BCF5FC734D6BB64802C0"
+  },
+  {
+    "kind": "compatibility",
+    "platform": "Win64",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "7ABB3C792E6B57FA88C47856AF402ADE2E4E51895AD8BAF2CAC8270955C28836"
+  }
+]

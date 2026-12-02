@@ -1,0 +1,4 @@
+PASS extra builds/native probes Win32
+PASS extra builds/native probes Win64
+{"platform": "Win32", "sourceRowsVerified": 100, "mismatchCount": 0, "mismatchesByFormat": {}, "actualFirebirdServerVersion": "5.0.4"}
+{"platform": "Win64", "sourceRowsVerified": 100, "mismatchCount": 0, "mismatchesByFormat": {}, "actualFirebirdServerVersion": "5.0.4"}
