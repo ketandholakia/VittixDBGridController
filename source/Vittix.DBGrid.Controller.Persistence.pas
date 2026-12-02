@@ -242,6 +242,8 @@ begin
     Item.Width := Col.Width;
     Item.Visible := Col.Visible;
     // Schema v2 defaults for columns without ColumnInfo
+    Item.WordWrap := False;
+    Item.HeaderBandPath := '';
     Item.Pinned := False;
     Item.TitleCaption := '';
     Item.DisplayFormat := '';
@@ -263,6 +265,8 @@ begin
       Item.AggregationType := Info.AggregationType;
       Item.FooterText := Info.FooterText;
       Item.SummaryExpression := Info.SummaryExpression;
+      Item.WordWrap := Info.WordWrap;
+      Item.HeaderBandPath := Info.HeaderBandPath;
       Item.CellConditionsJson := CellConditionsToJson(Info.CellConditions);
       Item.Pinned := Info.Pinned;
       Item.TitleCaption := Info.TitleCaption;
@@ -314,6 +318,8 @@ begin
       Info.AggregationType := Item.AggregationType;
       Info.FooterText := Item.FooterText;
       Info.SummaryExpression := Item.SummaryExpression;
+      Info.WordWrap := Item.WordWrap;
+      Info.HeaderBandPath := Item.HeaderBandPath;
       CellConditionsFromJson(Info.CellConditions, Item.CellConditionsJson);
       Info.Pinned := Item.Pinned;
       Info.TitleCaption := Item.TitleCaption;

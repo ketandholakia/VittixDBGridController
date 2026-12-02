@@ -1,0 +1,26 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.....................................................................................................................................F.F..
+
+Tests Found   : 69
+Tests Ignored : 0
+Tests Passed  : 67
+Tests Leaked  : 0
+Tests Failed  : 2
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.MasterDetail.TVittixMasterDetailTests.InvalidatedCellsDoNotRetainOldMasterValues
+  Message: Expected [] but got [Master 1] 
+
+  Vittix.Tests.MasterDetail.TVittixMasterDetailTests.FilterChangeDuringRefreshNeverRestoresOldViewBookmark
+  Message: Expected [3] but got [4] the callback-selected row in the new view stays current
+
+

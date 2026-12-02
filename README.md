@@ -33,6 +33,12 @@
   typed subtotals ([guide](docs/design/ROW_GROUPING.md))
 - Opt-in checkbox row selection sharing native selection totals and exports
   ([guide](docs/design/CHECKBOX_ROW_SELECTION.md))
+- Per-column word wrapping and configurable multi-line data rows, including memo
+  content ([guide](docs/design/MULTILINE_CELLS.md))
+- Lazy master-detail expansion with stable parent keys and independent read-only
+  child rows ([guide](docs/design/MASTER_DETAIL_ROWS.md))
+- Nested column band headers above native leaf titles, with scrolling/frozen
+  geometry and persistence ([guide](docs/design/COLUMN_BAND_HEADERS.md))
 - Runtime column chooser
 - Column freezing (fixed left columns) with layout persistence
 - Header sort arrows, multi-sort index, filter funnels, hover filter button and a
@@ -41,9 +47,9 @@
 - Per-column popup editors: pick list, searchable lookup, masked numeric with validation
 - Incremental search (type-ahead locate) with a footer hint
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
-- Export to CSV, TSV, XLSX, HTML, XML, JSON, Text and clipboard
+- Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (1212 tests discovered; two existing headless ignores)
+- DUnitX regression suite (1445 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
@@ -227,14 +233,17 @@ dialog) writes the visible/selected columns of the bound dataset:
 | `vefHTML` | Styled, print-friendly table with display formatting |
 | `vefXML` / `vefJSON` | Typed values (numbers, `true`/`false`, `null`); JSON parses cleanly |
 | `vefText` | Fixed-width text |
+| `vefPDF` | Driver-independent raster PDF pages with repeated headers/bands, wrapping and scoped totals |
 | `vefClipboard` | Any text format to the clipboard |
 
-> `vefPDF` is not implemented (it needs a reporting engine); the export
-> dialog never offers it.
+PDF printing: `Exporter.ExportToPDF('C:\Reports\grid.pdf')`. Configure
+`Exporter.PDFOptions` for title, A4/Letter, portrait/landscape, font, DPI and
+margins. The export dialog offers PDF; the feature demo has **Print PDF...**.
+PDF text is rasterized, so it is not searchable/selectable. See the
+[scope, formatting and layout contract](docs/design/GRID_PDF_PRINTING.md).
 
 For a browser-based print preview, call
-`Exporter.OpenHTMLPrintPreview('C:\Reports\grid.html')`, or use **HTML Print
-Preview...** in the feature demo. The method saves the full HTML file at the
+`Exporter.OpenHTMLPrintPreview('C:\Reports\grid.html')`. The method saves the full HTML file at the
 chosen path and opens it with the system browser; print from the browser.
 
 Options (`Export`): `ExportVisibleOnly`, `ExportFilteredOnly`, `IncludeHeaders`,

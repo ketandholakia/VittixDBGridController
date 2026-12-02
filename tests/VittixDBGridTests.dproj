@@ -41,6 +41,10 @@
         </DelphiCompile>
         <DCCReference Include="src\Vittix.Tests.Grouping.pas"/>
         <DCCReference Include="src\Vittix.Tests.CheckboxSelection.pas"/>
+        <DCCReference Include="src\Vittix.Tests.HeaderBands.pas"/>
+        <DCCReference Include="src\Vittix.Tests.PDFPrint.pas"/>
+        <DCCReference Include="src\Vittix.Tests.MasterDetail.pas"/>
+        <DCCReference Include="src\Vittix.Tests.Multiline.pas"/>
         <DCCReference Include="src\Vittix.Tests.FilterRow.pas"/>
         <DCCReference Include="src\Vittix.Tests.SummaryExpressions.pas"/>
         <DCCReference Include="src\Vittix.Tests.TestData.pas"/>

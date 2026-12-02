@@ -10,7 +10,7 @@ uses
   System.Math,
   System.JSON,
   Vcl.Graphics,
-  Data.DB;
+  Data.DB, Vittix.DBGrid.Header.Bands;
 
 type
   TVittixCellConditionOperator = (
@@ -143,6 +143,8 @@ type
     FAggregationType: TVittixAggregationType;
     FFooterText: string;
     FSummaryExpression: string;
+    FWordWrap: Boolean;
+    FHeaderBandPath: string;
     FCellConditions: TVittixDBGridCellConditions;
     // Layout schema v2 column settings
     FPinned: Boolean;
@@ -161,6 +163,7 @@ type
     FDecimalPlaces: Integer;
     // Runtime-only accumulator state (not streamed)
     FAggregation: TVittixAggregation;
+    procedure SetHeaderBandPath(const Value: string);
     procedure SetCellConditions(const Value: TVittixDBGridCellConditions);
   protected
     function GetDisplayName: string; override;
@@ -190,6 +193,9 @@ type
 
     property AggregationType: TVittixAggregationType
       read FAggregationType write FAggregationType default vatNone;
+
+    property HeaderBandPath: string read FHeaderBandPath write SetHeaderBandPath;
+    property WordWrap: Boolean read FWordWrap write FWordWrap default False;
 
     property SummaryExpression: string read FSummaryExpression write FSummaryExpression;
 
@@ -473,6 +479,9 @@ begin
   Aggregation.Clear;
 end;
 
+procedure TVittixDBGridColumnInfo.SetHeaderBandPath(const Value: string);
+begin FHeaderBandPath := TVittixHeaderBands.NormalizePath(Value) end;
+
 procedure TVittixDBGridColumnInfo.SetCellConditions(const Value: TVittixDBGridCellConditions);
 begin
   if (Value <> nil) and (Value <> FCellConditions) then FCellConditions.Assign(Value);
@@ -499,6 +508,8 @@ begin
     FAggregationType := Src.AggregationType;
     FFooterText := Src.FooterText;
     FSummaryExpression := Src.SummaryExpression;
+    FWordWrap := Src.WordWrap;
+    FHeaderBandPath := Src.HeaderBandPath;
     FCellConditions.Assign(Src.CellConditions);
     FPinned := Src.Pinned;
     FTitleCaption := Src.TitleCaption;

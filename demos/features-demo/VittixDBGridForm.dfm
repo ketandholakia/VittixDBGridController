@@ -254,7 +254,7 @@ object frmVittixDemo: TfrmVittixDemo
       Top = 84
       Width = 170
       Height = 25
-      Caption = 'HTML Print Preview...'
+      Caption = 'Print PDF...'
       TabOrder = 4
       OnClick = btnPrintPreviewClick
     end

@@ -8,7 +8,7 @@ interface
   System.JSON,
   System.Generics.Collections,
   Vcl.Graphics,
-  Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Grouping;
+  Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail;
 
 const
   /// <summary>Layout schema version written by this build. v1 files (no
@@ -29,6 +29,8 @@ type
     AggregationType: TVittixAggregationType;
     FooterText: string;
     SummaryExpression: string;
+    WordWrap: Boolean;
+    HeaderBandPath: string;
     CellConditionsJson: string;
     // Schema v2
     Pinned: Boolean;
@@ -50,7 +52,10 @@ type
   TVittixDBGridLayoutState = class
   private
     FSelectionCheckboxes: Boolean;
+    FColumnBandsVisible: Boolean;
     FFilterRowVisible: Boolean;
+    FDataRowLines: Integer;
+    FMasterDetail: TVittixMasterDetailSettings;
     FGrouping: TVittixGroupingSettings;
     FVersion: Integer;
     FFooterVisible: Boolean;
@@ -64,8 +69,11 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Clear;
+    property DataRowLines: Integer read FDataRowLines write FDataRowLines;
+    property ColumnBandsVisible: Boolean read FColumnBandsVisible write FColumnBandsVisible;
     property FilterRowVisible: Boolean read FFilterRowVisible write FFilterRowVisible;
     property SelectionCheckboxes: Boolean read FSelectionCheckboxes write FSelectionCheckboxes;
+    property MasterDetail: TVittixMasterDetailSettings read FMasterDetail;
     property Grouping: TVittixGroupingSettings read FGrouping;
     property Version: Integer read FVersion write FVersion;
     property FooterVisible: Boolean read FFooterVisible write FFooterVisible;
@@ -141,6 +149,8 @@ begin
   inherited Create;
   FColumns := TList<TVittixDBGridLayoutColumnState>.Create;
   FGrouping := TVittixGroupingSettings.Create(nil);
+  FMasterDetail := TVittixMasterDetailSettings.Create(nil);
+  FDataRowLines := 1;
   FVersion := VITTIX_LAYOUT_SCHEMA_VERSION;
   FFooterVisible := True;
   FAlternatingRowColors := True;
@@ -149,15 +159,19 @@ end;
 
 destructor TVittixDBGridLayoutState.Destroy;
 begin
-  FGrouping.Free; FColumns.Free;
+  FMasterDetail.Free; FGrouping.Free; FColumns.Free;
   inherited;
 end;
 
 procedure TVittixDBGridLayoutState.Clear;
 begin
   FColumns.Clear;
+  FMasterDetail.Enabled := False; FMasterDetail.KeyField := '';
+  FMasterDetail.MaxMasters := 100000; FMasterDetail.MaxDetailRows := 1000; FMasterDetail.MaxExpandedRows := 10000;
   FSelectionCheckboxes := False;
   FFilterRowVisible := False;
+  FColumnBandsVisible := False;
+  FDataRowLines := 1;
   FGrouping.Fields.Clear; FGrouping.Enabled := False;
   FGrouping.ShowSubtotals := True; FGrouping.MaxRecords := 100000;
   FVersion := VITTIX_LAYOUT_SCHEMA_VERSION;
@@ -169,7 +183,7 @@ end;
 procedure TVittixDBGridLayoutJsonStorage.SaveToStream(
   const State: TVittixDBGridLayoutState; Stream: TStream);
 var
-  Root, Grouping: TJSONObject;
+  Root, Grouping, MasterDetail: TJSONObject;
   GroupFields: TJSONArray;
   FieldName: string;
   Columns: TJSONArray;
@@ -183,11 +197,24 @@ begin
     Root.AddPair('footerVisible', TJSONBool.Create(State.FooterVisible));
     Root.AddPair('alternatingRowColors', TJSONBool.Create(State.AlternatingRowColors));
     Root.AddPair('alternateRowColor', TJSONNumber.Create(State.AlternateRowColor));
+    if State.DataRowLines <> 1 then Root.AddPair('dataRowLines', TJSONNumber.Create(State.DataRowLines));
+    if State.ColumnBandsVisible then Root.AddPair('columnBandsVisible', TJSONBool.Create(True));
     if State.FilterRowVisible then Root.AddPair('filterRowVisible', TJSONBool.Create(True));
     if State.SelectionCheckboxes then Root.AddPair('selectionCheckboxes', TJSONBool.Create(True));
     // v2 optional field; an empty name means no filter set is applied
     Root.AddPair('activeFilterSet', State.ActiveFilterSetName);
 
+    if State.MasterDetail.Enabled or (State.MasterDetail.KeyField <> '') or
+      (State.MasterDetail.MaxMasters <> 100000) or (State.MasterDetail.MaxDetailRows <> 1000) or
+      (State.MasterDetail.MaxExpandedRows <> 10000) then
+    begin
+      MasterDetail := TJSONObject.Create; Root.AddPair('masterDetail', MasterDetail);
+      MasterDetail.AddPair('enabled', TJSONBool.Create(State.MasterDetail.Enabled));
+      MasterDetail.AddPair('keyField', State.MasterDetail.KeyField);
+      MasterDetail.AddPair('maxMasters', TJSONNumber.Create(State.MasterDetail.MaxMasters));
+      MasterDetail.AddPair('maxDetailRows', TJSONNumber.Create(State.MasterDetail.MaxDetailRows));
+      MasterDetail.AddPair('maxExpandedRows', TJSONNumber.Create(State.MasterDetail.MaxExpandedRows));
+    end;
     if State.Grouping.Enabled or (State.Grouping.Fields.Count > 0) or
       not State.Grouping.ShowSubtotals or (State.Grouping.MaxRecords <> 100000) then
     begin
@@ -210,6 +237,8 @@ begin
       ColumnObj.AddPair('sortIndex', TJSONNumber.Create(Col.SortIndex));
       ColumnObj.AddPair('aggregationType', AggregationTypeToString(Col.AggregationType));
       ColumnObj.AddPair('footerText', Col.FooterText);
+      if Col.HeaderBandPath <> '' then ColumnObj.AddPair('headerBandPath', Col.HeaderBandPath);
+      if Col.WordWrap then ColumnObj.AddPair('wordWrap', TJSONBool.Create(True));
       if Col.SummaryExpression <> '' then ColumnObj.AddPair('summaryExpression', Col.SummaryExpression);
       ColumnObj.AddPair('cellConditionsJson', Col.CellConditionsJson);
       // Schema v2 column settings
@@ -277,12 +306,27 @@ begin
       Root := TJSONObject(Parsed);
 
       Result.Version := Root.GetValue<Integer>('version', 1);
+      Result.DataRowLines := Root.GetValue<Integer>('dataRowLines', 1);
+      Result.ColumnBandsVisible := Root.GetValue<Boolean>('columnBandsVisible', False);
       Result.FilterRowVisible := Root.GetValue<Boolean>('filterRowVisible', False);
       Result.SelectionCheckboxes := Root.GetValue<Boolean>('selectionCheckboxes', False);
       Result.FooterVisible := Root.GetValue<Boolean>('footerVisible', True);
       Result.AlternatingRowColors := Root.GetValue<Boolean>('alternatingRowColors', True);
       Result.AlternateRowColor := TColor(Root.GetValue<Integer>('alternateRowColor', $00F7F7F7));
       Result.ActiveFilterSetName := Root.GetValue<string>('activeFilterSet', '');
+      if Root.GetValue('masterDetail') <> nil then
+      begin
+        if not (Root.GetValue('masterDetail') is TJSONObject) then
+          raise EVittixLayoutError.Create('masterDetail must be an object');
+        with TJSONObject(Root.GetValue('masterDetail')) do
+        begin
+          Result.MasterDetail.KeyField := GetValue<string>('keyField', '');
+          Result.MasterDetail.MaxMasters := GetValue<Integer>('maxMasters', 100000);
+          Result.MasterDetail.MaxDetailRows := GetValue<Integer>('maxDetailRows', 1000);
+          Result.MasterDetail.MaxExpandedRows := GetValue<Integer>('maxExpandedRows', 10000);
+          Result.MasterDetail.Enabled := GetValue<Boolean>('enabled', False);
+        end;
+      end;
       if Root.GetValue('grouping') <> nil then
       begin
         if not (Root.GetValue('grouping') is TJSONObject) then
@@ -320,6 +364,8 @@ begin
           Col.SortIndex := ColObj.GetValue<Integer>('sortIndex', -1);
           Col.AggregationType := StringToAggregationType(ColObj.GetValue<string>('aggregationType', 'None'));
           Col.FooterText := ColObj.GetValue<string>('footerText', '');
+          Col.HeaderBandPath := TVittixHeaderBands.NormalizePath(ColObj.GetValue<string>('headerBandPath', ''));
+          Col.WordWrap := ColObj.GetValue<Boolean>('wordWrap', False);
           Col.SummaryExpression := ColObj.GetValue<string>('summaryExpression', '');
           Col.CellConditionsJson := ColObj.GetValue<string>('cellConditionsJson', '');
           // Schema v2 fields; v1 files (and files from future versions with

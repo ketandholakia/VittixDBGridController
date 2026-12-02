@@ -13,7 +13,7 @@ unit Vittix.DBGrid.Export.Engine;
 /// 6. JSON - JSON array format
 /// 7. Clipboard - Copy to Windows clipboard
 /// 8. Text - Fixed-width text format
-/// (PDF and legacy XLS are not implemented; PDF requires a reporting engine.)
+/// 9. PDF - Native raster pages with repeated grid headers (no driver)
 ///
 /// FEATURES:
 /// - Export visible columns only or all columns
@@ -55,7 +55,8 @@ uses
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Paging.DataSet,
   Vittix.DBGrid.Provider,
-  Vittix.DBGrid.Aggregation.Engine;
+  Vittix.DBGrid.Aggregation.Engine,
+  Vittix.DBGrid.Print.PDF;
 
 type
   // Raised for unsupported/unimplemented export formats and engine misuse
@@ -69,10 +70,7 @@ type
     vefHTML,          // HTML table
     vefXML,           // XML document
     vefJSON,          // JSON array
-    /// <summary>Not implemented. The member is kept so existing compiled
-    /// code keeps loading, but the export dialog never offers it and
-    /// ExportToStream raises EVittixExportError for it. PDF needs a
-    /// reporting engine the core package does not ship.</summary>
+    // Native raster PDF printing; ordinal retained for persisted settings.
     vefPDF,
     vefClipboard,     // Copy to clipboard
     vefText           // Fixed-width text
@@ -167,12 +165,14 @@ type
     FScopeFields: TDictionary<TColumn, TField>;
     FOperationScope: TVittixDataScope;
     FOptions: TVittixExportOptions;
+    FPDFOptions: TVittixPDFOptions;
     FOnProgress: TVittixExportProgressEvent;
     FCancelled: Boolean;
     FExporting: Boolean;
     FProgressTotal: Integer;
     FPumpWatch: TStopwatch;
-    procedure ExecuteExport(const Action: TProc);
+    procedure ExecuteExport(const Action: TProc; PDF: Boolean = False);
+    procedure WritePDFStream(Stream: TStream);
     procedure WriteCSVStream(Stream: TStream);
     procedure WriteTSVStream(Stream: TStream);
     procedure WriteHTMLStream(Stream: TStream);
@@ -223,6 +223,7 @@ type
     procedure ExportToTSV(const FileName: string);
     procedure ExportToExcel(const FileName: string);
     procedure ExportToHTML(const FileName: string);
+    procedure ExportToPDF(const FileName: string);
     /// <summary>Exports print-ready HTML to FileName and opens it in the
     /// system browser. The file remains at the caller-chosen path so the
     /// browser can reload or print it later.</summary>
@@ -253,6 +254,7 @@ type
     /// retry-tolerant clipboard helpers.</summary>
     procedure CopySelectionToClipboard(AIncludeHeaders: Boolean);
 
+    property PDFOptions: TVittixPDFOptions read FPDFOptions;
     property Grid: TVittixDBGrid read FGrid;
     property Dataset: TDataSet read FDataset;
     property Options: TVittixExportOptions read FOptions write FOptions;
@@ -297,7 +299,8 @@ uses
   Vittix.DBGrid.Clipboard,
   Vittix.DBGrid.Controller,
   Vittix.DBGrid.Diagnostics,
-  Vittix.DBGrid.Exact.Aggregation;
+  Vittix.DBGrid.Exact.Aggregation,
+  Data.FmtBcd;
 
 { TVittixExportOptions }
 
@@ -378,6 +381,7 @@ begin
     
   FSourceDataSet := FDataset;
   FOptions := TVittixExportOptions.Create;
+  FPDFOptions := TVittixPDFOptions.Create;
   FCancelled := False;
 
   // The exporter only holds raw references; ask both components to signal
@@ -398,6 +402,7 @@ begin
     FGrid.RemoveFreeNotification(Self);
   if Assigned(FSourceDataSet) then
     FSourceDataSet.RemoveFreeNotification(Self);
+  FPDFOptions.Free;
   FOptions.Free;
   inherited;
 end;
@@ -856,14 +861,14 @@ begin
         ExcelExporter.WriteXLSX(Stream);
       finally ExcelExporter.Free; end;
     end;
-    vefPDF:        raise EVittixExportError.Create('PDF export requires a reporting component and is not implemented in the core engine.');
+    vefPDF:        WritePDFStream(Stream);
   else
     raise EVittixExportError.Create('Unsupported export format');
   end;
-  end);
+  end, Format = vefPDF);
 end;
 
-procedure TVittixDBGridExporter.ExecuteExport(const Action: TProc);
+procedure TVittixDBGridExporter.ExecuteExport(const Action: TProc; PDF: Boolean);
 var
   WasEnabled: Boolean;
   DiagScope: TVittixDiagScope;
@@ -873,6 +878,9 @@ begin
   if FExporting then raise EVittixExportError.Create('An export is already running on this exporter');
   FExporting := True;
   FOperationScope := FOptions.Scope;
+  if PDF and (FOperationScope = vdsDefault) then
+    if FOptions.ExportFilteredOnly then FOperationScope := vdsFilteredDataset
+    else FOperationScope := vdsEntireDataset;
   FCancelled := False; FProgressTotal := 0;
   WasEnabled := Assigned(FGrid) and FGrid.Enabled;
   OwnedScope := nil;
@@ -901,6 +909,8 @@ begin
           CheckProgress(0, 0);
           Result := not FCancelled;
         end);
+      if PDF and ((FGrid = nil) or (FSourceDataSet = nil)) then
+        raise EVittixExportError.Create('PDF source was removed during scope acquisition');
       FDataset := OwnedScope;
       FScopeFields := TDictionary<TColumn, TField>.Create;
       for I := 0 to FGrid.Columns.Count - 1 do
@@ -946,6 +956,7 @@ function TVittixDBGridExporter.ExportToString(Format: TVittixExportFormat): stri
 var
   Stream: TStringStream;
 begin
+  if Format = vefPDF then raise EVittixExportError.Create('PDF is binary; use ExportToFile or ExportToStream');
   Stream := TStringStream.Create('', TEncoding.UTF8);
   try
     ExportToStream(Stream, Format);
@@ -953,6 +964,115 @@ begin
   finally
     Stream.Free;
   end;
+end;
+
+procedure TVittixDBGridExporter.ExportToPDF(const FileName: string);
+begin ExportToFile(FileName, vefPDF) end;
+
+procedure TVittixDBGridExporter.WritePDFStream(Stream: TStream);
+var
+  Doc: TVittixPDFDocument;
+  Cols: TList<TColumn>;
+  Fields: TArray<TField>;
+  Masks: TArray<string>;
+  Rows: TList<TVittixPDFRow>;
+  Row: TVittixPDFRow;
+  O: TVittixPDFOptions;
+  I, Limit, TextUnits: Integer;
+  Info: TVittixDBGridColumnInfo;
+  F: TField;
+  Native: TBcd;
+  Mask: string;
+  Data: TDataSet;
+  function PrintText(Field: TField; const DisplayMask: string): string;
+  begin
+    if Field.IsNull then Exit(FOptions.NullText);
+    if Field is TNumericField then
+    begin
+      Mask := DisplayMask;
+      if Mask = '' then Mask := TNumericField(Field).DisplayFormat;
+      case Field.DataType of
+        ftSmallint, ftInteger, ftWord, ftLargeint, ftAutoInc, ftLongWord, ftShortint, ftByte:
+          if Mask='' then Exit(IntToStr(Field.AsLargeInt))
+          else Exit(FormatVittixNumericValue(Mask, Field.AsLargeInt));
+        ftCurrency: if Mask='' then Exit(CurrToStr(Field.AsCurrency))
+          else Exit(FormatVittixNumericValue(Mask, Field.AsCurrency));
+        ftBCD, ftFMTBcd:
+          begin
+            if not TryGetFieldBcd(Field,Native) then
+              raise EVittixPDFError.Create('PDF requires native BCD values');
+            if Mask='' then Exit(BcdToStr(Native));
+            Exit(FormatVittixNumericValue(Mask,VarFMTBcdCreate(Native)));
+          end;
+      end;
+      Exit(Field.DisplayText);
+    end;
+    if Field.DataType in [ftMemo,ftWideMemo,ftFmtMemo] then Exit(Field.AsString);
+    Result := Field.DisplayText;
+  end;
+  procedure Progress(Current, Total: Integer);
+  begin
+    CheckProgress(Current,Total);
+    if FCancelled then raise EAbort.Create('PDF printing cancelled');
+    if (FGrid=nil) or (FSourceDataSet=nil) or not Data.Active then
+      raise EVittixPDFError.Create('PDF source was removed during printing');
+  end;
+begin
+  if Stream=nil then raise EVittixPDFError.Create('PDF stream is required');
+  Data:=FDataset;
+  if (Data=nil) or not Data.Active then raise EVittixPDFError.Create('PDF dataset is not active');
+  Doc:=Default(TVittixPDFDocument);
+  O:=TVittixPDFOptions.Create; Cols:=nil; Rows:=nil;
+  try
+    O.Assign(FPDFOptions); Limit:=FOptions.MaxRows;
+    Doc.IncludeHeaders:=FOptions.IncludeHeaders;
+    Cols:=GetExportColumns;
+    if Cols.Count=0 then raise EVittixPDFError.Create('PDF has no included columns');
+    SetLength(Doc.Columns,Cols.Count); SetLength(Fields,Cols.Count); SetLength(Masks,Cols.Count);
+    for I:=0 to Cols.Count-1 do
+    begin
+      F:=ResolveField(Cols[I]);
+      if F=nil then raise EVittixPDFError.Create('PDF columns must be bound to fields');
+      if (Cols[I].Field<>nil) and Assigned(Cols[I].Field.OnGetText) then
+        raise EVittixPDFError.Create('PDF scopes require fields without display callbacks');
+      Fields[I]:=F;
+      Doc.Columns[I].Caption:=HeaderCaptionFor(Cols[I]);
+      Doc.Columns[I].Width:=Max(1,Cols[I].Width);
+      Doc.Columns[I].Alignment:=Cols[I].Alignment;
+      Doc.Columns[I].Numeric:=IsNumericFieldType(F);
+      Info:=ColumnInfoFor(Cols[I]);
+      if Info<>nil then Masks[I]:=Info.DisplayFormat;
+      if FGrid.ColumnBandsVisible and (Info<>nil) then Doc.Columns[I].BandPath:=Info.HeaderBandPath;
+    end;
+    if FOptions.IncludeFooter then Doc.Footer:=BuildFooterRow(Cols);
+    // No borrowed column pointers survive a progress callback.
+    FreeAndNil(Cols);
+    Rows:=TList<TVittixPDFRow>.Create; TextUnits:=0;
+    Data.First;
+    while not Data.Eof do
+    begin
+      if (Limit>0) and (Rows.Count>=Limit) then Break;
+      if Rows.Count>=100000 then raise EVittixPDFError.Create('PDF is limited to 100000 rows');
+      SetLength(Row,0); SetLength(Row,Length(Fields));
+      for I:=0 to High(Fields) do
+      begin
+        Row[I]:=PrintText(Fields[I],Masks[I]);
+        if Length(Row[I])>65536 then raise EVittixPDFError.Create('PDF cell text limit exceeded');
+        Inc(TextUnits,Length(Row[I]));
+        if TextUnits>16*1024*1024 then raise EVittixPDFError.Create('PDF snapshot text limit exceeded');
+      end;
+      Rows.Add(Row); Progress(Rows.Count,0); Data.Next;
+    end;
+    Doc.Rows:=Rows.ToArray;
+    TVittixPDFPrinter.Write(Stream,Doc,O,
+      procedure(Current, Total: Integer)
+      begin
+        CheckProgress(Current,Total);
+        if FCancelled then raise EAbort.Create('PDF printing cancelled');
+        if (FGrid=nil) or (FSourceDataSet=nil) or not Data.Active then
+          raise EVittixPDFError.Create('PDF source was removed during printing');
+      end);
+  finally Rows.Free; Cols.Free; O.Free end;
 end;
 
 { Export iteration and footer helpers }

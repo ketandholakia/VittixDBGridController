@@ -40,6 +40,7 @@ type
     [Test] procedure GlobalSearchBlocksColumnApply;
     [Test] procedure HiddenAndReorderedColumnsKeepDraft;
     [Test] procedure ResizingKeepsAlignment;
+    [Test] procedure HiddenColumnRetainsNativeEditorSlots;
     [Test] procedure UnboundColumnsKeepFieldAlignment;
     [Test] procedure GroupingSuspendsFilterBand;
     [Test] procedure RemovingTitlesSuspendsFilterBand;
@@ -298,6 +299,14 @@ begin Prepare; FForm.Show;
  Assert.AreEqual(2,FData.RecordCount); Assert.IsTrue(FData.State=dsBrowse);
  Assert.AreSame(E,FForm.ActiveControl);
  finally FForm.Hide end end;
+procedure TVittixFilterRowTests.HiddenColumnRetainsNativeEditorSlots;
+var R: TRect;
+begin Prepare; FGrid.Columns[0].Visible:=False; FGrid.RefreshFilterRow;
+ R:=FGrid.GetCellRect(2,0);
+ Assert.IsTrue(FGrid.FilterRow.EditorForField('Amount').Visible);
+ Assert.AreEqual(R.Left+1,FGrid.FilterRow.EditorForField('Amount').Left);
+end;
+
 initialization
  TDUnitX.RegisterTestFixture(TVittixFilterRowTests);
 end.

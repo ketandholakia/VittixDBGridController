@@ -30,7 +30,8 @@ uses
   Vcl.ComCtrls,
   Vittix.DBGrid,
   Vittix.DBGrid.Export.Engine,
-  Vittix.DBGrid.Provider;
+  Vittix.DBGrid.Provider,
+  Vittix.DBGrid.Print.PDF;
 
 type
   TfrmExportDialog = class(TForm)
@@ -51,6 +52,8 @@ type
     rbXML: TRadioButton;
     rbJSON: TRadioButton;
     rbText: TRadioButton;
+    rbPDF: TRadioButton;
+    cbPDFLayout: TComboBox;
     grpDestination: TGroupBox;
     rbFile: TRadioButton;
     rbClipboard: TRadioButton;
@@ -231,7 +234,21 @@ begin
   rbText.Left := rbJSON.Left;
   rbText.Top := rbJSON.Top + rbJSON.Height + 6;
   rbText.Width := rbJSON.Width;
+  rbText.OnClick := rbFormatClick;
 
+  rbPDF := TRadioButton.Create(Self);
+  rbPDF.Parent := grpFormat; rbPDF.Name := 'rbPDF';
+  rbPDF.Caption := 'PDF (printable pages)';
+  rbPDF.SetBounds(rbJSON.Left, rbText.Top + rbText.Height + 6, rbJSON.Width, rbJSON.Height);
+  rbPDF.OnClick := rbFormatClick;
+  cbPDFLayout := TComboBox.Create(Self);
+  cbPDFLayout.Name := 'cbPDFLayout'; cbPDFLayout.Parent := grpFormat;
+  cbPDFLayout.Style := csDropDownList;
+  cbPDFLayout.SetBounds(rbJSON.Left, rbPDF.Top + rbPDF.Height + 6, rbJSON.Width,
+    Vittix.DBGrid.Styles.ScaleForPPI(24,Self));
+  cbPDFLayout.Items.Add('A4 - portrait'); cbPDFLayout.Items.Add('A4 - landscape');
+  cbPDFLayout.Items.Add('Letter - portrait'); cbPDFLayout.Items.Add('Letter - landscape');
+  cbPDFLayout.ItemIndex := 0; cbPDFLayout.Enabled := False;
   PageControl1.ActivePageIndex := 0;
   ProgressBar1.Visible := False;
   lblProgress.Visible := False;
@@ -330,6 +347,7 @@ begin
     vefXML: Result := 'XML';
     vefJSON: Result := 'JSON';
     vefText: Result := 'Text';
+    vefPDF: Result := 'PDF';
   else
     Result := 'CSV';
   end;
@@ -368,6 +386,8 @@ begin
 
   Ini := TIniFile.Create(FileName);
   try
+    cbPDFLayout.ItemIndex := Ini.ReadInteger('Export','PDFLayout',0);
+    if (cbPDFLayout.ItemIndex<0) or (cbPDFLayout.ItemIndex>3) then cbPDFLayout.ItemIndex:=0;
     FormatIndex := Ini.ReadInteger('Export', 'Format', 0);
     Left := Ini.ReadInteger('Export', 'Left', Left);
     Top := Ini.ReadInteger('Export', 'Top', Top);
@@ -381,7 +401,8 @@ begin
       3: rbHTML.Checked := True;
       4: rbXML.Checked := True;
       5: rbJSON.Checked := True;
-      // vefText = 8 in TVittixExportFormat (6 is the unimplemented PDF slot)
+      // Persisted enum ordinals: PDF=6, Text=8.
+      6: rbPDF.Checked := True;
       8: rbText.Checked := True;
     end;
 
@@ -399,6 +420,7 @@ begin
     edtCurrencyFormat.Text := Ini.ReadString('Export', 'CurrencyFormat', edtCurrencyFormat.Text);
     rbFormatClick(Self);
     LoadDestinationStateForFormat(Ini, GetSelectedFormat);
+    if GetSelectedFormat = vefPDF then rbFile.Checked := True;
     rbFileClick(Self);
   finally
     Ini.Free;
@@ -416,6 +438,7 @@ begin
 
   Ini := TIniFile.Create(FileName);
   try
+    Ini.WriteInteger('Export', 'PDFLayout', cbPDFLayout.ItemIndex);
     Ini.WriteInteger('Export', 'Format', Ord(GetSelectedFormat));
     Ini.WriteInteger('Export', 'Left', Left);
     Ini.WriteInteger('Export', 'Top', Top);
@@ -468,6 +491,7 @@ begin
     vefXML:       Result := '.xml';
     vefJSON:      Result := '.json';
     vefText:      Result := '.txt';
+    vefPDF:       Result := '.pdf';
   else
     Result := '.txt';
   end;
@@ -487,6 +511,8 @@ begin
     Result := vefXML
   else if rbJSON.Checked then
     Result := vefJSON
+  else if rbPDF.Checked then
+    Result := vefPDF
   else if rbText.Checked then
     Result := vefText
   else
@@ -495,6 +521,11 @@ end;
 
 procedure TfrmExportDialog.rbFormatClick(Sender: TObject);
 begin
+  grpFormatting.Enabled := GetSelectedFormat <> vefPDF;
+  cbPDFLayout.Enabled := GetSelectedFormat = vefPDF;
+  rbClipboard.Enabled := GetSelectedFormat <> vefPDF;
+  if GetSelectedFormat = vefPDF then rbFile.Checked := True;
+  rbFileClick(Self);
   UpdateFileName;
   
   // Update SaveDialog filter
@@ -513,6 +544,8 @@ begin
       SaveDialog1.Filter := 'JSON Files (*.json)|*.json|All Files (*.*)|*.*';
     vefText:
       SaveDialog1.Filter := 'Text Files (*.txt)|*.txt|All Files (*.*)|*.*';
+    vefPDF:
+      SaveDialog1.Filter := 'PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*';
   end;
 end;
 
@@ -555,6 +588,8 @@ var
   Exporter: TVittixDBGridExporter;
 begin
   Result := 'Preview not available for this format';
+  if GetSelectedFormat = vefPDF then
+    Exit('Save the PDF and open it in a PDF viewer to preview or print its pages.');
   if not Assigned(FGrid) or not Assigned(FGrid.DataSource) or not Assigned(FGrid.DataSource.DataSet) then
     Exit;
 
@@ -611,6 +646,8 @@ begin
   FExporter := TVittixDBGridExporter.Create(FGrid);
   try
     // Configure options
+    if cbPDFLayout.ItemIndex >= 2 then FExporter.PDFOptions.Paper := vppLetter;
+    if Odd(cbPDFLayout.ItemIndex) then FExporter.PDFOptions.Orientation := vpoLandscape;
     FExporter.Options.Scope := GetDataScope;
     FExporter.Options.ExportVisibleOnly := chkVisibleOnly.Checked;
     FExporter.Options.ExportFilteredOnly := chkFilteredOnly.Checked;
@@ -717,7 +754,9 @@ begin
   begin
     ProgressBar1.Max := Total;
     ProgressBar1.Position := Current;
-    lblProgress.Caption := Format('Exporting... %d of %d records', [Current, Total]);
+    if GetSelectedFormat = vefPDF then
+      lblProgress.Caption := Format('Preparing PDF... %d of %d', [Current, Total])
+    else lblProgress.Caption := Format('Exporting... %d of %d records', [Current, Total]);
   end;
   // Surface a pending cancel straight into the engine so the row loop
   // stops at the next progress callback even without a pump dispatch.

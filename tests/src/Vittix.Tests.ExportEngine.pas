@@ -154,7 +154,7 @@ type
     [Test]
     procedure ExportDialogRemembersDestinationPerFormat;
     [Test]
-    procedure ExportDialogDoesNotOfferPdf;
+    procedure ExportDialogOffersPdf;
   end;
 
   [TestFixture]
@@ -1752,7 +1752,7 @@ begin
   end;
 end;
 
-procedure TVittixExportEngineTests.ExportDialogDoesNotOfferPdf;
+procedure TVittixExportEngineTests.ExportDialogOffersPdf;
 var
   Dlg: TfrmExportDialog;
 
@@ -1764,13 +1764,17 @@ var
   end;
 
 begin
-  // vefPDF is not implemented: the dialog must not list it anywhere.
+  // PDF has a dedicated file-only entry point.
   Dlg := TfrmExportDialog.Create(nil);
   try
-    Assert.IsNull(Dlg.FindComponent('rbPDF'), 'no PDF radio button exists');
+    Assert.IsNotNull(Dlg.FindComponent('rbPDF'));
+    Dlg.rbPDF.Checked := True; Dlg.rbFormatClick(Dlg);
+    Assert.IsTrue(Dlg.SaveDialog1.Filter.Contains('*.pdf'));
+    Assert.IsTrue(Dlg.rbFile.Checked); Assert.IsFalse(Dlg.rbClipboard.Enabled);
+    Assert.IsTrue(Dlg.cbPDFLayout.Enabled); Assert.AreEqual(4,Dlg.cbPDFLayout.Items.Count);
 
     // Every selectable format resolves to an implemented file filter;
-    // none of them may surface a PDF entry point.
+    // their filters remain format-specific.
     Dlg.rbCSV.Checked := True;
     CheckFilter('CSV');
     Dlg.rbTSV.Checked := True;

@@ -120,6 +120,11 @@
         <DCCReference Include="..\source\Vittix.DBGrid.Controller.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Summary.Expressions.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Filter.Row.pas"/>
+
+        <DCCReference Include="..\source\Vittix.DBGrid.Header.Bands.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Print.PDF.pas"/>
+
+        <DCCReference Include="..\source\Vittix.DBGrid.MasterDetail.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Selection.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Grouping.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Conditions.pas"/>

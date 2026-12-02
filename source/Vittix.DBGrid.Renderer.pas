@@ -2,7 +2,7 @@ unit Vittix.DBGrid.Renderer;
 
 interface
 
-uses System.Types, Vcl.DBGrids, Vcl.Grids, Vcl.Graphics,
+uses System.Classes, System.Types, Vcl.DBGrids, Vcl.Grids, Vcl.Graphics,
   Vittix.DBGrid.ColumnInfo, Data.DB;
 
 type
@@ -15,6 +15,11 @@ type
     FStripeCacheTop: Integer;
     FStripeCacheOdd, FStripeCacheValid: Boolean;
   public
+    /// <summary>Memo content replaces the native placeholder unless OnGetText is
+    /// assigned. Paint text is capped at 32768 UTF-16 units.</summary>
+    class function CellDisplayText(Field: TField): string; static;
+    class procedure DrawWrappedCell(Canvas: TCanvas; const Cell: TRect;
+      Column: TColumn; RightToLeftAlignment: Boolean); static;
     constructor Create;
     procedure InvalidateStripeCache;
     procedure ApplyStyle(Grid: TDBGrid; Columns: TVittixDBGridColumns;
@@ -24,6 +29,62 @@ type
   end;
 
 implementation
+
+uses Winapi.Windows, System.SysUtils, Vcl.Controls;
+
+class function TVittixDBGridRenderer.CellDisplayText(Field: TField): string;
+const MaxPaintText = 32768;
+begin
+  Result := '';
+  if Field = nil then Exit;
+  if not Assigned(Field.OnGetText) and (Field.DataType in [ftMemo, ftWideMemo, ftFmtMemo]) then
+    Result := Field.AsString
+  else Result := Field.DisplayText;
+  if Length(Result) > MaxPaintText then
+  begin
+    SetLength(Result, MaxPaintText);
+    // Do not leave half of a UTF-16 surrogate pair at the clipping boundary.
+    if (Ord(Result[Length(Result)]) >= $D800) and
+      (Ord(Result[Length(Result)]) <= $DBFF) then SetLength(Result, Length(Result) - 1);
+  end;
+end;
+
+class procedure TVittixDBGridRenderer.DrawWrappedCell(Canvas: TCanvas;
+  const Cell: TRect; Column: TColumn; RightToLeftAlignment: Boolean);
+var Text: string; TextRect: TRect; Flags: Cardinal; Align: TAlignment;
+  SavedDC: Integer; OldBrushStyle: TBrushStyle;
+begin
+  if (Column = nil) or (Cell.Width <= 0) or (Cell.Height <= 0) then Exit;
+  Text := CellDisplayText(Column.Field);
+  TextRect := Cell;
+  Inc(TextRect.Left, 3); Dec(TextRect.Right, 3);
+  // Native data rows reserve three vertical padding pixels without row lines.
+  // Keep enough text height for the last complete line in that configuration.
+  Inc(TextRect.Top, 2); Dec(TextRect.Bottom);
+  Align := Column.Alignment;
+  if RightToLeftAlignment then ChangeBiDiModeAlignment(Align);
+  Flags := DT_WORDBREAK or DT_NOPREFIX or DT_EXPANDTABS or DT_EDITCONTROL;
+  case Align of
+    taRightJustify: Flags := Flags or DT_RIGHT;
+    taCenter: Flags := Flags or DT_CENTER;
+  end;
+  if Column.BiDiMode in [bdRightToLeft, bdRightToLeftReadingOnly] then
+    Flags := Flags or DT_RTLREADING;
+  SavedDC := SaveDC(Canvas.Handle);
+  OldBrushStyle := Canvas.Brush.Style;
+  try
+    IntersectClipRect(Canvas.Handle, Cell.Left, Cell.Top, Cell.Right, Cell.Bottom);
+    Canvas.Brush.Style := bsSolid; Canvas.FillRect(Cell);
+    if (TextRect.Width > 0) and (TextRect.Height > 0) and (Text <> '') then
+    begin
+      SetBkMode(Canvas.Handle, TRANSPARENT);
+      Winapi.Windows.DrawText(Canvas.Handle, PChar(Text), Length(Text), TextRect, Flags);
+    end;
+  finally
+    Canvas.Brush.Style := OldBrushStyle;
+    RestoreDC(Canvas.Handle, SavedDC);
+  end;
+end;
 
 constructor TVittixDBGridRenderer.Create;
 begin

@@ -1821,8 +1821,11 @@ begin
   FPersistence.CaptureColumns(FGrid, Grid.ColumnInfo, State,
     Grid.FooterVisible, Grid.AlternatingRowColors, Grid.AlternateRowColor, FActiveFilterSetName);
   State.Grouping.Assign(Grid.Grouping);
+  State.MasterDetail.Assign(Grid.MasterDetail);
   State.SelectionCheckboxes := Grid.SelectionCheckboxes;
   State.FilterRowVisible := Grid.FilterRowVisible;
+  State.ColumnBandsVisible := Grid.ColumnBandsVisible;
+  State.DataRowLines := Grid.DataRowLines;
 end;
 
 procedure TVittixDBGridController.ApplyLayout(State: TVittixDBGridLayoutState);
@@ -1840,8 +1843,11 @@ begin
     VittixGrid(FGrid).AlternatingRowColors := State.AlternatingRowColors;
     VittixGrid(FGrid).AlternateRowColor := State.AlternateRowColor;
     VittixGrid(FGrid).Grouping.Assign(State.Grouping);
+    VittixGrid(FGrid).MasterDetail.Assign(State.MasterDetail);
     VittixGrid(FGrid).SelectionCheckboxes := State.SelectionCheckboxes;
     VittixGrid(FGrid).FilterRowVisible := State.FilterRowVisible;
+    VittixGrid(FGrid).ColumnBandsVisible := State.ColumnBandsVisible;
+    VittixGrid(FGrid).DataRowLines := State.DataRowLines;
     ApplyState;
   finally
     try
@@ -1903,6 +1909,9 @@ begin
   // Freezing is part of the layout: clear it first so the setter's Pinned
   // sync runs before the column resets below.
   VittixGrid(FGrid).UnfreezeAll;
+  VittixGrid(FGrid).ColumnBandsVisible := False;
+  VittixGrid(FGrid).DataRowLines := 1;
+  VittixGrid(FGrid).MasterDetail.Enabled := False;
 
   FGrid.Columns.BeginUpdate;
   try
@@ -1924,6 +1933,8 @@ begin
       begin
         Info.AggregationType := vatNone;
         Info.SummaryExpression := '';
+        Info.WordWrap := False;
+        Info.HeaderBandPath := '';
         Info.FooterText := '';
         Info.CellConditions.Clear;
       end;
@@ -2202,6 +2213,8 @@ var
 begin
   if FUpdating then Exit;
   EnsureDatasetBinding;
+  if (FGrid is TVittixDBGrid) and (VittixGrid(FGrid).DetailView <> nil) then
+    VittixGrid(FGrid).DetailView.InvalidateRows;
 
   Mode := FilterMode;
   if Mode = vcmClient then
@@ -2345,6 +2358,8 @@ var
   Handled, Applied: Boolean;
 begin
   if FUpdating or not Assigned(FSortEngine) then Exit;
+  if (FGrid is TVittixDBGrid) and (VittixGrid(FGrid).DetailView <> nil) then
+    VittixGrid(FGrid).DetailView.InvalidateRows;
 
   Mode := FilterMode;
   Columns := CollectSortColumns;

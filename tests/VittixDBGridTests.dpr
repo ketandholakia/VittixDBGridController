@@ -4,6 +4,10 @@ program VittixDBGridTests;
 {$STRONGLINKTYPES ON}
 
 uses
+  Vittix.Tests.HeaderBands in 'src\Vittix.Tests.HeaderBands.pas',
+  Vittix.Tests.PDFPrint in 'src\Vittix.Tests.PDFPrint.pas',
+  Vittix.Tests.MasterDetail in 'src\Vittix.Tests.MasterDetail.pas',
+  Vittix.Tests.Multiline in 'src\Vittix.Tests.Multiline.pas',
   Vittix.Tests.FilterRow in 'src\Vittix.Tests.FilterRow.pas',
   Vittix.Tests.SummaryExpressions in 'src\Vittix.Tests.SummaryExpressions.pas',
   Vittix.Tests.CheckboxSelection in 'src\Vittix.Tests.CheckboxSelection.pas',

@@ -942,3 +942,64 @@ Final matrix: 1212 discovered / 1210 passed / 2 existing ignores in each of four
 configurations; 40 new cases, 23 actual Firebird cases each and 20 successful
 rebuilds. Next review feature: multi-line cell rendering. Full review and release
 certification remain open.
+
+# Review completion: multi-line cells (2026-12-02)
+
+Per-column WordWrap and uniform DataRowLines add wrapped Unicode/memo/display
+text with explicit newlines, clipped cells, existing colors/custom drawing and
+font/DPI-aware sizing. No record scan is required to determine heights. DFM and
+optional layout JSON persist the settings; the feature demo shows wrapped Notes.
+Filter-editor focus/showing now survives layout updates. See the
+[contract](design/MULTILINE_CELLS.md) and [batch 16](audits/REVIEW_COMPLETION_BATCH_16.md).
+
+Final matrix: 1270 discovered / 1268 passed / 2 existing ignores in four
+configurations; 58 new cases, 23 actual Firebird cases each and 20 successful
+rebuilds, plus four feature-demo builds. Next: master-detail expandable rows.
+Full review and release certification remain open.
+
+# Review completion: master-detail rows (2026-12-02)
+
+Opt-in MasterDetail settings and OnLoadDetails add lazily expanded native master
+records with independent child headers/rows, bounded snapshot ownership, exact
+keys, validated bookmark navigation and error/retry. Source/context changes clear
+expansions; children stay outside master totals and export scopes. DFM/optional
+layout JSON store configuration, and the feature demo has a toggle. See the
+[contract](design/MASTER_DETAIL_ROWS.md) and [batch 17](audits/REVIEW_COMPLETION_BATCH_17.md).
+
+Final matrix: 1339 discovered / 1337 passed / 2 existing ignores in four
+configurations; 69 cases, 23 actual Firebird cases each and 20 successful matrix
+rebuilds plus four feature-demo builds. Next: column band headers. Full review and
+release certification remain open.
+
+# Review completion: column band headers (2026-12-02)
+
+Opt-in ColumnBandsVisible and bounded HeaderBandPath metadata add nested merged
+labels above ordinary leaf titles. Frozen/scrolling fragments, visibility/order,
+DPI/fonts, filter editors and data heights are coordinated without source scans.
+Leaf sorting/filtering/resize/reorder remains native, while band labels are inert.
+DFM/optional layout JSON and the feature demo are updated. See the
+[contract](design/COLUMN_BAND_HEADERS.md) and [batch 18](audits/REVIEW_COMPLETION_BATCH_18.md).
+
+Final matrix: 1399 discovered / 1397 passed / 2 existing ignores in four
+configurations; 59 band tests, 41 filter-row tests, 23 actual Firebird cases each
+and 20 successful matrix rebuilds plus four demo builds. Next: grid-specific PDF
+printing. Full review and release certification remain open.
+
+
+# Review completion: grid-specific PDF printing (2026-12-02)
+
+Implemented vefPDF/ExportToPDF and PDFOptions with native driver-independent
+raster PDF pages, repeated headers/bands, wrapped text, reserved numeric widths,
+page numbering and matching scoped master-record totals. The export dialog has
+A4/Letter portrait/landscape choices; the feature demo saves landscape PDFs.
+Cancellation/validation precede publication and files use atomic replacement.
+Text is rasterized, not searchable/selectable; hierarchy presentation/custom
+painting and rows taller than a page are outside this stage. This supersedes the
+historical hide-the-PDF-stub decision. See the
+[contract](design/GRID_PDF_PRINTING.md) and [batch 19](audits/REVIEW_COMPLETION_BATCH_19.md).
+
+Final matrix: 1445 discovered / 1443 passed / 2 existing ignores in all four
+configurations, 46 PDF cases, 23 actual Firebird cases per suite, twenty standard
+rebuilds and four isolated demo rebuilds. Independent strict parsing and rendered
+inspection cover A4 portrait and Letter landscape PDFs from Win32/Win64.
+Next: Export to VittixReport. Full review and release certification remain open.

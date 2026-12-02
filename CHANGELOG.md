@@ -6,6 +6,55 @@ releases only.
 
 ## [Unreleased]
 
+### Grid-specific PDF printing
+
+- Implemented vefPDF and ExportToPDF with driver-independent native GDI raster
+  pages, lossless PDF image streams, repeated headers/bands, wrapped rows, page
+  numbering and matching scoped footer totals.
+- Added PDFOptions for A4/Letter, orientation, margins, font, DPI, title and page
+  limits. Numeric widths are reserved; content that cannot fit raises instead
+  of clipping. Exact numeric cell formatting avoids Double conversions.
+- Added file-only PDF export dialog choices and a landscape Print PDF demo action.
+  Generation stages output before publishing and supports cancellation/atomic
+  file replacement. Text is rasterized, not searchable/selectable; hierarchy
+  presentation/custom drawing is outside this stage.
+- See the [PDF printing contract](docs/design/GRID_PDF_PRINTING.md).
+
+### Column band headers
+
+- Added opt-in ColumnBandsVisible and per-field HeaderBandPath, with up to eight
+  nested levels, adjacent-prefix merging and frozen/scrolling clipping.
+- Kept leaf-title sorting/filtering, native resize/reorder, filter editors and
+  data-row sizing separate from inert band labels. Added geometry APIs and
+  DFM/optional layout persistence, plus Customer/Order bands in the feature demo.
+- Corrected filter editor geometry to retain native hidden-column slots.
+- See the [band-header contract](docs/design/COLUMN_BAND_HEADERS.md).
+
+### Master-detail expandable rows
+
+- Added opt-in MasterDetail settings, lazy OnLoadDetails callbacks and an inline
+  read-only projection with expandable masters, child headers and records.
+- Preserved exact integer/string key identity, bounded master/child snapshots,
+  original-bookmark navigation and master-only totals/export scopes. Invalid source
+  or loader contexts reject publication; edits are not implicitly posted.
+- Added DFM/optional layout persistence, retry/error feedback, grouping suspension,
+  native input/lifecycle coverage and a feature-demo toggle.
+- Corrected stale placeholder cells after invalidation and prevented restoring
+  positional bookmarks across source view changes during display callbacks.
+- See the [native master-detail contract](docs/design/MASTER_DETAIL_ROWS.md).
+
+### Multi-line cell rendering
+
+- Added opt-in ColumnInfo.WordWrap and Grid.DataRowLines (1..32), with clipped
+  Unicode word wrapping, explicit line breaks, memo content and existing display
+  formatting/alignment. Row heights follow visible fonts and DPI without scanning
+  dataset records; native titles, filter band and footer reservations remain.
+- Preserved custom drawing ownership, conditional/selection styling and native
+  editing. Added DFM/optional layout JSON persistence and updated the feature demo.
+- Kept filter editors visible and focused during layout changes by removing
+  unnecessary hide/show cycles. Corrected the demo's absolute source search paths.
+- See the [multi-line contract](docs/design/MULTILINE_CELLS.md).
+
 ### Column filter row
 
 - Added opt-in FilterRowVisible with per-field draft editors below native titles,

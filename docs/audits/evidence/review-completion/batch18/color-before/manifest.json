@@ -1,0 +1,9 @@
+{
+  "scope": "Earlier implementation within batch 18; not completed batch 17",
+  "fixtureSHA256": "80DAB8D5AFC46847AE026E4EA397F802CA83839B261094D43D9861B34BE8D080",
+  "unitSHA256": "0828C7A49C9F19D09D45692EF6E7FD3614DCB9F80ED6DEE5795F928E015BC7BE",
+  "discovered": 59,
+  "passed": 58,
+  "failures": 1,
+  "errors": 0
+}

@@ -36,6 +36,9 @@ requires
   dsnap;
 
 contains
+  Vittix.DBGrid.Header.Bands in '..\source\Vittix.DBGrid.Header.Bands.pas',
+  Vittix.DBGrid.Print.PDF in '..\source\Vittix.DBGrid.Print.PDF.pas',
+  Vittix.DBGrid.MasterDetail in '..\source\Vittix.DBGrid.MasterDetail.pas',
   Vittix.DBGrid.Filter.Row in '..\source\Vittix.DBGrid.Filter.Row.pas',
   Vittix.DBGrid.Summary.Expressions in '..\source\Vittix.DBGrid.Summary.Expressions.pas',
   Vittix.DBGrid.Selection in '..\source\Vittix.DBGrid.Selection.pas',

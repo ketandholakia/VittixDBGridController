@@ -132,7 +132,8 @@ begin
   FSyncing := True;
   try
     // Reuse controls by field, including their drafts, through reordering/scroll.
-    for Edit in FEditors do Edit.Visible := False;
+    // Keep unchanged editors visible: hide/show cycles can lose keyboard focus
+    // and showing state while an ancestor form is still being shown.
     Reason := ''; if Assigned(FState) then Reason := FState();
     for I := 0 to High(Columns) do
     begin

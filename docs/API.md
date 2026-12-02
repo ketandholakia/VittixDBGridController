@@ -422,3 +422,63 @@ rows and grouped projections. Dataset edits must be posted/cancelled by the
 application first. Saved/group filters and global search must be cleared before
 column editing. DFM/layout store only the mode; runtime controls/drafts are not
 serialized. See [behavior, errors and limits](design/COLUMN_FILTER_ROW.md).
+
+## Multi-line cells
+
+Set `Grid.ColumnInfo.FindByFieldName('Notes').WordWrap := True` and
+`Grid.DataRowLines := 3` for wrapped memo content and three-line data rows.
+Defaults are False/1; the line count is clamped to 1..32. Rows use a uniform font-
+based height, with explicit newlines and width-dependent word wrapping.
+
+OnDrawColumnCell handlers retain custom drawing ownership and can call
+`Grid.DefaultDrawWrappedCell(Rect, DataCol, Column, State)`. The existing editor
+model remains. DFM and optional layout JSON persist the presentation settings.
+See [display text, sizing, clipping and limits](design/MULTILINE_CELLS.md).
+
+## Master-detail expandable rows
+
+Assign `OnLoadDetails(Sender, const MasterKey: Variant, Details: TClientDataSet)`
+and fill the supplied independent dataset, leaving it active in browse state. Set
+`MasterDetail.KeyField := 'ID'`, `MasterDetail.Enabled := True`, then call
+`RefreshMasterDetail`. `DetailView.ExpandMaster(Key)`, CollapseMaster, CollapseAll
+and ReloadDetails manage per-master snapshots. The gutter and Enter/Space toggle;
+Left/Right collapse/expand.
+
+The native CDS/FDMemTable master must have unique non-null stored integer/string
+keys. Synthetic child rows stay outside master aggregation/selection/export
+scopes. Grouping suspends this presentation; direct queries, editable children,
+nested levels and cross-page expansion persistence are outside this stage.
+See [source, loader, limits, lifecycle and persistence](design/MASTER_DETAIL_ROWS.md).
+
+## Column band headers
+
+Assign per-field `HeaderBandPath` values such as `Customer/Address`, then set
+`Grid.ColumnBandsVisible := True`. Adjacent visible columns with matching path
+prefixes merge; runs split across frozen/scrolling regions and when reordered.
+Call `RefreshColumnBands` after changing only metadata at runtime.
+
+Leaf titles keep sorting/filtering/resize/reorder behavior, and filter editors sit
+below them. Band labels are inert. `GetHeaderBandCells`, HeaderBandHeight,
+HeaderBandLevels and GetLeafTitleRect expose current geometry. The configuration
+persists in DFM/optional layout JSON; grouped/master-detail views suspend it. See
+[paths, bounds, input and limitations](design/COLUMN_BAND_HEADERS.md).
+
+
+## Grid PDF printing
+
+Use TVittixDBGridExporter.ExportToPDF(FileName), or ExportToFile/ExportToStream
+with vefPDF. Exporter.PDFOptions (Vittix.DBGrid.Print.PDF) selects Paper
+(vppA4/vppLetter), Orientation (vpoPortrait/vpoLandscape), DPI (default 200),
+FontName/FontSize, MarginMM, Title and MaxPages. Export options select included
+columns, scope, headers and footer. PDF's default scope explicitly acquires the
+filtered dataset or entire dataset according to ExportFilteredOnly; choose
+vdsCurrentPage for loaded-page printing. Existing provider scope restrictions
+and exact footer provenance checks apply. A footer with MaxRows>0 rejects.
+
+The PDF contains lossless raster pages, with repeated bands/headers, wrapped
+text, complete numeric cells and page numbering. Text is not selectable or
+searchable. Rows that cannot fit a page reject instead of being clipped. File
+export is atomic; generation cancellation raises EAbort. ExportToString and
+clipboard PDF are rejected because PDF is binary. The export dialog and demo
+expose PDF file output; HTML print preview remains a separate API. See the
+[complete contract and limits](design/GRID_PDF_PRINTING.md).

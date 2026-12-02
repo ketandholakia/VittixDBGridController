@@ -1,0 +1,87 @@
+{
+  "checkpoint": "Completed batch 18 working-tree source before PDF; batches 16-18 uncommitted, historical HEAD 7b50c5c",
+  "baseline": "New API; no old-source same-fixture failure count or historical speedup",
+  "pdfFixtureSHA256": "AEB9A594F24EC790C042B26BBAE6E3953AD3B244093E8506C475C58EC8B52A28",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulMatrixBuilds": 20,
+  "successfulDemoBuilds": 4,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1445,
+      "passed": 1443,
+      "ignored": 2,
+      "pdfPassed": 46,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1445,
+      "passed": 1443,
+      "ignored": 2,
+      "pdfPassed": 46,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1445,
+      "passed": 1443,
+      "ignored": 2,
+      "pdfPassed": 46,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1445,
+      "passed": 1443,
+      "ignored": 2,
+      "pdfPassed": 46,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "nativeSamples": [
+    {
+      "platform": "Win32",
+      "file": "grid-print.pdf",
+      "pdfSHA256": "7DF3E86FE4E05BFE2BC2584EBB60DAFAC96169D93267B11B9FF9C84F4FF410B3",
+      "exeSHA256": "C1F6D7E06D3E658EE9346253D62085C3F9846F279C35AD06639150B42D952F69"
+    },
+    {
+      "platform": "Win32",
+      "file": "grid-print-letter-landscape.pdf",
+      "pdfSHA256": "1A1980BC6AAD8354D5A0F97F839506276D114BF64654CF2A7DEB5DB97EF7BF04",
+      "exeSHA256": "C1F6D7E06D3E658EE9346253D62085C3F9846F279C35AD06639150B42D952F69"
+    },
+    {
+      "platform": "Win64",
+      "file": "grid-print.pdf",
+      "pdfSHA256": "7DF3E86FE4E05BFE2BC2584EBB60DAFAC96169D93267B11B9FF9C84F4FF410B3",
+      "exeSHA256": "0DD6F9AD812DA3C021000A08CDE88540F7AFF0F86EE98ECBC8D4ECF5AF8BEA8F"
+    },
+    {
+      "platform": "Win64",
+      "file": "grid-print-letter-landscape.pdf",
+      "pdfSHA256": "1A1980BC6AAD8354D5A0F97F839506276D114BF64654CF2A7DEB5DB97EF7BF04",
+      "exeSHA256": "0DD6F9AD812DA3C021000A08CDE88540F7AFF0F86EE98ECBC8D4ECF5AF8BEA8F"
+    }
+  ],
+  "nativeSamplesByteIdentical": true,
+  "checkpointChangedExistingUnits": [
+    "source/Vittix.DBGrid.Export.Dialog.pas",
+    "source/Vittix.DBGrid.Export.Engine.pas"
+  ],
+  "independentValidation": "pypdf 6.21.4 strict, Poppler, Pillow 13.0.0; 4 A4 portrait and 6 Letter landscape pages per architecture",
+  "interactiveDemoRuntimeExercised": false
+}
