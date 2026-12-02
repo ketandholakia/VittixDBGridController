@@ -7,6 +7,7 @@ uses
   Vittix.Tests.HeaderBands in 'src\Vittix.Tests.HeaderBands.pas',
   Vittix.Tests.PDFPrint in 'src\Vittix.Tests.PDFPrint.pas',
   Vittix.Tests.ReleaseStage2 in 'src\Vittix.Tests.ReleaseStage2.pas',
+  Vittix.Tests.ReleaseStage3 in 'src\Vittix.Tests.ReleaseStage3.pas',
   Vittix.Tests.ReleaseStage2.DeferredFilter in 'src\Vittix.Tests.ReleaseStage2.DeferredFilter.pas',
   Vittix.Tests.ReleaseStage2.Randomized in 'src\Vittix.Tests.ReleaseStage2.Randomized.pas',
   Vittix.Tests.MasterDetail in 'src\Vittix.Tests.MasterDetail.pas',

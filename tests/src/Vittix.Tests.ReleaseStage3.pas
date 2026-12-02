@@ -1,0 +1,133 @@
+unit Vittix.Tests.ReleaseStage3;
+
+interface
+uses DUnitX.TestFramework;
+type
+  [TestFixture]
+  TVittixReleaseStage3FormattingTests = class
+  public
+    [TestCase('CDS invariant','False,False')]
+    [TestCase('CDS comma decimal','False,True')]
+    [TestCase('FD invariant','True,False')]
+    [TestCase('FD comma decimal','True,True')]
+    procedure DisplayExportsPreserveApprovedNativeMasks(FireDAC,CommaDecimal: Boolean);
+    [TestCase('CDS Currency','False,False')]
+    [TestCase('CDS decimal','False,True')]
+    [TestCase('FD Currency','True,False')]
+    [TestCase('FD decimal','True,True')]
+    procedure NullNativeDisplayKeepsNullSemantics(FireDAC,DecimalField: Boolean);
+    [TestCase('CDS Currency','False,False')]
+    [TestCase('CDS decimal','False,True')]
+    [TestCase('FD Currency','True,False')]
+    [TestCase('FD decimal','True,True')]
+    procedure ScientificZeroUsesExactZeroWithoutAccessViolation(FireDAC,DecimalField: Boolean);
+  end;
+
+implementation
+uses System.SysUtils, System.Classes, System.Variants, Data.DB, Data.FmtBcd,
+  Datasnap.DBClient, FireDAC.Comp.Client, Vcl.Forms,
+  Vittix.DBGrid, Vittix.DBGrid.Export.Engine, Vittix.DBGrid.Exact.Aggregation,
+  Vittix.Tests.TestData;
+
+procedure TVittixReleaseStage3FormattingTests.DisplayExportsPreserveApprovedNativeMasks(FireDAC,CommaDecimal: Boolean);
+const Masks: array[0..6] of string = ('#,##0.00','0.0000','0.00;[neg]0.00;zero',
+  '0.00000000','0.##','"literal" 0.00','0');
+  Money: array[0..10] of string = ('0','0.0050','0.0150','1.0050','-1.0050',
+    '2.6750','-2.6750','1234567890.1234','-1234567890.1234','0.0001','-0.0001');
+var Data: TDataSet; Form: TForm; Grid: TVittixDBGrid; Exporter: TVittixDBGridExporter;
+  Saved: TFormatSettings; I,J: Integer; Literal,Mask,Expected,Actual: string; Value: Currency;
+  Lines: TStringList; B: TBcd;
+begin
+  Saved := FormatSettings; Data := nil; Form := nil; Exporter := nil;
+  try
+    if CommaDecimal then begin FormatSettings.DecimalSeparator := ','; FormatSettings.ThousandSeparator := '.' end
+    else begin FormatSettings.DecimalSeparator := '.'; FormatSettings.ThousandSeparator := ',' end;
+    if FireDAC then Data := TFDMemTable.Create(nil) else Data := TClientDataSet.Create(nil);
+    Data.FieldDefs.Add('N',ftCurrency);
+    if FireDAC then TFDMemTable(Data).CreateDataSet else TClientDataSet(Data).CreateDataSet;
+    Data.Append; Data.Fields[0].AsCurrency := 0; Data.Post;
+    Grid := CreateHeadlessGrid(Data,Form); Exporter := TVittixDBGridExporter.Create(Grid);
+    Exporter.Options.IncludeHeaders := False; Exporter.Options.ExportLocaleFormat := True;
+    Lines := TStringList.Create;
+    try
+      for Literal in Money do begin
+        Value := StrToCurr(Literal,TFormatSettings.Invariant); Data.Edit; Data.Fields[0].AsCurrency := Value; Data.Post;
+        Assert.AreEqual(Value,Data.Fields[0].AsCurrency,'Stored four-place source value');
+        for Mask in Masks do begin
+          // Approved formatter is independent of the new exporter conversion.
+          Expected := FormatVittixNumericValue(Mask,Value);
+          Exporter.Options.CurrencyFormat := Mask;
+          Actual := Exporter.ExportToString(vefHTML);
+          Assert.IsTrue(Actual.Contains('<td>'+Expected+'</td>'),Literal+' mask '+Mask+': '+Actual);
+        end;
+      end;
+    finally Lines.Free end;
+    Exporter.Free; Exporter := nil; Form.Free; Form := nil; Data.Free; Data := nil;
+    if FireDAC then Data := TFDMemTable.Create(nil) else Data := TClientDataSet.Create(nil);
+    with Data.FieldDefs.AddFieldDef do begin Name := 'N'; DataType := ftFMTBcd; Precision := 32; Size := 8 end;
+    if FireDAC then TFDMemTable(Data).CreateDataSet else TClientDataSet(Data).CreateDataSet;
+    Data.Append; Data.Post;
+    Grid := CreateHeadlessGrid(Data,Form); Exporter := TVittixDBGridExporter.Create(Grid);
+    Exporter.Options.IncludeHeaders := False;
+    for Literal in ['1234567890.12345678','-1234567890.12345678','0.00000001','-0.00000001','0'] do begin
+      B := StrToBcd(Literal,TFormatSettings.Invariant); Data.Edit; TFMTBCDField(Data.Fields[0]).AsBCD := B; Data.Post;
+      Assert.AreEqual(0,Integer(BcdCompare(B,TFMTBCDField(Data.Fields[0]).AsBCD)),'Stored exact decimal');
+      for Mask in Masks do begin
+        Expected := FormatVittixNumericValue(Mask,VarFMTBcdCreate(TFMTBCDField(Data.Fields[0]).AsBCD));
+        Exporter.Options.FloatFormat := Mask; Actual := Exporter.ExportToString(vefHTML);
+        Assert.IsTrue(Actual.Contains('<td>'+Expected+'</td>'),Literal+' mask '+Mask+': '+Actual);
+      end;
+    end;
+  finally Exporter.Free; Form.Free; Data.Free; FormatSettings := Saved end;
+end;
+
+procedure TVittixReleaseStage3FormattingTests.ScientificZeroUsesExactZeroWithoutAccessViolation(FireDAC,DecimalField: Boolean);
+var Data: TDataSet; Form: TForm; Grid: TVittixDBGrid; Exporter: TVittixDBGridExporter;
+  Saved: TFormatSettings; Actual: string;
+begin
+  Data := nil; Form := nil; Exporter := nil; Saved := FormatSettings;
+  try
+    FormatSettings.DecimalSeparator := '.'; FormatSettings.ThousandSeparator := ',';
+    if FireDAC then Data := TFDMemTable.Create(nil) else Data := TClientDataSet.Create(nil);
+    with Data.FieldDefs.AddFieldDef do begin Name := 'N';
+      if DecimalField then begin DataType := ftFMTBcd; Precision := 24; Size := 8 end else DataType := ftCurrency;
+    end;
+    if FireDAC then TFDMemTable(Data).CreateDataSet else TClientDataSet(Data).CreateDataSet;
+    Data.Append;
+    if DecimalField then TFMTBCDField(Data.Fields[0]).AsBCD := StrToBcd('0',TFormatSettings.Invariant)
+    else Data.Fields[0].AsCurrency := 0;
+    Data.Post; Grid := CreateHeadlessGrid(Data,Form); Exporter := TVittixDBGridExporter.Create(Grid);
+    Exporter.Options.FloatFormat := '0.00E+00'; Exporter.Options.CurrencyFormat := '0.00E+00';
+    Actual := Exporter.ExportToString(vefHTML);
+    Assert.IsTrue(Actual.Contains('<td>0.00E+00</td>'),'Scientific zero has independently known exact digits');
+    Exporter.Options.FloatFormat := '0.00E+00;[neg]0.00E+00;"ZERO"';
+    Exporter.Options.CurrencyFormat := Exporter.Options.FloatFormat;
+    Assert.IsTrue(Exporter.ExportToString(vefHTML).Contains('<td>ZERO</td>'),'Literal zero section retained');
+    Assert.IsFalse(Data.ControlsDisabled); Assert.AreEqual(dsBrowse,Data.State);
+  finally Exporter.Free; Form.Free; Data.Free; FormatSettings := Saved end;
+end;
+
+procedure TVittixReleaseStage3FormattingTests.NullNativeDisplayKeepsNullSemantics(FireDAC,DecimalField: Boolean);
+var Data: TDataSet; Form: TForm; Grid: TVittixDBGrid; Exporter: TVittixDBGridExporter;
+begin
+  Data := nil; Form := nil; Exporter := nil;
+  try
+    if FireDAC then Data := TFDMemTable.Create(nil) else Data := TClientDataSet.Create(nil);
+    with Data.FieldDefs.AddFieldDef do begin Name := 'N';
+      if DecimalField then begin DataType := ftFMTBcd; Precision := 24; Size := 8 end
+      else DataType := ftCurrency;
+    end;
+    if FireDAC then TFDMemTable(Data).CreateDataSet else TClientDataSet(Data).CreateDataSet;
+    Data.Append;
+    Data.Fields[0].Clear;
+    Data.Post; Grid := CreateHeadlessGrid(Data,Form); Exporter := TVittixDBGridExporter.Create(Grid);
+    Exporter.Options.CurrencyFormat := ''; Exporter.Options.FloatFormat := '';
+    Assert.IsTrue(Exporter.ExportToString(vefHTML).Contains('<td></td>'));
+    Assert.IsFalse(Data.ControlsDisabled); Assert.AreEqual(dsBrowse,Data.State);
+    Exporter.ExportToString(vefCSV); Assert.IsTrue(Data.Fields[0].IsNull,'Raw export preserves null');
+  finally Exporter.Free; Form.Free; Data.Free end;
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TVittixReleaseStage3FormattingTests);
+end.

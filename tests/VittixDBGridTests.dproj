@@ -44,6 +44,7 @@
         <DCCReference Include="src\Vittix.Tests.HeaderBands.pas"/>
         <DCCReference Include="src\Vittix.Tests.PDFPrint.pas"/>
         <DCCReference Include="src\Vittix.Tests.ReleaseStage2.pas"/>
+        <DCCReference Include="src\Vittix.Tests.ReleaseStage3.pas"/>
         <DCCReference Include="src\Vittix.Tests.ReleaseStage2.DeferredFilter.pas"/>
         <DCCReference Include="src\Vittix.Tests.ReleaseStage2.Randomized.pas"/>
         <DCCReference Include="src\Vittix.Tests.MasterDetail.pas"/>

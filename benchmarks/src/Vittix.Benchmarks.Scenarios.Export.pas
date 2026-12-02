@@ -35,6 +35,9 @@ uses
   System.IOUtils,
   System.JSON,
   System.Math,
+  System.Diagnostics,
+  FireDAC.Comp.Client,
+  FireDAC.Comp.DataSet,
   Vcl.Forms,
   Vittix.DBGrid,
   Vittix.DBGrid.ColumnInfo,
@@ -60,12 +63,28 @@ type
 constructor TExportFixture.Create(AOptions: TBenchOptions);
 var
   Spec: TBenchDatasetSpec;
+  NativeFD: TFDMemTable;
+  Generation: TStopwatch;
 begin
   inherited Create;
   Spec.Rows := AOptions.Rows;
   Spec.Cols := AOptions.Cols;
   Spec.Seed := AOptions.Seed;
+  Generation := TStopwatch.StartNew;
   DataSet := TBenchDataset.BuildClientDataSet(Spec, GenerationMicros);
+  if AOptions.DatasetKind = bdkFDMemTable then
+  begin
+    NativeFD := TFDMemTable.Create(nil);
+    try
+      NativeFD.CopyDataSet(DataSet,[coStructure,coRestart,coAppend]);
+    except
+      NativeFD.Free;
+      raise;
+    end;
+    DataSet.Free;
+    DataSet := NativeFD;
+  end;
+  GenerationMicros := Generation.ElapsedTicks * 1000000 div TStopwatch.Frequency;
   GridFixture := TBenchGridFixture.Create(DataSet, False,
     'Vittix benchmark export grid');
   GridFixture.BuildColumns;
@@ -224,7 +243,7 @@ var
     R.CaseId := 'export_' + FormatName(AFormat);
     R.Params := Format('format=%s allRows ExportVisibleOnly=False',
       [FormatName(AFormat)]);
-    R.DatasetKind := AOptions.DatasetKindName;
+    R.DatasetKind := Fixture.DataSet.ClassName;
     R.DatasetSize := AOptions.DatasetSizeName;
     R.Rows := AOptions.Rows;
     R.Cols := AOptions.Cols;
@@ -280,7 +299,7 @@ begin
         R.Scenario := 'export';
         R.CaseId := 'export_csv_filtered';
         R.Params := 'format=csv filtered ' + FilterField + FilterText;
-        R.DatasetKind := AOptions.DatasetKindName;
+        R.DatasetKind := Fixture.DataSet.ClassName;
         R.DatasetSize := AOptions.DatasetSizeName;
         R.Rows := AOptions.Rows;
         R.Cols := AOptions.Cols;
@@ -317,7 +336,7 @@ begin
       R.Scenario := 'export';
       R.CaseId := 'export_selection_copy_100rows';
       R.Params := 'BuildCopyText with 100 selected rows';
-      R.DatasetKind := AOptions.DatasetKindName;
+      R.DatasetKind := Fixture.DataSet.ClassName;
       R.DatasetSize := AOptions.DatasetSizeName;
       R.Rows := AOptions.Rows;
       R.Cols := AOptions.Cols;
@@ -342,7 +361,7 @@ begin
       R.Scenario := 'export';
       R.CaseId := 'export_csv_file_atomic';
       R.Params := 'ExportToCSV over an existing file';
-      R.DatasetKind := AOptions.DatasetKindName;
+      R.DatasetKind := Fixture.DataSet.ClassName;
       R.DatasetSize := AOptions.DatasetSizeName;
       R.Rows := AOptions.Rows;
       R.Cols := AOptions.Cols;
@@ -385,7 +404,7 @@ begin
       R.Scenario := 'export';
       R.CaseId := 'export_tostring_tsv';
       R.Params := 'ExportToString(vefTSV)';
-      R.DatasetKind := AOptions.DatasetKindName;
+      R.DatasetKind := Fixture.DataSet.ClassName;
       R.DatasetSize := AOptions.DatasetSizeName;
       R.Rows := AOptions.Rows;
       R.Cols := AOptions.Cols;
