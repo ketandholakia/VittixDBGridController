@@ -94,6 +94,13 @@ type
 
     [Test]
     procedure ServerFilterEqualsClientFilter;
+    [TestCase('Filter edit','0,False')] [TestCase('Filter insert','0,True')]
+    [TestCase('Sort edit','1,False')] [TestCase('Sort insert','1,True')]
+    [TestCase('Clear filter edit','2,False')] [TestCase('Clear filter insert','2,True')]
+    [TestCase('Clear sort edit','3,False')] [TestCase('Clear sort insert','3,True')]
+    [TestCase('Restore edit','4,False')] [TestCase('Restore insert','4,True')]
+    [TestCase('Destroy grid edit','5,False')] [TestCase('Destroy grid insert','5,True')]
+    procedure ProviderOperationsPreservePendingEditor(Operation: Integer; Insert: Boolean);
     [Test]
     procedure OrGroupsMatchClientResults;
     [Test]
@@ -989,6 +996,32 @@ end;
 
 { TVittixProviderFireDACTests }
 
+procedure TVittixProviderFireDACTests.ProviderOperationsPreservePendingEditor(
+  Operation: Integer; Insert: Boolean);
+var State: TDataSetState;
+begin
+  Assert.IsTrue(FProvider.ApplyFilter(OneGroup('id', '>=1'), '', FieldsOf(FQuery)));
+  if Insert then FQuery.Append else FQuery.Edit;
+  FQuery.FieldByName('name').AsString := 'stage2-pending';
+  State := FQuery.State;
+  try
+    try
+      case Operation of
+        0: FProvider.ApplyFilter(OneGroup('id', '>=2'), '', FieldsOf(FQuery));
+        1: FProvider.ApplySort(nil, FieldsOf(FQuery));
+        2: FProvider.ClearFilter;
+        3: FProvider.ClearSort;
+        4: FProvider.RestoreOriginal;
+        5: begin FreeAndNil(FOwnerForm); FGrid := nil; FProvider := nil end;
+      end;
+    except on E: EInvalidOp do ; end;
+    Assert.AreEqual(State, FQuery.State, 'pending query editor must survive provider operation');
+    Assert.AreEqual('stage2-pending', FQuery.FieldByName('name').AsString);
+    Assert.IsFalse(FQuery.ControlsDisabled);
+  finally
+    if FQuery.State in dsEditModes then FQuery.Cancel;
+  end;
+end;
 procedure TVittixProviderFireDACTests.ServerFilterEqualsClientFilter;
 var
   ClientIDs, ServerIDs: string;

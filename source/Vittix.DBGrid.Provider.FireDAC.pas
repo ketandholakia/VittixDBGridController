@@ -98,6 +98,7 @@ type
       out AResults: TArray<TWideAggregateResult>): Boolean;
     function CreateAggregateScope(AScope: TVittixDataScope): TVittixFireDACProvider;
     procedure QueryDestroyed;
+    procedure RequireBrowseState;
     function Dialect: TVittixSQLDialect;
     function DialectName: string;
     function CheckWrappable(const ASQL: string; out AReason: string): Boolean;
@@ -224,8 +225,10 @@ begin
   // while the grid is being destroyed, so the restore must not re-open
   // the query (DisableControls/Open walk data links that may already be
   // freed) - closing first and restoring the SQL text is the guarantee
-  // that matters here.
-  if Assigned(FQuery) and (FOriginalSQL <> '') then
+  // that matters here. A pending application edit takes precedence: leave
+  // the active SQL/view intact rather than closing and cancelling its buffer.
+  if Assigned(FQuery) and (FOriginalSQL <> '') and
+    not (FQuery.State in dsEditModes) then
   begin
     // NOTE: FQuery.DataSource is deliberately left alone. On TFDQuery it
     // is the MASTER-DETAIL parameter source (TFDCustomQuery.DataSource
@@ -244,6 +247,12 @@ begin
   end;
   FreeAndNil(FAggQuery);
   inherited;
+end;
+
+procedure TVittixFireDACProvider.RequireBrowseState;
+begin
+  if Assigned(FQuery) and (FQuery.State in dsEditModes) then
+    raise EInvalidOp.Create('Post or cancel the query edit before changing provider SQL');
 end;
 
 function TVittixFireDACProvider.Dialect: TVittixSQLDialect;
@@ -834,6 +843,7 @@ procedure TVittixFireDACProvider.ApplySQL(const ANewSQL: string;
 var
   DiagScope: TVittixDiagScope;
 begin
+  RequireBrowseState;
   // Opening the (replaced) SQL is the point of the operation whether or
   // not the application had the query open before it.
   TVittixDBGridDiagnostics.Inc(vdcProviderQueryCalls);
@@ -888,6 +898,7 @@ procedure TVittixFireDACProvider.ReopenOriginal;
 var
   DiagScope: TVittixDiagScope;
 begin
+  if Assigned(FQuery) and (FQuery.State in dsEditModes) then Exit;
   if not Assigned(FQuery) then
     Exit;
   TVittixDBGridDiagnostics.Inc(vdcProviderQueryCalls);
@@ -914,6 +925,7 @@ end;
 
 procedure TVittixFireDACProvider.RestoreOriginal;
 begin
+  RequireBrowseState;
   if not Assigned(FQuery) or (FOriginalSQL = '') then
   begin
     FFilterActive := False;
@@ -1041,6 +1053,7 @@ var
   EffectiveWhere: string;
   SearchTruncated: Boolean;
 begin
+  RequireBrowseState;
   Result := False;
   FLastFallbackReason := '';
   if not Assigned(FQuery) then
@@ -1099,6 +1112,7 @@ function TVittixFireDACProvider.ApplySort(
 var
   OrderBy, Reason: string;
 begin
+  RequireBrowseState;
   Result := False;
   FLastFallbackReason := '';
   if not Assigned(FQuery) then
@@ -1141,6 +1155,7 @@ end;
 
 procedure TVittixFireDACProvider.ClearFilter;
 begin
+  RequireBrowseState;
   if not Assigned(FQuery) then
     Exit;
   FLastFallbackReason := '';
@@ -1168,6 +1183,7 @@ end;
 
 procedure TVittixFireDACProvider.ClearSort;
 begin
+  RequireBrowseState;
   if not Assigned(FQuery) then
     Exit;
   FLastFallbackReason := '';
