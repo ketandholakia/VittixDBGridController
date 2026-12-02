@@ -283,11 +283,100 @@ uses
   Vittix.DBGrid.Diagnostics;
 
 type
+  // Dataset-owned, reusable deferred cleanup. It never retains the filter
+  // engine and never takes over application Post/Cancel event handlers.
+  TVittixFilterDataSetAccess = class(TDataSet)
+  public
+    procedure SetBaseFilterRecord(const Handler: TFilterRecordEvent);
+  end;
+
+  TVittixDeferredFilterRestore = class(TComponent)
+  private
+    FSource: TDataSource;
+    FPending, FObservedFiltered, FTargetFiltered: Boolean;
+    FPreviousHandler: TFilterRecordEvent;
+    procedure FilterRecord(Data: TDataSet; var Accept: Boolean);
+    procedure StateChanged(Sender: TObject);
+  public
+    constructor Create(AOwner: TComponent); override;
+    class procedure Schedule(Data: TDataSet; TargetFiltered: Boolean;
+      const PreviousHandler: TFilterRecordEvent); static;
+  end;
+
   TVittixFilterFieldWatch = class(TComponent)
   public
     Engine: TVittixDBGridFilterEngine;
     procedure Notification(AComponent: TComponent; Operation: TOperation); override;
   end;
+
+constructor TVittixDeferredFilterRestore.Create(AOwner: TComponent);
+begin
+  inherited;
+  FSource := TDataSource.Create(Self);
+  FSource.AutoEdit := False;
+  FSource.OnStateChange := StateChanged;
+  FSource.DataSet := TDataSet(AOwner);
+end;
+
+procedure TVittixFilterDataSetAccess.SetBaseFilterRecord(const Handler: TFilterRecordEvent);
+begin
+  // The native CDS/FD override calls CheckBrowseMode when Filtered. The base RTL
+  // setter only updates the callback. Keep a non-nil dataset-owned proxy until
+  // normal browse-state teardown can remove the native filter safely.
+  inherited SetOnFilterRecord(Handler);
+end;
+
+procedure TVittixDeferredFilterRestore.FilterRecord(Data: TDataSet; var Accept: Boolean);
+begin
+  Accept := True;
+  if Assigned(FPreviousHandler) and not (csDestroying in Data.ComponentState) then
+    FPreviousHandler(Data,Accept);
+end;
+
+class procedure TVittixDeferredFilterRestore.Schedule(Data: TDataSet;
+  TargetFiltered: Boolean; const PreviousHandler: TFilterRecordEvent);
+var I: Integer; Restore: TVittixDeferredFilterRestore;
+begin
+  Restore := nil;
+  for I := 0 to Data.ComponentCount-1 do
+    if Data.Components[I] is TVittixDeferredFilterRestore then
+    begin
+      Restore := TVittixDeferredFilterRestore(Data.Components[I]);
+      if not Restore.FPending and (Restore.FTargetFiltered=TargetFiltered) and
+         (TMethod(Restore.FPreviousHandler).Code=TMethod(PreviousHandler).Code) and
+         (TMethod(Restore.FPreviousHandler).Data=TMethod(PreviousHandler).Data) then Break;
+      Restore := nil;
+    end;
+  if Restore=nil then
+  begin
+    Restore := TVittixDeferredFilterRestore.Create(Data);
+    Restore.FPreviousHandler := PreviousHandler;
+    Restore.FTargetFiltered := TargetFiltered;
+  end;
+  Restore.FObservedFiltered := Data.Filtered;
+  Restore.FPending := True;
+  TVittixFilterDataSetAccess(Data).SetBaseFilterRecord(Restore.FilterRecord);
+end;
+
+procedure TVittixDeferredFilterRestore.StateChanged(Sender: TObject);
+var Data: TDataSet; Handler, Proxy: TFilterRecordEvent;
+begin
+  if not FPending then Exit;
+  Data := FSource.DataSet;
+  if (Data=nil) or (csDestroying in Data.ComponentState) or
+     (Data.State in dsEditModes) then Exit;
+  if not (Data.State in [dsBrowse, dsInactive]) then Exit;
+  FPending := False; // nested data-source events cannot repeat the restoration
+  Handler := Data.OnFilterRecord; Proxy := FilterRecord;
+  if (TMethod(Handler).Code<>TMethod(Proxy).Code) or
+     (TMethod(Handler).Data<>TMethod(Proxy).Data) or
+     (Data.Filtered<>FObservedFiltered) then Exit; // application/new engine owns it
+  if Data.Active then Data.Filtered := False;
+  Data.OnFilterRecord := FPreviousHandler;
+  Data.Filtered := FTargetFiltered;
+  // Keep the tiny helper owned by the dataset and reuse it. Freeing a source or
+  // callback receiver during its own notification would endanger native dispatch.
+end;
 
 procedure TVittixFilterFieldWatch.Notification(AComponent: TComponent; Operation: TOperation);
 begin
@@ -1119,6 +1208,8 @@ var
 begin
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
   if not Assigned(FColumns) then Exit;
+  if FDataSet.State in dsEditModes then
+    raise EInvalidOp.Create('Post or cancel the dataset edit before filtering');
 
   TVittixDBGridDiagnostics.Inc(vdcFilterApplyCalls);
   FExactFilterError := '';
@@ -1242,6 +1333,22 @@ var
   DiagScope: TVittixDiagScope;
 begin
   if not Assigned(FDataSet) then Exit;
+  if FFilterInstalled and (FDataSet.State in dsEditModes) then
+  begin
+    // Changing Filtered here invokes native CheckBrowseMode and posts the user's
+    // buffer. Detach immediately, then restore the original view only after the
+    // application explicitly posts/cancels/closes. This also makes Destroy safe.
+    CurrentHandler := FDataSet.OnFilterRecord;
+    OurHandler := DoFilterRecord;
+    if (TMethod(CurrentHandler).Code=TMethod(OurHandler).Code) and
+       (TMethod(CurrentHandler).Data=TMethod(OurHandler).Data) then
+    begin
+      TVittixDeferredFilterRestore.Schedule(FDataSet,FSavedFiltered,FOldOnFilterRecord);
+    end;
+    FOldOnFilterRecord := nil;
+    FFilterInstalled := False;
+    Exit;
+  end;
 
   FDataSet.DisableControls;
   DiagScope := TVittixDiagScope.Start(vdtFilterElapsed);

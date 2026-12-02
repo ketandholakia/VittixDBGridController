@@ -188,6 +188,8 @@ type
     function FormatFieldValue(Field: TField): string; overload;
     function FormatFieldValue(Field: TField;
       AMachineReadable: Boolean): string; overload;
+    function NativeNumericText(Field: TField): string;
+    function XlsxNeedsText(Field: TField; const Text: string): Boolean;
     function FormatNumberInvariant(Value: Double): string;
     function IsNumericValueText(const Value: string): Boolean;
     function IsNumericFieldType(AField: TField): Boolean;
@@ -492,6 +494,7 @@ end;
 
 function TVittixDBGridExporter.FormatFieldValue(Field: TField;
   AMachineReadable: Boolean): string;
+var Native: TBcd;
 begin
   if Field.IsNull then
   begin
@@ -512,13 +515,26 @@ begin
       else
         Result := Field.AsString;
 
-    ftFloat, ftCurrency, ftBCD, ftFMTBcd:
+    ftCurrency:
+      if AMachineReadable and not FOptions.ExportLocaleFormat then
+        Result := NativeNumericText(Field)
+      else Result := FormatVittixNumericValue(FOptions.CurrencyFormat, Field.AsCurrency);
+    ftBCD, ftFMTBcd:
+      begin
+        if AMachineReadable and not FOptions.ExportLocaleFormat then
+          Result := NativeNumericText(Field)
+        else
+        begin
+          if Field is TBCDField then Native := TBCDField(Field).AsBCD
+          else if Field is TFMTBCDField then Native := TFMTBCDField(Field).AsBCD
+          else raise EVittixExportError.Create('Native decimal field access is required');
+          Result := FormatVittixNumericValue(FOptions.FloatFormat,VarFMTBcdCreate(Native));
+        end;
+      end;
+    ftFloat:
       if AMachineReadable and not FOptions.ExportLocaleFormat then
         Result := FormatNumberInvariant(Field.AsFloat)
-      else if Field.DataType = ftCurrency then
-        Result := FormatFloat(FOptions.CurrencyFormat, Field.AsFloat)
-      else
-        Result := FormatFloat(FOptions.FloatFormat, Field.AsFloat);
+      else Result := FormatFloat(FOptions.FloatFormat, Field.AsFloat);
 
     ftDate:
       Result := FormatDateTime(FOptions.DateFormat, Field.AsDateTime);
@@ -534,11 +550,43 @@ begin
   end;
 end;
 
+function TVittixDBGridExporter.NativeNumericText(Field: TField): string;
+begin
+  case Field.DataType of
+    ftSmallint, ftInteger, ftWord, ftLongWord, ftAutoInc, ftLargeint, ftShortint, ftByte:
+      Result := Field.AsString;
+    ftCurrency: Result := CurrToStr(Field.AsCurrency,TFormatSettings.Invariant);
+    ftBCD: if Field is TBCDField then
+      Result := BcdToStr(TBCDField(Field).AsBCD,TFormatSettings.Invariant)
+      else raise EVittixExportError.Create('Native BCD field access is required');
+    ftFMTBcd: if Field is TFMTBCDField then
+      Result := BcdToStr(TFMTBCDField(Field).AsBCD,TFormatSettings.Invariant)
+      else raise EVittixExportError.Create('Native FMTBCD field access is required');
+  else Result := FormatNumberInvariant(Field.AsFloat);
+  end;
+end;
+
+function TVittixDBGridExporter.XlsxNeedsText(Field: TField; const Text: string): Boolean;
+var Digits: string; C: Char; First, Last: Integer;
+begin
+  Result := False;
+  if not (Field.DataType in [ftSmallint,ftInteger,ftWord,ftLongWord,ftAutoInc,
+    ftLargeint,ftShortint,ftByte,ftCurrency,ftBCD,ftFMTBcd]) then Exit;
+  // Exact native serialization has no exponent. Count significant decimal digits
+  // without a floating conversion; insignificant leading/trailing zeroes do not
+  // force an otherwise ordinary number into a text cell.
+  Digits := '';
+  for C in Text do if CharInSet(C,['0'..'9']) then Digits := Digits+C;
+  First := 1; Last := Length(Digits);
+  while (First<=Last) and (Digits[First]='0') do Inc(First);
+  while (Last>=First) and (Digits[Last]='0') do Dec(Last);
+  Result := Last-First+1>15;
+end;
+
 function TVittixDBGridExporter.FormatNumberInvariant(Value: Double): string;
 begin
-  // Full precision (the default '0.00' display format silently rounds
-  // 1234.5678 down to 1234.57) with '.' as decimal separator regardless of
-  // the machine locale, so machine-readable output stays parseable.
+  // Existing approximate floating-point contract: 15 significant digits.
+  // Native integral, Currency and BCD serialization bypasses this helper.
   Result := FloatToStrF(Value, ffGeneral, 15, 0, TFormatSettings.Invariant);
 end;
 
@@ -888,10 +936,16 @@ begin
   TVittixDBGridDiagnostics.Inc(vdcExportCalls);
   DiagScope := TVittixDiagScope.Start(vdtExportElapsed);
   try
-    if Assigned(FGrid) then FGrid.Enabled := False;
     if (FGrid = nil) or (FGrid.DataSource = nil) then
       raise EVittixExportError.Create('Export grid has no dataset');
     Source := FGrid.DataSource.DataSet;
+    if Assigned(Source) and (Source.State in dsEditModes) then
+    begin
+      if FOperationScope <> vdsDefault then
+        raise EVittixDataScopeError.Create('Post or cancel the edit before a scoped operation');
+      raise EVittixExportError.Create('Post or cancel the dataset edit before exporting');
+    end;
+    FGrid.Enabled := False;
     if FSourceDataSet <> Source then
     begin
       if FSourceDataSet <> nil then FSourceDataSet.RemoveFreeNotification(Self);
@@ -1787,7 +1841,7 @@ begin
       Result := AField.AsString;
 
     ftSingle, ftFloat, ftCurrency, ftBCD, ftFMTBcd, ftExtended:
-      Result := FormatNumberInvariant(AField.AsFloat);
+      Result := NativeNumericText(AField);
   else
     Result := '"' + EscapeJSON(FormatFieldValue(AField, True)) + '"';
   end;
@@ -1968,9 +2022,23 @@ var
   MultiSelect: Boolean;
   Bookmark: TBookmark;
   SavedDelimiter: Char;
+  Source: TDataSet;
 begin
   Result := '';
-  if FGrid <> nil then FGrid.ValidateRowSelection;
+  if FExporting then raise EVittixExportError.Create('An export is already running on this exporter');
+  if (FGrid=nil) or (FGrid.DataSource=nil) then Exit;
+  Source := FGrid.DataSource.DataSet;
+  if FSourceDataSet<>Source then
+  begin
+    if FSourceDataSet<>nil then FSourceDataSet.RemoveFreeNotification(Self);
+    FSourceDataSet:=Source;
+    if Source<>nil then Source.FreeNotification(Self);
+  end;
+  FDataset:=Source;
+  if Assigned(Source) and (Source.State in dsEditModes) and
+     (dgMultiSelect in FGrid.Options) and (FGrid.SelectedRows.Count>1) then
+    raise EVittixExportError.Create('Post or cancel the dataset edit before copying selected rows');
+  FGrid.ValidateRowSelection;
   if not Assigned(FDataset) or not FDataset.Active then Exit;
 
   Columns := GetExportColumns;
@@ -2261,10 +2329,15 @@ begin
 
   if FExporter.IsNumericFieldType(AField) then
   begin
-    if AField.DataType in XLSX_INTEGER_FIELD_TYPES then
-      Value := AField.AsString
-    else
-      Value := FExporter.FormatNumberInvariant(AField.AsFloat);
+    Value := FExporter.NativeNumericText(AField);
+    if FExporter.XlsxNeedsText(AField,Value) then
+    begin
+      // Approved REL-045 policy: preserve exact native values beyond Excel's
+      // 15-significant-digit contract as inline text. These cells are not normal
+      // numeric formula operands. Ordinary numeric/date/bool/null cells remain.
+      AddInlineTextCell(Rows,AColumnIndex,ARow,Value);
+      Exit;
+    end;
     // t="n" stated explicitly: the OOXML default happens to be numeric, but
     // the tests and consumers should not have to rely on a default.
     Rows.Add(Format('<c r="%s" t="n"><v>%s</v></c>', [CellRef, Value]));

@@ -1357,8 +1357,9 @@ begin
 
           // Int64 magnitudes beyond 2^53 must keep their exact digits
           // (a Double round trip would round to ...992).
-          Assert.IsTrue(SheetXml.Contains('<c r="D2" t="n"><v>9007199254740993</v></c>'),
-            'large integers keep exact precision');
+          Assert.IsTrue(SheetXml.Contains('<c r="D2" t="inlineStr">') and
+            SheetXml.Contains('<is><t xml:space="preserve">9007199254740993</t></is>'),
+            'large integers preserve digits as owner-approved text cells');
         finally
           Stream.Free;
         end;

@@ -867,6 +867,7 @@ begin
     Assigned(FGrid.DataSource) and
     Assigned(FGrid.DataSource.DataSet) and
     FGrid.DataSource.DataSet.Active and
+    (FGrid.DataSource.DataSet.State = dsBrowse) and
     (FGrid.SelectedRows.Count > 1);
 end;
 

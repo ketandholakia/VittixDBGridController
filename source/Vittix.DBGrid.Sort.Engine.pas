@@ -270,6 +270,8 @@ begin
   // kept so the UI arrows stay correct and a fallback can re-apply.
   if not FClientApplyEnabled then Exit;
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
+  if FDataSet.State in dsEditModes then
+    raise EInvalidOp.Create('Post or cancel the dataset edit before sorting');
 
   TVittixDBGridDiagnostics.Inc(vdcSortCalls);
   DiagScope := TVittixDiagScope.Start(vdtSortElapsed);
