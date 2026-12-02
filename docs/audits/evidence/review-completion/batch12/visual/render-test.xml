@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="63" errors="0" failures="0" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="1.270">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Success" success="True" time="1.270" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Success" success="True" time="1.270" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixGroupingTests" executed="True" result="Success" success="True" time="1.270" >
+                <results>
+                  <test-case name="HierarchyMergesNoncontiguousGroups.CDS" executed="True" result="Success" success="True" time="0.024" asserts="0" />
+                  <test-case name="HierarchyMergesNoncontiguousGroups.FD" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.CDS Sum" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.FD Sum" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.CDS Min" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.FD Min" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.CDS Max" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.FD Max" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.CDS Count" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeIntegerSummaries.FD Count" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="DecimalCurrencyAndAverage.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="DecimalCurrencyAndAverage.FD" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="CollapseExpandRetainsSummariesWithoutRescan.CDS" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="CollapseExpandRetainsSummariesWithoutRescan.FD" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NavigationUsesOriginalBookmarks.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="NavigationUsesOriginalBookmarks.FD" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="EditPostCancelInvalidateWithoutPosting.CDS" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="EditPostCancelInvalidateWithoutPosting.FD" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="DeleteInsertAndFilterRebuild.CDS" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="DeleteInsertAndFilterRebuild.FD" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="WideSumKeepsIndependentExtrema.CDS" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="WideSumKeepsIndependentExtrema.FD" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NullAndEmptyKeysAreDistinct.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="NullAndEmptyKeysAreDistinct.FD" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="FailureClearsRowsAndBalancesControls.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="FailureClearsRowsAndBalancesControls.FD" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="CloseReopenAndRebind.CDS" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="CloseReopenAndRebind.FD" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="InvalidGroupingFieldsFailClosed.Missing" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="InvalidGroupingFieldsFailClosed.Duplicate" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="InvalidGroupingFieldsFailClosed.Empty" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="InvalidGroupingFieldsFailClosed.Too many" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="RecordLimitFailsAndRecovers" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="SettingsDfmAndAssignRoundTrip" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="DisabledByDefaultAndCanDisable" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="NoSubtotalsAndHiddenColumns" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="TwoGridsStayIndependent" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="KeyPathsCannotCollide" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="NativeWideIntegerKeysDoNotFold" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="NativeBooleanAndDateKeys" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="PureScrollDoesNotRebuild" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="VisibleBandRendering" executed="True" result="Success" success="True" time="0.026" asserts="0" />
+                  <test-case name="AllNullCountReturnsZero.CDS" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="AllNullCountReturnsZero.FD" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="DecimalOverflowAndIndependentMaximum" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="DeepDecimalExtrema" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="ColumnChangesInvalidate" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="TimerCoalescesAndReportsErrors" executed="True" result="Success" success="True" time="0.056" asserts="0" />
+                  <test-case name="DefinitionChangeResetsCollapse" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="RangeRejected" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="TenThousandRowsHaveIndependentTotals" executed="True" result="Success" success="True" time="0.472" asserts="0" />
+                  <test-case name="LayoutJsonRoundTrip" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="EnabledDfmRoundTrip" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="InvalidLayoutGroupingPreservesView.Wrong type" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="InvalidLayoutGroupingPreservesView.Duplicate" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="InvalidLayoutGroupingPreservesView.Empty enabled" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="InvalidLayoutGroupingPreservesView.Invalid limit" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="LegacyLayoutDisablesGrouping" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="GroupingBlocksNativeEditingKeys" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="GroupHeadersHandleKeyboard" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="CustomDatasetRejected" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="InvalidSummaryColumnRejected" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="ControllerRemovalKeepsGroupingSafe" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

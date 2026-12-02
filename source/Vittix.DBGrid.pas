@@ -19,6 +19,7 @@ uses
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Paging.GlobalScroll,
   Vittix.DBGrid.Provider,
+  Vittix.DBGrid.Grouping, Vittix.DBGrid.Filter.Row,
   Vittix.DBGrid.Controller;
 
 type
@@ -36,6 +37,11 @@ type
   private
     FColumnsInfo: TVittixDBGridColumns;
     FController: TVittixDBGridController;
+    FFilterRow: TVittixDBGridFilterRow;
+    FFilterRowVisible, FSyncingFilterRow: Boolean;
+    FFilterBandHeight, FFilterTitleHeight: Integer;
+    FGrouping: TVittixGroupingSettings;
+    FGroupingView: TVittixDBGridGroupView;
     FPersistence: TVittixDBGridPersistenceSettings;
     // Incremental search / copy options (grid-owned settings; the controller
     // reads them through VittixGrid() when handling the routed events)
@@ -47,6 +53,8 @@ type
     FShowSortArrows: Boolean;
     FShowFilterIndicators: Boolean;
     FHeaderMenu: Boolean;
+    FSelectionCheckboxes: Boolean;
+    FSelectionContext: string;
     FHoverColumn: Integer;
     // Re-entrancy guard for AutoFitColumn: the width assignment and any
     // master-detail requery triggered by the scan must not restart it.
@@ -62,6 +70,17 @@ type
     FFooterReserve: Integer;
     // Data routing mode: vcmClient (default) keeps the classic behavior.
     FFilterMode: TVittixFilterMode;
+    procedure SetFilterRowVisible(Value: Boolean);
+    procedure SyncFilterRow;
+    function ReadFilterRowText(const FieldName: string): string;
+    procedure ApplyFilterRowText(const FieldName, Text: string);
+    function FilterRowState: string;
+    procedure SetSelectionCheckboxes(Value: Boolean);
+    function GetSelectionCheckboxesActive: Boolean;
+    procedure DrawSelectionCheckbox(ARow: Integer; const Cell: TRect);
+    function CheckboxMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean;
+    procedure SetGrouping(Value: TVittixGroupingSettings);
+    procedure GroupingChanged(Sender: TObject);
     procedure DrawHeaderOverlay(ACol: Longint; const ARect: TRect);
     function ResolveHeaderColumn(ACol: Integer): TColumn;
     function HeaderButtonRect(const ACellRect: TRect): TRect;
@@ -70,6 +89,10 @@ type
     procedure ShowHeaderMenu(X, Y: Integer; Column: TColumn);
     procedure UpdateHeaderMenuState;
     procedure HeaderMenuItemClick(Sender: TObject);
+    function GetIncrementalAggregation: Boolean;
+    procedure SetIncrementalAggregation(Value: Boolean);
+    function GetAggregationScope: TVittixDataScope;
+    procedure SetAggregationScope(Value: TVittixDataScope);
     procedure SyncColumnInfo;
     procedure SetColumnInfo(const Value: TVittixDBGridColumns);
     function GetFooterVisible: Boolean;
@@ -116,6 +139,8 @@ type
     procedure SetOnAfterApplyLayout(const Value: TNotifyEvent);
     function GetOnColumnMoved: TVittixColumnMovedEvent;
     procedure SetOnColumnMoved(const Value: TVittixColumnMovedEvent);
+    function GetOnFormatCell: TVittixFormatCellEvent;
+    procedure SetOnFormatCell(const Value: TVittixFormatCellEvent);
     function GetOnIncrementalSearch: TVittixIncrementalSearchEvent;
     procedure SetOnIncrementalSearch(const Value: TVittixIncrementalSearchEvent);
 
@@ -130,6 +155,7 @@ type
     // Controller integration via virtual overrides instead of event-hooking:
     // application code can freely assign OnTitleClick/OnDrawColumnCell/etc.
     // without silently unhooking sorting, colors, or the filter popup.
+    procedure WndProc(var Message: TMessage); override;
     procedure TitleClick(Column: TColumn); override;
     procedure DrawColumnCell(const Rect: TRect; DataCol: Integer;
       Column: TColumn; State: TGridDrawState); override;
@@ -150,6 +176,15 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure BeforeDestruction; override;
+    procedure ResetRowSelection;
+    procedure ValidateRowSelection;
+    function IsCurrentRowChecked: Boolean;
+    function ToggleCurrentRowSelection: Boolean;
+    property SelectionCheckboxesActive: Boolean read GetSelectionCheckboxesActive;
+    procedure RefreshFilterRow;
+    property FilterRow: TVittixDBGridFilterRow read FFilterRow;
+    procedure RefreshGrouping;
+    property GroupingView: TVittixDBGridGroupView read FGroupingView;
 
     /// <summary>Returns the metadata for a column's field name, or nil when
     /// the column has no matching metadata.</summary>
@@ -328,6 +363,10 @@ type
     property OnColumnMoved: TVittixColumnMovedEvent
       read GetOnColumnMoved write SetOnColumnMoved;
 
+    /// <summary>Formats an unselected data cell after declarative rules.
+    /// Sender is the controller; handlers must not navigate the dataset.</summary>
+    property OnFormatCell: TVittixFormatCellEvent read GetOnFormatCell write SetOnFormatCell;
+
     /// <summary>Fired after every incremental search keystroke was
     /// processed. Sender is the controller; SearchText is the active search
     /// buffer ('' after a reset) and Found reports whether it located a
@@ -346,6 +385,10 @@ type
     /// pushes them through the assigned Controller.Provider; vcmAuto uses
     /// the server when the provider can handle the dataset and every
     /// condition is expressible. Old DFMs load as vcmClient.</summary>
+    property IncrementalAggregation: Boolean
+      read GetIncrementalAggregation write SetIncrementalAggregation default False;
+    property AggregationScope: TVittixDataScope
+      read GetAggregationScope write SetAggregationScope default vdsDefault;
     property FilterMode: TVittixFilterMode
       read FFilterMode write FFilterMode default vcmClient;
 
@@ -403,6 +446,12 @@ type
     property PersistenceRootPath: string
       read FPersistence.PersistenceRootPath write SetPersistenceRootPath;
 
+    property FilterRowVisible: Boolean read FFilterRowVisible write SetFilterRowVisible default False;
+
+    property SelectionCheckboxes: Boolean read FSelectionCheckboxes write SetSelectionCheckboxes default False;
+
+    property Grouping: TVittixGroupingSettings read FGrouping write SetGrouping;
+
     property DataSource: TDataSource read GetDataSource write SetDataSource;
 
     property Align;
@@ -431,9 +480,249 @@ uses
   Vcl.Forms,
   System.Math,
   Vittix.DBGrid.Styles,
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Diagnostics, Vittix.DBGrid.Selection;
 
 { TVittixDBGrid }
+
+function TVittixDBGrid.ReadFilterRowText(const FieldName: string): string;
+var Info: TVittixDBGridColumnInfo;
+begin
+  Result := ''; if FColumnsInfo = nil then Exit;
+  Info := FColumnsInfo.FindByFieldName(FieldName);
+  if (Info <> nil) and Info.HasFilter then Result := Info.FilterText;
+end;
+
+function TVittixDBGrid.FilterRowState: string;
+begin
+  Result := '';
+  if (FController = nil) or not FController.Active or (FController.FilterEngine = nil) then
+    Exit('Enable the grid controller before filtering');
+  if (DataSource = nil) or (DataSource.DataSet = nil) or not DataSource.DataSet.Active then
+    Exit('Open a dataset before filtering');
+  if DataSource.DataSet.State <> dsBrowse then Exit('Post or cancel the dataset edit before filtering');
+  if (FController.ActiveFilterSetName <> '') or (Length(FController.FilterEngine.GetStoredGroups) > 0) then
+    Exit('Clear the saved/group filter before editing column filters');
+  if FController.FilterEngine.GlobalSearchText <> '' then Exit('Clear global search before editing column filters');
+end;
+
+procedure TVittixDBGrid.ApplyFilterRowText(const FieldName, Text: string);
+begin
+  if FController = nil then raise EInvalidOp.Create('Grid controller is not available');
+  FController.ApplyColumnFilterText(FieldName, Text);
+end;
+
+procedure TVittixDBGrid.SetFilterRowVisible(Value: Boolean);
+begin
+  FFilterRowVisible := Value; SyncFilterRow;
+end;
+
+procedure TVittixDBGrid.RefreshFilterRow;
+begin SyncFilterRow end;
+
+procedure TVittixDBGrid.SyncFilterRow;
+var Active: Boolean; Band, I, N, Raw: Integer; R, Clip, Empty: TRect;
+  ColumnsForRow: TArray<TVittixFilterRowColumn>; C: TColumn;
+begin
+  if FSyncingFilterRow or (csLoading in ComponentState) or
+    (csDesigning in ComponentState) or (csDestroying in ComponentState) then Exit;
+  FSyncingFilterRow := True;
+  try
+    Active := FFilterRowVisible and (Parent <> nil) and (dgTitles in Options) and (FixedRows = 1) and (FGroupingView = nil);
+    if not Active then
+    begin
+      if (FFilterBandHeight > 0) and (dgTitles in Options) and (FixedRows = 1) and
+        (RowHeights[0] = FFilterTitleHeight + FFilterBandHeight) then RowHeights[0] := FFilterTitleHeight;
+      FFilterBandHeight := 0;
+      if FFilterRow <> nil then FFilterRow.Visible := False;
+      if not FFilterRowVisible and (FFilterRow <> nil) and not FFilterRow.Applying then FreeAndNil(FFilterRow);
+      Exit;
+    end;
+    if (FFilterBandHeight = 0) or (RowHeights[0] <> FFilterTitleHeight + FFilterBandHeight) then
+      FFilterTitleHeight := RowHeights[0];
+    Band := MulDiv(26, CurrentPPI, 96);
+    FFilterBandHeight := Band;
+    if RowHeights[0] <> FFilterTitleHeight + Band then RowHeights[0] := FFilterTitleHeight + Band;
+    if FFilterRow = nil then
+    begin FFilterRow := TVittixDBGridFilterRow.Create(nil); FFilterRow.Parent := Self end;
+    FFilterRow.Font.Assign(Font);
+    FFilterRow.Bind(DataSource, ReadFilterRowText, ApplyFilterRowText, FilterRowState);
+    FFilterRow.SetBounds(0, FFilterTitleHeight, ClientWidth, Band);
+    SetLength(ColumnsForRow, Columns.Count); N := 0; Raw := GetIndicatorOffset;
+    Clip := ClientRect;
+    if FixedCols > 0 then
+    begin
+      R := GetCellRect(FixedCols - 1, 0);
+      if UseRightToLeftAlignment then Clip.Right := R.Left - GridLineWidth
+      else Clip.Left := R.Right + GridLineWidth;
+    end;
+    for I := 0 to Columns.Count - 1 do
+    begin
+      C := Columns[I];
+      if C.FieldName = '' then
+      begin if C.Visible then Inc(Raw); Continue end;
+      Empty := Rect(0, 0, 0, Band); R := Empty;
+      if C.Visible then
+      begin
+        R := GetCellRect(Raw, 0);
+        R.Top := 0; R.Bottom := Band;
+        if Raw >= FixedCols then
+        begin
+          if not IntersectRect(R, R, Clip) then R := Empty;
+        end;
+        R.Left := Max(0, R.Left); R.Right := Min(ClientWidth, R.Right);
+        if R.Right < R.Left then R := Empty;
+        Inc(Raw);
+      end;
+      ColumnsForRow[N].FieldName := C.FieldName; ColumnsForRow[N].Caption := C.Title.Caption;
+      ColumnsForRow[N].Bounds := R; ColumnsForRow[N].Enabled := C.Field <> nil;
+      Inc(N);
+    end;
+    SetLength(ColumnsForRow, N); FFilterRow.SyncColumns(ColumnsForRow);
+    FFilterRow.Visible := True;
+  finally FSyncingFilterRow := False end;
+end;
+
+function TVittixDBGrid.GetSelectionCheckboxesActive: Boolean;
+begin
+  Result := FSelectionCheckboxes and (FGroupingView = nil) and
+    (dgIndicator in Options) and (dgMultiSelect in Options);
+end;
+
+procedure TVittixDBGrid.SetSelectionCheckboxes(Value: Boolean);
+begin
+  FSelectionCheckboxes := Value;
+  if Value then Options := Options + [dgIndicator, dgMultiSelect];
+  ValidateRowSelection; LayoutChanged; Invalidate;
+end;
+
+procedure TVittixDBGrid.ResetRowSelection;
+var Changed: Boolean;
+begin
+  Changed := SelectedRows.Count > 0;
+  SelectedRows.Clear; FSelectionContext := ''; ValidateRowSelection;
+  Invalidate;
+  if Changed and (FController <> nil) then FController.Refresh;
+end;
+
+procedure TVittixDBGrid.ValidateRowSelection;
+var Context: string; Info: TVittixDBGridColumnInfo; I: Integer;
+begin
+  if not FSelectionCheckboxes then Exit;
+  if not TVittixRowSelection.ScopeSafe(Self) then
+  begin SelectedRows.Clear; FSelectionContext := ''; Exit end;
+  Context := TVittixRowSelection.ContextKey(Self);
+  if (FController <> nil) and (FController.FilterEngine <> nil) then
+    Context := Context + #0 + FController.FilterEngine.GlobalSearchText;
+  if FColumnsInfo <> nil then
+    for I := 0 to FColumnsInfo.Count - 1 do
+    begin
+      Info := FColumnsInfo[I];
+      if Info.HasFilter then Context := Context + #0 + Info.FieldName + ':' + Info.FilterText;
+    end;
+  if (FSelectionContext <> '') and (Context <> FSelectionContext) then
+    SelectedRows.Clear;
+  FSelectionContext := Context;
+end;
+
+function TVittixDBGrid.IsCurrentRowChecked: Boolean;
+begin
+  ValidateRowSelection;
+  Result := SelectionCheckboxesActive and TVittixRowSelection.Checked(Self);
+end;
+
+function TVittixDBGrid.ToggleCurrentRowSelection: Boolean;
+begin
+  ValidateRowSelection;
+  Result := SelectionCheckboxesActive and TVittixRowSelection.Toggle(Self);
+  if Result then
+  begin
+    Invalidate;
+    if FController <> nil then FController.Refresh;
+  end;
+end;
+
+procedure TVittixDBGrid.DrawSelectionCheckbox(ARow: Integer; const Cell: TRect);
+var BufferRow, Saved: Integer; Checked, Available: Boolean;
+begin
+  Canvas.Brush.Color := FixedColor; Canvas.FillRect(Cell);
+  BufferRow := ARow - Ord(dgTitles in Options);
+  if (BufferRow < 0) or (DataLink = nil) or not DataLink.Active or
+    (DataLink.DataSet = nil) or (BufferRow >= DataLink.RecordCount) or
+    DataLink.DataSet.IsEmpty then Exit;
+  Saved := DataLink.ActiveRecord;
+  try
+    DataLink.ActiveRecord := BufferRow;
+    Available := TVittixRowSelection.Available(Self);
+    Checked := TVittixRowSelection.Checked(Self);
+    TVittixRowSelection.Draw(Self, Canvas, Cell, Checked, Available);
+  finally DataLink.ActiveRecord := Saved end;
+end;
+
+function TVittixDBGrid.CheckboxMouseDown(Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer): Boolean;
+var Coord: TGridCoord; BufferRow, Saved: Integer; Mark: TBookmark; D: TDataSet;
+begin
+  Result := False;
+  if not SelectionCheckboxesActive or (Button <> mbLeft) then Exit;
+  Coord := MouseCoord(X, Y);
+  if Coord.X <> 0 then Exit;
+  Result := True; // consume header/blank/editing clicks without native posting
+  if Assigned(OnMouseDown) then OnMouseDown(Self, Button, Shift, X, Y);
+  if ssDouble in Shift then Exit;
+  if (DataLink = nil) or not DataLink.Active or not TVittixRowSelection.Available(Self) then Exit;
+  BufferRow := Coord.Y - Ord(dgTitles in Options);
+  if (BufferRow < 0) or (BufferRow >= DataLink.RecordCount) then Exit;
+  if Showing and CanFocus then SetFocus;
+  if not TVittixRowSelection.Available(Self) then Exit;
+  D := DataLink.DataSet; Saved := DataLink.ActiveRecord;
+  try DataLink.ActiveRecord := BufferRow; Mark := Copy(D.Bookmark)
+  finally DataLink.ActiveRecord := Saved end;
+  if not D.BookmarkValid(Mark) then Exit;
+  D.GotoBookmark(Mark);
+  ToggleCurrentRowSelection;
+end;
+
+procedure TVittixDBGrid.SetGrouping(Value: TVittixGroupingSettings);
+begin
+  if Value <> nil then FGrouping.Assign(Value);
+end;
+
+procedure TVittixDBGrid.GroupingChanged(Sender: TObject);
+var OutputScale: Integer;
+begin
+  if (FGrouping = nil) or (csLoading in ComponentState) or
+    (csDesigning in ComponentState) or (csDestroying in ComponentState) then Exit;
+  if not FGrouping.Enabled then
+  begin
+    if FGroupingView <> nil then begin FreeAndNil(FGroupingView); LayoutChanged end;
+    Exit;
+  end;
+  if FGroupingView = nil then
+  begin
+    FGroupingView := TVittixDBGridGroupView.Create(nil);
+    FGroupingView.Parent := Self;
+    FGroupingView.Align := alClient;
+    FGroupingView.BringToFront;
+  end;
+  OutputScale := -1;
+  if FController <> nil then OutputScale := FController.ExactAvgOutputScale;
+  FGroupingView.Configure(Self, FColumnsInfo, FGrouping,
+    function: Boolean
+    begin
+      Result := True;
+      if Assigned(FController) and Assigned(FController.FilterEngine) then
+        Result := FController.FilterEngine.AcceptCurrentRecord;
+    end, OutputScale);
+  SyncFilterRow;
+end;
+
+procedure TVittixDBGrid.RefreshGrouping;
+begin
+  GroupingChanged(Self);
+  if FGroupingView <> nil then FGroupingView.RefreshGroups;
+end;
+
+
 
 constructor TVittixDBGrid.Create(AOwner: TComponent);
 var
@@ -441,6 +730,7 @@ var
 begin
   inherited;
   FColumnsInfo := TVittixDBGridColumns.Create(Self);
+  FGrouping := TVittixGroupingSettings.Create(GroupingChanged);
 
   // Defaults for the grid-owned behavior options; matching `default` clauses
   // in the published section keep existing DFMs streaming the same.
@@ -475,6 +765,9 @@ end;
 
 procedure TVittixDBGrid.BeforeDestruction;
 begin
+  FreeAndNil(FFilterRow);
+  FreeAndNil(FGroupingView);
+  FreeAndNil(FGrouping);
   if Assigned(FController) then
     FController.Detach;
 
@@ -510,6 +803,7 @@ begin
     if csDesigning in ComponentState then Exit;
     if Assigned(FController) then
       FController.DataSourceChanged;
+    GroupingChanged(Self);
   end;
 end;
 
@@ -572,20 +866,35 @@ end;
 procedure TVittixDBGrid.CreateWnd;
 begin
   inherited;
-  // Now that a real Win32 window handle exists, install the WindowProc hook
-  // if the controller is ready but couldn't hook it earlier (e.g. when
-  // HookGrid ran before the handle was allocated at runtime).
   if Assigned(FController) then
-  begin
-    FController.InstallWindowProc;
     FController.GridLayoutChanged;
-  end;
 end;
 
 { Controller integration — virtual overrides instead of event hooking.
   Each override lets the application's own OnXxx handler fire through
   inherited, and gives the controller a stable integration point that
   cannot be overwritten by later event assignments. }
+
+procedure TVittixDBGrid.WndProc(var Message: TMessage);
+begin
+  // Footer teardown can resize during a datasource's inactive notification,
+  // before the VCL visual link has consumed that notification. Its RecordCount
+  // getter assumes a dataset whenever Active is true. LinkActive's ensuing
+  // layout change handles the final row count once that transition completes.
+  if (Message.Msg = WM_SIZE) and Assigned(DataLink) and DataLink.Active and
+    not Assigned(DataLink.DataSet) then
+  begin
+    Message.Result := 0;
+    Exit;
+  end;
+  if (Message.Msg = WM_PAINT) and (FFilterRow <> nil) then FFilterRow.RefreshValues;
+  inherited WndProc(Message);
+  if (Message.Msg = WM_SIZE) or (Message.Msg = WM_HSCROLL) or
+    (Message.Msg = WM_WINDOWPOSCHANGED) or (Message.Msg = CM_FONTCHANGED) then SyncFilterRow;
+  if Assigned(FController) and (FController.Grid = Self) and
+     not (csDestroying in ComponentState) then
+    FController.AfterGridMessage(Message);
+end;
 
 procedure TVittixDBGrid.TitleClick(Column: TColumn);
 begin
@@ -598,6 +907,8 @@ procedure TVittixDBGrid.DrawColumnCell(const Rect: TRect; DataCol: Integer;
   Column: TColumn; State: TGridDrawState);
 begin
   TVittixDBGridDiagnostics.Inc(vdcCellDrawCalls);
+  if SelectionCheckboxesActive and TVittixRowSelection.Checked(Self) then
+    Include(State, gdSelected);
 
   // Controller tweaks Brush/Font (alternate rows, cell conditions) before
   // any drawing; the application handler (or the default) paints on top.
@@ -613,7 +924,12 @@ end;
 procedure TVittixDBGrid.DrawCell(ACol, ARow: Longint; ARect: TRect;
   AState: TGridDrawState);
 begin
+  if (ARow = 0) and (FFilterBandHeight > 0) then
+    ARect.Bottom := ARect.Top + FFilterTitleHeight;
+  if SelectionCheckboxesActive and (ACol = 0) then ValidateRowSelection;
   inherited DrawCell(ACol, ARow, ARect, AState);
+  if SelectionCheckboxesActive and (ACol = 0) then
+  begin DrawSelectionCheckbox(ARow, ARect); Exit end;
   // Row 0 is the title row while dgTitles is set. The overlay is painted
   // over the VCL's title cell so captions, styles and BiDi stay intact.
   if (ARow = 0) and (dgTitles in Options) and
@@ -954,6 +1270,7 @@ var
   CellRect, ButtonRect: TRect;
   P: TPoint;
 begin
+  if CheckboxMouseDown(Button, Shift, X, Y) then Exit;
   // Header decorations intercept the title row: a right-click opens the
   // header menu (HeaderMenu) and a left-click on the hover filter button
   // opens the filter popup. inherited MouseDown runs first so the
@@ -975,6 +1292,7 @@ begin
         if (Button = mbLeft) and ShowFilterIndicators then
         begin
           CellRect := GetCellRect(Coord.X, Coord.Y);
+          if FFilterBandHeight > 0 then CellRect.Bottom := CellRect.Top + FFilterTitleHeight;
           ButtonRect := HeaderButtonRect(CellRect);
           P := Point(X, Y);
           if PtInRect(ButtonRect, P) then
@@ -1042,6 +1360,11 @@ var
   CellRect: TRect;
   Column: TColumn;
 begin
+  if SelectionCheckboxesActive then
+  begin
+    P := ScreenToClient(Mouse.CursorPos); Coord := MouseCoord(P.X, P.Y);
+    if Coord.X = 0 then Exit;
+  end;
   // Double-clicking a column border in the title row auto-fits that column.
   if dgTitles in Options then
   begin
@@ -1073,7 +1396,26 @@ end;
 procedure TVittixDBGrid.KeyDown(var Key: Word; Shift: TShiftState);
 var
   Paged: IVittixGlobalPageScroll;
+  NextKeyEvent: TKeyEvent;
 begin
+  if FGroupingView <> nil then
+  begin
+    if FGroupingView.Showing and FGroupingView.CanFocus then
+    begin FGroupingView.SetFocus; FGroupingView.Perform(WM_KEYDOWN, Key, 0) end;
+    Key := 0; Exit;
+  end;
+  if SelectionCheckboxesActive and not EditorMode and (Key = VK_SPACE) and
+    ((Shift = []) or (Shift = [ssCtrl])) then
+  begin
+    if Assigned(OnKeyDown) then OnKeyDown(Self, Key, Shift);
+    if Key = VK_SPACE then ToggleCurrentRowSelection
+    else if Key <> 0 then
+    begin
+      NextKeyEvent := OnKeyDown; OnKeyDown := nil;
+      try KeyDown(Key, Shift) finally OnKeyDown := NextKeyEvent end;
+    end;
+    Key := 0; Exit;
+  end;
   // Controller consumes F2 (memo/date field editor) and the selection copy
   // shortcuts; everything else goes through normal VCL key processing.
   if Assigned(FController) and
@@ -1121,6 +1463,7 @@ end;
 procedure TVittixDBGrid.ChangeScale(M, D: Integer);
 begin
   inherited ChangeScale(M, D);
+  if FGroupingView <> nil then FGroupingView.InvalidateRows;
   // Header glyphs and the design-time footer preview are drawn with
   // DPI-scaled sizes; repaint them at the new scale.
   Invalidate;
@@ -1221,6 +1564,9 @@ end;
 
 procedure TVittixDBGrid.KeyPress(var Key: Char);
 begin
+  if FGroupingView <> nil then begin Key := #0; Exit end;
+  if SelectionCheckboxesActive and (Key = ' ') and not EditorMode then
+  begin Key := #0; Exit end;
   // While the in-place editor is open every keystroke belongs to it — the
   // type-ahead search must not steal or consume anything.
   if EditorMode then
@@ -1358,6 +1704,8 @@ procedure TVittixDBGrid.Loaded;
 begin
   inherited;
   SyncColumnInfo;
+  GroupingChanged(Self);
+  SyncFilterRow;
 
   // DESIGN-TIME SAFETY: Never trigger engine/dataset initialization while
   // the IDE is streaming the DFM. Only do this at true runtime.
@@ -1430,6 +1778,7 @@ begin
     if Assigned(FController) then
       if not FController.IsUpdating then
         FController.GridLayoutChanged;
+    if FGroupingView <> nil then FGroupingView.InvalidateRows;
   end;
 
   // TCustomDBGrid resets FixedCols to the bare indicator offset on every
@@ -1440,6 +1789,8 @@ begin
   if not (csLoading in ComponentState) and not (csDesigning in ComponentState) then
     if GetIndicatorOffset + FFrozenColumns <> FixedCols then
       ApplyFrozenColumns(FFrozenColumns, False);
+  if SelectionCheckboxesActive then ColWidths[0] := MulDiv(22, CurrentPPI, 96);
+  SyncFilterRow;
 end;
 
 procedure TVittixDBGrid.Notification(AComponent: TComponent;
@@ -1523,7 +1874,8 @@ end;
 
 function TVittixDBGrid.GetIndicatorWidth: Integer;
 begin
-  if dgIndicator in Options then
+  if SelectionCheckboxesActive then Result := ColWidths[0]
+  else if dgIndicator in Options then
     Result := IndicatorWidth
   else
     Result := 0;
@@ -1614,6 +1966,16 @@ procedure TVittixDBGrid.SetOnColumnMoved(const Value: TVittixColumnMovedEvent);
 begin
   if Assigned(FController) then
     FController.OnColumnMoved := Value;
+end;
+
+function TVittixDBGrid.GetOnFormatCell: TVittixFormatCellEvent;
+begin
+  if FController <> nil then Result := FController.OnFormatCell else Result := nil;
+end;
+
+procedure TVittixDBGrid.SetOnFormatCell(const Value: TVittixFormatCellEvent);
+begin
+  if FController <> nil then FController.OnFormatCell := Value;
 end;
 
 function TVittixDBGrid.GetOnIncrementalSearch: TVittixIncrementalSearchEvent;
@@ -1849,5 +2211,26 @@ begin
   if Assigned(FController) then
     FController.DoColumnMoved(Column, OldIndex, NewIndex);
 end;
+
+function TVittixDBGrid.GetIncrementalAggregation: Boolean;
+begin
+  Result := (FController <> nil) and FController.IncrementalAggregation;
+end;
+
+procedure TVittixDBGrid.SetIncrementalAggregation(Value: Boolean);
+begin
+  if FController <> nil then FController.IncrementalAggregation := Value;
+end;
+
+function TVittixDBGrid.GetAggregationScope: TVittixDataScope;
+begin
+  if FController = nil then Result := vdsDefault else Result := FController.AggregationScope;
+end;
+
+procedure TVittixDBGrid.SetAggregationScope(Value: TVittixDataScope);
+begin
+  if FController <> nil then FController.AggregationScope := Value;
+end;
+
 
 end.

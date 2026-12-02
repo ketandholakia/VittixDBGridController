@@ -6,6 +6,169 @@ releases only.
 
 ## [Unreleased]
 
+### Column filter row
+
+- Added opt-in FilterRowVisible with per-field draft editors below native titles,
+  Enter/Escape/Ctrl+Delete handling, inline errors and shared filter routing.
+- Preserved drafts through column layout changes; protected dataset edits, saved
+  OR groups, global search and conflicts with externally changed filters.
+- Persisted the presentation flag in DFM/optional layout JSON. See the
+  [filter-row contract](docs/design/COLUMN_FILTER_ROW.md).
+
+### User-defined summary expressions
+
+- Added ColumnInfo.SummaryExpression with bounded decimal arithmetic, native stored
+  field operands, SUM/AVG/MIN/MAX/COUNT and row/product/ratio formulas.
+- Integrated formulas into the existing client scan, explicit local/selected scopes,
+  grouped subtotal bands and scoped export footers; added diagnostics and DFM/JSON
+  persistence. Unsupported server routes reject rather than total a fetched subset.
+- Kept formula footer scope stable across native selection changes; expression text,
+  output-scale changes, edit-state recalculation and failed scans invalidate formula values.
+- See the [expression contract](docs/design/SUMMARY_EXPRESSIONS.md) for syntax,
+  decimal bounds, rounding, source admission and current limits.
+
+### Checkbox row selection
+
+- Added opt-in indicator checkboxes and Space/Ctrl+Space toggles using the native
+  SelectedRows store, with immediate selected-total refresh and edit-state guards.
+- Preserved checkbox selection colors, indicator/column geometry and native
+  selection gestures; added DFM and optional layout JSON mode persistence.
+- Validated filter/index/binding scope before selected operations, resetting stale
+  positional checks and rejecting unscoped page bookmarks. See the
+  [selection contract](docs/design/CHECKBOX_ROW_SELECTION.md) for paging and input limits.
+
+### Native grouped rows and subtotals
+
+- Added opt-in read-only native CDS/FDMemTable grouping with one to eight levels,
+  noncontiguous-key merging, expand/collapse and original-bookmark detail navigation.
+- Added per-group Count/Sum/Avg/Min/Max with native exact arithmetic, explicit
+  failure states and independent extrema that do not perform unrelated sums.
+- Added committed-write invalidation, coalesced refresh/error recovery, record
+  limits and DFM/optional layout JSON persistence. The normal dataset remains bound.
+- See the [grouping contract](docs/design/ROW_GROUPING.md) for source admission,
+  snapshot costs and the boundaries of this read-only presentation stage.
+
+### Typed conditional formatting
+
+- Added opt-in native typed comparisons, inclusive ranges, null predicates, ISO
+  date/time/timestamp rules and cross-field evaluation while preserving text defaults.
+- Added OnFormatCell after declarative rules, preserving selected/header styling.
+- Corrected DFM condition persistence, independent collection assignment and owned
+  condition lifetime; condition JSON loads atomically with validated operators.
+- See the [typed condition contract](docs/design/TYPED_CELL_CONDITIONS.md) for
+  supported native classes, exact/approximate numeric semantics and callback use.
+
+### Controller extraction and binding safety
+
+- Extracted native data-link dispatch, type-ahead search, persistence and renderer
+  state into four collaborators while retaining the controller facade and DFM API.
+- Preserved Unicode/input policy, application event senders/order, atomic layout
+  writes, lazy saved-set recovery and layout read-lock lifetime.
+- Guarded a pre-existing nil-dataset resize during datasource removal/footer
+  teardown, with matched lifecycle and serialized-artifact regressions.
+
+### Opt-in incremental aggregation
+
+- Added lazy native ClientDataSet/TFDMemTable committed mutation tracking, Count,
+  integer Sum/Avg, legacy Currency/BCD and bounded exact decimal updates. IncrementalAggregation defaults
+  to False; unsupported and uncertain cases retain full scans/provider routing.
+- Preserved application event chains, cancellation, validation failures and
+  wrapper/dataset lifetimes; bulk writes coalesce to one fallback scan.
+- Retained a forced full-scan oracle and added independent-result, mutation,
+  lifecycle and 100,000-row/500-edit scan-count regressions for both containers. See the
+  [incremental contract](docs/design/INCREMENTAL_AGGREGATION.md) for scope limits.
+
+### Data scopes and full-dataset operations
+
+- Added explicit current-page, filtered-dataset, entire-dataset and selected-row
+  scopes for aggregation and export, with compatibility defaults.
+- Added optional independent-cursor and scoped-aggregate provider capabilities;
+  FireDAC unfiltered totals ignore fetch paging, and page-loader exports acquire
+  the full source without changing the displayed page/bookmarks.
+- Matched explicit export footers to their operation scope in all seven formats;
+  explicit grid scopes honor the configured aggregation rather than selection SUM.
+- Retained current application parameters/macros across operations, rejected
+  generated filter-parameter collisions and stale SQL ownership, and protected
+  aggregate execution from intermediate filter/sort requery publication.
+- Added persisted export-scope selection, cancellation/retry coverage and selector
+  geometry checks at 100/125/150/200 percent scaling.
+
+### Strict exact server filtering
+
+- Added optional exact-filter provider preflight/apply capability; existing
+  interfaces and record layouts remain intact.
+- FireDAC admits bounded native integer/BCD relations/ranges and numeric NULL
+  predicates. Unsupported display/global semantics, application refinements and
+  provider/query errors invalidate totals without a client fallback in Server/Auto.
+- Preserved native four-place decimal MIN/MAX returned as Currency variants in
+  exact aggregate mapping; floating and high-scale narrowing remain rejected.
+
+### Server aggregate safety (review completion work)
+
+- Server footer AVG requests SUM/count, retaining the same checked native
+  integral/Currency/BCD representation as client totals. Monetary AVG rounding,
+  native overflow and decimal precision failures are verified on actual Firebird.
+- Match provider entries by field/operation and validate counts/mappings before
+  publishing the complete result array. Exceptions, declined scope and incomplete
+  or invalid results clear all previous totals and propagate without local fallback.
+- Snapshot provider/dataset activation and column mapping during fetch. A deferred
+  datasource replacement rebinds before retry, including changed field types.
+- FireDAC reads native counts into Int64 internally; the unchanged public legacy
+  Integer transport checks capacity explicitly. Exact results keep the wide path.
+  Query results publish only after mapping and resource cleanup complete.
+- Native signed/unsigned numeric conversion and Currency precision/capacity
+  boundaries have standalone Win32/Win64 checks. Backend count capacities remain
+  backend-specific; no billion-row backend execution is claimed.
+- SQLite decimal aggregate expressions that return floating values now explicitly
+  fail checked legacy monetary mapping. This replaces the former approximate
+  Currency conversion. Native count and temporal results remain independently usable.
+
+### Native numeric filter correctness (review completion work)
+
+- Stored native integral/BCD/FMTBCD relations and ranges now compare exact
+  operands/values in both numeric modes. Invalid native operands explicitly
+  fail; textual equality and persisted operator syntax remain unchanged.
+- Default controller RefreshFiltering reapplies active predicates. Failed native
+  filters clear previous totals and latch invalid publication until recovery.
+- SQL integer thresholds use typed Int64 parameters with fractional/out-of-range
+  rewrites and explicit BIGINT context (SIGNED for MySQL). Native Firebird decimal
+  comparisons require validated source precision/scale, preflight common exact
+  capacity and bind native FMTBCD with explicit metadata and CAST context.
+- Added an overload carrying separate numeric domain metadata; existing field,
+  parameter and result record layouts remain unchanged. Unknown/unsupported
+  decimal domains decline before a requery rather than silently rounding.
+- Explicit exact controller server routing is still separately gated; current
+  verified server changes operate through the existing provider route.
+
+### Legacy financial safety (review completion work)
+
+- Legacy integral and Currency SUM/AVG now raise `EIntOverflow` before
+  accumulation overflows, leaving cleared results and balanced controls.
+  MIN/MAX no longer perform irrelevant integer/Currency SUM arithmetic.
+- Legacy native BCD/FMTBCD aggregation requires an exact round trip through
+  Currency. Values outside its capacity raise `EIntOverflow`; loss of decimal
+  digits raises `EInvalidOp`. Sums use checked scaled arithmetic and never
+  silently demote exact decimals to Double. Use exact aggregation for wider or
+  higher-scale native decimal values. Successful safe legacy result types remain.
+- Legacy scan bookmark restoration now guarantees `EnableControls` even when
+  restoring or releasing the bookmark raises, including footer selection scans.
+- Grid messages now reach footer synchronization through a `WndProc` override.
+  The controller never captures or replaces the grid's `WindowProc`, so external
+  chained hooks can survive controller deactivation and destruction. The public
+  `InstallWindowProc` entry point remains as a compatibility no-op.
+- Footer selection totals share the checked legacy accumulator. Exact selection
+  totals bypass legacy arithmetic and enforce the same native-source trust rules
+  as dataset totals; Currency/custom sources cannot be presented as exact.
+  Native high-scale decimal and promoted integer selected totals stay available.
+  Selection counts count non-null values; exact nonnumeric selections show COUNT.
+- Numeric footer masks format integral, Currency and native BCD Variants through
+  native decimal formatting, preserving digits before applying the mask. This
+  corrects large integer/decimal display rounding caused by floating conversion,
+  including selection totals. Approximate floating results keep their float path.
+- These are intentional corrections to previously silent wrong results.
+  Floating-backed Currency source retention and remaining numeric filtering
+  defects are separate unresolved issues; this does not declare release readiness.
+
 ### Exact numeric filtering - Phase 3 Checkpoint B8
 
 - Added independent opt-in controller `FilterNumericMode` and standalone engine

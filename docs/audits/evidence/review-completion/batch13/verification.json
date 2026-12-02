@@ -1,0 +1,61 @@
+{
+  "checkpoint": "Completed batch 12 source immediately before checkbox selection; not original HEAD",
+  "baseline": "New API; no matched old-test failure count or historical performance comparison",
+  "checkboxFixtureSHA256": "9EDC4FF88EE69FCF1D28B4F95D2E8085EB7D2F7468B487EED4643739894DCCDD",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulBuilds": 20,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1095,
+      "passed": 1093,
+      "ignored": 2,
+      "checkboxPassed": 42,
+      "groupingCases": 63,
+      "conditionCases": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1095,
+      "passed": 1093,
+      "ignored": 2,
+      "checkboxPassed": 42,
+      "groupingCases": 63,
+      "conditionCases": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1095,
+      "passed": 1093,
+      "ignored": 2,
+      "checkboxPassed": 42,
+      "groupingCases": 63,
+      "conditionCases": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1095,
+      "passed": 1093,
+      "ignored": 2,
+      "checkboxPassed": 42,
+      "groupingCases": 63,
+      "conditionCases": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

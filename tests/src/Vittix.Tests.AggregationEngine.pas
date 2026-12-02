@@ -51,11 +51,32 @@ type
     [Test]
     procedure LargeIntSumStaysExactBeyondDoublePrecision;
     [Test]
-    procedure BCDSumOverflowFallsBackToFloat;
+    procedure BCDSumOverflowRejectsApproximateFallback;
     [Test]
     procedure AvgOfCurrencyRoundsToFourDecimals;
     [Test]
     procedure EmptyDatasetAggregatesAreNull;
+    [TestCase('PositiveSum', '1,0')]
+    [TestCase('NegativeSum', '-1,0')]
+    [TestCase('PositiveAverage', '1,1')]
+    [TestCase('NegativeAverage', '-1,1')]
+    procedure LegacyIntegralOverflowRejectsAndRecovers(Sign, Average: Integer);
+    [Test]
+    procedure LegacyIntegralExtremaDoNotAccumulate;
+    [TestCase('PositiveSum', '1,0')]
+    [TestCase('NegativeSum', '-1,0')]
+    [TestCase('PositiveAverage', '1,1')]
+    [TestCase('NegativeAverage', '-1,1')]
+    procedure LegacyCurrencyOverflowRejectsAndRecovers(Sign, Average: Integer);
+    [TestCase('Legacy integer sum', 'False,False,2')]
+    [TestCase('Exact integer sum', 'True,False,2')]
+    [TestCase('Legacy integer min', 'False,False,4')]
+    [TestCase('Exact integer max', 'True,False,5')]
+    [TestCase('Legacy decimal sum', 'False,True,2')]
+    [TestCase('Legacy decimal min', 'False,True,4')]
+    [TestCase('Exact decimal min', 'True,True,4')]
+    [TestCase('Exact decimal max', 'True,True,5')]
+    procedure NativeNumericDisplayPreservesDigits(Exact, Decimal: Boolean; Operation: Integer);
 
     // Phase 3: numeric coverage, BCD precision, date Min/Max, accumulator
     // write-back and the filtered-dataset fast path.
@@ -95,6 +116,130 @@ uses
   System.Math,
   Data.FmtBcd,
   Vittix.Tests.TestData;
+
+procedure TVittixAggregationEngineTests.NativeNumericDisplayPreservesDigits(
+  Exact, Decimal: Boolean; Operation: Integer);
+var
+  Def: TFieldDef;
+  Info: TVittixDBGridColumnInfo;
+  Saved: TFormatSettings;
+  Expected: string;
+begin
+  Saved := FormatSettings;
+  try
+    FormatSettings := TFormatSettings.Invariant;
+    FDataSet.Close;
+    FDataSet.FieldDefs.Clear;
+    Def := FDataSet.FieldDefs.AddFieldDef;
+    Def.Name := 'N';
+    if Decimal then
+    begin
+      Def.DataType := ftFMTBcd; Def.Precision := 28; Def.Size := 8;
+    end
+    else Def.DataType := ftLargeint;
+    FDataSet.CreateDataSet;
+    FDataSet.Append;
+    if Decimal then
+      FDataSet.FieldByName('N').AsBCD := StrToBcd('549755813888.0003', TFormatSettings.Invariant)
+    else FDataSet.FieldByName('N').AsLargeInt := Int64(9007199254740993);
+    FDataSet.Post;
+    if Decimal then
+    begin
+      TNumericField(FDataSet.FieldByName('N')).DisplayFormat := '0.0000';
+      Expected := '549755813888.0003';
+    end
+    else if Operation = Ord(vatSum) then Expected := '9,007,199,254,740,993'
+    else
+    begin
+      TNumericField(FDataSet.FieldByName('N')).DisplayFormat := '0';
+      Expected := '9007199254740993';
+    end;
+    FColumns.Clear;
+    Info := FColumns.Add; Info.FieldName := 'N';
+    Info.AggregationType := TVittixAggregationType(Operation);
+    if Exact then FEngine.NumericMode := vanExact;
+    FEngine.Recalculate;
+    Assert.AreEqual(Expected, FEngine.GetAggregationDisplayText(Info));
+  finally FormatSettings := Saved; end;
+end;
+
+procedure TVittixAggregationEngineTests.LegacyIntegralOverflowRejectsAndRecovers(
+  Sign, Average: Integer);
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  FDataSet.Close;
+  FDataSet.FieldDefs.Clear;
+  FDataSet.FieldDefs.Add('N', ftLargeint);
+  FDataSet.CreateDataSet;
+  if Sign > 0 then FDataSet.AppendRecord([High(Int64)])
+  else FDataSet.AppendRecord([Low(Int64)]);
+  FDataSet.AppendRecord([Sign]);
+  FColumns.Clear;
+  Info := FColumns.Add;
+  Info.FieldName := 'N';
+  if Average = 0 then Info.AggregationType := vatSum
+  else Info.AggregationType := vatAvg;
+  Assert.WillRaise(procedure begin FEngine.Recalculate end, EIntOverflow);
+  Assert.IsTrue(VarIsNull(FEngine.GetAggregation(Info)));
+  Assert.IsTrue(VarIsNull(Info.Aggregation.GetValue(Info.AggregationType)));
+  Assert.IsFalse(FDataSet.ControlsDisabled);
+  FDataSet.EmptyDataSet;
+  FDataSet.AppendRecord([7]);
+  FDataSet.AppendRecord([3]);
+  FEngine.Recalculate;
+  if Average = 0 then Assert.AreEqual<Int64>(10, FEngine.GetAggregation(Info))
+  else Assert.AreEqual(5.0, Double(FEngine.GetAggregation(Info)), 0.0);
+end;
+
+procedure TVittixAggregationEngineTests.LegacyIntegralExtremaDoNotAccumulate;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  FDataSet.Close;
+  FDataSet.FieldDefs.Clear;
+  FDataSet.FieldDefs.Add('N', ftLargeint);
+  FDataSet.CreateDataSet;
+  FDataSet.AppendRecord([High(Int64)]);
+  FDataSet.AppendRecord([High(Int64)]);
+  FDataSet.AppendRecord([Low(Int64)]);
+  FColumns.Clear;
+  Info := FColumns.Add;
+  Info.FieldName := 'N';
+  Info.AggregationType := vatMin;
+  FEngine.Recalculate;
+  Assert.AreEqual<Int64>(Low(Int64), FEngine.GetAggregation(Info));
+  Info.AggregationType := vatMax;
+  FEngine.Recalculate;
+  Assert.AreEqual<Int64>(High(Int64), FEngine.GetAggregation(Info));
+end;
+
+procedure TVittixAggregationEngineTests.LegacyCurrencyOverflowRejectsAndRecovers(
+  Sign, Average: Integer);
+var
+  Info: TVittixDBGridColumnInfo;
+  Input: Currency;
+begin
+  FDataSet.Close;
+  FDataSet.FieldDefs.Clear;
+  FDataSet.FieldDefs.Add('N', ftCurrency);
+  FDataSet.CreateDataSet;
+  Input := Sign * Currency(500000000000000);
+  FDataSet.AppendRecord([Input]);
+  FDataSet.AppendRecord([Input]);
+  FColumns.Clear;
+  Info := FColumns.Add;
+  Info.FieldName := 'N';
+  if Average = 0 then Info.AggregationType := vatSum
+  else Info.AggregationType := vatAvg;
+  Assert.WillRaise(procedure begin FEngine.Recalculate end, EIntOverflow);
+  Assert.IsTrue(VarIsNull(FEngine.GetAggregation(Info)));
+  Assert.IsFalse(FDataSet.ControlsDisabled);
+  FDataSet.EmptyDataSet;
+  FDataSet.AppendRecord([Currency(2)]);
+  FEngine.Recalculate;
+  Assert.AreEqual(2.0, Double(FEngine.GetAggregation(Info)), 0.0);
+end;
 
 procedure TVittixAggregationEngineTests.Setup;
 begin
@@ -346,17 +491,14 @@ begin
   end;
 end;
 
-procedure TVittixAggregationEngineTests.BCDSumOverflowFallsBackToFloat;
+procedure TVittixAggregationEngineTests.BCDSumOverflowRejectsApproximateFallback;
 var
   DS: TClientDataSet;
   Columns: TVittixDBGridColumns;
   Engine: TVittixDBGridAggregationEngine;
   Info: TVittixDBGridColumnInfo;
 begin
-  // 800,000,000,000,000 x 2: each value fits Currency, the sum (1.6e15)
-  // leaves the Currency range - the documented fallback switches the
-  // accumulator to Double. Values below 2^53 keep the result exact even
-  // in Double.
+  // Individually representable decimals cannot silently demote the sum.
   DS := TClientDataSet.Create(nil);
   try
     DS.FieldDefs.Add('D', ftBCD, 2);
@@ -371,13 +513,10 @@ begin
     try
       Info := Columns.FindByFieldName('D');
       Info.AggregationType := vatSum;
-      Engine.Recalculate;
-
-      Assert.IsTrue(Info.Aggregation.BCDAsFloat,
-        'the Currency-range overflow must engage the float fallback');
-      Assert.AreEqual(Double(1600000000000000),
-        Double(Engine.GetAggregation(Info)), 0,
-        'the float fallback must stay exact for integer-scale values');
+      Assert.WillRaise(procedure begin Engine.Recalculate end, EIntOverflow);
+      Assert.IsTrue(VarIsNull(Engine.GetAggregation(Info)));
+      Assert.IsFalse(Info.Aggregation.BCDAsFloat);
+      Assert.IsFalse(DS.ControlsDisabled);
     finally
       Engine.Free;
       Columns.Free;

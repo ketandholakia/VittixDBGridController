@@ -8,7 +8,7 @@ interface
   System.JSON,
   System.Generics.Collections,
   Vcl.Graphics,
-  Vittix.DBGrid.ColumnInfo;
+  Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Grouping;
 
 const
   /// <summary>Layout schema version written by this build. v1 files (no
@@ -28,6 +28,7 @@ type
     SortIndex: Integer;
     AggregationType: TVittixAggregationType;
     FooterText: string;
+    SummaryExpression: string;
     CellConditionsJson: string;
     // Schema v2
     Pinned: Boolean;
@@ -48,6 +49,9 @@ type
 
   TVittixDBGridLayoutState = class
   private
+    FSelectionCheckboxes: Boolean;
+    FFilterRowVisible: Boolean;
+    FGrouping: TVittixGroupingSettings;
     FVersion: Integer;
     FFooterVisible: Boolean;
     FAlternatingRowColors: Boolean;
@@ -60,6 +64,9 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Clear;
+    property FilterRowVisible: Boolean read FFilterRowVisible write FFilterRowVisible;
+    property SelectionCheckboxes: Boolean read FSelectionCheckboxes write FSelectionCheckboxes;
+    property Grouping: TVittixGroupingSettings read FGrouping;
     property Version: Integer read FVersion write FVersion;
     property FooterVisible: Boolean read FFooterVisible write FFooterVisible;
     property AlternatingRowColors: Boolean read FAlternatingRowColors write FAlternatingRowColors;
@@ -133,6 +140,7 @@ constructor TVittixDBGridLayoutState.Create;
 begin
   inherited Create;
   FColumns := TList<TVittixDBGridLayoutColumnState>.Create;
+  FGrouping := TVittixGroupingSettings.Create(nil);
   FVersion := VITTIX_LAYOUT_SCHEMA_VERSION;
   FFooterVisible := True;
   FAlternatingRowColors := True;
@@ -141,13 +149,17 @@ end;
 
 destructor TVittixDBGridLayoutState.Destroy;
 begin
-  FColumns.Free;
+  FGrouping.Free; FColumns.Free;
   inherited;
 end;
 
 procedure TVittixDBGridLayoutState.Clear;
 begin
   FColumns.Clear;
+  FSelectionCheckboxes := False;
+  FFilterRowVisible := False;
+  FGrouping.Fields.Clear; FGrouping.Enabled := False;
+  FGrouping.ShowSubtotals := True; FGrouping.MaxRecords := 100000;
   FVersion := VITTIX_LAYOUT_SCHEMA_VERSION;
   FFooterVisible := True;
   FAlternatingRowColors := True;
@@ -157,7 +169,9 @@ end;
 procedure TVittixDBGridLayoutJsonStorage.SaveToStream(
   const State: TVittixDBGridLayoutState; Stream: TStream);
 var
-  Root: TJSONObject;
+  Root, Grouping: TJSONObject;
+  GroupFields: TJSONArray;
+  FieldName: string;
   Columns: TJSONArray;
   ColumnObj: TJSONObject;
   Col: TVittixDBGridLayoutColumnState;
@@ -169,9 +183,21 @@ begin
     Root.AddPair('footerVisible', TJSONBool.Create(State.FooterVisible));
     Root.AddPair('alternatingRowColors', TJSONBool.Create(State.AlternatingRowColors));
     Root.AddPair('alternateRowColor', TJSONNumber.Create(State.AlternateRowColor));
+    if State.FilterRowVisible then Root.AddPair('filterRowVisible', TJSONBool.Create(True));
+    if State.SelectionCheckboxes then Root.AddPair('selectionCheckboxes', TJSONBool.Create(True));
     // v2 optional field; an empty name means no filter set is applied
     Root.AddPair('activeFilterSet', State.ActiveFilterSetName);
 
+    if State.Grouping.Enabled or (State.Grouping.Fields.Count > 0) or
+      not State.Grouping.ShowSubtotals or (State.Grouping.MaxRecords <> 100000) then
+    begin
+      Grouping := TJSONObject.Create; Root.AddPair('grouping', Grouping);
+      Grouping.AddPair('enabled', TJSONBool.Create(State.Grouping.Enabled));
+      Grouping.AddPair('showSubtotals', TJSONBool.Create(State.Grouping.ShowSubtotals));
+      Grouping.AddPair('maxRecords', TJSONNumber.Create(State.Grouping.MaxRecords));
+      GroupFields := TJSONArray.Create; Grouping.AddPair('fields', GroupFields);
+      for FieldName in State.Grouping.Fields do GroupFields.Add(FieldName);
+    end;
     Columns := TJSONArray.Create;
     for Col in State.Columns do
     begin
@@ -184,6 +210,7 @@ begin
       ColumnObj.AddPair('sortIndex', TJSONNumber.Create(Col.SortIndex));
       ColumnObj.AddPair('aggregationType', AggregationTypeToString(Col.AggregationType));
       ColumnObj.AddPair('footerText', Col.FooterText);
+      if Col.SummaryExpression <> '' then ColumnObj.AddPair('summaryExpression', Col.SummaryExpression);
       ColumnObj.AddPair('cellConditionsJson', Col.CellConditionsJson);
       // Schema v2 column settings
       ColumnObj.AddPair('pinned', TJSONBool.Create(Col.Pinned));
@@ -218,7 +245,9 @@ var
   Bytes: TBytes;
   JsonText: string;
   Parsed: TJSONValue;
-  Root: TJSONObject;
+  Root, Grouping: TJSONObject;
+  GroupFields: TJSONArray;
+  FieldItem: TJSONValue;
   Columns: TJSONArray;
   I: Integer;
   ColObj: TJSONObject;
@@ -248,10 +277,33 @@ begin
       Root := TJSONObject(Parsed);
 
       Result.Version := Root.GetValue<Integer>('version', 1);
+      Result.FilterRowVisible := Root.GetValue<Boolean>('filterRowVisible', False);
+      Result.SelectionCheckboxes := Root.GetValue<Boolean>('selectionCheckboxes', False);
       Result.FooterVisible := Root.GetValue<Boolean>('footerVisible', True);
       Result.AlternatingRowColors := Root.GetValue<Boolean>('alternatingRowColors', True);
       Result.AlternateRowColor := TColor(Root.GetValue<Integer>('alternateRowColor', $00F7F7F7));
       Result.ActiveFilterSetName := Root.GetValue<string>('activeFilterSet', '');
+      if Root.GetValue('grouping') <> nil then
+      begin
+        if not (Root.GetValue('grouping') is TJSONObject) then
+          raise EVittixLayoutError.Create('Grouping must be an object');
+        Grouping := TJSONObject(Root.GetValue('grouping'));
+        Result.Grouping.Enabled := Grouping.GetValue<Boolean>('enabled', False);
+        Result.Grouping.ShowSubtotals := Grouping.GetValue<Boolean>('showSubtotals', True);
+        Result.Grouping.MaxRecords := Grouping.GetValue<Integer>('maxRecords', 100000);
+        if not (Grouping.GetValue('fields') is TJSONArray) then
+          raise EVittixLayoutError.Create('Grouping fields must be an array');
+        GroupFields := TJSONArray(Grouping.GetValue('fields'));
+        if (GroupFields.Count > 8) or (Result.Grouping.Enabled and (GroupFields.Count = 0)) then
+          raise EVittixLayoutError.Create('Invalid grouping depth');
+        for FieldItem in GroupFields do
+        begin
+          if not (FieldItem is TJSONString) or (FieldItem.Value = '') or
+            (Result.Grouping.Fields.IndexOf(FieldItem.Value) >= 0) then
+            raise EVittixLayoutError.Create('Invalid grouping field');
+          Result.Grouping.Fields.Add(FieldItem.Value);
+        end;
+      end;
 
       Columns := Root.GetValue<TJSONArray>('columns', nil);
       if Assigned(Columns) then
@@ -268,6 +320,7 @@ begin
           Col.SortIndex := ColObj.GetValue<Integer>('sortIndex', -1);
           Col.AggregationType := StringToAggregationType(ColObj.GetValue<string>('aggregationType', 'None'));
           Col.FooterText := ColObj.GetValue<string>('footerText', '');
+          Col.SummaryExpression := ColObj.GetValue<string>('summaryExpression', '');
           Col.CellConditionsJson := ColObj.GetValue<string>('cellConditionsJson', '');
           // Schema v2 fields; v1 files (and files from future versions with
           // the fields removed) fall back to the pre-v2 defaults.

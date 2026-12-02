@@ -1,0 +1,23 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+...F..................
+
+Tests Found   : 11
+Tests Ignored : 0
+Tests Passed  : 10
+Tests Leaked  : 0
+Tests Failed  : 1
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.ControllerContracts.TVittixControllerContractTests.BindingChangesUseCurrentDataset
+  Message: Expected [] but got [EAccessViolation: Access violation at address 006B75A4 in module 'VittixDBGridTests.exe' (offset 1C75A4). Read of address 00000060] window-message exceptions must not be swallowed
+
+

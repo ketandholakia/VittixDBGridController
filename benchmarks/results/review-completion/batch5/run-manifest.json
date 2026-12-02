@@ -1,0 +1,20 @@
+{
+  "baselineCommit": "fe19d92038302ba33162167b298fb17c5bf5d1f3",
+  "executableSHA256": "6314644C2657188892802B2E1A563B1DCDC7E292330A84C3F762D3D2C8365F93",
+  "sourceManifestSHA256": "79B68C7E2F9199FB019E4A19FA7CA04FA9F4476651112D07EA2D0BBCDCB2AD95",
+  "platforms": "Win32 Release",
+  "containers": [
+    "clientdataset",
+    "fdmemtable"
+  ],
+  "rows": [
+    1000,
+    10000,
+    50000,
+    100000
+  ],
+  "warmup": 2,
+  "samples": 5,
+  "diagnostics": true,
+  "execution": "Sequential, no test processes active"
+}

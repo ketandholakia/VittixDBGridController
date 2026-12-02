@@ -1,5 +1,22 @@
 # Exact numeric filtering — B8 contract
 
+## Current review completion update
+
+Native stored integral/BCD/FMTBCD relations and ranges now use exact native
+operands and values in **both** numeric modes. `vfnLegacy` remains the enum/default
+configuration value, but no longer selects floating arithmetic for these trusted
+native sources. Invalid native operands explicitly fail. Equality/text operators
+retain display semantics. Explicit `vfnExact` still additionally rejects Currency,
+unproven custom/derived numeric fields and unknown fields; default legacy custom/
+derived/floating behavior is outside the exact source contract. The historical
+B8 contract below documents its original opt-in stage. See the review completion
+tracker and batch 4 audit for current tests and migration details.
+
+Server integral rewrites and bounded native decimal metadata/binding are
+implemented through the existing provider route and verified on actual Firebird 5.
+Explicit exact controller routing remains client-only
+until its provider capability and error-scope contract are verified.
+
 B8 supersedes this document's former preparation-only restriction. The owner
 gate explicitly authorizes an additive exact filtering API. Earlier Checkpoint B
 statements about an unchanged compiled-condition layout describe that checkpoint,
@@ -111,20 +128,36 @@ metadata. No row mutation tracker, aggregate cache or background scan is added.
 
 ## Providers
 
-B8 supports local exact filtering only. Both vcmServer and vcmAuto reject exact
-filter mode explicitly, before SQL generation or client fallback. This is a
-deliberate unsupported policy permitted by the owner gate; no exact server SQL
-binding/parity capability is claimed for Firebird, SQLite or unknown providers.
-Legacy parameterized SQL, application parameters, query/transaction ownership
-and provider behavior remain unchanged. Select vcmClient explicitly to accept
-the local scan. Server/auto rejection invalidates exact aggregate publication.
+B8 originally supported local exact filtering only. Review completion batch 7
+adds the optional IVittixExactFilterProvider interface without changing any
+existing interface GUID or record layout. CanApplyExactFilter is a read-only
+admission step; ApplyExactFilter rechecks source metadata and applies SQL only
+after the controller detaches its own local filter hook.
 
-Isolated Firebird 5 tests verify local identities and exact SUM/COUNT/AVG/MIN/MAX,
-plus rejection without SQL changes and recovery. SQLite tests verify Int64
-retention beyond 2^53 and demonstrate numeric-affinity loss of high-precision
-decimal literals to INTEGER/REAL. A SQLite REAL field keeps approximate semantics;
-its lost digits are not recoverable. Unknown providers receive no exact server
-classification.
+The FireDAC capability admits stored trusted native integer/BCD relations and
+ranges plus numeric NULL tests. Integer threshold rewrites preserve fractional
+and out-of-domain semantics. Decimal comparison is bounded to verified Firebird
+precision/scale domains. Display-dependent operators/equality and global search,
+floating/Currency relations and custom/derived fields are explicitly unsupported
+in this server capability. Local exact mode remains available for its wider
+existing contract. This does not claim universal backend or text collation parity.
+
+Active application Filter expressions, saved/replaced OnFilterRecord callbacks and
+OnValidateFilter refinements cannot be reproduced by the SQL scope and therefore
+reject before hook detach/query mutation. Unknown providers also reject. Server
+and Auto both propagate strict failures, clear/invalidate totals and never
+substitute a local scan. Query close/open and hook detach cannot publish
+intermediate local totals; successful RefreshFiltering clears invalidity and
+allows the admitted server scope to supply aggregates. A failed query may require
+restoring the connection/source before retrying; errors are not hidden.
+
+Firebird integration compares local/server/auto identities and exact
+SUM/COUNT/AVG/MIN/MAX across large integers and high-scale decimals. A native
+four-place TBCDField MIN/MAX returned as varCurrency preserves its scaled units;
+high-scale or floating projections are not admitted by that conversion.
+SQLite integration covers native integer routing, rejected display/global
+semantics, saved application filters, SQL errors, no-fallback behavior and retry.
+These tests do not establish paged/unfiltered operation scope or every SQL dialect.
 
 Evidence, performance costs, remaining legacy blockers and the default-migration
 proposal are in `../audits/PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md`.

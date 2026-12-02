@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="40" errors="0" failures="0" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.715">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Success" success="True" time="0.715" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Success" success="True" time="0.715" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixFilterRowTests" executed="True" result="Success" success="True" time="0.715" >
+                <results>
+                  <test-case name="DefaultsAndHeaderReservation" executed="True" result="Success" success="True" time="0.037" asserts="0" />
+                  <test-case name="DraftDoesNotApplyUntilRequested.CDS" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="DraftDoesNotApplyUntilRequested.FD" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="ApplyAndClear.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="ApplyAndClear.FD" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="MultipleColumnsUseAnd.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="MultipleColumnsUseAnd.FD" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="ExactLargeIntegerFiltering.CDS" executed="True" result="Success" success="True" time="0.010" asserts="0" />
+                  <test-case name="ExactLargeIntegerFiltering.FD" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="EscapeReloadsAppliedText" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="EnterAppliesAndConsumesKey" executed="True" result="Success" success="True" time="0.009" asserts="0" />
+                  <test-case name="CtrlDeleteClears" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="ExternalChangePreservesDraftAndRejectsConflict" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="CleanEditorTracksExternalApply" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="ValidationErrorKeepsDraftAndOldFilter" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.CDS edit" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.FD edit" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.CDS insert" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.FD insert" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="RebindingDiscardsDraft" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="ClosedAndFreedSourceAreSafe" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="GlobalSearchBlocksColumnApply" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                  <test-case name="HiddenAndReorderedColumnsKeepDraft" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                  <test-case name="ResizingKeepsAlignment" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                  <test-case name="UnboundColumnsKeepFieldAlignment" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="GroupingSuspendsFilterBand" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="RemovingTitlesSuspendsFilterBand" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="LayoutRoundTripAndLegacyDefault" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="DfmStoresModeWithoutRuntimeEditors" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="EmptyResultsCanBeCleared" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="InactiveControllerRejectsApply" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="NativeFilterRowRendering" executed="True" result="Success" success="True" time="0.073" asserts="0" />
+                  <test-case name="SavedOrGroupsAreProtected" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                  <test-case name="HorizontalScrollingKeepsFrozenEditor" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="RightToLeftEditorsStayInsideGrid" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="RemovedColumnReleasesEditor" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="ApplyEventCanHideFilterRow" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                  <test-case name="RepeatedConflictCannotOverwriteExternalFilter" executed="True" result="Success" success="True" time="0.011" asserts="0" />
+                  <test-case name="LayoutSyncPreservesBookmarkAndDraft" executed="True" result="Success" success="True" time="0.021" asserts="0" />
+                  <test-case name="KeyboardFocusDoesNotStartDatasetEdit" executed="True" result="Success" success="True" time="0.038" asserts="0" />
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

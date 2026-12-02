@@ -4,7 +4,7 @@ unit Vittix.DBGrid.Controller;
 /// <summary>
 /// Controller for TVittixDBGrid: wires the grid to the sort, filter and
 /// aggregation engines, owns the footer panel and syncs it through the
-/// hooked WindowProc.
+/// the grid virtual message handler.
 ///
 /// THREAD SAFETY: Not thread-safe. Must be used from the main VCL thread only.
 /// </summary>
@@ -17,11 +17,9 @@ uses
   System.SysUtils,
   System.Variants,
   System.Math,
-  System.Diagnostics,
   System.TypInfo,
   Winapi.Windows,
   Winapi.Messages,
-  System.IOUtils,
   Vcl.Controls,
   Vcl.Graphics,
   Vcl.Grids,
@@ -42,7 +40,11 @@ uses
   Vittix.DBGrid.Exact.Aggregation,
   Vittix.DBGrid.Filter.Popup,
   Vittix.DBGrid.FooterPanel,
-  Vittix.DBGrid.Layout;
+  Vittix.DBGrid.Layout,
+  Vittix.DBGrid.Renderer,
+  Vittix.DBGrid.Controller.Search,
+  Vittix.DBGrid.Controller.Persistence,
+  Vittix.DBGrid.Controller.DataLink;
 
 const
   DEFAULT_ALTERNATE_ROW_COLOR = $00F7F7F7;
@@ -53,6 +55,7 @@ const
 
 type
   TVittixDBGridController = class;
+  TVittixFormatCellEvent = Vittix.DBGrid.Renderer.TVittixFormatCellEvent;
 
   /// <summary>Raised after a sort was applied to the dataset. Column is the
   /// column the user toggled, or nil when sorting was (re)applied wholesale
@@ -115,13 +118,7 @@ type
   TVittixProviderErrorEvent = procedure(Sender: TObject; E: Exception;
     var Handled: Boolean) of object;
 
-  TVittixGridDataLink = class(TDataLink)
-  private
-    FController: TVittixDBGridController;
-  protected
-    procedure ActiveChanged; override;
-    procedure DataSetChanged; override;
-    procedure RecordChanged(Field: TField); override;
+  TVittixGridDataLink = class(TVittixControllerDataLink)
   public
     constructor Create(AController: TVittixDBGridController);
   end;
@@ -143,8 +140,7 @@ type
 
     FAlternatingRowColors: Boolean;
     FAlternateRowColor: TColor;
-    FLayoutStorageFileName: string;
-    FPersistenceRootPath: string;
+    FPersistence: TVittixControllerPersistence;
 
     // Engines (logic only)
     FSortEngine: TVittixDBGridSortEngine;
@@ -152,9 +148,13 @@ type
     FAggregationEngine: TVittixDBGridAggregationEngine;
     FGlobalSearchIncludeMemo: Boolean;
     FAggregationDirty: Boolean;
+    FIncrementalAggregation: Boolean;
     FEnginesCreated: Boolean;
     FFooterPanel: TVittixDBGridFooterPanel;
     FAggregationBusy: Boolean;
+    FDataScopeGeneration: UInt64;
+    FAggregationScope: TVittixDataScope;
+    FOpeningScope: Boolean;
     FAggregationNumericMode: TVittixAggregationNumericMode;
     FExactAvgOutputScale: Integer;
     FFilterNumericMode: TVittixFilterNumericMode;
@@ -174,18 +174,15 @@ type
     FOnFormatAggregation: TFormatAggregationEvent;
     FOnFieldValidation: TFieldValidationEvent;
     FOnIncrementalSearch: TVittixIncrementalSearchEvent;
+    FOnFormatCell: TVittixFormatCellEvent;
 
     // Incremental (type-ahead) search state. The stopwatch timestamps the
     // last keystroke so the buffer expires after the grid's timeout.
-    FSearchBuffer: string;
-    FSearchWatch: TStopwatch;
+    FSearch: TVittixControllerSearch;
 
     // Saved filter sets. The list loads lazily from FilterSetsFileName on
     // first use; the active set name survives dataset churn because the
     // engine is re-bound from it in CreateEngines.
-    FFilterSetList: TVittixFilterSetList;
-    FFilterSetListLoaded: Boolean;
-    FFilterSetsFileName: string;
     FActiveFilterSetName: string;
     FOnFilterSetApplied: TVittixFilterSetAppliedEvent;
     FOnFilterSetsChanged: TNotifyEvent;
@@ -209,15 +206,16 @@ type
     // (keyed by the row's top pixel) instead of once per cell. Cleared
     // whenever the row-to-record mapping can change (dataset events,
     // scroll, layout).
-    FStripeCacheTop: Integer;
-    FStripeCacheOdd: Boolean;
-    FStripeCacheValid: Boolean;
-
-    // Event hooks — only the WindowProc remains; grid input/draw integration
-    // happens via virtual overrides on TVittixDBGrid calling the DoXxx methods.
-    FOldWindowProc: TWndMethod;
+    FRenderer: TVittixDBGridRenderer;
 
     // Internal helpers
+    function GetLayoutStorageFileName: string;
+    procedure SetLayoutStorageFileName(const Value: string);
+    function GetPersistenceRootPath: string;
+    procedure SetPersistenceRootPath(const Value: string);
+    function GetFilterSetsFileName: string;
+    procedure SetFilterSetsFileName(const Value: string);
+    function GetSearchBuffer: string;
     function IsReady: Boolean;
     function FindInfoByColumn(AColumn: TColumn): TVittixDBGridColumnInfo;
     function FindColumnByField(AField: TField): TColumn;
@@ -228,25 +226,13 @@ type
     procedure SetFilterNumericMode(Value: TVittixFilterNumericMode);
     procedure ExactFilterInvalid(Sender: TObject);
 
-    /// <summary>Pushes a layout-restore DisplayFormat onto the column's
-    /// backing field (numeric and datetime fields only; empty leaves the
-    /// field format untouched).</summary>
-    procedure ApplyColumnDisplayFormat(AColumn: TColumn; const AFormat: string);
-
     /// <summary>True when the column carries a configured per-column
     /// editor (EditorKind &lt;&gt; veNone).</summary>
     function ColumnWantsEditor(AColumn: TColumn): Boolean;
 
     // Incremental search helpers
-    function IncrementalSearchFieldName: string;
-    function IncrementalSearchTimedOut: Boolean;
-    function GridIsEditable: Boolean;
-    procedure RunIncrementalSearch;
-    procedure ResetSearchBuffer;
     procedure UpdateSearchHint(const AText: string);
     procedure DoIncrementalSearch(const SearchText: string; Found: Boolean);
-    function LocateByPrefix(const AFieldName, AText: string): Boolean;
-    function FallbackScanForPrefix(const AFieldName, AText: string): Boolean;
     procedure UpdateSelectionFooterSync;
 
     // Saved filter sets
@@ -271,6 +257,8 @@ type
     procedure DeactivateServerState;
     procedure SetProvider(const Value: IVittixDataProvider);
     procedure ApplyClientFiltering;
+    procedure ApplyExactServerFiltering(const AGroups: TVittixFilterConditionGroups;
+      const AGlobalSearch: string);
 
     procedure SetGrid(const Value: TDBGrid);
     procedure SetActive(const Value: Boolean);
@@ -284,16 +272,18 @@ type
     // Rebinds the FDataset field with matching FreeNotification bookkeeping
     // (the dataset usually outlives the controller's knowledge of it).
     procedure ReplaceDatasetPointer(ADataSet: TDataSet);
+    procedure EnsureDatasetBinding;
 
     procedure DataLinkActiveChanged;
     procedure DataLinkDataSetChanged;
     procedure DataLinkRecordChanged(Field: TField);
+    procedure DataLinkScrolled(Distance: Integer);
 
     procedure CreateEngines;
     procedure DestroyEngines;
 
-    procedure GridWindowProc(var Message: TMessage);
-
+    procedure SetIncrementalAggregation(Value: Boolean);
+    procedure AggregationMutation(Sender: TObject);
     procedure SetAggregationDirty;
     procedure ScheduleAggregationRefresh;
     procedure AggDebounceTimerExpired(Sender: TObject);
@@ -327,6 +317,9 @@ type
     /// data changes; also exercised directly by the provider regression
     /// tests.</summary>
     function ServerAggregateRefresh: Boolean;
+    procedure SetAggregationScope(Value: TVittixDataScope);
+    procedure RecalculateScopedAggregation(AScope: TVittixDataScope);
+    function HasGridFilterConditions: Boolean;
 
     // Integration points called from TVittixDBGrid's virtual overrides.
     // DoMouseDown/DoDblClick/DoKeyDown/DoKeyPress return True when the event
@@ -356,7 +349,7 @@ type
     /// <summary>Current incremental search buffer (type-ahead locate). Empty
     /// when no search is in progress. Exposed for status displays and tests.
     /// </summary>
-    property IncrementalSearchBuffer: string read FSearchBuffer;
+    property IncrementalSearchBuffer: string read GetSearchBuffer;
 
     // Called by TVittixDBGrid (chooser moves, VCL ColumnMoved) after a
     // column's display position changed; raises OnColumnMoved.
@@ -364,9 +357,10 @@ type
 
     /// <summary>Unhooks the grid before its destruction.</summary>
     procedure Detach;
-    /// <summary>Installs the runtime window hook after a handle is created.
-    /// Called by the grid; has no effect in the form designer.</summary>
+    /// <summary>Compatibility entry point; message routing is virtual.</summary>
     procedure InstallWindowProc;
+    /// <summary>Called after inherited grid message handling.</summary>
+    procedure AfterGridMessage(const Message: TMessage);
     /// <summary>Reattaches runtime hooks after a grid reload.</summary>
     procedure RehookGrid;
     /// <summary>Realigns the runtime footer to the current grid layout.</summary>
@@ -384,6 +378,7 @@ type
     procedure ShowColumnChooser;
     /// <summary>Sets the global search text used alongside column filters
     /// and refreshes the active filter route.</summary>
+    procedure ApplyColumnFilterText(const FieldName, Text: string);
     procedure SetGlobalFilter(const Text: string);
     /// <summary>Removes column, global, and saved-set filters.</summary>
     procedure ClearFilters;
@@ -497,8 +492,8 @@ type
     /// <summary>File the filter sets persist to. Empty falls back to
     /// PersistenceRootPath\filtersets.json; empty both means in-memory
     /// only.</summary>
-    property FilterSetsFileName: string read FFilterSetsFileName
-      write FFilterSetsFileName;
+    property FilterSetsFileName: string read GetFilterSetsFileName
+      write SetFilterSetsFileName;
 
     /// <summary>Returns the footer text that should appear for a column
     /// identified by field name: the aggregation display text when an
@@ -519,7 +514,15 @@ type
     property SortEngine: TVittixDBGridSortEngine read FSortEngine;
     /// <summary>Footer aggregation engine, or nil before runtime engine
     /// creation.</summary>
+    property IncrementalAggregation: Boolean read FIncrementalAggregation
+      write SetIncrementalAggregation;
     property AggregationEngine: TVittixDBGridAggregationEngine read FAggregationEngine;
+    /// <summary>Explicit page/filtered/full/selected footer scope. Default
+    /// preserves client routing and uses SQL totals for an admitted server view.</summary>
+    property AggregationScope: TVittixDataScope read FAggregationScope write SetAggregationScope;
+    /// <summary>Caller owns the independent scope cursor/snapshot.</summary>
+    function OpenDataScope(AScope: TVittixDataScope;
+      const AContinue: TFunc<Boolean> = nil): TDataSet;
     property AggregationNumericMode: TVittixAggregationNumericMode
       read FAggregationNumericMode write SetAggregationNumericMode;
     property ExactAvgOutputScale: Integer
@@ -539,9 +542,9 @@ type
     property Grid: TDBGrid read FGrid write SetGrid;
     /// <summary>Default layout JSON path for SaveLayoutToFile and
     /// LoadLayoutFromFile.</summary>
-    property LayoutStorageFileName: string read FLayoutStorageFileName write FLayoutStorageFileName;
+    property LayoutStorageFileName: string read GetLayoutStorageFileName write SetLayoutStorageFileName;
     /// <summary>Root directory for default persistence files.</summary>
-    property PersistenceRootPath: string read FPersistenceRootPath write FPersistenceRootPath;
+    property PersistenceRootPath: string read GetPersistenceRootPath write SetPersistenceRootPath;
 
     // Notification events. The controller is the implementation owner;
     // TVittixDBGrid re-publishes the first four as convenient surfaces over
@@ -559,6 +562,10 @@ type
       read FOnAfterApplyLayout write FOnAfterApplyLayout;
     property OnColumnMoved: TVittixColumnMovedEvent
       read FOnColumnMoved write FOnColumnMoved;
+
+    /// <summary>Formats an unselected data cell after declarative rules.
+    /// Sender is the controller; handlers must not navigate the dataset.</summary>
+    property OnFormatCell: TVittixFormatCellEvent read FOnFormatCell write FOnFormatCell;
 
     /// <summary>Fired after an incremental search keystroke; SearchText is
     /// the active buffer ('' after a reset) and Found reports a locate hit.
@@ -612,12 +619,13 @@ uses
   // Implementation-only on purpose: TVittixDBGrid needs this unit in its
   // interface (strongly typed Controller property), so this unit must not
   // reference Vittix.DBGrid in its own interface section.
-  System.Character,
   Data.FmtBcd,
   System.StrUtils,
   Vittix.DBGrid,
   Vittix.DBGrid.Export.Engine,
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Diagnostics,
+  Vittix.DBGrid.Paging.DataSet,
+  Datasnap.DBClient;
 
 function VittixGrid(AGrid: TDBGrid): TVittixDBGrid;
 begin
@@ -629,84 +637,15 @@ begin
     Result := nil;
 end;
 
-function AggregateValueAsDateTime(const AValue: Variant): TDateTime;
-var
-  S: string;
-  FS: TFormatSettings;
-begin
-  case VarType(AValue) of
-    varDate:
-      Exit(TDateTime(AValue));
-  end;
-  // FireDAC SQLite aggregate expressions carry no declared column type,
-  // so a datetime MIN/MAX arrives as the stored text (ISO 'YYYY-MM-DD
-  // HH:MM:SS[.zzz]'). The implicit variant-to-TDateTime assignment would
-  // route through varDouble and raise on the text, so parse the ISO text
-  // invariantly - with and without a fractional-second part.
-  S := VarToStr(AValue);
-  FS := TFormatSettings.Create(1033);
-  FS.DateSeparator := '-';
-  FS.ShortDateFormat := 'yyyy-mm-dd';
-  FS.TimeSeparator := ':';
-  FS.LongTimeFormat := 'hh:nn:ss.zzz';
-  FS.DecimalSeparator := '.';
-  if not TryStrToDateTime(S, Result, FS) then
-  begin
-    FS.LongTimeFormat := 'hh:nn:ss';
-    if not TryStrToDateTime(S, Result, FS) then
-      Result := VarToDateTime(AValue); // last resort: let the engine raise
-  end;
-end;
-
-function IsAsciiText(const S: string): Boolean;
-var
-  I: Integer;
-begin
-  for I := 1 to Length(S) do
-    if Ord(S[I]) >= $80 then
-      Exit(False);
-  Result := True;
-end;
-
-function UpperCaseUnicode(const S: string): string;
-var
-  I: Integer;
-begin
-  // Per-character TCharHelper.ToUpper applies Unicode simple case mapping —
-  // accented Latin, Cyrillic and Greek fold correctly and the caseless
-  // Indic scripts pass through unchanged. UpperCase would only fold ASCII.
-  SetLength(Result, Length(S));
-  for I := 1 to Length(S) do
-    Result[I] := S[I].ToUpper;
-end;
-
 { TVittixGridDataLink }
 
 constructor TVittixGridDataLink.Create(AController: TVittixDBGridController);
 begin
-  inherited Create;
-  FController := AController;
-end;
-
-procedure TVittixGridDataLink.ActiveChanged;
-begin
-  inherited;
-  if Assigned(FController) then
-    FController.DataLinkActiveChanged;
-end;
-
-procedure TVittixGridDataLink.DataSetChanged;
-begin
-  inherited;
-  if Assigned(FController) then
-    FController.DataLinkDataSetChanged;
-end;
-
-procedure TVittixGridDataLink.RecordChanged(Field: TField);
-begin
-  inherited;
-  if Assigned(FController) then
-    FController.DataLinkRecordChanged(Field);
+  inherited Create(
+    procedure begin if AController <> nil then AController.DataLinkActiveChanged end,
+    procedure begin if AController <> nil then AController.DataLinkDataSetChanged end,
+    procedure(Distance: Integer) begin if AController <> nil then AController.DataLinkScrolled(Distance) end,
+    procedure(Field: TField) begin if AController <> nil then AController.DataLinkRecordChanged(Field) end);
 end;
 
 { ============================================================================= }
@@ -715,15 +654,34 @@ end;
 
 procedure TVittixDBGridController.SetFilterNumericMode(
   Value: TVittixFilterNumericMode);
+var
+  ExactProvider: IVittixExactFilterProvider;
 begin
   if FFilterNumericMode = Value then Exit;
-  if (Value = vfnExact) and (FilterMode <> vcmClient) then
+  if (Value = vfnExact) and (FilterMode <> vcmClient) and
+    not Supports(FProvider, IVittixExactFilterProvider, ExactProvider) then
     raise EVittixExactFilterError.Create(
-      'Exact filtering requires FilterMode=vcmClient');
-  if (Value = vfnExact) and (FServerFilterActive or FServerSortActive) then
-    DeactivateServerState;
+      'The provider does not implement exact server filtering');
+  if (Value = vfnExact) and (FilterMode = vcmClient) and
+    (FServerFilterActive or FServerSortActive) then DeactivateServerState;
   if Assigned(FFilterEngine) then
-    FFilterEngine.NumericMode := Value;
+  begin
+    // The server must admit the complete scope before evaluating any rows.
+    if (Value = vfnExact) and (FilterMode <> vcmClient) then
+    begin
+      if FFilterEngine.HasApplicationFilter then
+        raise EVittixExactFilterError.Create(
+          'An application dataset filter requires client evaluation');
+      FUpdating := True;
+      try
+        FFilterEngine.Active := False;
+        FFilterEngine.NumericMode := Value;
+      finally
+        FUpdating := False;
+      end;
+    end
+    else FFilterEngine.NumericMode := Value;
+  end;
   FFilterNumericMode := Value;
   if Assigned(FAggregationEngine) then
     FAggregationEngine.SetExactFilterInvalid(False);
@@ -736,7 +694,10 @@ end;
 procedure TVittixDBGridController.ExactFilterInvalid(Sender: TObject);
 begin
   if Assigned(FAggregationEngine) then
+  begin
+    FAggregationEngine.Clear;
     FAggregationEngine.SetExactFilterInvalid(True);
+  end;
   SetAggregationDirty;
 end;
 
@@ -784,9 +745,12 @@ constructor TVittixDBGridController.Create(AOwner: TComponent);
 begin
   inherited;
 
+  FPersistence := TVittixControllerPersistence.Create;
+  FRenderer := TVittixDBGridRenderer.Create;
   FActive := True;
   FShowFooter := True;
   FAutoRefresh := True;
+  FIncrementalAggregation := False;
   FAlternatingRowColors := True;
   FAlternateRowColor := DEFAULT_ALTERNATE_ROW_COLOR;
   FUpdating := False;
@@ -797,9 +761,9 @@ begin
   FFilterNumericMode := vfnLegacy;
   FDataLink := TVittixGridDataLink.Create(Self);
   FLastSelectionCount := -1;
-  FStripeCacheTop := -1;
-  FStripeCacheValid := False;
-  FSearchWatch := TStopwatch.StartNew;
+  FSearch := TVittixControllerSearch.Create(
+    procedure(Text: string) begin UpdateSearchHint(Text) end,
+    procedure(Text: string; Found: Boolean) begin DoIncrementalSearch(Text, Found) end);
 end;
 
 destructor TVittixDBGridController.Destroy;
@@ -816,7 +780,9 @@ begin
   if Assigned(FDataset) then
     FDataset.RemoveFreeNotification(Self);
   DestroyEngines;
-  FreeAndNil(FFilterSetList);
+  FreeAndNil(FPersistence);
+  FreeAndNil(FSearch);
+  FreeAndNil(FRenderer);
   inherited;
 end;
 
@@ -827,26 +793,7 @@ end;
 
 procedure TVittixDBGridController.InstallWindowProc;
 begin
-  // Called from TVittixDBGrid.CreateWnd — only install if we're hooked
-  // but the WindowProc was skipped because no handle existed yet.
-  if not Assigned(FGrid) then Exit;
-  if csDesigning in FGrid.ComponentState then Exit;
-  if not FGrid.HandleAllocated then Exit;
-  if not FEnginesCreated then Exit; // Only install if fully hooked
-
-  // Only install if not already installed.
-  // Compare the stored old proc: if FOldWindowProc is nil we haven't hooked yet.
-  if not Assigned(FOldWindowProc) then
-  begin
-    FOldWindowProc := FGrid.WindowProc;
-    FGrid.WindowProc := GridWindowProc;
-  end;
-
-  // First runtime handle creation is the earliest point where the grid has a
-  // stable window and client metrics. Force one footer sync here so startup
-  // alignment matches the final column layout without waiting for a later
-  // resize or interaction.
-  GridLayoutChanged;
+  // Retained for source compatibility; no WindowProc ownership is required.
 end;
 
 procedure TVittixDBGridController.Loaded;
@@ -997,47 +944,13 @@ begin
   // virtual overrides call the DoXxx methods directly, so application event
   // assignments can never unhook us.
 
-  // WindowProc hooking requires an actual Win32 handle.
-  // Only install it if one exists — it will be reinstalled via Loaded otherwise.
-  // Guard on FOldWindowProc exactly like InstallWindowProc does: a second
-  // HookGrid while already hooked must not capture GridWindowProc as its
-  // "old" proc - that chains the hook to itself and stack-overflows on the
-  // next message.
-  if FGrid.HandleAllocated and not Assigned(FOldWindowProc) then
-  begin
-    FOldWindowProc := FGrid.WindowProc;
-    FGrid.WindowProc := GridWindowProc;
-  end;
-
   HookDataSource;
   CreateEngines;
 end;
 
 procedure TVittixDBGridController.UnhookGrid;
-var
-  CurrentProc, OurProc: TWndMethod;
 begin
   UnhookDataSource;
-
-  if not Assigned(FGrid) then Exit;
-
-  // CRITICAL: Only restore the WindowProc when the hook was actually
-  // installed. HookGrid skips the hook when the grid handle is not yet
-  // allocated, leaving FOldWindowProc nil. Assigning that nil back here
-  // would wipe out the grid's real FWindowProc, so the next Perform
-  // (e.g. from TWinControl.Invalidate during a layout change) calls a nil
-  // method pointer -> EAccessViolation at address 00000000.
-  if Assigned(FOldWindowProc) then
-  begin
-    CurrentProc := FGrid.WindowProc;
-    OurProc := GridWindowProc;
-    // A later hook owns the chain; we cannot safely splice its saved method.
-    // Such hooks must detach before this controller is destroyed.
-    if (TMethod(CurrentProc).Code = TMethod(OurProc).Code) and
-       (TMethod(CurrentProc).Data = TMethod(OurProc).Data) then
-      FGrid.WindowProc := FOldWindowProc;
-    FOldWindowProc := nil;
-  end;
 end;
 
 procedure TVittixDBGridController.RehookGrid;
@@ -1053,6 +966,7 @@ end;
 procedure TVittixDBGridController.ReplaceDatasetPointer(ADataSet: TDataSet);
 begin
   if FDataset = ADataSet then Exit;
+  Inc(FDataScopeGeneration);
   if Assigned(FDataset) then
     RemoveFreeNotification(FDataset);
   FDataset := ADataSet;
@@ -1071,6 +985,24 @@ begin
     DataLinkActiveChanged;
 end;
 
+procedure TVittixDBGridController.EnsureDatasetBinding;
+begin
+  if FUpdating or FAggregationBusy or not Assigned(FDataLink) then Exit;
+  if FDataLink.DataSet = FDataset then Exit;
+  // A provider callback can change DataSource while aggregation suppresses
+  // data-link re-entry. Rebind before retrying, rather than reusing engines
+  // and server state belonging to the previous dataset.
+  FUpdating := True;
+  FAggregationBusy := True;
+  try
+    if FServerFilterActive or FServerSortActive then DeactivateServerState;
+  finally
+    FAggregationBusy := False;
+    FUpdating := False;
+  end;
+  DataLinkDataSetChanged;
+end;
+
 procedure TVittixDBGridController.UnhookDataSource;
 begin
   if Assigned(FDataLink) then
@@ -1083,6 +1015,7 @@ end;
 procedure TVittixDBGridController.DataLinkActiveChanged;
 begin
   if not Assigned(FDataLink) then Exit;
+  Inc(FDataScopeGeneration);
   if FAggregationBusy then Exit;
   InvalidateStripeCache;
   ReplaceDatasetPointer(FDataLink.DataSet);
@@ -1102,6 +1035,12 @@ end;
 procedure TVittixDBGridController.DataLinkDataSetChanged;
 begin
   if FAggregationBusy then Exit;
+  if Assigned(FDataset) and (FDataset.State in dsEditModes) then Exit;
+  if Assigned(FAggregationEngine) then
+  begin
+    if FAggregationEngine.Calculating or FAggregationEngine.MutationPending then Exit;
+    FAggregationEngine.InvalidateIncremental;
+  end;
   // Any deDataSetChange (content change, renumbering insert/delete, or a
   // cursor move that shifts the rows) can invalidate the row-to-record
   // mapping the stripe cache relies on.
@@ -1131,6 +1070,15 @@ begin
     DataLinkActiveChanged;
 end;
 
+procedure TVittixDBGridController.DataLinkScrolled(Distance: Integer);
+begin
+  InvalidateStripeCache;
+  if Assigned(FAggregationEngine) and
+    (FAggregationEngine.Calculating or FAggregationEngine.MutationPending or
+     FAggregationEngine.HasIncrementalCache) then Exit;
+  DataLinkDataSetChanged;
+end;
+
 procedure TVittixDBGridController.DataLinkRecordChanged(Field: TField);
 begin
   if not Assigned(FDataset) then
@@ -1142,6 +1090,11 @@ begin
   if FAggregationBusy then
     Exit;
 
+  if Assigned(FAggregationEngine) then
+  begin
+    if FAggregationEngine.Calculating or FAggregationEngine.MutationPending then Exit;
+    FAggregationEngine.InvalidateIncremental;
+  end;
   // A field change outside an edit marks the footer dirty and schedules
   // the recalculation through the one-shot timer, so bursts of changes
   // cost one recalculation instead of one per notification. Explicit
@@ -1174,6 +1127,7 @@ begin
 
     FAggregationEngine :=
       TVittixDBGridAggregationEngine.Create(FDataset, VittixGrid(FGrid).ColumnInfo);
+    FAggregationEngine.OnMutation := AggregationMutation;
     FAggregationEngine.NumericMode := FAggregationNumericMode;
     FAggregationEngine.ExactAvgOutputScale := FExactAvgOutputScale;
 
@@ -1200,6 +1154,14 @@ begin
       begin
         Result := Assigned(FFilterEngine) and
                   FFilterEngine.FilterHookInstalled;
+      end;
+    FAggregationEngine.CanIncrement :=
+      function: Boolean
+      begin
+        Result := FIncrementalAggregation and (FAggregationScope = vdsDefault) and
+          not Assigned(FProvider) and not HasGridFilterConditions and
+          Assigned(FFilterEngine) and not FFilterEngine.HasApplicationFilter and
+          (not FDataset.Filtered or FFilterEngine.FilterHookInstalled);
       end;
     // Global search should only consider columns the user can see. The engine
     // stays UI-free; the controller answers the visibility question.
@@ -1249,15 +1211,14 @@ end;
 
 procedure TVittixDBGridController.InvalidateStripeCache;
 begin
-  FStripeCacheValid := False;
-  FStripeCacheTop := -1;
+  if FRenderer <> nil then FRenderer.InvalidateStripeCache;
 end;
 
-procedure TVittixDBGridController.GridWindowProc(var Message: TMessage);
+procedure TVittixDBGridController.AfterGridMessage(const Message: TMessage);
 begin
-  // Call original window proc first
-  if Assigned(FOldWindowProc) then
-    FOldWindowProc(Message);
+  if not FActive or not Assigned(FGrid) or
+     (csDesigning in FGrid.ComponentState) or
+     (csDestroying in ComponentState) then Exit;
 
   if (Message.Msg = WM_PAINT) or (Message.Msg = WM_SIZE) or
      (Message.Msg = WM_HSCROLL) or (Message.Msg = WM_VSCROLL) or
@@ -1266,6 +1227,13 @@ begin
   begin
     if Assigned(FFooterPanel) then
       FFooterPanel.SyncLayout;
+  end;
+
+  if (FAggregationScope = vdsSelectedRows) and not FUpdating and not FAggregationBusy and
+    ((Message.Msg = WM_LBUTTONUP) or (Message.Msg = WM_KEYUP)) then
+  begin
+    SetAggregationDirty;
+    ScheduleAggregationRefresh;
   end;
 
   // A scroll or a layout change moves the records under the painted rows;
@@ -1279,81 +1247,9 @@ end;
 
 procedure TVittixDBGridController.DoDrawColumnCell(
   const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
-var
-  Info: TVittixDBGridColumnInfo;
-  Cond: TVittixDBGridCellCondition;
-  FieldValue: string;
-  I: Integer;
 begin
-  // Called from TVittixDBGrid.DrawColumnCell BEFORE the application handler
-  // or default drawing — only tweaks Brush/Font, never paints.
-
-  // Check if we should apply the alternate color
-  // We skip:
-  // 1. Selected rows (let them be blue/highlighted)
-  // 2. Fixed rows (headers)
-  if FAlternatingRowColors and
-     not (gdSelected in State) and
-     not (gdFixed in State) then
-  begin
-    // Check Dataset Record Number. The RecNo is read once per painted row,
-    // not once per cell: the decision for the row at Rect.Top is cached
-    // (the VCL positions the dataset on the painted row before every cell
-    // of that row, so the mapping is stable within one paint pass) and
-    // cleared whenever the mapping can change (see InvalidateStripeCache).
-    if Assigned(FGrid.DataSource) and Assigned(FGrid.DataSource.DataSet) then
-    begin
-      if (not FStripeCacheValid) or (FStripeCacheTop <> Rect.Top) then
-      begin
-        FStripeCacheTop := Rect.Top;
-        FStripeCacheOdd := False;
-        FStripeCacheValid := True;
-        // FIX BUG (RecNo): RecNo can return -1 for datasets that don't
-        // support it (e.g., server-side cursors, some query-based
-        // datasets) and 0 in BOF/empty states. Validate RecNo > 0 before
-        // using it; those rows keep the base color.
-        if FGrid.DataSource.DataSet.RecNo > 0 then
-          FStripeCacheOdd := Odd(FGrid.DataSource.DataSet.RecNo);
-      end;
-      if FStripeCacheOdd then
-        FGrid.Canvas.Brush.Color := FAlternateRowColor;
-    end
-    else
-      InvalidateStripeCache;
-  end
-  else
-    InvalidateStripeCache;
-
-  Info := VittixGrid(FGrid).ColumnInfoByColumn(Column);
-  if Assigned(Info) and (Info.CellConditions.Count > 0) and
-     Assigned(FGrid.DataSource) and Assigned(FGrid.DataSource.DataSet) and
-     (not (gdSelected in State)) and (not (gdFixed in State)) then
-  begin
-    // FIX BUG (FieldByName): FieldByName does a linear search through fields
-    // on every cell draw (performance issue) and raises an exception if the
-    // field doesn't exist (crash risk). Column.Field is already available and
-    // directly references the field object without any lookup.
-    if Assigned(Column.Field) then
-      FieldValue := Column.Field.AsString
-    else
-      FieldValue := '';
-    for I := 0 to Info.CellConditions.Count - 1 do
-    begin
-      Cond := Info.CellConditions[I];
-      if Cond.Matches(FieldValue) then
-      begin
-        if Cond.BackgroundColor <> clNone then
-          FGrid.Canvas.Brush.Color := Cond.BackgroundColor;
-        if Cond.FontColor <> clNone then
-          FGrid.Canvas.Font.Color := Cond.FontColor;
-        Break;
-      end;
-    end;
-  end;
-
-  // The footer shows selection aggregates when rows are selected; the grid
-  // does not notify the footer on selection changes, so piggyback on the
-  // cell draws every selection change causes.
+  FRenderer.ApplyStyle(FGrid, VittixGrid(FGrid).ColumnInfo,
+    FAlternatingRowColors, FAlternateRowColor, Rect, Column, State, Self, FOnFormatCell);
   UpdateSelectionFooterSync;
 end;
 
@@ -1400,6 +1296,33 @@ begin
     // Reached only when ToggleSort applied without raising.
     DoAfterSort(Column);
   end;
+end;
+
+procedure TVittixDBGridController.ApplyColumnFilterText(const FieldName, Text: string);
+var Info: TVittixDBGridColumnInfo; Source: TDataSet; Generation: UInt64; NewText: string;
+begin
+  if FUpdating then raise EInvalidOp.Create('A grid update is already running');
+  EnsureDatasetBinding;
+  if not (FGrid is TVittixDBGrid) or (FFilterEngine = nil) or not FActive then
+    raise EInvalidOp.Create('An active grid filter controller is required');
+  Source := FDataset; Generation := FDataScopeGeneration;
+  if (Source = nil) or not Source.Active then raise EInvalidOp.Create('Open a dataset before filtering');
+  if Source.State <> dsBrowse then raise EInvalidOp.Create('Post or cancel the dataset edit before filtering');
+  if (FActiveFilterSetName <> '') or (Length(FFilterEngine.GetStoredGroups) > 0) then
+    raise EInvalidOp.Create('Clear the saved/group filter before editing column filters');
+  if FFilterEngine.GlobalSearchText <> '' then raise EInvalidOp.Create('Clear global search before editing column filters');
+  Info := VittixGrid(FGrid).ColumnInfo.FindByFieldName(FieldName);
+  if (Info = nil) or (Source.FindField(FieldName) = nil) then
+    raise EArgumentException.Create('Unknown filter field: ' + FieldName);
+  NewText := Trim(Text);
+  if Length(NewText) > 4096 then raise EArgumentException.Create('Column filter exceeds 4096 characters');
+  FFilterEngine.ValidateFilterText(FieldName, NewText);
+  if (FDataset <> Source) or (FDataScopeGeneration <> Generation) or
+    (Info <> VittixGrid(FGrid).ColumnInfo.FindByFieldName(FieldName)) or (Source.State <> dsBrowse) then
+    raise EInvalidOp.Create('Filter context changed during validation');
+  Info.FilterText := NewText; Info.HasFilter := NewText <> '';
+  RefreshFiltering; SetAggregationDirty; Refresh;
+  DoFilterApplied(FieldName);
 end;
 
 procedure TVittixDBGridController.ShowFilterPopup(Column: TColumn);
@@ -1549,295 +1472,19 @@ begin
   Result := Assigned(Info) and (Info.EditorKind <> veNone);
 end;
 
-function TVittixDBGridController.GridIsEditable: Boolean;
-var
-  Grid: TVittixDBGrid;
-  Col: TColumn;
+function TVittixDBGridController.GetSearchBuffer: string;
 begin
-  // "Editable" mirrors what TDBGrid needs to enter in-place editing: the
-  // editing option, a writable grid/column and a modifiable dataset. Any
-  // one of them being read-only means typing cannot start an edit, so
-  // ismAuto may run the type-ahead search.
-  Result := False;
-  Grid := VittixGrid(FGrid);
-  if not Assigned(Grid) then Exit;
-  if not (dgEditing in Grid.Options) then Exit;
-  if Grid.ReadOnly then Exit;
-  if Assigned(Grid.SelectedField) then
-  begin
-    if Grid.SelectedField.ReadOnly then Exit;
-    Col := FindColumnByField(Grid.SelectedField);
-    if Assigned(Col) and Col.ReadOnly then Exit;
-  end;
-  if not Assigned(FDataset) or not FDataset.CanModify then Exit;
-  Result := True;
+  Result := FSearch.Buffer;
 end;
 
 function TVittixDBGridController.DoKeyPress(var Key: Char): Boolean;
-var
-  Grid: TVittixDBGrid;
-begin
-  Result := False;
-  Grid := VittixGrid(FGrid);
-  if not Assigned(Grid) or not Grid.IncrementalSearch then Exit;
-  if Grid.IncrementalSearchMode = ismOff then Exit;
-  // ismAuto keeps printable keys for in-place editing on an editable grid;
-  // ismAlways keeps the pre-2.1 behavior of always consuming them.
-  if (Grid.IncrementalSearchMode = ismAuto) and GridIsEditable then Exit;
-
-  // A closed dataset must never see a search; any pending buffer is stale.
-  if not Assigned(FDataset) or not FDataset.Active then
-  begin
-    if FSearchBuffer <> '' then
-      ResetSearchBuffer;
-    Exit;
-  end;
-
-  // In-place editing owns the keyboard: never steal characters while the
-  // dataset is in an edit/insert state (the grid's KeyPress override skips
-  // delegation while the in-place editor itself is open).
-  if FDataset.State in dsEditModes then Exit;
-
-  if Key = #27 then
-  begin
-    // Esc clears the buffer. With nothing accumulated, Esc keeps its default
-    // grid behavior (e.g. canceling an edit).
-    if FSearchBuffer = '' then Exit;
-    ResetSearchBuffer;
-    Key := #0;
-    Result := True;
-    Exit;
-  end;
-
-  if Key = #8 then
-  begin
-    if FSearchBuffer = '' then Exit;
-    SetLength(FSearchBuffer, Length(FSearchBuffer) - 1);
-    // Backspace granularity matches the Windows EDIT control: one UTF-16
-    // code unit per keystroke — except that a trailing low surrogate pulls
-    // its high surrogate with it, so half of a surrogate pair never
-    // survives in the buffer. Combining marks (Indic matras, virama,
-    // nukta) are one Char each by the same rule.
-    if (Length(FSearchBuffer) > 0) and
-       (Ord(FSearchBuffer[Length(FSearchBuffer)]) >= $D800) and
-       (Ord(FSearchBuffer[Length(FSearchBuffer)]) <= $DBFF) then
-      SetLength(FSearchBuffer, Length(FSearchBuffer) - 1);
-    RunIncrementalSearch;
-    Key := #0;
-    Result := True;
-    Exit;
-  end;
-
-  // Printable characters only; control characters (Tab, Enter, Ctrl+letter
-  // combos) keep their grid semantics.
-  if Key < #32 then Exit;
-
-  // An expired buffer starts a fresh search instead of growing stale text.
-  if (FSearchBuffer <> '') and IncrementalSearchTimedOut then
-    FSearchBuffer := '';
-  FSearchBuffer := FSearchBuffer + Key;
-  FSearchWatch := TStopwatch.StartNew;
-
-  // A high surrogate is half a code point: locating with a lone half is a
-  // guaranteed miss, so wait for the completing low surrogate (the next
-  // WM_CHAR) before searching. BMP characters — including Indic text
-  // injected per character by keyboard hooks — search immediately.
-  if (Ord(Key) >= $D800) and (Ord(Key) <= $DBFF) then
-  begin
-    Key := #0;
-    Result := True;
-    Exit;
-  end;
-
-  RunIncrementalSearch;
-
-  // The character was consumed whether or not the search matched; a failed
-  // search keeps the buffer so Backspace can recover, and Locate leaves the
-  // cursor on the current record.
-  Key := #0;
-  Result := True;
-end;
-
-procedure TVittixDBGridController.ResetSearchBuffer;
-begin
-  if FSearchBuffer = '' then Exit;
-  FSearchBuffer := '';
-  UpdateSearchHint('');
-  DoIncrementalSearch('', False);
-end;
-
-procedure TVittixDBGridController.RunIncrementalSearch;
-var
-  FieldName: string;
-  Found: Boolean;
-begin
-  if FSearchBuffer = '' then
-  begin
-    // Fully erased buffer: clear the hint and stop searching.
-    UpdateSearchHint('');
-    DoIncrementalSearch('', False);
-    Exit;
-  end;
-
-  FieldName := IncrementalSearchFieldName;
-  Found := (FieldName <> '') and LocateByPrefix(FieldName, FSearchBuffer);
-  if Found then
-    UpdateSearchHint('Find: ' + FSearchBuffer)
-  else
-    UpdateSearchHint('Find: ' + FSearchBuffer + ' (no match)');
-  DoIncrementalSearch(FSearchBuffer, Found);
-end;
-
-function TVittixDBGridController.IncrementalSearchFieldName: string;
-var
-  Grid: TVittixDBGrid;
-  Info: TVittixDBGridColumnInfo;
-  Best: TVittixDBGridColumnInfo;
-  I: Integer;
-begin
-  Result := '';
-  Grid := VittixGrid(FGrid);
-  if not Assigned(Grid) then Exit;
-
-  // The primary sort column leads the search: the user reads the data in
-  // that order, so type-ahead must locate within it.
-  Best := nil;
-  if Assigned(Grid.ColumnInfo) then
-    for I := 0 to Grid.ColumnInfo.Count - 1 do
-    begin
-      Info := Grid.ColumnInfo[I];
-      if (Info.SortOrder <> vsoNone) and
-         ((Best = nil) or (Info.SortIndex < Best.SortIndex)) then
-        Best := Info;
-    end;
-
-  if Assigned(Best) then
-    Exit(Best.FieldName);
-
-  // Unsorted: search the current column.
-  if Assigned(Grid.SelectedField) and (Grid.SelectedField.FieldName <> '') then
-    Exit(Grid.SelectedField.FieldName);
-
-  // Last resort: the first column bound to a field.
-  for I := 0 to Grid.Columns.Count - 1 do
-    if Grid.Columns[I].FieldName <> '' then
-      Exit(Grid.Columns[I].FieldName);
-end;
-
-function TVittixDBGridController.IncrementalSearchTimedOut: Boolean;
-var
-  Grid: TVittixDBGrid;
+var Grid: TVittixDBGrid;
 begin
   Grid := VittixGrid(FGrid);
-  if not Assigned(Grid) then
-    Exit(False);
-  // A timeout of 0 or less expires every accumulated buffer immediately.
-  if Grid.IncrementalSearchTimeout <= 0 then
-    Exit(True);
-  Result := FSearchWatch.ElapsedMilliseconds > Grid.IncrementalSearchTimeout;
-end;
-
-function TVittixDBGridController.LocateByPrefix(const AFieldName,
-  AText: string): Boolean;
-var
-  Field: TField;
-  BufferIsUnicode: Boolean;
-begin
-  Result := False;
-  if (AFieldName = '') or (AText = '') then Exit;
-
-  BufferIsUnicode := not IsAsciiText(AText);
-  Field := FDataset.FindField(AFieldName);
-
-  // Midas and FireDAC compare ANSI (ftString) values through a codepage
-  // conversion that collapses every non-ASCII character to '?', so a
-  // non-ASCII buffer can match the WRONG record on such fields (a
-  // Devanagari prefix matched a Gujarati row in testing). Wide string
-  // fields compare in UTF-16 — Midas keeps strings wide internally and
-  // FireDAC.DatS routes dtWideString through CompareStringW with
-  // NORM_IGNORECASE (FireDAC.Stan.Util.FDCompareWideStr) — so the fast
-  // Locate path is safe there. ASCII buffers are safe on any field.
-  if (not BufferIsUnicode) or
-     (Assigned(Field) and
-      (Field.DataType in [ftWideString, ftFixedWideChar, ftWideMemo])) then
-  begin
-    try
-      // Prefix, case-insensitive. Locate keeps the cursor on the current
-      // record when nothing matches.
-      Result := FDataset.Locate(AFieldName, AText,
-        [loCaseInsensitive, loPartialKey]);
-    except
-      // Datasets without Locate support raise; fall back to a plain scan
-      // that preserves the cursor when nothing matches.
-      Result := FallbackScanForPrefix(AFieldName, AText);
-    end;
-  end
-  else
-    Result := FallbackScanForPrefix(AFieldName, AText);
-end;
-
-function TVittixDBGridController.FallbackScanForPrefix(const AFieldName,
-  AText: string): Boolean;
-var
-  Bookmark: TBookmark;
-  Field: TField;
-  FoldedBuffer: string;
-  BufLen, I: Integer;
-  Value: string;
-  Matched: Boolean;
-begin
-  Result := False;
-  Field := FDataset.FindField(AFieldName);
-  if not Assigned(Field) or FDataset.IsEmpty then Exit;
-
-  // Fold the needle once. Per row, only the first BufLen characters are
-  // folded (char-wise, via TCharHelper - no per-row string allocation),
-  // which keeps a 50k-row scan in the low milliseconds. Char-wise simple
-  // case mapping is equivalent to StartsText over fully folded strings.
-  FoldedBuffer := UpperCaseUnicode(AText);
-  BufLen := Length(FoldedBuffer);
-  Bookmark := FDataset.GetBookmark;
-  try
-    FDataset.DisableControls;
-    try
-      FDataset.First;
-      while not FDataset.Eof do
-      begin
-        if not Field.IsNull then
-        begin
-          Value := Field.AsString;
-          if Length(Value) >= BufLen then
-          begin
-            Matched := True;
-            for I := 1 to BufLen do
-              if Value[I].ToUpper <> FoldedBuffer[I] then
-              begin
-                Matched := False;
-                Break;
-              end;
-            if Matched then
-              Exit(True); // cursor is already parked on the match
-          end;
-        end;
-        FDataset.Next;
-      end;
-
-      // No match: restore the position the search started from.
-      if Bookmark <> nil then
-      begin
-        try
-          if FDataset.BookmarkValid(Bookmark) then
-            FDataset.GotoBookmark(Bookmark);
-        except
-        end;
-      end;
-    finally
-      FDataset.EnableControls;
-    end;
-  finally
-    if Bookmark <> nil then
-      FDataset.FreeBookmark(Bookmark);
-  end;
+  if Grid = nil then Exit(False);
+  Result := FSearch.KeyPress(Grid, FDataset, Grid.ColumnInfo,
+    Grid.IncrementalSearch and (Grid.IncrementalSearchMode <> ismOff),
+    Grid.IncrementalSearchMode = ismAuto, Grid.IncrementalSearchTimeout, Key);
 end;
 
 procedure TVittixDBGridController.UpdateSearchHint(const AText: string);
@@ -1855,6 +1502,11 @@ begin
   if Count <> FLastSelectionCount then
   begin
     FLastSelectionCount := Count;
+    if (FAggregationScope = vdsSelectedRows) and not FUpdating and not FAggregationBusy then
+    begin
+      SetAggregationDirty;
+      ScheduleAggregationRefresh;
+    end;
     FFooterPanel.Invalidate;
   end;
 end;
@@ -1873,6 +1525,23 @@ end;
 { ============================================================================= }
 { PUBLIC API }
 { ============================================================================= }
+
+procedure TVittixDBGridController.SetIncrementalAggregation(Value: Boolean);
+begin
+  if FIncrementalAggregation = Value then Exit;
+  FIncrementalAggregation := Value;
+  if FAggregationEngine <> nil then FAggregationEngine.InvalidateIncremental;
+  SetAggregationDirty;
+  Refresh;
+end;
+
+procedure TVittixDBGridController.AggregationMutation(Sender: TObject);
+begin
+  SetAggregationDirty;
+  Refresh;
+  if Assigned(FGrid) then FGrid.Invalidate;
+  if Assigned(FFooterPanel) then FFooterPanel.Invalidate;
+end;
 
 procedure TVittixDBGridController.SetAggregationDirty;
 begin
@@ -1909,6 +1578,24 @@ begin
   TVittixDBGridDiagnostics.Inc(vdcControllerRefreshCalls);
 
   if FUpdating or FAggregationBusy then Exit;
+  EnsureDatasetBinding;
+  if FGrid is TVittixDBGrid then TVittixDBGrid(FGrid).ValidateRowSelection;
+
+  if Assigned(FAggregationEngine) and FAggregationEngine.Calculating then Exit;
+  if Assigned(FAggregationEngine) and FAggregationEngine.MutationPending then
+  begin
+    FAggregationEngine.RecoverPendingMutation;
+    SetAggregationDirty;
+  end;
+  if Assigned(FDataset) and FDataset.ControlsDisabled then Exit;
+  if FAggregationScope = vdsSelectedRows then SetAggregationDirty;
+  // A plain footer refresh cannot admit a rejected filter scope. Keep all
+  // public records empty and dirty until RefreshFiltering succeeds.
+  if Assigned(FAggregationEngine) and FAggregationEngine.ExactFilterInvalid then
+  begin
+    FAggregationEngine.Clear;
+    Exit;
+  end;
 
   FAggregationBusy := True;
   try
@@ -1917,10 +1604,14 @@ begin
        not (FDataset.State in dsEditModes) then
     begin
       // Server mode first: one SELECT COUNT/SUM/... against the applied
-      // WHERE. Legacy failures retain the client full-scan fallback;
-      // exact failures invalidate and propagate without changing scope.
-      if not ServerAggregateRefresh then
-        FAggregationEngine.Recalculate;
+      // WHERE. Provider failures invalidate and propagate without changing scope.
+      if FAggregationScope <> vdsDefault then
+      begin
+        if not (FAggregationScope in [vdsFilteredDataset, vdsEntireDataset]) or
+          not ServerAggregateRefresh then RecalculateScopedAggregation(FAggregationScope);
+      end
+      else if not ServerAggregateRefresh then
+        FAggregationEngine.RefreshIncremental;
       FAggregationDirty := False;
     end;
   finally
@@ -2062,6 +1753,7 @@ begin
   if Assigned(Info) then
   begin
     Info.AggregationType := Aggregation;
+    Info.SummaryExpression := '';
     SetAggregationDirty;
     Refresh;
   end;
@@ -2122,133 +1814,34 @@ begin
 end;
 
 procedure TVittixDBGridController.CaptureLayout(State: TVittixDBGridLayoutState);
-var
-  I: Integer;
-  Col: TColumn;
-  Info: TVittixDBGridColumnInfo;
-  Item: TVittixDBGridLayoutColumnState;
+var Grid: TVittixDBGrid;
 begin
-  if (State = nil) or not Assigned(FGrid) then Exit;
-  State.Clear;
-  State.FooterVisible := VittixGrid(FGrid).FooterVisible;
-  State.AlternatingRowColors := VittixGrid(FGrid).AlternatingRowColors;
-  State.AlternateRowColor := VittixGrid(FGrid).AlternateRowColor;
-  State.ActiveFilterSetName := FActiveFilterSetName;
-  for I := 0 to FGrid.Columns.Count - 1 do
-  begin
-    Col := FGrid.Columns[I];
-    if (Col = nil) or (Col.FieldName = '') then Continue;
-    Item.FieldName := Col.FieldName;
-    Item.DisplayIndex := Col.Index;
-    Item.Width := Col.Width;
-    Item.Visible := Col.Visible;
-    // Schema v2 defaults for columns without ColumnInfo
-    Item.Pinned := False;
-    Item.TitleCaption := '';
-    Item.DisplayFormat := '';
-    Item.ExportInclude := True;
-    Item.ExportCaption := '';
-    Item.EditorKind := 'veNone';
-    Item.PickItems := '';
-    Item.HasMin := False;
-    Item.MinValue := 0;
-    Item.HasMax := False;
-    Item.MaxValue := 0;
-    Item.Required := False;
-    Item.DecimalPlaces := -1;
-    Info := VittixGrid(FGrid).ColumnInfo.FindByFieldName(Col.FieldName);
-    if Assigned(Info) then
-    begin
-      Item.SortOrder := Info.SortOrder;
-      Item.SortIndex := Info.SortIndex;
-      Item.AggregationType := Info.AggregationType;
-      Item.FooterText := Info.FooterText;
-      Item.CellConditionsJson := CellConditionsToJson(Info.CellConditions);
-      Item.Pinned := Info.Pinned;
-      Item.TitleCaption := Info.TitleCaption;
-      Item.DisplayFormat := Info.DisplayFormat;
-      Item.ExportInclude := Info.ExportInclude;
-      Item.ExportCaption := Info.ExportCaption;
-      Item.EditorKind := GetEnumName(TypeInfo(TVittixEditorKind),
-        Ord(Info.EditorKind));
-      Item.PickItems := Info.PickItems;
-      Item.HasMin := Info.HasMin;
-      Item.MinValue := Info.MinValue;
-      Item.HasMax := Info.HasMax;
-      Item.MaxValue := Info.MaxValue;
-      Item.Required := Info.Required;
-      Item.DecimalPlaces := Info.DecimalPlaces;
-    end;
-    State.Columns.Add(Item);
-  end;
+  if (State = nil) or (FGrid = nil) then Exit;
+  Grid := VittixGrid(FGrid);
+  FPersistence.CaptureColumns(FGrid, Grid.ColumnInfo, State,
+    Grid.FooterVisible, Grid.AlternatingRowColors, Grid.AlternateRowColor, FActiveFilterSetName);
+  State.Grouping.Assign(Grid.Grouping);
+  State.SelectionCheckboxes := Grid.SelectionCheckboxes;
+  State.FilterRowVisible := Grid.FilterRowVisible;
 end;
 
 procedure TVittixDBGridController.ApplyLayout(State: TVittixDBGridLayoutState);
-var
-  I: Integer;
-  Item: TVittixDBGridLayoutColumnState;
-  Col: TColumn;
-  Info: TVittixDBGridColumnInfo;
-  OldIndex: Integer;
 begin
   if (State = nil) or not Assigned(FGrid) then Exit;
   FUpdating := True;
   FGrid.Columns.BeginUpdate;
   try
-    for I := 0 to State.Columns.Count - 1 do
-    begin
-      Item := State.Columns[I];
-      Col := FindColumnByFieldName(Item.FieldName);
-      if Col = nil then Continue;
-      Col.Width := Item.Width;
-      Col.Visible := Item.Visible;
-      OldIndex := Col.Index;
-      if OldIndex <> Item.DisplayIndex then
-      begin
-        Col.Index := Item.DisplayIndex;
-        DoColumnMoved(Col, OldIndex, Item.DisplayIndex);
-      end;
-      Info := VittixGrid(FGrid).ColumnInfo.FindByFieldName(Item.FieldName);
-      if Assigned(Info) then
-      begin
-        Info.SortOrder := Item.SortOrder;
-        Info.SortIndex := Item.SortIndex;
-        Info.AggregationType := Item.AggregationType;
-        Info.FooterText := Item.FooterText;
-        CellConditionsFromJson(Info.CellConditions, Item.CellConditionsJson);
-        Info.Pinned := Item.Pinned;
-        Info.TitleCaption := Item.TitleCaption;
-        Info.DisplayFormat := Item.DisplayFormat;
-        Info.ExportInclude := Item.ExportInclude;
-        Info.ExportCaption := Item.ExportCaption;
-        // Editor configuration; an unknown enum name falls back to veNone.
-        case GetEnumValue(TypeInfo(TVittixEditorKind), Item.EditorKind) of
-          1: Info.EditorKind := vePickList;
-          2: Info.EditorKind := veLookup;
-          3: Info.EditorKind := veMaskedNumber;
-        else
-          Info.EditorKind := veNone;
-        end;
-        Info.PickItems := Item.PickItems;
-        Info.HasMin := Item.HasMin;
-        Info.MinValue := Item.MinValue;
-        Info.HasMax := Item.HasMax;
-        Info.MaxValue := Item.MaxValue;
-        Info.Required := Item.Required;
-        Info.DecimalPlaces := Item.DecimalPlaces;
-        // Push the v2 overrides onto the live objects. An empty
-        // TitleCaption/DisplayFormat leaves the current value untouched
-        // (a layout cannot know the application's default).
-        if Info.TitleCaption <> '' then
-          Col.Title.Caption := Info.TitleCaption;
-        ApplyColumnDisplayFormat(Col, Info.DisplayFormat);
-      end;
-    end;
+    FPersistence.ApplyColumns(FGrid, VittixGrid(FGrid).ColumnInfo, State,
+      procedure(Column: TColumn; OldIndex, NewIndex: Integer)
+      begin DoColumnMoved(Column, OldIndex, NewIndex) end);
     // Grid visual properties delegate to this controller (single source of
     // truth), so pushing through the grid setters is sufficient.
     VittixGrid(FGrid).FooterVisible := State.FooterVisible;
     VittixGrid(FGrid).AlternatingRowColors := State.AlternatingRowColors;
     VittixGrid(FGrid).AlternateRowColor := State.AlternateRowColor;
+    VittixGrid(FGrid).Grouping.Assign(State.Grouping);
+    VittixGrid(FGrid).SelectionCheckboxes := State.SelectionCheckboxes;
+    VittixGrid(FGrid).FilterRowVisible := State.FilterRowVisible;
     ApplyState;
   finally
     try
@@ -2274,137 +1867,29 @@ begin
 end;
 
 procedure TVittixDBGridController.SaveLayoutToStream(Stream: TStream);
-var
-  State: TVittixDBGridLayoutState;
-  Storage: IVittixDBGridLayoutStorage;
 begin
-  if not Assigned(Stream) then Exit;
-  State := TVittixDBGridLayoutState.Create;
-  try
-    CaptureLayout(State);
-    Storage := TVittixDBGridLayoutJsonStorage.Create;
-    Storage.SaveToStream(State, Stream);
-  finally
-    State.Free;
-  end;
+  if Stream = nil then Exit;
+  FPersistence.SaveLayoutToStream(Stream,
+    procedure(State: TVittixDBGridLayoutState) begin CaptureLayout(State) end);
 end;
 
 procedure TVittixDBGridController.SaveLayoutToFile(const FileName: string);
-var
-  State: TVittixDBGridLayoutState;
-  Storage: TVittixDBGridLayoutJsonStorage;
-  TargetFile: string;
-  TempFile: string;
-  BackupFile: string;
-  Stream: TFileStream;
 begin
-  if FileName <> '' then
-    TargetFile := FileName
-  else if FLayoutStorageFileName <> '' then
-    TargetFile := FLayoutStorageFileName
-  else if FPersistenceRootPath <> '' then
-    TargetFile := TPath.Combine(FPersistenceRootPath, 'layout.json')
-  else
-    raise EVittixLayoutError.Create(
-      'No layout file name: pass FileName, set LayoutStorageFileName, or set PersistenceRootPath');
-
-  // Stage next to the target so the final swap is an atomic same-volume
-  // rename: a crash mid-write can then never leave a corrupt layout file.
-  if TPath.GetDirectoryName(TargetFile) <> '' then
-    ForceDirectories(TPath.GetDirectoryName(TargetFile));
-  TempFile := TPath.Combine(TPath.GetDirectoryName(TargetFile),
-    '~vittix-' + TPath.GetGUIDFileName(False) + '.tmp');
-  BackupFile := TempFile + '.bak';
-
-  State := TVittixDBGridLayoutState.Create;
-  try
-    try
-      CaptureLayout(State);
-      Storage := TVittixDBGridLayoutJsonStorage.Create;
-      try
-        Stream := TFileStream.Create(TempFile, fmCreate);
-        try
-          Storage.SaveToStream(State, Stream);
-        finally
-          Stream.Free;
-        end;
-      finally
-        Storage.Free;
-      end;
-
-      // TFile.Replace needs a backup name (an empty one raises before the
-      // swap); the backup is deleted again once the swap succeeded.
-      if TFile.Exists(TargetFile) then
-      begin
-        TFile.Replace(TempFile, TargetFile, BackupFile);
-        if TFile.Exists(BackupFile) then
-          try TFile.Delete(BackupFile) except end;
-      end
-      else
-        TFile.Move(TempFile, TargetFile);
-    except
-      // Never leave the staged temp file behind on failure.
-      on E: Exception do
-      begin
-        if TFile.Exists(TempFile) then
-          try TFile.Delete(TempFile) except end;
-        raise;
-      end;
-    end;
-  finally
-    State.Free;
-  end;
+  FPersistence.SaveLayoutToFile(FileName,
+    procedure(State: TVittixDBGridLayoutState) begin CaptureLayout(State) end);
 end;
 
 procedure TVittixDBGridController.LoadLayoutFromStream(Stream: TStream);
-var
-  State: TVittixDBGridLayoutState;
-  Storage: IVittixDBGridLayoutStorage;
 begin
-  if not Assigned(Stream) then Exit;
-  Storage := TVittixDBGridLayoutJsonStorage.Create;
-  State := Storage.LoadFromStream(Stream);
-  try
-    ApplyLayout(State);
-  finally
-    State.Free;
-  end;
+  if Stream = nil then Exit;
+  FPersistence.LoadLayoutFromStream(Stream,
+    procedure(State: TVittixDBGridLayoutState) begin ApplyLayout(State) end);
 end;
 
 procedure TVittixDBGridController.LoadLayoutFromFile(const FileName: string);
-var
-  Storage: TVittixDBGridLayoutJsonStorage;
-  SourceFile: string;
-  Stream: TFileStream;
-  State: TVittixDBGridLayoutState;
 begin
-  if FileName <> '' then
-    SourceFile := FileName
-  else if FLayoutStorageFileName <> '' then
-    SourceFile := FLayoutStorageFileName
-  else if FPersistenceRootPath <> '' then
-    SourceFile := TPath.Combine(FPersistenceRootPath, 'layout.json')
-  else
-    raise EVittixLayoutError.Create(
-      'No layout file name: pass FileName, set LayoutStorageFileName, or set PersistenceRootPath');
-  if not FileExists(SourceFile) then Exit;
-
-  Storage := TVittixDBGridLayoutJsonStorage.Create;
-  try
-    Stream := TFileStream.Create(SourceFile, fmOpenRead or fmShareDenyWrite);
-    try
-      State := Storage.LoadFromStream(Stream);
-      try
-        ApplyLayout(State);
-      finally
-        State.Free;
-      end;
-    finally
-      Stream.Free;
-    end;
-  finally
-    Storage.Free;
-  end;
+  FPersistence.LoadLayoutFromFile(FileName,
+    procedure(State: TVittixDBGridLayoutState) begin ApplyLayout(State) end);
 end;
 
 procedure TVittixDBGridController.ResetLayout;
@@ -2438,6 +1923,7 @@ begin
       if Assigned(Info) then
       begin
         Info.AggregationType := vatNone;
+        Info.SummaryExpression := '';
         Info.FooterText := '';
         Info.CellConditions.Clear;
       end;
@@ -2463,21 +1949,6 @@ begin
     SetAggregationDirty;
     Refresh;
   end;
-end;
-
-/// <summary>Layout restores apply DisplayFormat to the backing field.
-/// Only numeric and datetime fields carry a DisplayFormat; an empty format
-/// leaves the application's own field settings untouched.</summary>
-procedure TVittixDBGridController.ApplyColumnDisplayFormat(AColumn: TColumn;
-  const AFormat: string);
-begin
-  if (AFormat = '') or not Assigned(AColumn) or not Assigned(AColumn.Field) then
-    Exit;
-
-  if AColumn.Field is TNumericField then
-    TNumericField(AColumn.Field).DisplayFormat := AFormat
-  else if AColumn.Field is TDateTimeField then
-    TDateTimeField(AColumn.Field).DisplayFormat := AFormat;
 end;
 
 { ============================================================================= }
@@ -2596,8 +2067,6 @@ begin
   // The client engine takes over with the same texts (the per-column Info
   // texts and the stored groups stay in place).
   if FUpdating then Exit;
-  if Assigned(FFilterEngine) and FFilterEngine.Active and
-     (FFilterNumericMode = vfnLegacy) then Exit;
   if Assigned(FFilterEngine) and
      Assigned(FDataset) and FDataset.Active then
   begin
@@ -2605,7 +2074,7 @@ begin
     try
     if not FFilterEngine.Active then
       FFilterEngine.Active := True
-    else if FFilterNumericMode = vfnExact then
+    else
       FFilterEngine.ApplyFilter;
     if Assigned(FAggregationEngine) then
       FAggregationEngine.SetExactFilterInvalid(False);
@@ -2671,6 +2140,56 @@ begin
   FProvider := Value;
 end;
 
+procedure TVittixDBGridController.ApplyExactServerFiltering(
+  const AGroups: TVittixFilterConditionGroups; const AGlobalSearch: string);
+var
+  ExactProvider: IVittixExactFilterProvider;
+  Provider: IVittixDataProvider;
+  Source: TDataSet;
+  Fields: TArray<TVittixSQLFieldInfo>;
+  Reason: string;
+begin
+  try
+    Provider := FProvider;
+    Source := FDataset;
+    if not Supports(Provider, IVittixExactFilterProvider, ExactProvider) then
+      raise EVittixExactFilterError.Create(
+        'The provider does not implement exact server filtering');
+    if Assigned(FOnValidateFilter) or
+      (Assigned(FFilterEngine) and FFilterEngine.HasApplicationFilter) then
+      raise EVittixExactFilterError.Create(
+        'Application filter callbacks/refinements require client evaluation');
+    if not Provider.CanHandle(Source) then
+      raise EVittixExactFilterError.Create(Provider.GetLastFallbackReason);
+    Fields := CollectFieldInfos;
+    if not ExactProvider.CanApplyExactFilter(AGroups, AGlobalSearch, Fields, Reason) then
+      raise EVittixExactFilterError.Create(Reason);
+    // Suppress intermediate close/open and hook-detach refreshes. The
+    // completed provider scope becomes authoritative before totals resume.
+    FUpdating := True;
+    FAggregationBusy := True;
+    try
+      if Assigned(FFilterEngine) then FFilterEngine.Active := False;
+      if not ExactProvider.ApplyExactFilter(AGroups, AGlobalSearch, Fields) then
+        raise EVittixExactFilterError.Create(Provider.GetLastFallbackReason);
+      if (FProvider <> Provider) or (FDataset <> Source) or
+        (FDataLink.DataSet <> Source) or not Source.Active then
+        raise EVittixExactFilterError.Create('Dataset/provider changed during exact filter apply');
+      FServerFilterActive := True;
+      if Assigned(FAggregationEngine) then
+        FAggregationEngine.SetExactFilterInvalid(False);
+      SetAggregationDirty;
+      UpdateServerHint('Exact server filter (' + Provider.GetDialectName + ')');
+    finally
+      FAggregationBusy := False;
+      FUpdating := False;
+    end;
+  except
+    ExactFilterInvalid(Self);
+    raise;
+  end;
+end;
+
 procedure TVittixDBGridController.RefreshFiltering;
 var
   Groups, ColumnGroup: TVittixFilterConditionGroups;
@@ -2678,19 +2197,13 @@ var
   Mode: TVittixFilterMode;
   Reason: string;
   Handled: Boolean;
-  HasCondition: Boolean;
+  HasCondition, Applied: Boolean;
   G, C: Integer;
 begin
   if FUpdating then Exit;
+  EnsureDatasetBinding;
 
   Mode := FilterMode;
-  if (FFilterNumericMode = vfnExact) and (Mode <> vcmClient) then
-  begin
-    ExactFilterInvalid(Self);
-    raise EVittixExactFilterError.Create(
-      'Exact numeric filtering is not supported in server provider mode; ' +
-      'use FilterMode=vcmClient');
-  end;
   if Mode = vcmClient then
   begin
     if FServerFilterActive or FServerSortActive then
@@ -2741,6 +2254,12 @@ begin
           Break;
         end;
 
+  if HasCondition and (FFilterNumericMode = vfnExact) then
+  begin
+    ApplyExactServerFiltering(Groups, GlobalSearch);
+    Exit;
+  end;
+
   if not HasCondition then
   begin
     // Nothing to filter: drop the server WHERE (sort survives) and let
@@ -2784,20 +2303,19 @@ begin
   end;
 
   try
-    if FProvider.ApplyFilter(Groups, GlobalSearch, CollectFieldInfos) then
-    begin
-      // Server owns the WHERE: the client engine must not evaluate too.
-      if Assigned(FFilterEngine) and FFilterEngine.Active then
-        FFilterEngine.Active := False;
-      FServerFilterActive := True;
-      // Activation can detach the client hook and synchronously refresh
-      // totals before the provider becomes authoritative. Recompute against
-      // the completed server state even when the provider did not requery.
-      SetAggregationDirty;
-      UpdateServerHint('Server filter (' + FProvider.GetDialectName + ')');
-    end
-    else
-      RestoreClientFiltering(FProvider.GetLastFallbackReason, True);
+    FUpdating := True; FAggregationBusy := True;
+    try
+      if Assigned(FFilterEngine) then FFilterEngine.Active := False;
+      Applied := FProvider.ApplyFilter(Groups, GlobalSearch, CollectFieldInfos);
+      if Applied then
+      begin
+        FServerFilterActive := True;
+        if Assigned(FAggregationEngine) then FAggregationEngine.SetExactFilterInvalid(False);
+        SetAggregationDirty;
+        UpdateServerHint('Server filter (' + FProvider.GetDialectName + ')');
+      end;
+    finally FAggregationBusy := False; FUpdating := False end;
+    if not Applied then RestoreClientFiltering(FProvider.GetLastFallbackReason, True);
   except
     on E: Exception do
     begin
@@ -2824,7 +2342,7 @@ var
   Fields: TArray<TVittixSQLFieldInfo>;
   Mode: TVittixFilterMode;
   Reason: string;
-  Handled: Boolean;
+  Handled, Applied: Boolean;
 begin
   if FUpdating or not Assigned(FSortEngine) then Exit;
 
@@ -2875,7 +2393,10 @@ begin
   end;
 
   try
-    if FProvider.ApplySort(Columns, Fields) then
+    FUpdating := True; FAggregationBusy := True;
+    try Applied := FProvider.ApplySort(Columns, Fields)
+    finally FAggregationBusy := False; FUpdating := False end;
+    if Applied then
     begin
       FServerSortActive := True;
       FSortEngine.ClientApplyEnabled := False;
@@ -2924,30 +2445,271 @@ begin
   end;
 end;
 
+function TVittixDBGridController.HasGridFilterConditions: Boolean;
+var Groups: TVittixFilterConditionGroups; G, C: Integer;
+begin
+  Result := False;
+  if FFilterEngine = nil then Exit;
+  if FFilterEngine.GlobalSearchText <> '' then Exit(True);
+  Groups := FFilterEngine.GetStoredGroups;
+  if Length(Groups) = 0 then Groups := FFilterEngine.GetColumnConditions;
+  for G := 0 to High(Groups) do
+    for C := 0 to High(Groups[G]) do
+      if Trim(Groups[G][C].FilterText) <> '' then Exit(True);
+end;
+
+function TVittixDBGridController.OpenDataScope(AScope: TVittixDataScope;
+  const AContinue: TFunc<Boolean>): TDataSet;
+var
+  ScopeProvider: IVittixDataScopeProvider;
+  View, Captured: TDataSet;
+  LocalFilter: TVittixDBGridFilterEngine;
+  Marks: TArray<TBookmark>;
+  Reason: string;
+  I: Integer;
+  WasUpdating, WasBusy, Independent: Boolean;
+  SourceField, TargetField: TField;
+  procedure CopyDisplayFields;
+  var K: Integer; Source, Target: TField;
+  begin
+    for K := 0 to FDataset.FieldCount - 1 do
+    begin
+      Source := FDataset.Fields[K]; Target := View.FindField(Source.FieldName);
+      if Target = nil then Continue;
+      if (Source is TNumericField) and (Target is TNumericField) then
+        TNumericField(Target).DisplayFormat := TNumericField(Source).DisplayFormat
+      else if (Source is TDateTimeField) and (Target is TDateTimeField) then
+        TDateTimeField(Target).DisplayFormat := TDateTimeField(Source).DisplayFormat
+      else if (Source is TSQLTimeStampField) and (Target is TSQLTimeStampField) then
+        TSQLTimeStampField(Target).DisplayFormat := TSQLTimeStampField(Source).DisplayFormat;
+      if (Source is TBooleanField) and (Target is TBooleanField) then
+        TBooleanField(Target).DisplayValues := TBooleanField(Source).DisplayValues;
+    end;
+  end;
+begin
+  Result := nil;
+  if FOpeningScope then raise EVittixDataScopeError.Create('A scope acquisition is already running');
+  EnsureDatasetBinding;
+  if (FDataset = nil) or not FDataset.Active then raise EVittixDataScopeError.Create('Scope source is not active');
+  if FDataset.State in dsEditModes then raise EVittixDataScopeError.Create('Post or cancel the edit before a scoped operation');
+  if (FAggregationEngine <> nil) and FAggregationEngine.ExactFilterInvalid and
+    (AScope <> vdsEntireDataset) then
+    raise EVittixDataScopeError.Create('Correct and reapply the invalid filter before a scoped operation');
+  if (AScope = vdsSelectedRows) and (FGrid is TVittixDBGrid) then
+    TVittixDBGrid(FGrid).ValidateRowSelection;
+  if AScope = vdsDefault then AScope := vdsCurrentPage;
+  WasUpdating := FUpdating; WasBusy := FAggregationBusy;
+  FOpeningScope := True; FUpdating := True; FAggregationBusy := True;
+  View := nil; LocalFilter := nil; Independent := False;
+  try
+    if AScope in [vdsCurrentPage, vdsSelectedRows] then
+    begin
+      if AScope = vdsSelectedRows then
+      begin
+        SetLength(Marks, FGrid.SelectedRows.Count);
+        for I := 0 to High(Marks) do Marks[I] := Copy(FGrid.SelectedRows.Items[I]);
+      end;
+      View := VittixCaptureDataScope(FDataset, AScope, Marks, AContinue);
+    end
+    else
+    begin
+      if Supports(FProvider, IVittixDataScopeProvider, ScopeProvider) then
+      begin
+        Independent := True;
+        if not ScopeProvider.OpenDataScope(FDataset, AScope, AContinue, View, Reason) then
+          raise EVittixDataScopeError.Create(Reason);
+      end
+      else if Supports(FDataset, IVittixDataScopeProvider, ScopeProvider) then
+      begin
+        Independent := True;
+        if not ScopeProvider.OpenDataScope(FDataset, AScope, AContinue, View, Reason) then
+          raise EVittixDataScopeError.Create(Reason);
+      end
+      else
+      begin
+        // Unknown dataset families cannot prove that a loaded buffer is the
+        // entire source. Native client containers are intrinsically complete.
+        if not ((FDataset.ClassType = TClientDataSet) or
+          (FDataset.QualifiedClassName = 'FireDAC.Comp.Client.TFDMemTable')) then
+          raise EVittixDataScopeError.Create('Full-dataset scope requires a scope-capable provider/dataset');
+        View := VittixCaptureDataScope(FDataset, AScope, nil, AContinue);
+      end;
+      if View = nil then raise EVittixDataScopeError.Create('Scope provider returned no dataset');
+      CopyDisplayFields;
+      if AScope = vdsFilteredDataset then
+      begin
+        if Independent and Assigned(FFilterEngine) and FFilterEngine.HasApplicationFilter then
+          raise EVittixDataScopeError.Create('Application dataset refinements cannot be replayed on an independent scope');
+        if not FServerFilterActive and HasGridFilterConditions then
+        begin
+          for I := 0 to FDataset.FieldCount - 1 do
+          begin
+            SourceField := FDataset.Fields[I];
+            if (SourceField.FieldKind <> fkData) or Assigned(SourceField.OnGetText) then
+              raise EVittixDataScopeError.Create('Scoped filtering requires stored fields without display callbacks');
+            TargetField := View.FindField(SourceField.FieldName);
+            if Assigned(TargetField) and (SourceField is TNumericField) and (TargetField is TNumericField) then
+              TNumericField(TargetField).DisplayFormat := TNumericField(SourceField).DisplayFormat;
+          end;
+          LocalFilter := TVittixDBGridFilterEngine.Create(View, VittixGrid(FGrid).ColumnInfo);
+          LocalFilter.NumericMode := FFilterNumericMode;
+          LocalFilter.GlobalSearchIncludeMemo := FGlobalSearchIncludeMemo;
+          LocalFilter.OnValidateFilter := FOnValidateFilter;
+          LocalFilter.SetFilterGroups(FFilterEngine.GetStoredGroups);
+          LocalFilter.GlobalSearchText := FFilterEngine.GlobalSearchText;
+          LocalFilter.IsFieldVisible :=
+            function(AFieldName: string): Boolean
+            var Col: TColumn;
+            begin
+              Col := FindColumnByFieldName(AFieldName);
+              Result := (Col = nil) or Col.Visible;
+            end;
+          LocalFilter.Active := True;
+          Captured := VittixCaptureDataScope(View, vdsFilteredDataset, nil, AContinue);
+          FreeAndNil(LocalFilter);
+          View.Free;
+          View := Captured;
+        end;
+      end;
+    end;
+    CopyDisplayFields;
+    Result := View;
+    View := nil;
+  finally
+    try LocalFilter.Free
+    finally
+      try View.Free
+      finally
+        FAggregationBusy := WasBusy; FUpdating := WasUpdating; FOpeningScope := False;
+      end;
+    end;
+  end;
+end;
+
+procedure TVittixDBGridController.SetAggregationScope(Value: TVittixDataScope);
+begin
+  if FAggregationScope = Value then Exit;
+  FAggregationScope := Value;
+  if FAggregationEngine <> nil then FAggregationEngine.Clear;
+  SetAggregationDirty;
+  if FActive then Refresh;
+end;
+
+procedure TVittixDBGridController.RecalculateScopedAggregation(AScope: TVittixDataScope);
+var
+  View: TDataSet;
+  Columns: TVittixDBGridColumns;
+  Calculation: TVittixDBGridAggregationEngine;
+  Exact: TArray<TVittixExactAggResult>;
+  I: Integer;
+  Generation: UInt64;
+  Field: TField;
+  HasRequests: Boolean;
+begin
+  FAggregationEngine.Clear;
+  Generation := FDataScopeGeneration;
+  View := nil; Columns := nil; Calculation := nil;
+  try
+    Columns := TVittixDBGridColumns.Create(nil);
+    Columns.Assign(VittixGrid(FGrid).ColumnInfo);
+    TVittixDBGridAggregationEngine.ValidateSummarySources(FDataset, Columns);
+    HasRequests := False;
+    for I := 0 to Columns.Count - 1 do
+      if Columns[I].SummaryExpression <> '' then HasRequests := True
+      else if Columns[I].AggregationType <> vatNone then
+      begin
+        HasRequests := True;
+        Field := FDataset.FindField(Columns[I].FieldName);
+        if (Field = nil) or (Field.FieldKind <> fkData) then
+          raise EVittixDataScopeError.Create('Scoped aggregation requires stored source fields');
+        if (FAggregationNumericMode = vanExact) and
+          (Columns[I].AggregationType <> vatCount) and not IsTrustedStoredNumericField(Field) then
+          raise EVittixDataScopeError.Create('Scoped exact aggregation requires trusted native numeric sources');
+      end;
+    if not HasRequests then Exit;
+    View := OpenDataScope(AScope);
+    Calculation := TVittixDBGridAggregationEngine.Create(View, Columns);
+    Calculation.NumericMode := FAggregationNumericMode;
+    Calculation.ExactAvgOutputScale := FExactAvgOutputScale;
+    Calculation.Recalculate;
+    if (FDataScopeGeneration <> Generation) or (Columns.Count <> VittixGrid(FGrid).ColumnInfo.Count) then
+      raise EVittixDataScopeError.Create('Scope changed during calculation');
+    for I := 0 to Columns.Count - 1 do
+      if not SameText(Columns[I].FieldName, VittixGrid(FGrid).ColumnInfo[I].FieldName) or
+        (Columns[I].AggregationType <> VittixGrid(FGrid).ColumnInfo[I].AggregationType) or
+        (Columns[I].SummaryExpression <> VittixGrid(FGrid).ColumnInfo[I].SummaryExpression) then
+        raise EVittixDataScopeError.Create('Aggregate mapping changed during calculation');
+    if FAggregationNumericMode = vanExact then
+    begin
+      SetLength(Exact, Columns.Count);
+      for I := 0 to Columns.Count - 1 do
+      begin
+        Exact[I].FieldName := Columns[I].FieldName;
+        Exact[I].AggType := Columns[I].AggregationType;
+        Exact[I].Result := Calculation.GetExactAggregation(Columns[I]);
+      end;
+      FAggregationEngine.ApplyExactProviderResults(Exact);
+    end
+    else
+      for I := 0 to Columns.Count - 1 do VittixGrid(FGrid).ColumnInfo[I].Aggregation := Columns[I].Aggregation;
+    for I := 0 to Columns.Count - 1 do
+      if Columns[I].SummaryExpression <> '' then
+        FAggregationEngine.ApplySummaryResult(VittixGrid(FGrid).ColumnInfo[I],
+          Columns[I].SummaryExpression, Calculation.GetExactAggregation(Columns[I]), Calculation.GetSummaryError(Columns[I]));
+  finally Calculation.Free; Columns.Free; View.Free end;
+end;
+
 function TVittixDBGridController.ServerAggregateRefresh: Boolean;
 var
   Requests: TArray<TVittixAggRequest>;
   Results: TArray<TVittixAggResult>;
   I: Integer;
   Info: TVittixDBGridColumnInfo;
-  Agg: TVittixAggregation;
+  Completed: TArray<TVittixAggregation>;
+  LegacyRequests: TArray<TVittixAggRequest>;
+  Used: TArray<Boolean>;
+  Targets: TArray<TVittixDBGridColumnInfo>;
+  Source: TDataSet;
+  Engine: TVittixDBGridAggregationEngine;
+  Provider: IVittixDataProvider;
+  Generation: UInt64;
+  Match, K: Integer;
+  Present: Boolean;
   Field: TField;
   ExactProvider: IVittixExactAggregateProvider;
+  ScopedProvider: IVittixScopedAggregateProvider;
+  UseScoped, ExplicitScope: Boolean;
+  OperationScope: TVittixDataScope;
+  ScopeReason: string;
   ExactResults: TArray<TVittixExactAggResult>;
   ExactRequests: TArray<TVittixAggRequest>;
   ExactAcc: TVittixExactAccumulator;
   J: Integer;
+
+  procedure CheckScope;
+  begin
+    if (FDataset <> Source) or (FAggregationEngine <> Engine) or
+       (FProvider <> Provider) or (FDataScopeGeneration <> Generation) then
+      raise EVittixProviderError.Create('Aggregate scope changed during provider execution');
+  end;
 begin
   // Server-side footer aggregates: one SELECT COUNT/SUM/... against the
-  // same WHERE the provider applied. Only legacy failures permit the client
-  // fallback; an exact server scope must not become a partial local scope.
+  // same WHERE the provider applied. A failed authoritative server scope
+  // must never be replaced by a possibly limited client fetch.
   Result := False;
-  if (not FServerFilterActive) or (FProvider = nil) then
+  if (FAggregationEngine <> nil) and FAggregationEngine.HasSummaryExpressions then
+  begin
+    if (FilterMode <> vcmClient) or FServerFilterActive or
+      ((FProvider <> nil) and (FAggregationScope in [vdsFilteredDataset, vdsEntireDataset])) then
+    begin
+      FAggregationEngine.Clear;
+      raise EVittixDataScopeError.Create('Summary expressions require an explicit client/current-page or selected scope');
+    end;
     Exit;
-
-  TVittixDBGridDiagnostics.Inc(vdcServerAggregateCalls);
-
+  end;
+  if FProvider = nil then Exit;
   SetLength(Requests, 0);
+  SetLength(Targets, 0);
   if Assigned(FGrid) then
     for I := 0 to VittixGrid(FGrid).ColumnInfo.Count - 1 do
     begin
@@ -2957,19 +2719,48 @@ begin
         SetLength(Requests, Length(Requests) + 1);
         Requests[High(Requests)].FieldName := Info.FieldName;
         Requests[High(Requests)].AggType := Info.AggregationType;
+        SetLength(Targets, Length(Requests));
+        Targets[High(Targets)] := Info;
       end;
     end;
   if Length(Requests) = 0 then
     Exit(False);
 
+  ExplicitScope := FAggregationScope in [vdsFilteredDataset, vdsEntireDataset];
+  OperationScope := FAggregationScope;
+  if not ExplicitScope then OperationScope := vdsFilteredDataset;
+  UseScoped := Supports(FProvider, IVittixScopedAggregateProvider, ScopedProvider) and
+    ((ExplicitScope and ((OperationScope = vdsEntireDataset) or FServerFilterActive or not HasGridFilterConditions)) or
+     (not ExplicitScope and not FServerFilterActive and (FilterMode <> vcmClient) and not HasGridFilterConditions));
+  if ExplicitScope and not UseScoped then Exit;
+  if not FServerFilterActive and not UseScoped then Exit;
+  if (OperationScope = vdsFilteredDataset) and Assigned(FFilterEngine) and FFilterEngine.HasApplicationFilter then
+  begin
+    FAggregationEngine.Clear;
+    raise EVittixDataScopeError.Create('Application filters require an explicit local/current-page scope');
+  end;
+  if UseScoped and not ScopedProvider.CanAggregateScope(FDataset, OperationScope, ScopeReason) then
+  begin
+    // Select the independent full-cursor plan before executing any SQL. A
+    // failed aggregate execution never changes plan or substitutes page rows.
+    RecalculateScopedAggregation(OperationScope);
+    Exit(True);
+  end;
+
+  TVittixDBGridDiagnostics.Inc(vdcServerAggregateCalls);
+
+  Source := FDataset;
+  Engine := FAggregationEngine;
+  Provider := FProvider;
+  Generation := FDataScopeGeneration;
   if Assigned(FAggregationEngine) and
      (FAggregationEngine.NumericMode = vanExact) then
   begin
     FAggregationEngine.Clear;
     try
-      if Supports(FProvider, IVittixExactAggregateProvider) then
+      if UseScoped or Supports(FProvider, IVittixExactAggregateProvider) then
       begin
-        ExactProvider := FProvider as IVittixExactAggregateProvider;
+        if not UseScoped then ExactProvider := FProvider as IVittixExactAggregateProvider;
         // Request exact SUM/count metadata so the engine's selected AVG
         // scale and half-even policy also apply to server results. The
         // existing provider interface and direct-provider AVG stay intact.
@@ -2977,8 +2768,12 @@ begin
         for I := 0 to High(ExactRequests) do
           if ExactRequests[I].AggType = vatAvg then
             ExactRequests[I].AggType := vatSum;
-        if ExactProvider.FetchExactAggregates(ExactRequests, ExactResults) then
+        if UseScoped then
+          Present := ScopedProvider.FetchScopedExactAggregates(OperationScope, ExactRequests, ExactResults)
+        else Present := ExactProvider.FetchExactAggregates(ExactRequests, ExactResults);
+        if Present then
         begin
+          CheckScope;
           for I := 0 to High(Requests) do
             if Requests[I].AggType = vatAvg then
               for J := 0 to High(ExactResults) do
@@ -3011,7 +2806,7 @@ begin
     except
       // A failed server scope must never be replaced by a possibly partial
       // local fetch. Keep dirty for retry and preserve the original error.
-      FAggregationEngine.Clear;
+      if Assigned(FAggregationEngine) then FAggregationEngine.Clear;
       raise;
     end;
     FAggregationEngine.MarkExactProviderUnsupported;
@@ -3020,148 +2815,52 @@ begin
     Exit(True);
   end;
 
-  try
-    if not FProvider.FetchAggregates(Requests, Results) then
-      Exit(False);
-  except
-    Exit(False);
-  end;
-
+  FAggregationEngine.Clear;
+  LegacyRequests := Copy(Requests);
+  for I := 0 to High(LegacyRequests) do
+    if LegacyRequests[I].AggType = vatAvg then LegacyRequests[I].AggType := vatSum;
+  if UseScoped then
+    Present := ScopedProvider.FetchScopedAggregates(OperationScope, LegacyRequests, Results)
+  else Present := Provider.FetchAggregates(LegacyRequests, Results);
+  if not Present then
+    raise EVittixProviderError.Create('Provider cannot supply aggregates for the authoritative server scope');
+  CheckScope;
+  if Length(Results) <> Length(Requests) then
+    raise EVittixProviderError.Create('Incomplete provider aggregate results');
+  SetLength(Used, Length(Results));
+  SetLength(Completed, Length(Requests));
   for I := 0 to High(Requests) do
   begin
-    Info := VittixGrid(FGrid).ColumnInfo.FindByFieldName(Requests[I].FieldName);
-    if not Assigned(Info) then
-      Continue;
-    Agg := Info.Aggregation;
-    Agg.Clear;
-    if I <= High(Results) then
-    begin
-      // Mirror the client aggregation record semantics: Count counts the
-      // NON-NULL values (the client scan skips NULL rows before
-      // AggregateField) and NullCount the NULL ones. The provider returns
-      // COUNT(*) and COUNT(col), so the non-NULL count is the difference -
-      // without this the footer Count disagrees with the client scan as
-      // soon as the column carries NULLs. The AVG branches below multiply
-      // the server AVG back by this same Count, so SumFloat / Count still
-      // divides out to the exact server AVG.
-      Agg.Count := Results[I].Count - Results[I].NullCount;
-      Agg.NullCount := Results[I].NullCount;
-      Field := FDataset.FindField(Requests[I].FieldName);
-      if (Field <> nil) and not VarIsNull(Results[I].Value) then
+    Present := False;
+    for K := 0 to VittixGrid(FGrid).ColumnInfo.Count - 1 do
+      if VittixGrid(FGrid).ColumnInfo[K] = Targets[I] then
       begin
-        case Field.DataType of
-          ftSmallint, ftInteger, ftWord, ftLargeint, ftAutoInc,
-          ftShortint, ftByte, ftLongWord:
-            begin
-              Agg.HasInt := True;
-              case Requests[I].AggType of
-                vatSum: Agg.SumInt := Results[I].Value;
-                vatAvg: begin
-                  Agg.HasFloat := True;
-                  Agg.SumFloat := Results[I].Value * Agg.Count;
-                end;
-                vatMin: Agg.MinInt := Results[I].Value;
-                vatMax: Agg.MaxInt := Results[I].Value;
-              end;
-            end;
-          ftCurrency:
-            begin
-              Agg.HasCurrency := True;
-              case Requests[I].AggType of
-                vatSum: Agg.SumCurrency := Results[I].Value;
-                vatAvg: begin
-                  Agg.HasFloat := True;
-                  Agg.SumFloat := Results[I].Value * Agg.Count;
-                end;
-                vatMin: Agg.MinCurrency := Results[I].Value;
-                vatMax: Agg.MaxCurrency := Results[I].Value;
-              end;
-            end;
-          ftBCD, ftFMTBcd:
-            begin
-              // Mirror the client engine: BCD sums stay exact Currency
-              // while the value fits the Currency range, otherwise the
-              // Double fallback. AVG keeps the float multiply-back; the
-              // display rounds to two decimals and a Currency round-trip
-              // would only add a second rounding step.
-              case Requests[I].AggType of
-                vatSum:
-                  if Abs(Double(Results[I].Value)) <= 922337203685477.5807 then
-                  begin
-                    Agg.HasBCD := True;
-                    Agg.SumBCD := Results[I].Value;
-                  end
-                  else
-                  begin
-                    Agg.HasFloat := True;
-                    Agg.SumFloat := Results[I].Value;
-                  end;
-                vatAvg:
-                  begin
-                    Agg.HasFloat := True;
-                    Agg.SumFloat := Results[I].Value * Agg.Count;
-                  end;
-                vatMin:
-                  begin
-                    Agg.HasBCD := True;
-                    Agg.MinBCD := Results[I].Value;
-                  end;
-                vatMax:
-                  begin
-                    Agg.HasBCD := True;
-                    Agg.MaxBCD := Results[I].Value;
-                  end;
-              end;
-            end;
-          ftDate, ftTime, ftDateTime, ftTimeStamp:
-            begin
-              // The client aggregates only Min/Max for date/time; SUM and
-              // AVG stay unset (Null). HasDate keeps GetValue returning a
-              // varDate, so the footer formats a date instead of a float
-              // serial from the generic float branch.
-              case Requests[I].AggType of
-                vatMin:
-                  begin
-                    Agg.HasDate := True;
-                    Agg.MinDate := AggregateValueAsDateTime(Results[I].Value);
-                  end;
-                vatMax:
-                  begin
-                    Agg.HasDate := True;
-                    Agg.MaxDate := AggregateValueAsDateTime(Results[I].Value);
-                  end;
-              end;
-            end;
-          ftString, ftWideString, ftMemo, ftWideMemo, ftFixedChar,
-          ftFixedWideChar:
-            begin
-              Agg.HasString := True;
-              case Requests[I].AggType of
-                vatMin: Agg.MinString := Results[I].Value;
-                vatMax: Agg.MaxString := Results[I].Value;
-              end;
-            end;
-          ftFloat, ftSingle, ftExtended:
-            begin
-              Agg.HasFloat := True;
-              case Requests[I].AggType of
-                vatSum: Agg.SumFloat := Results[I].Value;
-                vatAvg: begin
-                  Agg.HasFloat := True;
-                  Agg.SumFloat := Results[I].Value * Agg.Count;
-                end;
-                vatMin: Agg.MinFloat := Results[I].Value;
-                vatMax: Agg.MaxFloat := Results[I].Value;
-              end;
-            end;
-          // All remaining types (boolean, blobs, binary) match the client
-          // engine, which accumulates nothing for them: the aggregate stays
-          // Null instead of showing a meaningless float conversion.
-        end;
+        Present := SameText(Targets[I].FieldName, Requests[I].FieldName) and
+          (Targets[I].AggregationType = Requests[I].AggType);
+        Break;
       end;
-    end;
-    Info.Aggregation := Agg;
+    if not Present then
+      raise EVittixProviderError.Create('Aggregate columns changed during provider execution');
+    Match := -1;
+    for J := 0 to High(Results) do
+      if not Used[J] and SameText(Results[J].FieldName, LegacyRequests[I].FieldName) and
+         (Results[J].AggType = LegacyRequests[I].AggType) then
+      begin
+        Match := J;
+        Break;
+      end;
+    if Match < 0 then raise EVittixProviderError.Create('Missing provider aggregate mapping');
+    Used[Match] := True;
+    if (Results[Match].Count < 0) or (Results[Match].NullCount < 0) or
+       (Results[Match].NullCount > Results[Match].Count) then
+      raise EVittixProviderError.Create('Invalid provider aggregate counts');
+    Field := FDataset.FindField(Requests[I].FieldName);
+    Completed[I] := TVittixDBGridAggregationEngine.MapLegacyProviderValue(
+      Field, Requests[I].AggType, Results[Match].Value,
+      Int64(Results[Match].Count) - Results[Match].NullCount, Results[Match].NullCount);
   end;
+  // No public record changes until all values, counts and mappings succeeded.
+  for I := 0 to High(Completed) do Targets[I].Aggregation := Completed[I];
   Result := True;
 end;
 
@@ -3169,39 +2868,38 @@ end;
 { SAVED FILTER SETS }
 { ============================================================================= }
 
+function TVittixDBGridController.GetLayoutStorageFileName: string;
+begin Result := FPersistence.LayoutStorageFileName end;
+
+procedure TVittixDBGridController.SetLayoutStorageFileName(const Value: string);
+begin FPersistence.LayoutStorageFileName := Value end;
+
+function TVittixDBGridController.GetPersistenceRootPath: string;
+begin Result := FPersistence.PersistenceRootPath end;
+
+procedure TVittixDBGridController.SetPersistenceRootPath(const Value: string);
+begin FPersistence.PersistenceRootPath := Value end;
+
+function TVittixDBGridController.GetFilterSetsFileName: string;
+begin Result := FPersistence.FilterSetsFileName end;
+
+procedure TVittixDBGridController.SetFilterSetsFileName(const Value: string);
+begin FPersistence.FilterSetsFileName := Value end;
+
 procedure TVittixDBGridController.EnsureFilterSetListLoaded;
-var
-  FileName: string;
 begin
-  if FFilterSetListLoaded then Exit;
-
-  if FFilterSetList = nil then
-    FFilterSetList := TVittixFilterSetList.Create;
-
-  // A corrupt file raises EVittixFilterSetError here (on first use) rather
-  // than silently dropping the saved sets. The loaded flag is only set
-  // after a successful parse, so every later access retries (and keeps
-  // raising) until the file is fixed - no save path can overwrite it.
-  FileName := ResolveFilterSetsFileName;
-  if (FileName <> '') and FileExists(FileName) then
-    FFilterSetList.LoadFromFile(FileName);
-  FFilterSetListLoaded := True;
+  FPersistence.EnsureFilterSetListLoaded;
 end;
 
 function TVittixDBGridController.GetFilterSetList: TVittixFilterSetList;
 begin
   EnsureFilterSetListLoaded;
-  Result := FFilterSetList;
+  Result := FPersistence.FilterSets;
 end;
 
 function TVittixDBGridController.ResolveFilterSetsFileName: string;
 begin
-  if FFilterSetsFileName <> '' then
-    Result := FFilterSetsFileName
-  else if FPersistenceRootPath <> '' then
-    Result := TPath.Combine(FPersistenceRootPath, 'filtersets.json')
-  else
-    Result := '';
+  Result := FPersistence.ResolveFilterSetsFileName;
 end;
 
 procedure TVittixDBGridController.StoreSetInEngine(ASet: TVittixFilterSet);
@@ -3228,7 +2926,7 @@ var
 begin
   if FActiveFilterSetName = '' then Exit;
   EnsureFilterSetListLoaded;
-  ActiveSet := FFilterSetList.FindByName(FActiveFilterSetName);
+  ActiveSet := FPersistence.FilterSets.FindByName(FActiveFilterSetName);
   if not Assigned(ActiveSet) then
   begin
     // The set vanished (file replaced, set deleted): drop the stale name
@@ -3261,7 +2959,7 @@ begin
     raise EVittixFilterSetError.Create('A filter set needs a name');
 
   EnsureFilterSetListLoaded;
-  Set_ := FFilterSetList.AddOrUpdate(Trim(AName));
+  Set_ := FPersistence.FilterSets.AddOrUpdate(Trim(AName));
   Group := Set_.AddGroup;
 
   Grid := VittixGrid(FGrid);
@@ -3274,7 +2972,7 @@ begin
     end;
 
   if ResolveFilterSetsFileName <> '' then
-    FFilterSetList.SaveToFile(ResolveFilterSetsFileName);
+    FPersistence.FilterSets.SaveToFile(ResolveFilterSetsFileName);
 
   // The current filter state IS this set now, so it becomes the active one
   // without re-applying (the engine state already matches group 1).
@@ -3295,7 +2993,7 @@ begin
   if AName = '' then Exit;
 
   EnsureFilterSetListLoaded;
-  Set_ := FFilterSetList.FindByName(AName);
+  Set_ := FPersistence.FilterSets.FindByName(AName);
   if not Assigned(Set_) then Exit;
 
   Grid := VittixGrid(FGrid);
@@ -3355,12 +3053,12 @@ end;
 function TVittixDBGridController.DeleteFilterSet(const AName: string): Boolean;
 begin
   EnsureFilterSetListLoaded;
-  Result := FFilterSetList.Delete(AName);
+  Result := FPersistence.FilterSets.Delete(AName);
   if not Result then
     Exit;
 
   if ResolveFilterSetsFileName <> '' then
-    FFilterSetList.SaveToFile(ResolveFilterSetsFileName);
+    FPersistence.FilterSets.SaveToFile(ResolveFilterSetsFileName);
 
   if SameText(FActiveFilterSetName, AName) then
   begin
@@ -3374,7 +3072,7 @@ procedure TVittixDBGridController.PersistFilterSets;
 begin
   EnsureFilterSetListLoaded;
   if ResolveFilterSetsFileName <> '' then
-    FFilterSetList.SaveToFile(ResolveFilterSetsFileName);
+    FPersistence.FilterSets.SaveToFile(ResolveFilterSetsFileName);
 end;
 
 function TVittixDBGridController.FilterSetNames: TArray<string>;
@@ -3382,9 +3080,9 @@ var
   I: Integer;
 begin
   EnsureFilterSetListLoaded;
-  SetLength(Result, FFilterSetList.Count);
-  for I := 0 to FFilterSetList.Count - 1 do
-    Result[I] := FFilterSetList[I].Name;
+  SetLength(Result, FPersistence.FilterSets.Count);
+  for I := 0 to FPersistence.FilterSets.Count - 1 do
+    Result[I] := FPersistence.FilterSets[I].Name;
 end;
 
 procedure TVittixDBGridController.UpdateFilterSetHint;
@@ -3416,12 +3114,17 @@ end;
 
 procedure TVittixDBGridController.DoAfterSort(Column: TColumn);
 begin
+  if (FGrid is TVittixDBGrid) and TVittixDBGrid(FGrid).SelectionCheckboxes then
+    TVittixDBGrid(FGrid).ResetRowSelection;
   if Assigned(FOnAfterSort) then
     FOnAfterSort(Self, Column);
 end;
 
 procedure TVittixDBGridController.DoFilterApplied(const FieldName: string);
 begin
+  if FGrid is TVittixDBGrid then TVittixDBGrid(FGrid).RefreshFilterRow;
+  if (FGrid is TVittixDBGrid) and TVittixDBGrid(FGrid).SelectionCheckboxes then
+    TVittixDBGrid(FGrid).ResetRowSelection;
   if Assigned(FOnFilterApplied) then
     FOnFilterApplied(Self, FieldName);
 end;

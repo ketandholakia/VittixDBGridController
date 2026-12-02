@@ -48,7 +48,7 @@ type
     [Test] procedure DirectColumnNameAndItemChangesRebuild;
     [Test] procedure LocaleChangesRecompileOperands;
     [Test] procedure ApplicationHandlerIsPreserved;
-    [Test] procedure ExactNumericTypesAreNotLabeledExactFastPaths;
+    [Test] procedure NativeNumericRelationsUseExactComparisons;
     [Test] procedure CompoundIdentityParity;
     [TestCase('Calculated','calculated')]
     [TestCase('InternalCalculated','internalcalc')]
@@ -131,7 +131,13 @@ var D,R:TDataSet; Text,DateText:string; F:TFieldType;
 begin
   F:=TFieldType(GetEnumValue(TypeInfo(TFieldType),TypeName)); D:=MakeData(Kind,F); R:=MakeData(Kind,F);
   try
-    for Text in Inputs do Assert.AreEqual(Evaluate(R,Text,True),Evaluate(D,Text,False),Kind+' '+TypeName+' '+Text);
+    for Text in Inputs do
+      if (F in [ftSmallint,ftInteger,ftLargeint,ftBCD,ftFMTBcd]) and
+        ((Text='>=nonsense') or (Text='..bad|range')) then
+        Assert.WillRaise(procedure begin Evaluate(D,Text,False) end,
+          EVittixExactFilterError)
+      else
+        Assert.AreEqual(Evaluate(R,Text,True),Evaluate(D,Text,False),Kind+' '+TypeName+' '+Text);
     if F in [ftDate,ftTime,ftDateTime] then
     begin
       if F=ftTime then DateText:=TimeToStr(EncodeTime(3,0,0,0)) else DateText:=DateToStr(EncodeDate(2024,1,3));
@@ -241,7 +247,7 @@ begin
   finally E.Free; C.Free; D.Free; end;
 end;
 
-procedure TFilterFastPathTests.ExactNumericTypesAreNotLabeledExactFastPaths;
+procedure TFilterFastPathTests.NativeNumericRelationsUseExactComparisons;
 var F:TFieldType; D,R:TDataSet;
 begin
   for F in [ftLargeint,ftCurrency,ftBCD,ftFMTBcd] do
@@ -250,9 +256,16 @@ begin
     try
       TVittixDBGridDiagnostics.Enabled:=True; TVittixDBGridDiagnostics.Reset;
       Assert.AreEqual(Evaluate(R,'>=1',True),Evaluate(D,'>=1',False));
-      Assert.AreEqual(Int64(0),TVittixDBGridDiagnostics.Counter[vdcFilterTypedEvaluations]);
-      Assert.IsTrue(TVittixDBGridDiagnostics.Counter[vdcFilterFallbackEvaluations]>0);
-      Assert.IsTrue(TVittixDBGridDiagnostics.Counter[vdcFilterLegacyNumericElisions]>0);
+      if F=ftCurrency then
+      begin
+        Assert.AreEqual(Int64(0),TVittixDBGridDiagnostics.Counter[vdcFilterExactComparisons]);
+        Assert.IsTrue(TVittixDBGridDiagnostics.Counter[vdcFilterLegacyNumericElisions]>0);
+      end
+      else
+      begin
+        Assert.IsTrue(TVittixDBGridDiagnostics.Counter[vdcFilterExactComparisons]>0);
+        Assert.AreEqual(Int64(0),TVittixDBGridDiagnostics.Counter[vdcFilterApproximateComparisons]);
+      end;
     finally TVittixDBGridDiagnostics.Enabled:=False; D.Free; R.Free; end;
   end;
 end;

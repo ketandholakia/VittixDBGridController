@@ -4,6 +4,15 @@ program VittixDBGridTests;
 {$STRONGLINKTYPES ON}
 
 uses
+  Vittix.Tests.FilterRow in 'src\Vittix.Tests.FilterRow.pas',
+  Vittix.Tests.SummaryExpressions in 'src\Vittix.Tests.SummaryExpressions.pas',
+  Vittix.Tests.CheckboxSelection in 'src\Vittix.Tests.CheckboxSelection.pas',
+  Vittix.Tests.Grouping in 'src\Vittix.Tests.Grouping.pas',
+  Vittix.Tests.CellConditions.Compatibility in 'src\Vittix.Tests.CellConditions.Compatibility.pas',
+  Vittix.Tests.CellConditions in 'src\Vittix.Tests.CellConditions.pas',
+  Vittix.Tests.ControllerContracts in 'src\Vittix.Tests.ControllerContracts.pas',
+  Vittix.Tests.IncrementalAggregation in 'src\Vittix.Tests.IncrementalAggregation.pas',
+  Vittix.Tests.DataScopes in 'src\Vittix.Tests.DataScopes.pas',
   Vittix.Tests.FinancialSafety in 'src\Vittix.Tests.FinancialSafety.pas',
   Vittix.Tests.ExactFilter in 'src\Vittix.Tests.ExactFilter.pas',
   System.SysUtils,

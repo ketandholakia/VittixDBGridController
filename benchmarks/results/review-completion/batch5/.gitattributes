@@ -1,0 +1,4 @@
+# Preserve captured measurement bytes across checkouts.
+*.json -text -whitespace
+*.csv -text -whitespace
+*.log -text -whitespace

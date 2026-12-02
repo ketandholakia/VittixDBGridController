@@ -1,0 +1,64 @@
+{
+  "checkpoint": "Completed batch 10 working-tree source immediately before typed formatting; not original HEAD",
+  "beforeDiscovered": 6,
+  "beforePassed": 1,
+  "beforeFailures": 5,
+  "beforeErrors": 0,
+  "sameCompatibilityProbe": true,
+  "compatibilityProbeSHA256": "DC7F5C08662DDBB746D6B7C3AF1FA7095FA6293293A470C92C2C7A41F172C12F",
+  "beforeExeSHA256": "648A05388A2FF3ACE86D0AD8F2AD678830BFCD62BCB551573E946D494513FED7",
+  "preEpochCheckpoint": "Development version of new evaluator before chronological normalization",
+  "preEpochDiscovered": 71,
+  "preEpochPassed": 69,
+  "preEpochFailures": 2,
+  "samePreEpochFixture": true,
+  "formattingFixtureSHA256": "9FC5A6D4B59381C857850F85CF3DEB7FD1D8DB35854285C107517B53A94CA911",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulBuilds": 20,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 990,
+      "passed": 988,
+      "ignored": 2,
+      "formattingPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 990,
+      "passed": 988,
+      "ignored": 2,
+      "formattingPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 990,
+      "passed": 988,
+      "ignored": 2,
+      "formattingPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 990,
+      "passed": 988,
+      "ignored": 2,
+      "formattingPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

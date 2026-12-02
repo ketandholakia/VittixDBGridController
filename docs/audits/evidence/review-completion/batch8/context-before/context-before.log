@@ -1,0 +1,35 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+...................................................F.F.F.F........................
+
+Tests Found   : 41
+Tests Ignored : 0
+Tests Passed  : 37
+Tests Leaked  : 0
+Tests Failed  : 4
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.DataScopes.TVittixDataScopeTests.CurrentApplicationParametersGovernFullScopes
+  Message: Expected [600] but got [180300]
+
+  Vittix.Tests.DataScopes.TVittixDataScopeTests.GeneratedFilterParametersCannotOverwriteApplicationParameters.Legacy
+  Message: Expected [SELECT id, name FROM scope_rows WHERE id >= :VX0] but got [SELECT * FROM (
+SELECT id, name FROM scope_rows WHERE id >= :VX0
+) VITTIX_SUB
+WHERE "id" >= CAST(:vx0 AS BIGINT)] 
+
+  Vittix.Tests.DataScopes.TVittixDataScopeTests.GeneratedFilterParametersCannotOverwriteApplicationParameters.Exact
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.DataScopes.TVittixDataScopeTests.ReplacingBaseSQLRequiresProviderReset
+  Message: Method did not throw any exceptions.
+
+

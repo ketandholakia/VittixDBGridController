@@ -1,0 +1,72 @@
+{
+  "baselineCommit": "fe19d92038302ba33162167b298fb17c5bf5d1f3",
+  "sharedTestSources": [
+    {
+      "path": "tests/src/Vittix.Tests.AggregationEngine.pas",
+      "sharedSHA256": "C8325EEF394FE09D155D0B38D7E97BE382EADD48E110FDFDDDD2F18115AE0DA5"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FinancialSafety.pas",
+      "sharedSHA256": "E9526C2889FB56F85D7F28364E316A438920275B66C7DD6D36AC05D6D416E395"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Controller.Regression.pas",
+      "sharedSHA256": "9FE7114AAC786E8954DBDED477E0883CFA057682FE1CA95A0748F1D62241CF9D"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ClipboardCopy.pas",
+      "sharedSHA256": "659767C23EEA7465F11F12B81C02AE632BBA7E8C5E250F38B6DE7B4A711A303C"
+    }
+  ],
+  "baselineFailures": [
+    "BCDSumOverflowRejectsApproximateFallback",
+    "LegacyIntegralOverflowRejectsAndRecovers.PositiveSum",
+    "LegacyIntegralOverflowRejectsAndRecovers.NegativeSum",
+    "LegacyIntegralOverflowRejectsAndRecovers.PositiveAverage",
+    "LegacyIntegralOverflowRejectsAndRecovers.NegativeAverage",
+    "LegacyCurrencyOverflowRejectsAndRecovers.PositiveSum",
+    "LegacyCurrencyOverflowRejectsAndRecovers.NegativeSum",
+    "LegacyCurrencyOverflowRejectsAndRecovers.PositiveAverage",
+    "LegacyCurrencyOverflowRejectsAndRecovers.NegativeAverage",
+    "NativeNumericDisplayPreservesDigits.Legacy integer sum",
+    "NativeNumericDisplayPreservesDigits.Exact integer sum",
+    "NativeNumericDisplayPreservesDigits.Legacy integer min",
+    "NativeNumericDisplayPreservesDigits.Exact integer max",
+    "NativeNumericDisplayPreservesDigits.Legacy decimal sum",
+    "NativeNumericDisplayPreservesDigits.Legacy decimal min",
+    "NativeNumericDisplayPreservesDigits.Exact decimal min",
+    "NativeNumericDisplayPreservesDigits.Exact decimal max",
+    "FooterRestoreFailureBalancesControls",
+    "ChainedWindowProcAfterControllerDetachKeepsChainAlive",
+    "RestoreFailureBalancesControlsAndInvalidates.Legacy CDS",
+    "RestoreFailureBalancesControlsAndInvalidates.Legacy FD",
+    "LegacyDecimalRejectsLossAndRecovers.CDS sum precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD sum precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS avg precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD avg precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS min precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD min precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS max precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD max precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS sum capacity",
+    "LegacyDecimalRejectsLossAndRecovers.FD sum capacity",
+    "SelectionArithmeticRespectsNumericMode.CDS legacy integer",
+    "SelectionArithmeticRespectsNumericMode.FD legacy integer",
+    "SelectionArithmeticRespectsNumericMode.CDS legacy currency",
+    "SelectionArithmeticRespectsNumericMode.FD legacy currency",
+    "SelectionArithmeticRespectsNumericMode.CDS legacy decimal",
+    "SelectionArithmeticRespectsNumericMode.FD legacy decimal",
+    "SelectionArithmeticRespectsNumericMode.CDS exact currency",
+    "SelectionArithmeticRespectsNumericMode.FD exact currency"
+  ],
+  "baselineFailureCount": 39,
+  "baselineErrors": 0,
+  "afterConfigurations": 4,
+  "afterDiscovered": 739,
+  "afterPassed": 737,
+  "ignored": 2,
+  "actualFirebirdPerConfiguration": 12,
+  "cleanRebuilds": 20,
+  "execution": "Before and after suites serialized",
+  "scope": "Batches 1/2 plus native integer/Currency/BCD numeric footer mask formatting; server arithmetic/filtering remain open."
+}

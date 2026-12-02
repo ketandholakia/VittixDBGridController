@@ -1,0 +1,65 @@
+{
+  "checkpoint": "Completed batch 11 source immediately before native grouping; not original HEAD",
+  "baseline": "New API; no matched old-test failure count or historical performance comparison",
+  "groupingFixtureSHA256": "581DACD04B17E77D012C3D2FDE7927924311799E24570847D9A28F4D9085DEFB",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulBuilds": 20,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1053,
+      "passed": 1051,
+      "ignored": 2,
+      "groupingPassed": 63,
+      "conditionsPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1053,
+      "passed": 1051,
+      "ignored": 2,
+      "groupingPassed": 63,
+      "conditionsPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1053,
+      "passed": 1051,
+      "ignored": 2,
+      "groupingPassed": 63,
+      "conditionsPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1053,
+      "passed": 1051,
+      "ignored": 2,
+      "groupingPassed": 63,
+      "conditionsPassed": 71,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "scaleRegression": {
+    "rows": 10000,
+    "collapsedParents": 50,
+    "additionalCollapseBuilds": 0,
+    "firstParentRecords": 200,
+    "firstParentSum": 995000,
+    "visibleRows": 10300
+  }
+}

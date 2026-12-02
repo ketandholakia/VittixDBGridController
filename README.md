@@ -18,11 +18,21 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Opt-in column filter row with Enter-to-apply drafts and inline errors
+  ([guide](docs/design/COLUMN_FILTER_ROW.md))
 - Optional server-side filtering/sorting (SQL WHERE/ORDER BY via FireDAC; pluggable providers)
 - Opt-in FireDAC query paging and VCL navigation bar for large datasets ([API guide](docs/API.md#firedac-query-paging))
 - Page-backed dataset with optional automatic page-boundary navigation and a VCL bar for other data sources ([API guide](docs/API.md#page-backed-datasets-from-other-sources))
 - Aggregation engine (SUM, COUNT, AVG, MIN, MAX)
 - Footer panel with live calculations and selection aggregates
+- User-defined decimal summary expressions such as SUM(Qty*Price), including
+  grouped/scoped footers ([guide](docs/design/SUMMARY_EXPRESSIONS.md))
+- Typed conditional formatting: numeric/date comparisons, ranges, null checks and
+  application callbacks ([guide](docs/design/TYPED_CELL_CONDITIONS.md))
+- Opt-in native read-only row grouping with nested headers, expand/collapse and
+  typed subtotals ([guide](docs/design/ROW_GROUPING.md))
+- Opt-in checkbox row selection sharing native selection totals and exports
+  ([guide](docs/design/CHECKBOX_ROW_SELECTION.md))
 - Runtime column chooser
 - Column freezing (fixed left columns) with layout persistence
 - Header sort arrows, multi-sort index, filter funnels, hover filter button and a
@@ -33,14 +43,32 @@
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (664 tests)
+- DUnitX regression suite (1212 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
-Aggregation performs a full dataset scan per recalculation. Per-column
+Client aggregation performs a full dataset scan per recalculation. Per-column
 filters are compiled once and evaluated per row, so large client-side views
 stay fast; incremental aggregation for very large datasets is on the
 [roadmap](docs/ROADMAP.md) (item 3.1).
+
+Current review completion work adds checked legacy integral/Currency/BCD
+aggregation: overflow or decimal precision loss raises instead of publishing a
+wrapped or approximate total. For wider native decimal values, use
+`Grid.Controller.AggregationNumericMode := vanExact` (declared in
+`Vittix.DBGrid.Exact.Aggregation`). Exact arithmetic requires supported native
+stored sources; floating-backed Currency/custom numeric getters are unsupported.
+Server footer AVG now uses native SUM/count and the client representation policy.
+Failed authoritative provider totals clear all results and raise; they cannot
+substitute a limited local scan. Native decimal values must retain their legacy
+Currency representation or use exact aggregation. Approximate SQLite decimal
+SUM/MIN/MAX is rejected; native COUNT/date results remain available. Raw provider
+FetchAggregates values retain backend SQL semantics; use the classified exact
+provider capability for direct financial calculations.
+
+Financial production release remains **NO-GO** while exact server routing,
+source/scope contracts and remaining release checks are open. Current verification and
+the complete remaining scope are in the [completion tracker](docs/audits/REVIEW_COMPLETION_TRACKER.md).
 
 ---
 
@@ -334,14 +362,48 @@ popup):
 Comparisons run numerically when both sides parse as numbers, otherwise as
 case-insensitive text. The popup persists the chosen operator per column.
 
-Exact financial relations/ranges are available separately with
-`Grid.Controller.FilterNumericMode := vfnExact` in explicit `vcmClient` mode.
-This preserves stored integers beyond 2^53 and validated native BCD/FMTBCD values;
-legacy remains the default and equality keeps its display-text semantics.
+Stored native integer/BCD/FMTBCD relations and ranges preserve exact values and
+operands in both numeric modes, including integers beyond 2^53. Invalid native
+numeric operands raise explicitly. The default enum remains `vfnLegacy`;
+`Grid.Controller.FilterNumericMode := vfnExact` additionally enforces strict
+source/unknown-field rejection. Server/auto requires an explicit exact-filter
+provider capability: FireDAC supports native integer/BCD relations, ranges and
+numeric NULL predicates within verified backend domains. Unsupported display or
+global-search semantics and application dataset refinements require client
+routing; strict server errors invalidate totals and never invoke a fallback. Equality keeps its
+display-text semantics. Floating/Currency and custom/derived legacy fields are
+outside the native exact source contract.
 See the [exact filtering contract](docs/design/EXACT_NUMERIC_FILTER_CORRECTION.md)
 for operand syntax, source requirements, rejection/recovery and provider limits.
 
 ---
+
+## Optional incremental totals
+
+`Grid.IncrementalAggregation := True` enables committed Count/Sum/Avg updates
+for admitted native TClientDataSet and TFDMemTable views. Integer totals, legacy
+Currency/BCD and admitted exact decimal totals retain their full-scan contracts.
+The default is False; unsupported fields, views and uncertain changes keep their
+existing fallback. FireDAC memory support registers through its optional runtime
+package or the `Vittix.DBGrid.Provider.FireDAC` unit.
+
+See the [incremental contract](docs/design/INCREMENTAL_AGGREGATION.md), including
+decimal admission, the single-writer requirement and forced full-scan verification.
+
+## Data scopes for totals and exports
+
+Use `Grid.AggregationScope` and `Exporter.Options.Scope` to select the current
+page, all filtered rows, the entire base dataset, or selected rows. Full-scope
+exports support FireDAC fetch paging and TVittixPagedDataSet loaders without
+moving the live page. An empty selected scope exports zero rows.
+
+Admitted server totals cover unfiltered queries too. Explicit export footers use
+the exported scope, while application WHERE clauses, current query parameters,
+macros and transactions remain in force. The export dialog exposes the choices
+under **Rows to export**. Compatibility defaults remain available.
+
+See the [scope contract and examples](docs/design/DATA_SCOPES.md), including
+supported sources, application refinements and memory/isolation limits.
 
 ## Server-Side Filtering (v2.0, opt-in)
 

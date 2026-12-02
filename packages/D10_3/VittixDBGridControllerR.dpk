@@ -38,12 +38,22 @@ requires
   dsnap;
 
 contains
+  Vittix.DBGrid.Filter.Row in '..\..\source\Vittix.DBGrid.Filter.Row.pas',
+  Vittix.DBGrid.Summary.Expressions in '..\..\source\Vittix.DBGrid.Summary.Expressions.pas',
+  Vittix.DBGrid.Selection in '..\..\source\Vittix.DBGrid.Selection.pas',
+  Vittix.DBGrid.Grouping in '..\..\source\Vittix.DBGrid.Grouping.pas',
   Vittix.DBGrid in '..\..\source\Vittix.DBGrid.pas',
   Vittix.DBGrid.Clipboard in '..\..\source\Vittix.DBGrid.Clipboard.pas',
+  Vittix.DBGrid.Controller.DataLink in '..\..\source\Vittix.DBGrid.Controller.DataLink.pas',
+  Vittix.DBGrid.Controller.Search in '..\..\source\Vittix.DBGrid.Controller.Search.pas',
+  Vittix.DBGrid.Controller.Persistence in '..\..\source\Vittix.DBGrid.Controller.Persistence.pas',
+  Vittix.DBGrid.Renderer in '..\..\source\Vittix.DBGrid.Renderer.pas',
   Vittix.DBGrid.Controller in '..\..\source\Vittix.DBGrid.Controller.pas',
+  Vittix.DBGrid.Conditions in '..\..\source\Vittix.DBGrid.Conditions.pas',
   Vittix.DBGrid.ColumnInfo in '..\..\source\Vittix.DBGrid.ColumnInfo.pas',
   Vittix.DBGrid.Sort.Engine in '..\..\source\Vittix.DBGrid.Sort.Engine.pas',
   Vittix.DBGrid.Filter.Engine in '..\..\source\Vittix.DBGrid.Filter.Engine.pas',
+  Vittix.DBGrid.Mutations in '..\..\source\Vittix.DBGrid.Mutations.pas',
   Vittix.DBGrid.Aggregation.Engine in '..\..\source\Vittix.DBGrid.Aggregation.Engine.pas',
   Vittix.DBGrid.Exact.Aggregation in '..\..\source\Vittix.DBGrid.Exact.Aggregation.pas',
   Vittix.DBGrid.FooterPanel in '..\..\source\Vittix.DBGrid.FooterPanel.pas',

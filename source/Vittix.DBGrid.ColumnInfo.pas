@@ -9,7 +9,8 @@ uses
   System.Variants,
   System.Math,
   System.JSON,
-  Vcl.Graphics;
+  Vcl.Graphics,
+  Data.DB;
 
 type
   TVittixCellConditionOperator = (
@@ -21,8 +22,14 @@ type
     vccoGreaterThan,
     vccoGreaterOrEqual,
     vccoLessThan,
-    vccoLessOrEqual
+    vccoLessOrEqual,
+    vccoBetween,
+    vccoNotBetween,
+    vccoIsNull,
+    vccoIsNotNull
   );
+
+  TVittixCellConditionValueMode = (vccmText, vccmTyped);
 
   TVittixDBGridCellCondition = class(TCollectionItem)
   private
@@ -30,6 +37,8 @@ type
     FEnabled: Boolean;
     FOperator: TVittixCellConditionOperator;
     FValue: string;
+    FValue2: string;
+    FValueMode: TVittixCellConditionValueMode;
     FBackgroundColor: TColor;
     FFontColor: TColor;
   protected
@@ -39,11 +48,16 @@ type
     property Enabled: Boolean read FEnabled write FEnabled default True;
     property OperatorKind: TVittixCellConditionOperator read FOperator write FOperator default vccoEquals;
     property Value: string read FValue write FValue;
+    property Value2: string read FValue2 write FValue2;
+    property ValueMode: TVittixCellConditionValueMode
+      read FValueMode write FValueMode default vccmText;
     property BackgroundColor: TColor read FBackgroundColor write FBackgroundColor default clNone;
     property FontColor: TColor read FFontColor write FFontColor default clNone;
   public
     constructor Create(Collection: TCollection); override;
+    procedure Assign(Source: TPersistent); override;
     function Matches(const AValue: string): Boolean;
+    function MatchesField(Field: TField): Boolean;
   end;
 
   TVittixDBGridCellConditions = class(TOwnedCollection)
@@ -128,6 +142,7 @@ type
     FHasFilter: Boolean;
     FAggregationType: TVittixAggregationType;
     FFooterText: string;
+    FSummaryExpression: string;
     FCellConditions: TVittixDBGridCellConditions;
     // Layout schema v2 column settings
     FPinned: Boolean;
@@ -146,10 +161,12 @@ type
     FDecimalPlaces: Integer;
     // Runtime-only accumulator state (not streamed)
     FAggregation: TVittixAggregation;
+    procedure SetCellConditions(const Value: TVittixDBGridCellConditions);
   protected
     function GetDisplayName: string; override;
   public
     constructor Create(Collection: TCollection); override;
+    destructor Destroy; override;
 
     // Standard VCL method to copy settings between objects
     procedure Assign(Source: TPersistent); override;
@@ -174,9 +191,11 @@ type
     property AggregationType: TVittixAggregationType
       read FAggregationType write FAggregationType default vatNone;
 
+    property SummaryExpression: string read FSummaryExpression write FSummaryExpression;
+
     property FooterText: string
       read FFooterText write FFooterText;
-    property CellConditions: TVittixDBGridCellConditions read FCellConditions;
+    property CellConditions: TVittixDBGridCellConditions read FCellConditions write SetCellConditions;
 
     /// <summary>Column belongs to the frozen (fixed left) region. The grid
     /// derives its FrozenColumns count from the leading run of pinned
@@ -267,6 +286,8 @@ procedure CellConditionsFromJson(Conditions: TVittixDBGridCellConditions; const 
 
 implementation
 
+uses Vittix.DBGrid.Conditions;
+
 { TVittixDBGridCellConditions }
 
 constructor TVittixDBGridCellConditions.Create(AOwner: TPersistent);
@@ -285,9 +306,28 @@ begin
   Result := inherited Items[Index] as TVittixDBGridCellCondition;
 end;
 
+procedure TVittixDBGridCellCondition.Assign(Source: TPersistent);
+var Rule: TVittixDBGridCellCondition;
+begin
+  if Source is TVittixDBGridCellCondition then
+  begin
+    Rule := TVittixDBGridCellCondition(Source);
+    FFieldName := Rule.FieldName; FEnabled := Rule.Enabled;
+    FOperator := Rule.OperatorKind; FValue := Rule.Value;
+    FValue2 := Rule.Value2; FValueMode := Rule.ValueMode;
+    FBackgroundColor := Rule.BackgroundColor; FFontColor := Rule.FontColor;
+  end
+  else inherited;
+end;
+
+function TVittixDBGridCellCondition.MatchesField(Field: TField): Boolean;
+begin
+  Result := TVittixCellConditionEvaluator.Matches(Self, Field);
+end;
+
 function TVittixDBGridCellCondition.Matches(const AValue: string): Boolean;
 var
-  L, R: Extended;
+  L, R, H: Extended;
 begin
   if not FEnabled then Exit(False);
 
@@ -300,10 +340,16 @@ begin
     vccoGreaterThan,
     vccoGreaterOrEqual,
     vccoLessThan,
-    vccoLessOrEqual:
+    vccoLessOrEqual, vccoBetween, vccoNotBetween:
       begin
         if not TryStrToFloat(Trim(AValue), L) or not TryStrToFloat(Trim(FValue), R) then
           Exit(False);
+        if FOperator in [vccoBetween, vccoNotBetween] then
+        begin
+          if not TryStrToFloat(Trim(FValue2), H) or (R > H) then Exit(False);
+          if FOperator = vccoBetween then Exit((L >= R) and (L <= H));
+          Exit((L < R) or (L > H));
+        end;
         case FOperator of
           vccoGreaterThan: Result := L > R;
           vccoGreaterOrEqual: Result := L >= R;
@@ -427,6 +473,17 @@ begin
   Aggregation.Clear;
 end;
 
+procedure TVittixDBGridColumnInfo.SetCellConditions(const Value: TVittixDBGridCellConditions);
+begin
+  if (Value <> nil) and (Value <> FCellConditions) then FCellConditions.Assign(Value);
+end;
+
+destructor TVittixDBGridColumnInfo.Destroy;
+begin
+  FCellConditions.Free;
+  inherited;
+end;
+
 procedure TVittixDBGridColumnInfo.Assign(Source: TPersistent);
 var
   Src: TVittixDBGridColumnInfo;
@@ -441,6 +498,7 @@ begin
     FHasFilter := Src.HasFilter;
     FAggregationType := Src.AggregationType;
     FFooterText := Src.FooterText;
+    FSummaryExpression := Src.SummaryExpression;
     FCellConditions.Assign(Src.CellConditions);
     FPinned := Src.Pinned;
     FTitleCaption := Src.TitleCaption;
@@ -474,7 +532,8 @@ function TVittixDBGridCellCondition.GetDisplayName: string;
 const
   OperatorNames: array[TVittixCellConditionOperator] of string = (
     'equals', 'does not equal', 'contains', 'starts with', 'ends with',
-    'greater than', 'at least', 'less than', 'at most');
+    'greater than', 'at least', 'less than', 'at most',
+    'between', 'not between', 'is null', 'is not null');
 var
   FieldLabel: string;
 begin
@@ -542,6 +601,9 @@ begin
         Obj.AddPair('enabled', TJSONBool.Create(Cond.Enabled));
         Obj.AddPair('operatorKind', TJSONNumber.Create(Ord(Cond.OperatorKind)));
         Obj.AddPair('value', Cond.Value);
+        if Cond.Value2 <> '' then Obj.AddPair('value2', Cond.Value2);
+        if Cond.ValueMode <> vccmText then
+          Obj.AddPair('valueMode', TJSONNumber.Create(Ord(Cond.ValueMode)));
         Obj.AddPair('backgroundColor', TJSONNumber.Create(Integer(Cond.BackgroundColor)));
         Obj.AddPair('fontColor', TJSONNumber.Create(Integer(Cond.FontColor)));
         Arr.AddElement(Obj);
@@ -553,32 +615,40 @@ begin
 end;
 
 procedure CellConditionsFromJson(Conditions: TVittixDBGridCellConditions; const JsonText: string);
-var
-  Arr: TJSONArray;
-  I: Integer;
-  Obj: TJSONObject;
-  Cond: TVittixDBGridCellCondition;
+var Parsed: TJSONValue; Arr: TJSONArray; Obj: TJSONObject;
+  Candidate: TVittixDBGridCellConditions; Rule: TVittixDBGridCellCondition;
+  I, Op, Mode: Integer;
 begin
-  if not Assigned(Conditions) then Exit;
-  Conditions.Clear;
-  if JsonText = '' then Exit;
-  Arr := TJSONObject.ParseJSONValue(JsonText) as TJSONArray;
+  if Conditions = nil then Exit;
+  if JsonText = '' then begin Conditions.Clear; Exit end;
+  Candidate := TVittixDBGridCellConditions.Create(nil);
+  Parsed := nil;
   try
-    if not Assigned(Arr) then Exit;
+    Parsed := TJSONObject.ParseJSONValue(JsonText);
+    if not (Parsed is TJSONArray) then raise EConvertError.Create('Cell conditions must be a JSON array');
+    Arr := TJSONArray(Parsed);
     for I := 0 to Arr.Count - 1 do
     begin
-      Obj := Arr.Items[I] as TJSONObject;
-      Cond := Conditions.Add;
-      Cond.FieldName := Obj.GetValue<string>('fieldName', '');
-      Cond.Enabled := Obj.GetValue<Boolean>('enabled', True);
-      Cond.OperatorKind := TVittixCellConditionOperator(Obj.GetValue<Integer>('operatorKind', 0));
-      Cond.Value := Obj.GetValue<string>('value', '');
-      Cond.BackgroundColor := TColor(Obj.GetValue<Integer>('backgroundColor', Integer(clNone)));
-      Cond.FontColor := TColor(Obj.GetValue<Integer>('fontColor', Integer(clNone)));
+      if not (Arr.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid cell condition');
+      Obj := TJSONObject(Arr.Items[I]);
+      Op := Obj.GetValue<Integer>('operatorKind', 0);
+      Mode := Obj.GetValue<Integer>('valueMode', 0);
+      if (Op < Ord(Low(TVittixCellConditionOperator))) or
+        (Op > Ord(High(TVittixCellConditionOperator))) or
+        (Mode < 0) or (Mode > Ord(High(TVittixCellConditionValueMode))) then
+        raise EConvertError.Create('Invalid cell condition operator/value mode');
+      Rule := Candidate.Add;
+      Rule.FieldName := Obj.GetValue<string>('fieldName', '');
+      Rule.Enabled := Obj.GetValue<Boolean>('enabled', True);
+      Rule.OperatorKind := TVittixCellConditionOperator(Op);
+      Rule.ValueMode := TVittixCellConditionValueMode(Mode);
+      Rule.Value := Obj.GetValue<string>('value', '');
+      Rule.Value2 := Obj.GetValue<string>('value2', '');
+      Rule.BackgroundColor := TColor(Obj.GetValue<Integer>('backgroundColor', Integer(clNone)));
+      Rule.FontColor := TColor(Obj.GetValue<Integer>('fontColor', Integer(clNone)));
     end;
-  finally
-    Arr.Free;
-  end;
+    Conditions.Assign(Candidate);
+  finally Parsed.Free; Candidate.Free end;
 end;
 
 end.

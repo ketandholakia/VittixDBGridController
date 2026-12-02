@@ -1,0 +1,131 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.....F.F.F.F.F.F.....F.F.F.......F.F.F.F
+
+Tests Found   : 44
+Tests Ignored : 0
+Tests Passed  : 7
+Tests Leaked  : 0
+Tests Failed  : 37
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS Currency Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS Currency Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS BCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS BCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS Exact BCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS Exact BCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS FMTBCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS FMTBCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS Exact FMTBCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.CDS Exact FMTBCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Integer Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Integer Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Exact Integer Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Exact Integer Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Currency Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Currency Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD BCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD BCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Exact BCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Exact BCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD FMTBCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD FMTBCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Exact FMTBCD Sum
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.TypedCommittedSequence.FD Exact FMTBCD Avg
+  Message: Condition is False when True expected. [typed initial cache]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.NullableCountAndBulkReseed.FD Legacy
+  Message: Expected [2] but got [4]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.NullableCountAndBulkReseed.FD Exact
+  Message: Expected [3] but got [5]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.DecimalHeaderChangeFallsBackAndReseeds.CDS
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.DecimalHeaderChangeFallsBackAndReseeds.FD
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.DecimalZeroAndSingleSurvivorMatchOracle.CDS
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.DecimalZeroAndSingleSurvivorMatchOracle.FD
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.DecimalMagnitudeCarryUsesOracleFallback.CDS
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.DecimalMagnitudeCarryUsesOracleFallback.FD
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.MemTableFilterRangeUndoAndReopen
+  Message: Expected [12] but got [13]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.MemTableFailedNativePostDoesNotApplyADelta
+  Message: Object is Nil when Not Nil expected. native MemTable mutation journal
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.HundredThousandMemTableRowsDoNotRescanForEachPost
+  Message: Expected [5] but got [505]
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.ExactDecimalAverageScaleChangesReseed.CDS
+  Message: Condition is False when True expected. []
+
+  Vittix.Tests.IncrementalAggregation.TVittixTypedIncrementalTests.ExactDecimalAverageScaleChangesReseed.FD
+  Message: Condition is False when True expected. []
+
+

@@ -366,17 +366,9 @@ var
   DataSet: TClientDataSet;
   OwnerForm: TForm;
   Grid: TVittixDBGrid;
-  BaseProc, ControllerProc, ChainHead: TWndMethod;
+  BaseProc, ActiveProc: TWndMethod;
   External: TExternalChainHook;
 begin
-  // Distinguishes the two detach contracts:
-  //  - replacement (hook installed after ours, no forwarding): preserved by
-  //    UnhookGrid's identity check (UnhookPreservesReplacementWindowProc).
-  //  - chained (hook installed after ours and CALLS our proc): UnhookGrid
-  //    refuses to splice and leaves the chain intact, which is the only
-  //    safe choice without a public unhook API. The external hook keeps
-  //    working while the controller stays alive; the supported contract is
-  //    that a chaining hook must detach before the controller is destroyed.
   DataSet := CreateSampleDataSet;
   try
     Grid := CreateHeadlessGrid(DataSet, OwnerForm);
@@ -385,47 +377,29 @@ begin
       Grid.Controller.Active := False;
       BaseProc := Grid.WindowProc;
       Grid.Controller.Active := True;
-
-      // Snapshot the controller's proc while it owns the chain head.
-      ControllerProc := Grid.WindowProc;
-      Assert.IsTrue((TMethod(ControllerProc).Code <> TMethod(BaseProc).Code),
-        'precondition: the controller installed its hook');
-
-      // Install the external chained hook after the controller:
-      // chain = external -> controller -> base.
+      ActiveProc := Grid.WindowProc;
+      Assert.IsTrue((TMethod(ActiveProc).Code = TMethod(BaseProc).Code) and
+        (TMethod(ActiveProc).Data = TMethod(BaseProc).Data),
+        'Controller activation must not replace the grid WindowProc');
       External := TExternalChainHook.Create;
       try
-        External.PreviousProc := ControllerProc;
-        ChainHead := External.ChainProc;
-        Grid.WindowProc := ChainHead;
-
-        // Messages flow through the whole chain while the controller lives.
+        External.PreviousProc := ActiveProc;
+        Grid.WindowProc := External.ChainProc;
         Grid.Perform(WM_USER + 1002, 0, 0);
-        Assert.AreEqual(1, External.Calls, 'external hook saw the message');
-
-        // SUPPORTED CONTRACT: a chaining hook must detach (restore the
-        // previous chain head) BEFORE the controller deactivates or dies.
-        // UnhookGrid cannot splice a foreign chain: it refuses to restore
-        // (the head is not ours) and clears its forward pointer, which
-        // orphans the real WndProc behind the foreign head. Verified
-        // separately (see PHASE_1_1_VERIFICATION_GATE.md): leaving the
-        // chained hook installed across controller detach raises
-        // ERROR_INVALID_WINDOW_HANDLE (1400) when the grid is torn down.
-        Grid.WindowProc := BaseProc;
-        External.PreviousProc := nil;
-
-        // The controller detaches cleanly once it owns the chain head
-        // again: the identity check matches and the base proc is restored.
+        Assert.AreEqual(1, External.Calls);
         Grid.Controller.Active := False;
-        Assert.IsTrue(
-          (TMethod(Grid.WindowProc).Code = TMethod(BaseProc).Code) and
-          (TMethod(Grid.WindowProc).Data = TMethod(BaseProc).Data),
-          'the controller removes its hook on a clean detach');
-
-        // Messages keep flowing through the restored base proc.
+        External.Calls := 0;
         Grid.Perform(WM_USER + 1003, 0, 0);
-        Assert.AreEqual(1, External.Calls,
-          'the detached external hook no longer sees messages');
+        Assert.AreEqual(1, External.Calls, 'Chain survives deactivation');
+        Grid.Controller.Active := True;
+        Grid.Controller.Free;
+        Assert.IsTrue(Grid.Controller = nil);
+        External.Calls := 0;
+        Grid.Perform(WM_USER + 1004, 0, 0);
+        Assert.AreEqual(1, External.Calls, 'Chain survives controller destruction');
+        // Keep the external hook alive through native window destruction.
+        Grid.Free;
+        Assert.IsTrue(External.Calls > 1);
       finally
         External.Free;
       end;

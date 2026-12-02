@@ -20,7 +20,35 @@ type
     [TestCase('FD middle', 'True,2')]
     [TestCase('FD last', 'True,3')]
     procedure FailedScanInvalidatesEveryColumn(Memory: Boolean; FailAt: Integer);
-    [Test] procedure RestoreFailureBalancesControlsAndInvalidates;
+    [TestCase('Exact CDS', 'False,True')]
+    [TestCase('Exact FD', 'True,True')]
+    [TestCase('Legacy CDS', 'False,False')]
+    [TestCase('Legacy FD', 'True,False')]
+    procedure RestoreFailureBalancesControlsAndInvalidates(Memory, Exact: Boolean);
+    [TestCase('CDS sum precision', 'False,0,2')]
+    [TestCase('FD sum precision', 'True,0,2')]
+    [TestCase('CDS avg precision', 'False,0,3')]
+    [TestCase('FD avg precision', 'True,0,3')]
+    [TestCase('CDS min precision', 'False,0,4')]
+    [TestCase('FD min precision', 'True,0,4')]
+    [TestCase('CDS max precision', 'False,0,5')]
+    [TestCase('FD max precision', 'True,0,5')]
+    [TestCase('CDS sum capacity', 'False,1,2')]
+    [TestCase('FD sum capacity', 'True,1,2')]
+    procedure LegacyDecimalRejectsLossAndRecovers(Memory: Boolean; Capacity, Operation: Integer);
+    [TestCase('CDS legacy integer', 'False,0')]
+    [TestCase('FD legacy integer', 'True,0')]
+    [TestCase('CDS legacy currency', 'False,1')]
+    [TestCase('FD legacy currency', 'True,1')]
+    [TestCase('CDS legacy decimal', 'False,2')]
+    [TestCase('FD legacy decimal', 'True,2')]
+    [TestCase('CDS exact decimal', 'False,3')]
+    [TestCase('FD exact decimal', 'True,3')]
+    [TestCase('CDS exact currency', 'False,4')]
+    [TestCase('FD exact currency', 'True,4')]
+    [TestCase('CDS exact integer', 'False,5')]
+    [TestCase('FD exact integer', 'True,5')]
+    procedure SelectionArithmeticRespectsNumericMode(Memory: Boolean; Kind: Integer);
     [TestCase('CDS', 'False')]
     [TestCase('FDMemTable', 'True')]
     procedure SourceNavigationFailureInvalidatesAndRecovers(Memory: Boolean);
@@ -50,6 +78,8 @@ type
 implementation
 
 uses System.Variants, Data.FmtBcd, Datasnap.DBClient, FireDAC.Comp.Client,
+  Vcl.Forms, Vcl.DBGrids, Vittix.Tests.TestData, Vittix.DBGrid,
+  Vittix.DBGrid.FooterPanel,
   Vittix.DBGrid.Provider,
   Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Aggregation.Engine,
   Vittix.DBGrid.Exact.Aggregation, Vittix.DBGrid.Filter.Engine;
@@ -78,6 +108,64 @@ begin
   if Kind = ftFMTBcd then begin D.Precision := 24; D.Size := 4; end;
   if Memory then TFDMemTable(Result).CreateDataSet
   else TClientDataSet(Result).CreateDataSet;
+end;
+
+procedure TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode(
+  Memory: Boolean; Kind: Integer);
+var
+  Data: TDataSet;
+  Def: TFieldDef;
+  Grid: TVittixDBGrid;
+  Form: TForm;
+  Footer: TVittixDBGridFooterPanel;
+  Col: TColumn;
+  I: Integer;
+begin
+  if Memory then Data := TFDMemTable.Create(nil)
+  else Data := TClientDataSet.Create(nil);
+  Form := nil;
+  Footer := nil;
+  try
+    Data.FieldDefs.Add('ID', ftInteger);
+    Def := Data.FieldDefs.AddFieldDef; Def.Name := 'V';
+    case Kind of
+      0, 5: Def.DataType := ftLargeint;
+      1, 4: Def.DataType := ftCurrency;
+    else
+      Def.DataType := ftFMTBcd; Def.Precision := 28; Def.Size := 8;
+    end;
+    if Memory then TFDMemTable(Data).CreateDataSet
+    else TClientDataSet(Data).CreateDataSet;
+    for I := 1 to 2 do
+    begin
+      Data.Append; Data.FieldByName('ID').AsInteger := I;
+      case Kind of
+        0, 5:
+          if I = 1 then Data.FieldByName('V').AsLargeInt := High(Int64)
+          else Data.FieldByName('V').AsLargeInt := 1;
+        1, 4: Data.FieldByName('V').AsCurrency := 500000000000000;
+      else
+        Data.FieldByName('V').AsBCD := StrToBcd('1.00000001', TFormatSettings.Invariant);
+      end;
+      Data.Post;
+    end;
+    Grid := CreateHeadlessGrid(Data, Form);
+    if Kind >= 3 then Grid.Controller.AggregationNumericMode := vanExact;
+    Grid.Options := Grid.Options + [dgMultiSelect];
+    Data.First; Grid.SelectedRows.CurrentRowSelected := True;
+    Data.Next; Grid.SelectedRows.CurrentRowSelected := True;
+    Col := Grid.Controller.FindColumnByFieldName('V');
+    Footer := TVittixDBGridFooterPanel.Create(nil);
+    Footer.Attach(Grid, Grid.Controller.AggregationEngine);
+    case Kind of
+      0, 1: Assert.WillRaise(procedure begin Footer.GetSelectionAggregateText(Col) end, EIntOverflow);
+      2: Assert.WillRaise(procedure begin Footer.GetSelectionAggregateText(Col) end, EInvalidOp);
+      3: Assert.AreEqual('Sum: 2.00000002', Footer.GetSelectionAggregateText(Col));
+      4: Assert.AreEqual('Sum: Unsupported', Footer.GetSelectionAggregateText(Col));
+      5: Assert.AreEqual('Sum: 9223372036854775808', Footer.GetSelectionAggregateText(Col));
+    end;
+    Assert.IsFalse(Data.ControlsDisabled);
+  finally Footer.Free; Form.Free; Data.Free; end;
 end;
 
 procedure TVittixFinancialSafetyTests.FailedScanInvalidatesEveryColumn(Memory: Boolean; FailAt: Integer);
@@ -171,22 +259,69 @@ begin
   finally Engine.Free; Cols.Free; Data.Free; end;
 end;
 
-procedure TVittixFinancialSafetyTests.RestoreFailureBalancesControlsAndInvalidates;
+procedure TVittixFinancialSafetyTests.RestoreFailureBalancesControlsAndInvalidates(Memory, Exact: Boolean);
 var Data: TDataSet; Cols: TVittixDBGridColumns; Engine: TVittixDBGridAggregationEngine;
     Info: TVittixDBGridColumnInfo;
 begin
-  Data := NewData(False, ftLargeint); Cols := TVittixDBGridColumns.Create(nil);
+  Data := NewData(Memory, ftLargeint); Cols := TVittixDBGridColumns.Create(nil);
   Engine := TVittixDBGridAggregationEngine.Create(Data, Cols);
   try
     Data.AppendRecord([1, Int64(1)]); Data.AppendRecord([2, Int64(2)]);
     Info := Cols.Add; Info.FieldName := 'V'; Info.AggregationType := vatSum;
-    Engine.NumericMode := vanExact; Engine.Recalculate;
+    if Exact then Engine.NumericMode := vanExact;
+    Engine.Recalculate;
     Data.BeforeScroll := FailRestore; FRestoreFailure := True;
     Assert.WillRaise(procedure begin Engine.Recalculate; end, EInvalidOp);
     Assert.IsFalse(Data.ControlsDisabled);
-    Assert.AreEqual(Ord(veasInvalid), Ord(Engine.GetExactAggregation(Info).Status));
+    if Exact then
+      Assert.AreEqual(Ord(veasInvalid), Ord(Engine.GetExactAggregation(Info).Status))
+    else Assert.IsTrue(VarIsNull(Engine.GetAggregation(Info)));
     Data.BeforeScroll := nil; Engine.Recalculate;
-    Assert.AreEqual<Int64>(3, Int64(Engine.GetExactAggregation(Info).Value));
+    if Exact then
+      Assert.AreEqual<Int64>(3, Int64(Engine.GetExactAggregation(Info).Value))
+    else Assert.AreEqual<Int64>(3, Int64(Engine.GetAggregation(Info)));
+  finally Engine.Free; Cols.Free; Data.Free; end;
+end;
+
+procedure TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers(
+  Memory: Boolean; Capacity, Operation: Integer);
+var
+  Data: TDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  Def: TFieldDef;
+begin
+  if Memory then Data := TFDMemTable.Create(nil)
+  else Data := TClientDataSet.Create(nil);
+  Cols := TVittixDBGridColumns.Create(nil);
+  Engine := TVittixDBGridAggregationEngine.Create(Data, Cols);
+  try
+    Def := Data.FieldDefs.AddFieldDef;
+    Def.Name := 'V'; Def.DataType := ftFMTBcd; Def.Precision := 28; Def.Size := 8;
+    if Memory then TFDMemTable(Data).CreateDataSet
+    else TClientDataSet(Data).CreateDataSet;
+    Data.Append;
+    if Capacity = 0 then
+      TFMTBCDField(Data.FieldByName('V')).AsBCD := StrToBcd('1.00000001', TFormatSettings.Invariant)
+    else
+      TFMTBCDField(Data.FieldByName('V')).AsBCD := StrToBcd('9007199254740993.00000001', TFormatSettings.Invariant);
+    Data.Post;
+    Info := Cols.Add; Info.FieldName := 'V';
+    Info.AggregationType := TVittixAggregationType(Operation);
+    if Capacity = 0 then
+      Assert.WillRaise(procedure begin Engine.Recalculate end, EInvalidOp)
+    else
+      Assert.WillRaise(procedure begin Engine.Recalculate end, EIntOverflow);
+    Assert.IsTrue(VarIsNull(Engine.GetAggregation(Info)));
+    Assert.IsFalse(Data.ControlsDisabled);
+    Data.Edit;
+    TFMTBCDField(Data.FieldByName('V')).AsBCD := StrToBcd('1.2345', TFormatSettings.Invariant);
+    Data.Post;
+    Engine.Recalculate;
+    Assert.AreEqual(1.2345, Double(Engine.GetAggregation(Info)), 0.000000001);
+    Assert.AreEqual(Integer(varCurrency), Integer(VarType(Engine.GetAggregation(Info))));
+    Assert.IsFalse(Info.Aggregation.BCDAsFloat);
   finally Engine.Free; Cols.Free; Data.Free; end;
 end;
 

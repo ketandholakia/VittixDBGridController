@@ -1,0 +1,35 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.F.F.F.F...F
+
+Tests Found   : 6
+Tests Ignored : 0
+Tests Passed  : 1
+Tests Leaked  : 0
+Tests Failed  : 5
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.CellConditions.Compatibility.TVittixConditionCompatibilityTests.PaintedCell.Cross field
+  Message: Expected [255] but got [16777215]
+
+  Vittix.Tests.CellConditions.Compatibility.TVittixConditionCompatibilityTests.PaintedCell.Null predicate
+  Message: Expected [255] but got [16777215]
+
+  Vittix.Tests.CellConditions.Compatibility.TVittixConditionCompatibilityTests.PaintedCell.ISO date range
+  Message: Expected [255] but got [16777215]
+
+  Vittix.Tests.CellConditions.Compatibility.TVittixConditionCompatibilityTests.PaintedCell.Fraction below Int64 maximum
+  Message: Expected [255] but got [16777215]
+
+  Vittix.Tests.CellConditions.Compatibility.TVittixConditionCompatibilityTests.LegacyConditionsSurviveDfm
+  Message: Expected [1] but got [0]
+
+

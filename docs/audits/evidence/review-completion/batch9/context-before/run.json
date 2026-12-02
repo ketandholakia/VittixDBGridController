@@ -1,0 +1,9 @@
+{
+  "changedSourceFiles": [
+    "Vittix.DBGrid.Aggregation.Engine.pas",
+    "Vittix.DBGrid.Mutations.pas",
+    "Vittix.DBGrid.Provider.FireDAC.pas"
+  ],
+  "sharedTestsMatch": true,
+  "beforeExeSHA256": "44DE93F061E10BEF9D58B6F5FABF5CA8B07D14BC1EA146106E1E80881C953F71"
+}

@@ -1,5 +1,18 @@
 # B9 financial migration proposal — owner decision required
 
+## Current review completion update
+
+The user's 2026-12-01 full-completion direction supersedes the historical approval
+restriction below. Batches 1–6 implement checked client/selection/server legacy
+arithmetic, default native client/SQL relations, native footer formatting and
+atomic server publication/recovery. Backend floating decimal projections reject;
+raw legacy provider values retain SQL semantics, with classified exact direct
+results available separately. These are deliberate corrections to unsafe behavior,
+preserving published defaults, enum ordinals and public record layouts. The full
+tracker and batch audits hold current evidence and remaining scope. Historical
+observations/proposals below are retained; they are not current implementation
+status or release clearance.
+
 **B9-A update:** Owner-approved safety corrections supersede the historical
 proposal status for FIN-008, FIN-018 and FIN-019 below. Conservative custom/derived
 source admission is enforced, and FIN-021 explicit decimal AVG rounding is fixed.

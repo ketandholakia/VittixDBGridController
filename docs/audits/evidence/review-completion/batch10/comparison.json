@@ -1,0 +1,98 @@
+{
+  "checkpoint": "Completed batch 9 sources immediately before controller extraction; not original HEAD",
+  "beforeDiscovered": 11,
+  "beforePassed": 10,
+  "beforeFailures": 1,
+  "beforeErrors": 0,
+  "testUnitSHA256": "66752A972117B1F8BFEED31BF8C7D692B883FC066761126A3FE0817A92A8CE14",
+  "sameTestUnit": true,
+  "beforeExeSHA256": "6037D9BDF1316DC1F1D361CEC00637D948762CB213EE4266CA77DF9F07E2059D",
+  "changedExistingSourceFiles": [
+    "source/Vittix.DBGrid.Controller.pas",
+    "source/Vittix.DBGrid.pas"
+  ],
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulBuilds": 20,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 919,
+      "passed": 917,
+      "ignored": 2,
+      "contractPassed": 11,
+      "snapshots": [
+        {
+          "file": "grid.dfm",
+          "sha256": "E8B25663A58B8F0BA3D60B3438706013B6AF15C28A6243C74950226F10511FE2",
+          "matchesBefore": true
+        },
+        {
+          "file": "layout.json",
+          "sha256": "1F0E8E8FA3EA89189B47C7544FFDE97AADD4916F61C08F099A4FA0578B720847",
+          "matchesBefore": true
+        }
+      ]
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 919,
+      "passed": 917,
+      "ignored": 2,
+      "contractPassed": 11,
+      "snapshots": [
+        {
+          "file": "grid.dfm",
+          "sha256": "E8B25663A58B8F0BA3D60B3438706013B6AF15C28A6243C74950226F10511FE2",
+          "matchesBefore": true
+        },
+        {
+          "file": "layout.json",
+          "sha256": "1F0E8E8FA3EA89189B47C7544FFDE97AADD4916F61C08F099A4FA0578B720847",
+          "matchesBefore": true
+        }
+      ]
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 919,
+      "passed": 917,
+      "ignored": 2,
+      "contractPassed": 11,
+      "snapshots": [
+        {
+          "file": "grid.dfm",
+          "sha256": "E8B25663A58B8F0BA3D60B3438706013B6AF15C28A6243C74950226F10511FE2",
+          "matchesBefore": true
+        },
+        {
+          "file": "layout.json",
+          "sha256": "1F0E8E8FA3EA89189B47C7544FFDE97AADD4916F61C08F099A4FA0578B720847",
+          "matchesBefore": true
+        }
+      ]
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 919,
+      "passed": 917,
+      "ignored": 2,
+      "contractPassed": 11,
+      "snapshots": [
+        {
+          "file": "grid.dfm",
+          "sha256": "E8B25663A58B8F0BA3D60B3438706013B6AF15C28A6243C74950226F10511FE2",
+          "matchesBefore": true
+        },
+        {
+          "file": "layout.json",
+          "sha256": "1F0E8E8FA3EA89189B47C7544FFDE97AADD4916F61C08F099A4FA0578B720847",
+          "matchesBefore": true
+        }
+      ]
+    }
+  ]
+}

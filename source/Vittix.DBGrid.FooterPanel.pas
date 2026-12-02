@@ -3,7 +3,7 @@ unit Vittix.DBGrid.FooterPanel;
 {$REGION 'Documentation'}
 /// <summary>
 /// Footer Panel for TVittixDBGrid: renders the aggregation footer under the
-/// grid. The controller's GridWindowProc calls SyncLayout for the relevant
+/// grid. The grid virtual message handler calls SyncLayout for the relevant
 /// window messages; this panel owns no hooks itself.
 /// </summary>
 {$ENDREGION}
@@ -143,6 +143,7 @@ uses
   System.Math,
   System.Variants,
   Vittix.DBGrid,
+  Vittix.DBGrid.Provider,
   Vittix.DBGrid.Clipboard,
   Vittix.DBGrid.Styles,
   Vittix.DBGrid.Diagnostics;
@@ -479,7 +480,8 @@ begin
 
     // Text: selection aggregates shadow the dataset-wide aggregation state
     // while rows are selected (the configured aggregation stays untouched).
-    if HasSelectionAgg then
+    Info := VittixGrid(FGrid).ColumnInfoByColumn(Col);
+    if HasSelectionAgg and ((Info = nil) or (Info.SummaryExpression = '')) then
       Text := SelectionAggregateTextFor(VisIdx)
     else
     begin
@@ -592,6 +594,7 @@ begin
 
   if Info.FooterText <> '' then
     Result := Info.FooterText
+  else if Info.SummaryExpression <> '' then Result := 'Expression'
   else
     Result := AggregationCaption(Info.AggregationType);
 end;
@@ -669,7 +672,7 @@ begin
     Item.GroupIndex := 1;
     Item.OnClick := PopupClick;
 
-    if Assigned(Info) and (Info.AggregationType = Agg) then
+    if Assigned(Info) and (Info.SummaryExpression = '') and (Info.AggregationType = Agg) then
       Item.Checked := True;
 
     FPopup.Items.Add(Item);
@@ -721,7 +724,7 @@ begin
   Info := VittixGrid(FGrid).ColumnInfoByColumn(AColumn);
   if not Assigned(Info) then Exit;
 
-  if Info.AggregationType <> vatNone then
+  if (Info.AggregationType <> vatNone) or (Info.SummaryExpression <> '') then
   begin
     VittixGrid(FGrid).Controller.SetColumnAggregation(AColumn, vatNone);
     Invalidate;
@@ -858,6 +861,8 @@ end;
 function TVittixDBGridFooterPanel.SelectionAggregateActive: Boolean;
 begin
   Result := Assigned(FGrid) and (VittixGrid(FGrid) <> nil) and
+    (not Assigned(FAggregationEngine) or not FAggregationEngine.HasSummaryExpressions) and
+    (VittixGrid(FGrid).AggregationScope = vdsDefault) and
     (dgMultiSelect in FGrid.Options) and
     Assigned(FGrid.DataSource) and
     Assigned(FGrid.DataSource.DataSet) and
@@ -867,82 +872,8 @@ end;
 
 procedure TVittixDBGridFooterPanel.AggregateSelectionValue(
   AField: TField; var Agg: TVittixAggregation);
-var
-  IntVal: Int64;
-  FloatVal: Double;
-  CurrVal: Currency;
-  StrVal: string;
 begin
-  // Mirrors the aggregation engine's typed accumulators: integer, currency
-  // and float sums keep their native types instead of collapsing to Double.
-  case AField.DataType of
-    ftSmallint, ftInteger, ftLargeint, ftWord, ftAutoInc:
-      begin
-        IntVal := AField.AsLargeInt;
-        Agg.HasInt := True;
-        Agg.SumInt := Agg.SumInt + IntVal;
-        if Agg.Count = 1 then
-        begin
-          Agg.MinInt := IntVal;
-          Agg.MaxInt := IntVal;
-        end
-        else
-        begin
-          if IntVal < Agg.MinInt then Agg.MinInt := IntVal;
-          if IntVal > Agg.MaxInt then Agg.MaxInt := IntVal;
-        end;
-      end;
-
-    ftCurrency:
-      begin
-        CurrVal := AField.AsCurrency;
-        Agg.HasCurrency := True;
-        Agg.SumCurrency := Agg.SumCurrency + CurrVal;
-        if Agg.Count = 1 then
-        begin
-          Agg.MinCurrency := CurrVal;
-          Agg.MaxCurrency := CurrVal;
-        end
-        else
-        begin
-          if CurrVal < Agg.MinCurrency then Agg.MinCurrency := CurrVal;
-          if CurrVal > Agg.MaxCurrency then Agg.MaxCurrency := CurrVal;
-        end;
-      end;
-
-    ftFloat, ftBCD, ftFMTBcd:
-      begin
-        FloatVal := AField.AsFloat;
-        Agg.HasFloat := True;
-        Agg.SumFloat := Agg.SumFloat + FloatVal;
-        if Agg.Count = 1 then
-        begin
-          Agg.MinFloat := FloatVal;
-          Agg.MaxFloat := FloatVal;
-        end
-        else
-        begin
-          if FloatVal < Agg.MinFloat then Agg.MinFloat := FloatVal;
-          if FloatVal > Agg.MaxFloat then Agg.MaxFloat := FloatVal;
-        end;
-      end;
-
-    ftString, ftWideString, ftMemo, ftWideMemo, ftFixedChar, ftFixedWideChar:
-      begin
-        StrVal := AField.AsString;
-        if not Agg.HasString then
-        begin
-          Agg.HasString := True;
-          Agg.MinString := StrVal;
-          Agg.MaxString := StrVal;
-        end
-        else
-        begin
-          if StrVal < Agg.MinString then Agg.MinString := StrVal;
-          if StrVal > Agg.MaxString then Agg.MaxString := StrVal;
-        end;
-      end;
-  end;
+  TVittixDBGridAggregationEngine.AggregateField(AField, Agg, vatSum);
 end;
 
 procedure TVittixDBGridFooterPanel.ComputeSelectionAggregates;
@@ -953,6 +884,8 @@ var
   Agg: TVittixAggregation;
   Exact: TVittixExactAccumulator;
   BcdValue: TBcd;
+  UseExact: Boolean;
+  Info: TVittixDBGridColumnInfo;
 begin
   SetLength(FSelectionFields, 0);
   SetLength(FSelectionAggregates, 0);
@@ -969,6 +902,9 @@ begin
         Length(FSelectionExactAggregates) + 1);
       SetLength(FSelectionExactTypes, Length(FSelectionExactTypes) + 1);
       FSelectionFields[High(FSelectionFields)] := FGrid.Columns[I].Field;
+      Info := VittixGrid(FGrid).ColumnInfoByColumn(FGrid.Columns[I]);
+      if (Info <> nil) and (Info.SummaryExpression <> '') then
+        FSelectionFields[High(FSelectionFields)] := nil;
       FSelectionAggregates[High(FSelectionAggregates)].Clear;
       FSelectionExactAggregates[High(FSelectionExactAggregates)].Clear;
       FSelectionExactTypes[High(FSelectionExactTypes)] := vatSum;
@@ -976,6 +912,8 @@ begin
 
   if Length(FSelectionFields) = 0 then Exit;
 
+  UseExact := Assigned(FAggregationEngine) and
+    (FAggregationEngine.NumericMode = vanExact);
   Dataset := FGrid.DataSource.DataSet;
   Bookmark := nil;
   // Preserve the cursor and controls state across the selection walk.
@@ -992,20 +930,26 @@ begin
       Dataset.GotoBookmark(FGrid.SelectedRows.Items[RowIndex]);
       for I := 0 to High(FSelectionFields) do
       begin
-        Agg := FSelectionAggregates[I];
-        Inc(Agg.Count);
-        if FSelectionFields[I].IsNull then
-          Inc(Agg.NullCount)
+        if FSelectionFields[I] = nil then Continue;
+        if not UseExact then
+        begin
+          Agg := FSelectionAggregates[I];
+          if FSelectionFields[I].IsNull then
+            Inc(Agg.NullCount)
+          else
+            AggregateSelectionValue(FSelectionFields[I], Agg);
+          FSelectionAggregates[I] := Agg;
+        end
         else
-          AggregateSelectionValue(FSelectionFields[I], Agg);
-        FSelectionAggregates[I] := Agg;
-
-        if Assigned(FAggregationEngine) and
-           (FAggregationEngine.NumericMode = vanExact) then
         begin
           Exact := FSelectionExactAggregates[I];
           if FSelectionFields[I].IsNull then
             Exact.AddNull
+          else if (FSelectionFields[I].DataType in [ftShortint, ftByte,
+            ftSmallint, ftWord, ftInteger, ftLongWord, ftLargeint, ftAutoInc,
+            ftCurrency, ftBCD, ftFMTBcd]) and
+            not IsTrustedStoredNumericField(FSelectionFields[I]) then
+            Exact.MarkUnsupported
           else
             case FSelectionFields[I].DataType of
               ftShortint, ftByte, ftSmallint, ftWord,
@@ -1021,23 +965,29 @@ begin
               ftFloat, ftSingle, ftExtended:
                 Exact.AddApprox(FSelectionFields[I].AsFloat);
             else
-              Exact.MarkUnsupported;
+              begin
+                Exact.AddCount;
+                FSelectionExactTypes[I] := vatCount;
+              end;
             end;
           FSelectionExactAggregates[I] := Exact;
         end;
       end;
     end;
   finally
-    if Bookmark <> nil then
-    begin
-      try
-        if Dataset.BookmarkValid(Bookmark) then
-          Dataset.GotoBookmark(Bookmark);
-      finally
-        Dataset.FreeBookmark(Bookmark);
+    try
+      if Bookmark <> nil then
+      begin
+        try
+          if Dataset.BookmarkValid(Bookmark) then
+            Dataset.GotoBookmark(Bookmark);
+        finally
+          Dataset.FreeBookmark(Bookmark);
+        end;
       end;
+    finally
+      Dataset.EnableControls;
     end;
-    Dataset.EnableControls;
   end;
 end;
 
@@ -1070,7 +1020,7 @@ begin
      (FAggregationEngine.NumericMode = vanExact) then
   begin
     if (AIndex > High(FSelectionExactAggregates)) then Exit;
-    Exact := FSelectionExactAggregates[AIndex].Finish(2,
+    Exact := FSelectionExactAggregates[AIndex].Finish(Ord(FSelectionExactTypes[AIndex]),
       FAggregationEngine.ExactAvgOutputScale);
     case Exact.Status of
       veasEmpty: Exit;
@@ -1091,6 +1041,8 @@ begin
         end;
     end;
     if VarIsNull(Exact.Value) then Exit;
+    if FSelectionExactTypes[AIndex] = vatCount then
+      Exit('Count: ' + VarToStr(Exact.Value));
     if VarType(Exact.Value) = varFMTBcd then
       Result := 'Sum: ' + BcdToStr(VarToBcd(Exact.Value),
         TFormatSettings.Invariant)
@@ -1102,12 +1054,13 @@ begin
   Agg := FSelectionAggregates[AIndex];
   if Agg.Count = 0 then Exit;
 
-  if FSelectionFields[AIndex].DataType in [ftSmallint, ftInteger, ftLargeint,
-    ftWord, ftAutoInc, ftFloat, ftCurrency, ftBCD, ftFMTBcd] then
+  if FSelectionFields[AIndex].DataType in [ftShortint, ftByte, ftSmallint,
+    ftInteger, ftLongWord, ftLargeint, ftWord, ftAutoInc, ftSingle, ftExtended,
+    ftFloat, ftCurrency, ftBCD, ftFMTBcd] then
   begin
     Value := Agg.GetValue(vatSum);
     if VarIsNull(Value) then Exit('');
-    Result := 'Sum: ' + FormatFloat('#,##0.00', Double(Value));
+    Result := 'Sum: ' + FormatVittixNumericValue('#,##0.00', Value);
   end
   else
     Result := 'Count: ' + IntToStr(Agg.Count);

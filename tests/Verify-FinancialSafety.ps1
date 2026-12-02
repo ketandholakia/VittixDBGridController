@@ -15,7 +15,7 @@ $logs = Join-Path $repo 'build/b9a-verification/matrix'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $commit = git rev-parse HEAD
 $entries = [Collections.Generic.List[object]]::new()
-$sourceFiles = @(git ls-files source packages tests benchmarks/src benchmarks/VittixDBGridBenchmarks.dpr benchmarks/VittixDBGridBenchmarks.dproj | Where-Object {$_ -notlike '*.res'})
+$sourceFiles = @(git ls-files --cached --others --exclude-standard source packages tests benchmarks/src benchmarks/VittixDBGridBenchmarks.dpr benchmarks/VittixDBGridBenchmarks.dproj | Where-Object {$_ -notlike '*.res'})
 $resources = @{}
 foreach ($path in @(git ls-files packages tests benchmarks | Where-Object {$_ -like '*.res'})) {
   $resources[$path] = [IO.File]::ReadAllBytes((Join-Path $repo $path))

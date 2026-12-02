@@ -10,6 +10,12 @@ uses
   Data.FmtBcd;
 
 type
+  TVittixIntegralOperand = record
+    Integral: Int64;
+    Outside: Integer;
+    Fractional, Negative: Boolean;
+  end;
+
   TVittixAggregationNumericMode = (vanLegacy, vanExact);
 
   TVittixExactAggregateStatus = (
@@ -89,12 +95,191 @@ function TryValidateExactBcd(const AValue: TBcd;
 function TryGetFieldBcd(AField: TField; out AValue: TBcd): Boolean;
 // Internal shared source contract; custom accessors require a verified adapter.
 function IsTrustedStoredNumericField(AField: TField): Boolean;
+// Preserve native integral/Currency/BCD digits before applying a numeric mask.
+function FormatVittixNumericValue(const AFormat: string;
+  const AValue: Variant): string;
+function CompileVittixIntegralOperand(const AValue: TBcd): TVittixIntegralOperand;
+function VittixVariantToNativeInt64(const AValue: Variant): Int64;
+function VittixVariantToNativeCurrency(const AValue: Variant): Currency;
+function VittixVariantToDateTime(const AValue: Variant): TDateTime;
 function TryParseExactDecimalText(const Text: string;
   const Settings: TFormatSettings;
   out AValue: TBcd;
   out APrecision, AScale: Integer): Boolean;
 
+function CompareVittixDecimalText(const A, B: string): Integer;
+// Internal canonical decimal comparison; callers validate digits before use.
+
 implementation
+
+procedure DecimalParts(const Text: string; out Negative: Boolean;
+  out Whole, Fraction: string);
+var S: string; Dot: Integer;
+begin
+  S := Text;
+  Negative := (S <> '') and (S[1] = '-');
+  if (S <> '') and CharInSet(S[1], ['+', '-']) then Delete(S, 1, 1);
+  Dot := Pos('.', S);
+  Whole := S; Fraction := '';
+  if Dot > 0 then
+  begin Whole := Copy(S, 1, Dot - 1); Fraction := Copy(S, Dot + 1, MaxInt) end;
+  while (Length(Whole) > 1) and (Whole[1] = '0') do Delete(Whole, 1, 1);
+  if Whole = '' then Whole := '0';
+  while (Fraction <> '') and (Fraction[Length(Fraction)] = '0') do
+    Delete(Fraction, Length(Fraction), 1);
+  if (Whole = '0') and (Fraction = '') then Negative := False;
+end;
+
+function CompareVittixDecimalText(const A, B: string): Integer;
+var AN, BN: Boolean; AW, BW, AF, BF: string; Width: Integer;
+begin
+  DecimalParts(A, AN, AW, AF); DecimalParts(B, BN, BW, BF);
+  if AN <> BN then begin if AN then Exit(-1) else Exit(1) end;
+  if Length(AW) < Length(BW) then Result := -1
+  else if Length(AW) > Length(BW) then Result := 1
+  else if AW < BW then Result := -1
+  else if AW > BW then Result := 1
+  else
+  begin
+    Width := Max(Length(AF), Length(BF));
+    AF := AF + StringOfChar('0', Width - Length(AF));
+    BF := BF + StringOfChar('0', Width - Length(BF));
+    if AF < BF then Result := -1 else if AF > BF then Result := 1 else Result := 0;
+  end;
+  if AN then Result := -Result;
+end;
+
+
+function VittixVariantToDateTime(const AValue: Variant): TDateTime;
+var
+  S: string;
+  FS: TFormatSettings;
+begin
+  case VarType(AValue) of
+    varDate:
+      Exit(TDateTime(AValue));
+  end;
+  // FireDAC SQLite aggregate expressions carry no declared column type,
+  // so a datetime MIN/MAX arrives as the stored text (ISO 'YYYY-MM-DD
+  // HH:MM:SS[.zzz]'). The implicit variant-to-TDateTime assignment would
+  // route through varDouble and raise on the text, so parse the ISO text
+  // invariantly - with and without a fractional-second part.
+  S := VarToStr(AValue);
+  FS := TFormatSettings.Invariant;
+  FS.DateSeparator := '-';
+  FS.ShortDateFormat := 'yyyy-mm-dd';
+  FS.TimeSeparator := ':';
+  FS.LongTimeFormat := 'hh:nn:ss.zzz';
+  FS.DecimalSeparator := '.';
+  if not TryStrToDateTime(S, Result, FS) then
+  begin
+    FS.LongTimeFormat := 'hh:nn:ss';
+    if not TryStrToDateTime(S, Result, FS) then
+      Result := VarToDateTime(AValue); // last resort: let the engine raise
+  end;
+end;
+
+
+function NativeVariantBcd(const AValue: Variant): TBcd;
+var
+  P, S: Integer;
+begin
+  if VarIsFMTBcd(AValue) then Result := VarToBcd(AValue)
+  else
+    case VarType(AValue) of
+      varShortInt, varByte, varSmallint, varWord, varInteger, varLongWord, varInt64:
+        Result := StrToBcd(IntToStr(Int64(AValue)), TFormatSettings.Invariant);
+      varUInt64:
+        Result := StrToBcd(UIntToStr(UInt64(AValue)), TFormatSettings.Invariant);
+      varCurrency:
+        Result := StrToBcd(CurrToStr(Currency(AValue), TFormatSettings.Invariant),
+          TFormatSettings.Invariant);
+    else
+      raise EInvalidOp.Create('Native numeric result required; approximate conversion is unsupported');
+    end;
+  if not TryValidateExactBcd(Result, P, S) then
+    raise EInvalidOp.Create('Invalid native decimal result');
+end;
+
+function VittixVariantToNativeInt64(const AValue: Variant): Int64;
+var Operand: TVittixIntegralOperand;
+begin
+  if VarType(AValue) = varUInt64 then
+  begin
+    if UInt64(AValue) > UInt64(High(Int64)) then
+      raise EIntOverflow.Create('Unsigned aggregate exceeds Int64 capacity');
+    Exit(Int64(UInt64(AValue)));
+  end;
+  case VarType(AValue) of
+    varShortInt, varByte, varSmallint, varWord, varInteger, varLongWord, varInt64:
+      Exit(Int64(AValue));
+  end;
+  Operand := CompileVittixIntegralOperand(NativeVariantBcd(AValue));
+  if Operand.Outside <> 0 then
+    raise EIntOverflow.Create('Native aggregate exceeds legacy Int64 capacity');
+  if Operand.Fractional then
+    raise EInvalidOp.Create('Fractional result cannot represent an integral aggregate');
+  Result := Operand.Integral;
+end;
+
+function VittixVariantToNativeCurrency(const AValue: Variant): Currency;
+var Native, Retained: TBcd;
+begin
+  if VarType(AValue) = varCurrency then Exit(Currency(AValue));
+  Native := NativeVariantBcd(AValue);
+  if not TryStrToCurr(BcdToStr(Native, TFormatSettings.Invariant), Result,
+    TFormatSettings.Invariant) then
+    raise EIntOverflow.Create('Native aggregate exceeds legacy Currency capacity; use exact aggregation');
+  Retained := StrToBcd(CurrToStr(Result, TFormatSettings.Invariant),
+    TFormatSettings.Invariant);
+  if BcdCompare(Native, Retained) <> 0 then
+    raise EInvalidOp.Create('Native aggregate loses legacy Currency precision; use exact aggregation');
+end;
+
+function CompileVittixIntegralOperand(const AValue: TBcd): TVittixIntegralOperand;
+var
+  Text, Whole, Fraction: string;
+  Dot, I, Precision, Scale: Integer;
+begin
+  if not TryValidateExactBcd(AValue, Precision, Scale) then
+    raise EConvertError.Create('Invalid native integral comparison operand');
+  Result := Default(TVittixIntegralOperand);
+  Result.Negative := (AValue.SignSpecialPlaces and $80) <> 0;
+  Text := BcdToStr(AValue, TFormatSettings.Invariant);
+  Dot := Pos('.', Text);
+  Whole := Text;
+  Fraction := '';
+  if Dot > 0 then
+  begin
+    Whole := Copy(Text, 1, Dot - 1);
+    Fraction := Copy(Text, Dot + 1, MaxInt);
+  end;
+  for I := 1 to Length(Fraction) do
+    if Fraction[I] <> '0' then Result.Fractional := True;
+  if not TryStrToInt64(Whole, Result.Integral) then
+    if Result.Negative then Result.Outside := -1 else Result.Outside := 1;
+end;
+
+function FormatVittixNumericValue(const AFormat: string;
+  const AValue: Variant): string;
+var
+  Native: TBcd;
+begin
+  if VarType(AValue) = varFMTBcd then
+    Exit(FormatBcd(AFormat, VarToBcd(AValue)));
+  case VarType(AValue) and varTypeMask of
+    varShortInt, varByte, varSmallint, varWord, varInteger, varLongWord, varInt64:
+      Native := StrToBcd(IntToStr(Int64(AValue)), TFormatSettings.Invariant);
+    varUInt64:
+      Native := StrToBcd(UIntToStr(UInt64(AValue)), TFormatSettings.Invariant);
+    varCurrency:
+      Native := StrToBcd(CurrToStr(Currency(AValue), TFormatSettings.Invariant),
+        TFormatSettings.Invariant);
+  else
+    Exit(FormatFloat(AFormat, AValue));
+  end;
+  Result := FormatBcd(AFormat, Native);
+end;
 
 function BigTrim(const AValue: string): string;
 begin

@@ -29,7 +29,8 @@ uses
   Vcl.ExtCtrls,
   Vcl.ComCtrls,
   Vittix.DBGrid,
-  Vittix.DBGrid.Export.Engine;
+  Vittix.DBGrid.Export.Engine,
+  Vittix.DBGrid.Provider;
 
 type
   TfrmExportDialog = class(TForm)
@@ -92,6 +93,10 @@ type
     FExporting: Boolean;
     FCancelRequested: Boolean;
     chkIncludeFooter: TCheckBox; // Created dynamically in FormCreate (not in DFM)
+    cbDataScope: TComboBox;
+    procedure DataScopeChanged(Sender: TObject);
+    function GetDataScope: TVittixDataScope;
+    procedure SetDataScope(Value: TVittixDataScope);
     
     procedure LoadDefaults;
     procedure UpdateFileName;
@@ -130,6 +135,7 @@ type
     /// <summary>Persists the current format and destination choices.</summary>
     procedure SaveDialogState;
     property IncludeFooterChecked: Boolean read GetIncludeFooterChecked write SetIncludeFooterChecked;
+    property DataScope: TVittixDataScope read GetDataScope write SetDataScope;
     property TextFormatChecked: Boolean read GetTextFormatChecked write SetTextFormatChecked;
     function GetActivePageIndex: Integer;
     procedure SetActivePageIndex(Value: Integer);
@@ -181,6 +187,7 @@ begin
 end;
 
 procedure TfrmExportDialog.FormCreate(Sender: TObject);
+var ScopeLabel: TLabel;
 begin
   // chkIncludeFooter is not in the DFM — create it in code.
   // This must happen in FormCreate (not Execute) so controls exist before use.
@@ -191,6 +198,31 @@ begin
   chkIncludeFooter.Left := chkIncludeHeaders.Left;
   chkIncludeFooter.Top := chkIncludeHeaders.Top + chkIncludeHeaders.Height + 6;
   chkIncludeFooter.Width := chkIncludeHeaders.Width;
+
+  grpScope.Height := Vittix.DBGrid.Styles.ScaleForPPI(133, Self);
+  ScopeLabel := TLabel.Create(Self);
+  ScopeLabel.Parent := grpScope;
+  ScopeLabel.Caption := 'Rows to export';
+  ScopeLabel.SetBounds(Vittix.DBGrid.Styles.ScaleForPPI(288, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(22, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(260, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(17, Self));
+  cbDataScope := TComboBox.Create(Self);
+  cbDataScope.Name := 'cbDataScope';
+  cbDataScope.Parent := grpScope;
+  cbDataScope.Style := csDropDownList;
+  cbDataScope.SetBounds(Vittix.DBGrid.Styles.ScaleForPPI(288, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(43, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(260, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(24, Self));
+  cbDataScope.Anchors := [akLeft, akTop, akRight];
+  cbDataScope.Items.Add('Loaded view (existing behavior)');
+  cbDataScope.Items.Add('Current page');
+  cbDataScope.Items.Add('Filtered dataset - all pages');
+  cbDataScope.Items.Add('Entire dataset - all pages');
+  cbDataScope.Items.Add('Selected rows');
+  cbDataScope.ItemIndex := 0;
+  cbDataScope.OnChange := DataScopeChanged;
 
   rbText := TRadioButton.Create(Self);
   rbText.Parent := grpFormat;
@@ -216,6 +248,25 @@ begin
   // Load defaults now that all controls exist
   LoadDefaults;
   LoadDialogState;
+end;
+
+function TfrmExportDialog.GetDataScope: TVittixDataScope;
+begin
+  if (cbDataScope.ItemIndex < 0) or (cbDataScope.ItemIndex > Ord(High(TVittixDataScope))) then
+    Result := vdsDefault
+  else Result := TVittixDataScope(cbDataScope.ItemIndex);
+end;
+
+procedure TfrmExportDialog.SetDataScope(Value: TVittixDataScope);
+begin
+  if (Ord(Value) < 0) or (Ord(Value) > Ord(High(TVittixDataScope))) then Value := vdsDefault;
+  cbDataScope.ItemIndex := Ord(Value);
+  DataScopeChanged(nil);
+end;
+
+procedure TfrmExportDialog.DataScopeChanged(Sender: TObject);
+begin
+  chkFilteredOnly.Enabled := GetDataScope = vdsDefault;
 end;
 
 procedure TfrmExportDialog.LoadDefaults;
@@ -309,7 +360,7 @@ procedure TfrmExportDialog.LoadDialogState;
 var
   Ini: TIniFile;
   FileName: string;
-  FormatIndex: Integer;
+  FormatIndex, ScopeIndex: Integer;
 begin
   FileName := GetStatePath;
   if (FileName = '') or not FileExists(FileName) then
@@ -337,6 +388,9 @@ begin
     rbFile.Checked := Ini.ReadBool('Export', 'DestinationFile', True);
     rbClipboard.Checked := not rbFile.Checked;
     chkVisibleOnly.Checked := Ini.ReadBool('Export', 'VisibleOnly', chkVisibleOnly.Checked);
+    ScopeIndex := Ini.ReadInteger('Export', 'DataScope', 0);
+    if (ScopeIndex < 0) or (ScopeIndex > Ord(High(TVittixDataScope))) then ScopeIndex := 0;
+    SetDataScope(TVittixDataScope(ScopeIndex));
     chkFilteredOnly.Checked := Ini.ReadBool('Export', 'FilteredOnly', chkFilteredOnly.Checked);
     chkIncludeHeaders.Checked := Ini.ReadBool('Export', 'IncludeHeaders', chkIncludeHeaders.Checked);
     chkIncludeFooter.Checked := Ini.ReadBool('Export', 'IncludeFooter', chkIncludeFooter.Checked);
@@ -369,6 +423,7 @@ begin
     Ini.WriteInteger('Export', 'Height', Height);
     Ini.WriteInteger('Export', 'ActivePage', GetActivePageIndex);
     Ini.WriteBool('Export', 'VisibleOnly', chkVisibleOnly.Checked);
+    Ini.WriteInteger('Export', 'DataScope', Ord(GetDataScope));
     Ini.WriteBool('Export', 'FilteredOnly', chkFilteredOnly.Checked);
     Ini.WriteBool('Export', 'IncludeHeaders', chkIncludeHeaders.Checked);
     Ini.WriteBool('Export', 'IncludeFooter', chkIncludeFooter.Checked);
@@ -505,6 +560,7 @@ begin
 
   Exporter := TVittixDBGridExporter.Create(FGrid);
   try
+    Exporter.Options.Scope := GetDataScope;
     Exporter.Options.ExportVisibleOnly := chkVisibleOnly.Checked;
     Exporter.Options.ExportFilteredOnly := chkFilteredOnly.Checked;
     Exporter.Options.IncludeHeaders := chkIncludeHeaders.Checked;
@@ -555,6 +611,7 @@ begin
   FExporter := TVittixDBGridExporter.Create(FGrid);
   try
     // Configure options
+    FExporter.Options.Scope := GetDataScope;
     FExporter.Options.ExportVisibleOnly := chkVisibleOnly.Checked;
     FExporter.Options.ExportFilteredOnly := chkFilteredOnly.Checked;
     FExporter.Options.IncludeHeaders := chkIncludeHeaders.Checked;

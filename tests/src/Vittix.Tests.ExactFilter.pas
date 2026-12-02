@@ -28,12 +28,27 @@ type
   public
     [Setup] procedure Setup;
     [TearDown] procedure TearDown;
+    [TestCase('Exact CDS', 'False,False')]
+    [TestCase('Exact FD', 'True,False')]
+    [TestCase('Default CDS', 'False,True')]
+    [TestCase('Default FD', 'True,True')]
+    procedure IntegralBoundaries(MemoryTable, Legacy: Boolean);
     [TestCase('CDS', 'False')]
-    [TestCase('FDMemTable', 'True')]
-    procedure IntegralBoundaries(MemoryTable: Boolean);
+    [TestCase('FD', 'True')]
+    procedure DefaultIntegerFractionalThresholds(MemoryTable: Boolean);
     [TestCase('CDS', 'False')]
-    [TestCase('FDMemTable', 'True')]
-    procedure DecimalOperatorsAndAggregation(MemoryTable: Boolean);
+    [TestCase('FD', 'True')]
+    procedure DefaultInvalidOperandFailsAndRecovers(MemoryTable: Boolean);
+    [TestCase('CDS legacy totals', 'False,False')]
+    [TestCase('FD legacy totals', 'True,False')]
+    [TestCase('CDS exact totals', 'False,True')]
+    [TestCase('FD exact totals', 'True,True')]
+    procedure DefaultControllerReappliesAndInvalidatesTotals(MemoryTable, ExactTotals: Boolean);
+    [TestCase('Exact CDS', 'False,False')]
+    [TestCase('Exact FD', 'True,False')]
+    [TestCase('Default CDS', 'False,True')]
+    [TestCase('Default FD', 'True,True')]
+    procedure DecimalOperatorsAndAggregation(MemoryTable, Legacy: Boolean);
     [TestCase('CDS', 'False')]
     [TestCase('FDMemTable', 'True')]
     procedure DecimalScales(MemoryTable: Boolean);
@@ -183,12 +198,13 @@ begin
   end;
 end;
 
-procedure TVittixExactFilterTests.IntegralBoundaries(MemoryTable: Boolean);
+procedure TVittixExactFilterTests.IntegralBoundaries(MemoryTable, Legacy: Boolean);
 begin
   CreateData(MemoryTable, ftLargeint,
     ['-9223372036854775808', '-9007199254740993', '-9007199254740992',
      '-9007199254740991', '10', '11', '9007199254740991',
      '9007199254740992', '9007199254740993', '9223372036854775807', 'null']);
+  if Legacy then FEngine.NumericMode := vfnLegacy;
   Apply('>9007199254740992'); Assert.AreEqual('9,10,', IDs);
   Apply('>=9007199254740992'); Assert.AreEqual('8,9,10,', IDs);
   Apply('<-9007199254740992'); Assert.AreEqual('1,2,', IDs);
@@ -214,7 +230,66 @@ begin
   Assert.AreEqual('1,', IDs);
 end;
 
-procedure TVittixExactFilterTests.DecimalOperatorsAndAggregation(MemoryTable: Boolean);
+procedure TVittixExactFilterTests.DefaultIntegerFractionalThresholds(MemoryTable: Boolean);
+begin
+  CreateData(MemoryTable, ftInteger, ['-1', '0', '1', '2', 'null']);
+  FEngine.NumericMode := vfnLegacy;
+  Apply('>0.9999999999999999999999999999'); Assert.AreEqual('3,4,', IDs);
+  Apply('<1.0000000000000000000000000001'); Assert.AreEqual('1,2,3,', IDs);
+  Apply('..0.9999999999999999999999999999|1.0000000000000000000000000001');
+  Assert.AreEqual('3,', IDs);
+  Apply('!..0.9999999999999999999999999999|1.0000000000000000000000000001');
+  Assert.AreEqual('1,2,4,', IDs);
+  Apply('<-0.9999999999999999999999999999'); Assert.AreEqual('1,', IDs);
+  Apply('>=-0.9999999999999999999999999999'); Assert.AreEqual('2,3,4,', IDs);
+end;
+
+procedure TVittixExactFilterTests.DefaultInvalidOperandFailsAndRecovers(MemoryTable: Boolean);
+begin
+  CreateData(MemoryTable, ftLargeint, ['1', '2', 'null']);
+  FEngine.NumericMode := vfnLegacy;
+  Apply('>1'); Assert.AreEqual('2,', IDs);
+  Assert.WillRaise(procedure begin Apply('>invalid') end, EVittixExactFilterError);
+  Assert.IsFalse(FData.ControlsDisabled);
+  Assert.IsFalse(FEngine.FilterHookInstalled);
+  Assert.WillRaise(procedure begin FEngine.AcceptCurrentRecord end, EVittixExactFilterError);
+  Apply('>=1'); Assert.AreEqual('1,2,', IDs);
+  Assert.AreEqual('', FEngine.ExactFilterError);
+end;
+
+procedure TVittixExactFilterTests.DefaultControllerReappliesAndInvalidatesTotals(
+  MemoryTable, ExactTotals: Boolean);
+var
+  Form: TForm;
+  Grid: TVittixDBGrid;
+  Info: TVittixDBGridColumnInfo;
+begin
+  CreateData(MemoryTable, ftLargeint, ['1', '2', 'null']);
+  Grid := CreateHeadlessGrid(FData, Form);
+  try
+    if ExactTotals then Grid.Controller.AggregationNumericMode := vanExact;
+    Info := Grid.ColumnInfo.FindByFieldName('V');
+    Info.HasFilter := True; Info.FilterText := '>=1';
+    Grid.Controller.SetColumnAggregation(Grid.Controller.FindColumnByFieldName('V'), vatSum);
+    Grid.Controller.RefreshFiltering;
+    Assert.AreEqual('1,2,', IDs);
+    Info.FilterText := '>1';
+    Grid.Controller.RefreshFiltering;
+    Assert.AreEqual('2,', IDs, 'Active default filter must reapply');
+    Assert.AreEqual('2', Grid.Controller.FooterDisplayText('V'));
+    Info.FilterText := '>invalid';
+    Assert.WillRaise(procedure begin Grid.Controller.RefreshFiltering end, EVittixExactFilterError);
+    Assert.IsTrue(VarIsNull(Grid.Controller.AggregationEngine.GetAggregation(Info)));
+    Assert.IsTrue(VarIsNull(Info.Aggregation.GetValue(vatSum)));
+    Assert.IsFalse(FData.ControlsDisabled);
+    Info.FilterText := '>=1';
+    Grid.Controller.RefreshFiltering;
+    Assert.AreEqual('1,2,', IDs);
+    Assert.AreEqual('3', Grid.Controller.FooterDisplayText('V'));
+  finally Form.Free; end;
+end;
+
+procedure TVittixExactFilterTests.DecimalOperatorsAndAggregation(MemoryTable, Legacy: Boolean);
 var
   Agg: TVittixDBGridAggregationEngine;
   Info: TVittixDBGridColumnInfo;
@@ -226,6 +301,7 @@ const
 begin
   CreateData(MemoryTable, ftFMTBcd,
     ['-1.00000001', '1.00000000', '1.00000001', '1.00000002', 'null']);
+  if Legacy then FEngine.NumericMode := vfnLegacy;
   Apply('>1'); Assert.AreEqual('3,4,', IDs);
   Apply('>=1.00000001'); Assert.AreEqual('3,4,', IDs);
   Apply('<1'); Assert.AreEqual('1,', IDs);
@@ -342,7 +418,7 @@ begin
   Apply('>9007199254740992'); Assert.AreEqual('2,', IDs);
   FData.FieldByName('V').OnGetText := nil;
   TNumericField(FData.FieldByName('V')).DisplayFormat := '';
-  FEngine.NumericMode := vfnLegacy; Assert.AreEqual('', IDs);
+  FEngine.NumericMode := vfnLegacy; Assert.AreEqual('2,', IDs);
   FEngine.NumericMode := vfnExact; Assert.AreEqual('2,', IDs);
 end;
 

@@ -1,0 +1,53 @@
+{
+  "checkpoint": "Completed batch 13 source immediately before summary expressions; not original HEAD",
+  "baseline": "New API; no matched old-test failure count or historical performance comparison",
+  "expressionFixtureSHA256": "207CF68A4D04957CB99CCC1496C5A8E39AE3DC69637B1CC12F153209E9B70232",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulBuilds": 20,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1172,
+      "passed": 1170,
+      "ignored": 2,
+      "expressionsPassed": 77,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1172,
+      "passed": 1170,
+      "ignored": 2,
+      "expressionsPassed": 77,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1172,
+      "passed": 1170,
+      "ignored": 2,
+      "expressionsPassed": 77,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1172,
+      "passed": 1170,
+      "ignored": 2,
+      "expressionsPassed": 77,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

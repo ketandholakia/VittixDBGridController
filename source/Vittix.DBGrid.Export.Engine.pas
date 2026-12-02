@@ -53,7 +53,9 @@ uses
   Data.DB,
   Vittix.DBGrid,
   Vittix.DBGrid.ColumnInfo,
-  Vittix.DBGrid.Paging.DataSet;
+  Vittix.DBGrid.Paging.DataSet,
+  Vittix.DBGrid.Provider,
+  Vittix.DBGrid.Aggregation.Engine;
 
 type
   // Raised for unsupported/unimplemented export formats and engine misuse
@@ -86,6 +88,7 @@ type
   private
     FExportVisibleOnly: Boolean;
     FExportFilteredOnly: Boolean;
+    FScope: TVittixDataScope;
     FIncludeHeaders: Boolean;
     FIncludeFooter: Boolean;
     FMaxRows: Integer;
@@ -110,6 +113,9 @@ type
     procedure Assign(Source: TPersistent); override;
     procedure SetDefaults;
   published
+    /// <summary>Explicit scope takes precedence over ExportFilteredOnly.
+    /// Default preserves the existing loaded-view export behavior.</summary>
+    property Scope: TVittixDataScope read FScope write FScope default vdsDefault;
     property ExportVisibleOnly: Boolean read FExportVisibleOnly write FExportVisibleOnly default True;
     property ExportFilteredOnly: Boolean read FExportFilteredOnly write FExportFilteredOnly default True;
     property IncludeHeaders: Boolean read FIncludeHeaders write FIncludeHeaders default True;
@@ -155,6 +161,11 @@ type
   private
     FGrid: TVittixDBGrid;
     FDataset: TDataSet;
+    FSourceDataSet: TDataSet;
+    FScopeColumns: TVittixDBGridColumns;
+    FScopeAggregation: TVittixDBGridAggregationEngine;
+    FScopeFields: TDictionary<TColumn, TField>;
+    FOperationScope: TVittixDataScope;
     FOptions: TVittixExportOptions;
     FOnProgress: TVittixExportProgressEvent;
     FCancelled: Boolean;
@@ -171,6 +182,7 @@ type
     // function GetVisibleColumns: TList<TColumn>; // Removed, logic integrated into GetExportColumns
     function GetExportColumns: TList<TColumn>;
     function ColumnInfoFor(AColumn: TColumn): TVittixDBGridColumnInfo;
+    function ResolveField(AColumn: TColumn): TField;
     function HeaderCaptionFor(AColumn: TColumn): string;
     function ExportColumnIncluded(AColumn: TColumn): Boolean;
     function FormatFieldValue(Field: TField): string; overload;
@@ -284,7 +296,8 @@ uses
   Vcl.Dialogs,
   Vittix.DBGrid.Clipboard,
   Vittix.DBGrid.Controller,
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Diagnostics,
+  Vittix.DBGrid.Exact.Aggregation;
 
 { TVittixExportOptions }
 
@@ -298,6 +311,7 @@ procedure TVittixExportOptions.SetDefaults;
 begin
   FExportVisibleOnly := True;
   FExportFilteredOnly := True;
+  FScope := vdsDefault;
   FIncludeHeaders := True;
   FIncludeFooter := False;
   FMaxRows := 0;
@@ -327,6 +341,7 @@ begin
     Src := TVittixExportOptions(Source);
     FExportVisibleOnly := Src.ExportVisibleOnly;
     FExportFilteredOnly := Src.ExportFilteredOnly;
+    FScope := Src.Scope;
     FIncludeHeaders := Src.IncludeHeaders;
     FIncludeFooter := Src.IncludeFooter;
     FMaxRows := Src.MaxRows;
@@ -361,6 +376,7 @@ begin
   if Assigned(FGrid) and Assigned(FGrid.DataSource) then
     FDataset := FGrid.DataSource.DataSet;
     
+  FSourceDataSet := FDataset;
   FOptions := TVittixExportOptions.Create;
   FCancelled := False;
 
@@ -380,8 +396,8 @@ begin
   // freed memory.
   if Assigned(FGrid) then
     FGrid.RemoveFreeNotification(Self);
-  if Assigned(FDataset) then
-    FDataset.RemoveFreeNotification(Self);
+  if Assigned(FSourceDataSet) then
+    FSourceDataSet.RemoveFreeNotification(Self);
   FOptions.Free;
   inherited;
 end;
@@ -392,14 +408,26 @@ begin
   inherited;
   if Operation = opRemove then
   begin
+    if AComponent = FSourceDataSet then FSourceDataSet := nil;
     if AComponent = FDataset then
       FDataset := nil
     else if AComponent = FGrid then
     begin
       FGrid := nil;
       FDataset := nil;
+      FSourceDataSet := nil;
     end;
   end;
+end;
+
+function TVittixDBGridExporter.ResolveField(AColumn: TColumn): TField;
+begin
+  Result := nil;
+  if AColumn = nil then Exit;
+  if FOperationScope = vdsDefault then Exit(AColumn.Field);
+  if FScopeFields <> nil then FScopeFields.TryGetValue(AColumn, Result);
+  if Result = nil then
+    raise EVittixExportError.Create('Export field is missing from the selected scope');
 end;
 
 function TVittixDBGridExporter.ColumnInfoFor(AColumn: TColumn): TVittixDBGridColumnInfo;
@@ -839,24 +867,76 @@ procedure TVittixDBGridExporter.ExecuteExport(const Action: TProc);
 var
   WasEnabled: Boolean;
   DiagScope: TVittixDiagScope;
+  OwnedScope, Source: TDataSet;
+  I: Integer;
 begin
-  if FExporting then
-    raise EVittixExportError.Create('An export is already running on this exporter');
+  if FExporting then raise EVittixExportError.Create('An export is already running on this exporter');
   FExporting := True;
-  FCancelled := False;
-  FProgressTotal := 0;
+  FOperationScope := FOptions.Scope;
+  FCancelled := False; FProgressTotal := 0;
   WasEnabled := Assigned(FGrid) and FGrid.Enabled;
+  OwnedScope := nil;
   FPumpWatch := TStopwatch.StartNew;
   TVittixDBGridDiagnostics.Inc(vdcExportCalls);
   DiagScope := TVittixDiagScope.Start(vdtExportElapsed);
   try
     if Assigned(FGrid) then FGrid.Enabled := False;
+    if (FGrid = nil) or (FGrid.DataSource = nil) then
+      raise EVittixExportError.Create('Export grid has no dataset');
+    Source := FGrid.DataSource.DataSet;
+    if FSourceDataSet <> Source then
+    begin
+      if FSourceDataSet <> nil then FSourceDataSet.RemoveFreeNotification(Self);
+      FSourceDataSet := Source;
+      if Source <> nil then Source.FreeNotification(Self);
+    end;
+    FDataset := FSourceDataSet;
+    if FOperationScope <> vdsDefault then
+    begin
+      if FOptions.IncludeFooter and (FOptions.MaxRows > 0) then
+        raise EVittixExportError.Create('A scoped footer requires an untruncated export');
+      OwnedScope := FGrid.Controller.OpenDataScope(FOperationScope,
+        function: Boolean
+        begin
+          CheckProgress(0, 0);
+          Result := not FCancelled;
+        end);
+      FDataset := OwnedScope;
+      FScopeFields := TDictionary<TColumn, TField>.Create;
+      for I := 0 to FGrid.Columns.Count - 1 do
+        FScopeFields.Add(FGrid.Columns[I], FDataset.FindField(FGrid.Columns[I].FieldName));
+      if FOptions.IncludeFooter then
+      begin
+        FScopeColumns := TVittixDBGridColumns.Create(nil);
+        FScopeColumns.Assign(FGrid.ColumnInfo);
+        TVittixDBGridAggregationEngine.ValidateSummarySources(Source, FScopeColumns);
+        for I := 0 to FScopeColumns.Count - 1 do
+          if (FScopeColumns[I].SummaryExpression = '') and (FScopeColumns[I].AggregationType <> vatNone) and
+             (FGrid.Controller.AggregationNumericMode = vanExact) and
+             (FScopeColumns[I].AggregationType <> vatCount) and
+             not IsTrustedStoredNumericField(Source.FindField(FScopeColumns[I].FieldName)) then
+            raise EVittixExportError.Create('Scoped exact footer requires trusted native source fields');
+        FScopeAggregation := TVittixDBGridAggregationEngine.Create(FDataset, FScopeColumns);
+        FScopeAggregation.NumericMode := FGrid.Controller.AggregationNumericMode;
+        FScopeAggregation.ExactAvgOutputScale := FGrid.Controller.ExactAvgOutputScale;
+        FScopeAggregation.OnFormatAggregation := FGrid.Controller.OnFormatAggregation;
+        FScopeAggregation.Recalculate;
+      end;
+    end;
     Action();
   finally
     try
-      if Assigned(FGrid) then FGrid.Enabled := WasEnabled;
+      FreeAndNil(FScopeFields);
+      FreeAndNil(FScopeAggregation);
+      FreeAndNil(FScopeColumns);
+      FDataset := FSourceDataSet;
+      try OwnedScope.Free
+      finally
+        if Assigned(FGrid) then FGrid.Enabled := WasEnabled;
+      end;
     finally
       FExporting := False;
+      FOperationScope := vdsDefault;
       DiagScope.Stop;
     end;
   end;
@@ -882,6 +962,7 @@ function TVittixDBGridExporter.BeginExportIteration(
 begin
   Result := nil;
   AFilteredToggledOff := False;
+  if FGrid <> nil then FGrid.ValidateRowSelection;
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
   // Always preserve the current dataset position across the export.
   Result := FDataSet.GetBookMark;
@@ -889,7 +970,8 @@ begin
   // (controller filter active), export every record by temporarily disabling
   // filtering. The fixed DataLinkDataSetChanged no longer tears down engines
   // for same-dataset Filtered changes, so this is safe.
-  AFilteredToggledOff := (not FOptions.ExportFilteredOnly) and FDataSet.Filtered;
+  AFilteredToggledOff := (FOperationScope = vdsDefault) and
+    (not FOptions.ExportFilteredOnly) and FDataSet.Filtered;
   if AFilteredToggledOff then
     FDataSet.Filtered := False;
 end;
@@ -929,6 +1011,7 @@ var
   I: Integer;
   Col: TColumn;
   Ctrl: TVittixDBGridController;
+  ScopeInfo: TVittixDBGridColumnInfo;
 begin
   SetLength(Result, AColumns.Count);
   for I := 0 to AColumns.Count - 1 do
@@ -938,6 +1021,14 @@ begin
       Continue;
     Result[I] := '';
     if not Assigned(FGrid) then Continue;
+    if FScopeAggregation <> nil then
+    begin
+      ScopeInfo := FScopeColumns.FindByFieldName(Col.FieldName);
+      if ScopeInfo = nil then Continue;
+      if ScopeInfo.FooterText <> '' then Result[I] := ScopeInfo.FooterText
+      else Result[I] := FScopeAggregation.GetAggregationDisplayText(ScopeInfo);
+      Continue;
+    end;
     Ctrl := FGrid.Controller;
     if Assigned(Ctrl) then
       Result[I] := Ctrl.FooterDisplayText(Col.FieldName);
@@ -1028,8 +1119,8 @@ begin
               RowBuffer.Append(FOptions.Delimiter);
 
             Col := Columns[I];
-            if Assigned(Col.Field) then
-              RowBuffer.Append(EscapeCSV(FormatFieldValue(Col.Field, True)));
+            if Assigned(ResolveField(Col)) then
+              RowBuffer.Append(EscapeCSV(FormatFieldValue(ResolveField(Col), True)));
           end;
 
           Writer.WriteLine(RowBuffer.ToString);
@@ -1147,11 +1238,11 @@ begin
           for I := 0 to Columns.Count - 1 do
           begin
             Col := Columns[I];
-            if Assigned(Col.Field) then
+            if Assigned(ResolveField(Col)) then
               // A fixed-width row cannot carry line breaks: flatten any
               // embedded CR/LF so one record stays one output line.
               RowData[I] := StringReplace(
-                StringReplace(FormatFieldValue(Col.Field), sLineBreak, ' ', [rfReplaceAll]),
+                StringReplace(FormatFieldValue(ResolveField(Col)), sLineBreak, ' ', [rfReplaceAll]),
                 #10, ' ', [rfReplaceAll])
             else
               RowData[I] := '';
@@ -1357,8 +1448,8 @@ begin
           begin
             Writer.Write('<td>');
             Col := Columns[I];
-            if Assigned(Col.Field) then
-              Writer.Write(EscapeHTML(FormatFieldValue(Col.Field)));
+            if Assigned(ResolveField(Col)) then
+              Writer.Write(EscapeHTML(FormatFieldValue(ResolveField(Col))));
             Writer.Write('</td>');
           end;
 
@@ -1479,13 +1570,13 @@ begin
           for I := 0 to Columns.Count - 1 do
           begin
             Col := Columns[I];
-            if Assigned(Col.Field) then
+            if Assigned(ResolveField(Col)) then
             begin
               FieldName := TagNames[I];
               Writer.Write('    <'); // Indent for readability
               Writer.Write(FieldName);
               Writer.Write('>');
-              Writer.Write(EscapeXML(FormatFieldValue(Col.Field, True)));
+              Writer.Write(EscapeXML(FormatFieldValue(ResolveField(Col), True)));
               Writer.Write('</');
               Writer.Write(FieldName);
               Writer.WriteLine('>');
@@ -1519,8 +1610,8 @@ begin
           Col := Columns[I];
           if not Assigned(Col) or (Col.FieldName = '') then
             Continue;
-          if Assigned(Col.Field) then
-            FieldName := SanitizeXMLTagName(Col.Field.FieldName)
+          if Assigned(ResolveField(Col)) then
+            FieldName := SanitizeXMLTagName(ResolveField(Col).FieldName)
           else
             FieldName := SanitizeXMLTagName(Col.FieldName);
           Writer.Write('    <');
@@ -1639,16 +1730,16 @@ begin
           for I := 0 to Columns.Count - 1 do
           begin
             Col := Columns[I];
-            if Assigned(Col.Field) then
+            if Assigned(ResolveField(Col)) then
             begin
               if not FirstCol then
                 Writer.Write(', ');
               FirstCol := False;
 
               Writer.Write('"');
-              Writer.Write(EscapeJSON(Col.Field.FieldName));
+              Writer.Write(EscapeJSON(ResolveField(Col).FieldName));
               Writer.Write('": ');
-              Writer.Write(JSONValueForField(Col.Field));
+              Writer.Write(JSONValueForField(ResolveField(Col)));
             end;
           end;
 
@@ -1682,8 +1773,8 @@ begin
             FirstCol := False;
 
             Writer.Write('"');
-            if Assigned(Col.Field) then
-              Writer.Write(EscapeJSON(Col.Field.FieldName))
+            if Assigned(ResolveField(Col)) then
+              Writer.Write(EscapeJSON(ResolveField(Col).FieldName))
             else
               Writer.Write(EscapeJSON(Col.FieldName));
             Writer.Write('": "');
@@ -1759,6 +1850,7 @@ var
   SavedDelimiter: Char;
 begin
   Result := '';
+  if FGrid <> nil then FGrid.ValidateRowSelection;
   if not Assigned(FDataset) or not FDataset.Active then Exit;
 
   Columns := GetExportColumns;
@@ -1821,8 +1913,8 @@ begin
             if I > 0 then
               Line := Line + #9;
             Col := Columns[I];
-            if Assigned(Col.Field) then
-              Line := Line + EscapeCSV(FormatFieldValue(Col.Field, True));
+            if Assigned(ResolveField(Col)) then
+              Line := Line + EscapeCSV(FormatFieldValue(ResolveField(Col), True));
           end;
           Lines.Add(Line);
         end;
@@ -2154,7 +2246,8 @@ begin
 
         if RowCount >= DataLimit then
         begin
-          if FExporter.Options.XlsxRowLimitAction = xraRaise then
+          if (FExporter.Options.XlsxRowLimitAction = xraRaise) or
+            ((FExporter.FOperationScope <> vdsDefault) and FExporter.Options.IncludeFooter) then
             raise EVittixExportError.CreateFmt(
               'The XLSX export exceeds the worksheet row limit of %d rows ' +
               '(including the header and footer rows).', [RowLimit]);
@@ -2166,8 +2259,8 @@ begin
         for I := 0 to Columns.Count - 1 do
         begin
           Col := Columns[I];
-          if Assigned(Col.Field) then
-            EmitDataCell(Rows, I, Row, Col.Field);
+          if Assigned(FExporter.ResolveField(Col)) then
+            EmitDataCell(Rows, I, Row, FExporter.ResolveField(Col));
         end;
         Rows.Add('</row>');
         WriteUTF8Text(AStream, Rows.Text);

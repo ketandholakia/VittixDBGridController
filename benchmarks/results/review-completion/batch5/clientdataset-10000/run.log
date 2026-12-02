@@ -1,0 +1,24 @@
+Vittix.DBGrid benchmark
+  scenario=exactfilter rows=10000 cols=20 dataset=TClientDataSet warmup=2 iterations=5 seed=12345 diag=True visible=False provider=none
+  host: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz (12 logical CPUs), Windows 6.2 build 9200, Win32
+  compiler 36.0, Release build, commit fe19d9203830
+  rows=10000 cols=20 seed=12345  diagnostics=True
+
+
+case                                               min us  median us     max us     p95 us  correct
+integer_legacy                                      15503      17453      20394          -  OK
+integer_exact                                       14055      15873      20762          -  OK
+largeint_boundary_legacy                            19471      19845      22507          -  OK
+largeint_boundary_exact                             19627      20909      23519          -  OK
+decimal_legacy                                      19420      23185      23487          -  OK
+decimal_exact                                       20164      23650      25331          -  OK
+compound_and_legacy                                 31208      36126      41308          -  OK
+compound_and_exact                                  27150      36135      43325          -  OK
+compound_or_legacy                                  30417      34101      35619          -  OK
+compound_or_exact                                   40278      50813      57533          -  OK
+range_legacy                                        21187      24405      30442          -  OK
+range_exact                                         22243      23990      27101          -  OK
+repeat_5x_legacy                                    75457      94925     117031          -  OK
+repeat_5x_exact                                     73818      77161      83132          -  OK
+
+14 results written to J:\Users\Admin\Documents\github\VittixDBGridController\benchmarks\results\review-completion\batch5\clientdataset-10000\bench-Win32-Release-20261201-154657605

@@ -6,6 +6,86 @@ subclass. Drop it on a VCL form, assign `DataSource`, then use its published
 properties for appearance and routing. Operational methods live on the
 grid-owned `Controller`.
 
+Native stored integer/BCD/FMTBCD numeric relations and ranges now preserve exact
+values and operands in both filter numeric modes. Native predicates require
+the documented bounded decimal grammar; invalid operands fail explicitly.
+Equality and text operators retain display semantics. Explicit `vfnExact` adds
+strict source/unknown-field checks. Server/auto routing requires the additive
+IVittixExactFilterProvider capability. FireDAC admits trusted stored native
+integer/BCD relations, ranges and numeric NULL predicates; decimal relations
+require a verified bounded Firebird domain. Display/equality/global-search
+semantics, floating/Currency relations, custom/derived sources and unknown
+providers remain unsupported in this strict server path. These conditions raise
+explicitly, invalidate totals and never fall back to a client scan, including
+in Auto mode. Application Filter/OnFilterRecord and OnValidateFilter refinements
+also require client routing. Preflight leaves the query/hook intact on rejection;
+a corrected RefreshFiltering re-establishes the scope and permits totals.
+Plain Refresh, aggregation-mode changes and direct engine Recalculate keep the
+failed filter latched and all public result records empty.
+
+The SQL builder binds integral thresholds as Int64 with fractional/outside-domain
+rewrites. Its additive BuildWhere overload accepts
+`TArray<TVittixSQLNumericDomain>` separately from the unchanged SQL field-info
+record. The FireDAC provider supplies stored native decimal field precision/scale
+for bounded Firebird comparisons. Unknown domains, scale/capacity overflow and
+unsupported native decimal backends decline before applying SQL. Native FMTBCD
+parameters carry precision/scale and explicit DECIMAL context; they do not pass
+through Double. Existing Currency/floating legacy sources remain approximate.
+
+Authoritative server footer aggregates do not fall back to a local scan on a
+provider failure or declined aggregate scope. The entire current result set clears,
+the error propagates, and Refresh can retry after correction. Results match by
+field/operation, with validated counts and atomic publication. AVG requests SUM
+and non-null count; legacy results retain client rounding/representation, while
+exact mode applies its selected scale. Native values outside legacy Int64/Currency
+capacity or losing decimal digits raise explicitly. Backend floating projections
+for native decimal source fields are rejected instead of being presented as money.
+
+`IVittixDataProvider.FetchAggregates` remains a raw backend-value/Integer-count
+interface: direct AVG values retain backend SQL rounding. Use the controller for
+the checked legacy policy or `IVittixExactAggregateProvider` for classified direct
+financial aggregates. FireDAC's internal exact count path uses Int64; the legacy
+projection checks Integer capacity. Native boundary probes do not constitute
+large-cardinality backend execution. Backend arithmetic/count limits still apply.
+
+## Optional incremental totals
+
+Set `Grid.IncrementalAggregation := True` to admit unfiltered native
+TClientDataSet/TFDMemTable Count, integer Sum/Avg, legacy Currency/BCD Sum/Avg
+and bounded exact decimal deltas. The default is False. Link the optional FD
+runtime package or include `Vittix.DBGrid.Provider.FireDAC` to register memory
+support; assigning a provider object is unnecessary. The core stays FireDAC-free.
+
+Both numeric modes preserve the configured full-scan value/rounding contract.
+Unsupported sources/fields/views and uncertain mutations retain their fallback.
+`AggregationEngine.Recalculate` remains the forced full-scan oracle. See the
+[incremental contract](design/INCREMENTAL_AGGREGATION.md) for decimal headers,
+event lifetime, diagnostics and the single-writer boundary.
+
+## Operation scopes
+
+Grid.AggregationScope and Exporter.Options.Scope share TVittixDataScope:
+CurrentPage, FilteredDataset, EntireDataset and SelectedRows, plus the default
+compatibility mode. Explicit full scopes use independent source cursors/snapshots;
+unknown sources decline instead of treating a page as a full dataset. Admitted
+server totals now work without an active filter. Full operations preserve the
+application base query, current parameters/macros, transaction and live page.
+
+Choose the same explicit scope for totals and exports when their rows must match.
+Explicit export footers calculate against the operation cursor, and an explicit
+grid scope disables the automatic legacy selection-SUM override. See the
+[data-scope contract and examples](design/DATA_SCOPES.md) for provider capabilities,
+callbacks, limits, default compatibility and cancellation.
+
+## Controller organization
+
+TVittixDBGridController remains the public facade. Search, persistence, dataset
+notification dispatch and paint styling now live in owned collaborators; no new
+application calls or DFM properties are required. Existing event sender/order,
+Unicode search, saved-set and layout-file contracts remain in force. See the
+[collaborator boundaries](design/CONTROLLER_COLLABORATORS.md) for ownership and
+source/binary compatibility limits.
+
 ## Grid settings
 
 | Member | Purpose |
@@ -272,3 +352,73 @@ Known boundaries of this mode:
 
 For runnable examples and keyboard shortcuts, see the [main README](../README.md)
 and [feature demo](../demos/features-demo/VITTIX_FULL_DEMO_README.md).
+
+## Typed conditional formatting
+
+ColumnInfo.CellConditions defaults to legacy text matching. Set a rule's
+ValueMode to vccmTyped for native numeric/date comparisons, use Value2 with
+vccoBetween/vccoNotBetween, or use vccoIsNull/vccoIsNotNull without operands.
+Typed rules may select another current-row field through FieldName. The first
+enabled match wins; selected and fixed cells retain their standard styling.
+
+OnFormatCell on the grid/controller runs after rules and before application
+OnDrawColumnCell. Sender is the controller; handlers receive Column, Field and
+var BackgroundColor/FontColor. It supports application-specific predicates and
+formatting without changing the dataset. See the
+[complete contract and examples](design/TYPED_CELL_CONDITIONS.md) for operand
+syntax, native-class admission, callbacks, persistence and precision limits.
+
+## Native row grouping
+
+Configure Grouping.Fields in hierarchy order, set Grouping.Enabled=True, and call
+RefreshGrouping for a synchronous build. GroupingView exposes GroupRows, Summary,
+ToggleGroup, ExpandAll, CollapseAll, NavigateRow, Valid and LastError.
+ShowSubtotals controls the group footer bands; MaxRecords defaults to 100000.
+
+This is a read-only native CDS/FDMemTable projection. Group rows do not enter the
+source dataset; detail selection navigates its native bookmark. ColumnInfo
+aggregation settings supply checked numeric subtotals. DFM and layout JSON
+persist the definition. See the [complete grouping contract](design/ROW_GROUPING.md)
+for native registration, refresh rules, precision, editing/export boundaries and
+a complete setup example.
+
+## Checkbox row selection
+
+SelectionCheckboxes=True enables indicator checkboxes and the required indicator/
+multiselect options. Click a checkbox or press Space/Ctrl+Space to toggle the
+current native bookmark. ToggleCurrentRowSelection, IsCurrentRowChecked,
+ResetRowSelection and ValidateRowSelection provide programmatic access.
+
+The native SelectedRows list remains the source for totals/export/copy; specify
+vdsSelectedRows for explicit selected-scope totals/exports. Edit-state toggles do
+not post or navigate. Ordinary VCL selection gestures retain their behavior.
+See the [selection contract](design/CHECKBOX_ROW_SELECTION.md) for filter/sort
+resets, page-scoped bookmark requirements, DFM/JSON persistence and current limits.
+
+## User-defined summary expressions
+
+Set ColumnInfo.SummaryExpression and call Controller.Refresh. Nonempty formulas
+override that column's AggregationType, using native exact decimal +, -, *, /,
+SUM, AVG, MIN, MAX and COUNT. GetExactAggregation returns the typed result and
+GetSummaryError provides its diagnostic. ExactAvgOutputScale controls formula
+division/average rounding, defaulting to eight places when -1.
+
+Formulas share the client scan and support explicit local/selected scopes, group
+subtotals and scoped export footers. They retain configured footer scope rather
+than the automatic selection-SUM overlay. Server pushdown is unsupported and
+rejects; formulas do not silently total a limited fetched subset. See the
+[complete expression contract](design/SUMMARY_EXPRESSIONS.md) for syntax, numeric
+bounds, source admission, persistence, errors and setup examples.
+
+## Column filter row
+
+Set `Grid.FilterRowVisible := True` to show per-field editors beneath ordinary
+column titles. Enter applies, Escape reloads, Ctrl+Delete clears. Drafts do not
+auto-apply. `Grid.Controller.ApplyColumnFilterText(FieldName, Text)` exposes
+the same filter route programmatically.
+
+The band follows column geometry and is suspended for hidden/multiple title
+rows and grouped projections. Dataset edits must be posted/cancelled by the
+application first. Saved/group filters and global search must be cleared before
+column editing. DFM/layout store only the mode; runtime controls/drafts are not
+serialized. See [behavior, errors and limits](design/COLUMN_FILTER_ROW.md).

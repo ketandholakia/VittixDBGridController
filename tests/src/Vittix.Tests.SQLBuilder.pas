@@ -50,6 +50,10 @@ type
     [Test]
     procedure BetweenProducesTwoParams;
     [Test]
+    procedure NativeIntegralThresholdsStayExact;
+    [Test]
+    procedure NativeDecimalRequiresBoundedDomain;
+    [Test]
     procedure DateEqualityIsTypedParameter;
     [Test]
     procedure BooleanEqualsTrueFalse;
@@ -106,6 +110,66 @@ type
   end;
 
 implementation
+
+uses Data.FmtBcd;
+
+procedure TVittixSQLBuilderTests.NativeIntegralThresholdsStayExact;
+var
+  Groups: TVittixFilterConditionGroups;
+  SQL, Reason: string;
+  Params: TVittixSQLParams;
+begin
+  FFields[0].DataType := ftLargeint;
+  SetLength(Groups, 1); SetLength(Groups[0], 1);
+  Groups[0][0] := Cond('ID', '>9007199254740992');
+  Assert.IsTrue(Build(sdFirebird, Groups, SQL, Params, Reason), Reason);
+  Assert.AreEqual('"ID" > CAST(:vx0 AS BIGINT)', SQL);
+  Assert.AreEqual(Ord(ftLargeint), Ord(Params[0].DataType));
+  Assert.AreEqual<Int64>(9007199254740992, Int64(Params[0].Value));
+  Groups[0][0] := Cond('ID', '>=-10.5');
+  Assert.IsTrue(Build(sdFirebird, Groups, SQL, Params, Reason), Reason);
+  Assert.AreEqual('"ID" >= CAST(:vx0 AS BIGINT)', SQL);
+  Assert.AreEqual<Int64>(-10, Int64(Params[0].Value));
+  Groups[0][0] := Cond('ID', '<9223372036854775808');
+  Assert.IsTrue(Build(sdFirebird, Groups, SQL, Params, Reason), Reason);
+  Assert.AreEqual('"ID" IS NOT NULL', SQL);
+  Assert.AreEqual<NativeInt>(0, Length(Params));
+  Groups[0][0] := Cond('ID', '>9223372036854775808');
+  Assert.IsTrue(Build(sdFirebird, Groups, SQL, Params, Reason), Reason);
+  Assert.AreEqual('1 = 0', SQL);
+  Groups[0][0] := Cond('ID', '..10.5|11.5');
+  Assert.IsTrue(Build(sdFirebird, Groups, SQL, Params, Reason), Reason);
+  Assert.AreEqual('("ID" > CAST(:vx0 AS BIGINT) AND "ID" <= CAST(:vx1 AS BIGINT))', SQL);
+  Assert.AreEqual<Int64>(10, Int64(Params[0].Value));
+  Assert.AreEqual<Int64>(11, Int64(Params[1].Value));
+end;
+
+procedure TVittixSQLBuilderTests.NativeDecimalRequiresBoundedDomain;
+var
+  Groups: TVittixFilterConditionGroups;
+  Domains: TArray<TVittixSQLNumericDomain>;
+  SQL, Reason: string;
+  Params: TVittixSQLParams;
+  Truncated: Boolean;
+begin
+  FFields[2].DataType := ftFMTBcd;
+  SetLength(Groups, 1); SetLength(Groups[0], 1);
+  Groups[0][0] := Cond('Amount', '>=1.0000000100000000000000000001');
+  Assert.IsFalse(Build(sdFirebird, Groups, SQL, Params, Reason));
+  Assert.IsTrue(Reason.Contains('domain'));
+  SetLength(Domains, 1);
+  Domains[0].FieldName := 'Amount'; Domains[0].Precision := 18; Domains[0].Scale := 8;
+  Assert.IsTrue(TVittixSQLBuilder.BuildWhere(sdFirebird, FFields, Domains,
+    Groups, '', SQL, Params, Reason, Truncated), Reason);
+  Assert.AreEqual('CAST("Amount" AS DECIMAL(38,28)) >= CAST(:vx0 AS DECIMAL(38,28))', SQL);
+  Assert.AreEqual(Ord(ftFMTBcd), Ord(Params[0].DataType));
+  Assert.AreEqual('1.0000000100000000000000000001',
+    BcdToStr(VarToBcd(Params[0].Value), TFormatSettings.Invariant));
+  Domains[0].Precision := 19;
+  Assert.IsFalse(TVittixSQLBuilder.BuildWhere(sdFirebird, FFields, Domains,
+    Groups, '', SQL, Params, Reason, Truncated));
+  Assert.IsTrue(Reason.Contains('capacity'));
+end;
 
 function TVittixSQLBuilderTests.Cond(const AField,
   AText: string): TVittixFilterCondition;
@@ -431,7 +495,7 @@ begin
 
   Assert.IsTrue(Build(sdANSI, Groups, Where, Params, Reason));
   // One group: a flat AND (equivalent to the client single-group result)
-  Assert.AreEqual('UPPER("Name") LIKE UPPER(:vx0) ESCAPE ''\'' AND "ID" > :vx1',
+  Assert.AreEqual('UPPER("Name") LIKE UPPER(:vx0) ESCAPE ''\'' AND "ID" > CAST(:vx1 AS BIGINT)',
     Where, Where);
 end;
 
@@ -450,7 +514,7 @@ begin
   Assert.IsTrue(Build(sdANSI, Groups, Where, Params, Reason));
   // Multi-group: every group parenthesized, ORed together
   Assert.AreEqual(
-    '(UPPER("Name") LIKE UPPER(:vx0) ESCAPE ''\'') OR ("ID" > :vx1)',
+    '(UPPER("Name") LIKE UPPER(:vx0) ESCAPE ''\'') OR ("ID" > CAST(:vx1 AS BIGINT))',
     Where, Where);
 end;
 
@@ -469,7 +533,7 @@ begin
   SetLength(Groups[2], 0);
 
   Assert.IsTrue(Build(sdANSI, Groups, Where, Params, Reason));
-  Assert.AreEqual('"ID" > :vx0', Where, Where);
+  Assert.AreEqual('"ID" > CAST(:vx0 AS BIGINT)', Where, Where);
 
   // Only empty groups: no WHERE at all
   SetLength(Groups, 2);

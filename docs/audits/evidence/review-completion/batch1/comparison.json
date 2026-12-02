@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "fe19d92038302ba33162167b298fb17c5bf5d1f3",
+  "baselineSourceVerified": true,
+  "sharedTestSources": [
+    {
+      "path": "tests/src/Vittix.Tests.AggregationEngine.pas",
+      "sharedSHA256": "DC90CA4B3C6AFC2FAB2D4730EEEFBAAAA984996DE6B6AE1E412E4BEABA9F3070"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FinancialSafety.pas",
+      "sharedSHA256": "16495B71D757636B8BECB32E0E86239DD58C266BB2AB03CDF0B004A1E984F204"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Controller.Regression.pas",
+      "sharedSHA256": "9FE7114AAC786E8954DBDED477E0883CFA057682FE1CA95A0748F1D62241CF9D"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ClipboardCopy.pas",
+      "sharedSHA256": "659767C23EEA7465F11F12B81C02AE632BBA7E8C5E250F38B6DE7B4A711A303C"
+    }
+  ],
+  "baselineFailures": [
+    "BCDSumOverflowRejectsApproximateFallback",
+    "LegacyIntegralOverflowRejectsAndRecovers.PositiveSum",
+    "LegacyIntegralOverflowRejectsAndRecovers.NegativeSum",
+    "LegacyIntegralOverflowRejectsAndRecovers.PositiveAverage",
+    "LegacyIntegralOverflowRejectsAndRecovers.NegativeAverage",
+    "LegacyCurrencyOverflowRejectsAndRecovers.PositiveSum",
+    "LegacyCurrencyOverflowRejectsAndRecovers.NegativeSum",
+    "LegacyCurrencyOverflowRejectsAndRecovers.PositiveAverage",
+    "LegacyCurrencyOverflowRejectsAndRecovers.NegativeAverage",
+    "FooterRestoreFailureBalancesControls",
+    "ChainedWindowProcAfterControllerDetachKeepsChainAlive",
+    "RestoreFailureBalancesControlsAndInvalidates.Legacy CDS",
+    "RestoreFailureBalancesControlsAndInvalidates.Legacy FD",
+    "LegacyDecimalRejectsLossAndRecovers.CDS sum precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD sum precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS avg precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD avg precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS min precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD min precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS max precision",
+    "LegacyDecimalRejectsLossAndRecovers.FD max precision",
+    "LegacyDecimalRejectsLossAndRecovers.CDS sum capacity",
+    "LegacyDecimalRejectsLossAndRecovers.FD sum capacity"
+  ],
+  "baselineFailureCount": 23,
+  "afterConfigurations": 4,
+  "afterDiscovered": 719,
+  "afterPassed": 717,
+  "ignored": 2,
+  "actualFirebirdPerConfiguration": 12,
+  "cleanRebuilds": 20,
+  "scope": "Client checked legacy aggregation, scan controls cleanup, controller virtual message routing. Does not close selection/server arithmetic or filtering defects."
+}

@@ -39,6 +39,10 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="src\Vittix.Tests.Grouping.pas"/>
+        <DCCReference Include="src\Vittix.Tests.CheckboxSelection.pas"/>
+        <DCCReference Include="src\Vittix.Tests.FilterRow.pas"/>
+        <DCCReference Include="src\Vittix.Tests.SummaryExpressions.pas"/>
         <DCCReference Include="src\Vittix.Tests.TestData.pas"/>
         <DCCReference Include="src\Vittix.Tests.FinancialSafety.pas"/>
         <DCCReference Include="src\Vittix.Tests.ColumnInfo.pas"/>
@@ -55,6 +59,11 @@
         <DCCReference Include="src\Vittix.Tests.FilterSets.pas"/>
         <DCCReference Include="src\Vittix.Tests.SQLBuilder.pas"/>
         <DCCReference Include="src\Vittix.Tests.ProviderFireDAC.pas"/>
+        <DCCReference Include="src\Vittix.Tests.CellConditions.Compatibility.pas"/>
+        <DCCReference Include="src\Vittix.Tests.CellConditions.pas"/>
+        <DCCReference Include="src\Vittix.Tests.ControllerContracts.pas"/>
+        <DCCReference Include="src\Vittix.Tests.IncrementalAggregation.pas"/>
+        <DCCReference Include="src\Vittix.Tests.DataScopes.pas"/>
         <DCCReference Include="src\Vittix.Tests.PagedDataSet.pas"/>
         <DCCReference Include="src\Vittix.Tests.Controller.Regression.pas"/>
         <DCCReference Include="src\Vittix.Tests.Diagnostics.pas"/>
