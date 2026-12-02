@@ -249,3 +249,15 @@ VittixReport is ON HOLD (REL-035). Vector/searchable/tagged/hierarchy PDF, row s
 Only approved blockers, compatibility corrections, verification, documentation and packaging enter the release branch after Stage 1. No optional redesign or new feature is authorized. Stage 2 is not started by this plan. Source-level decimal export risk EXP-NUM-01 is a blocker (REL-045), not a deferred feature.
 
 All open tracker items map to release IDs in [tracker-dispositions.json](stage1/tracker-dispositions.json). Existing completed feature checks are preserved; financial/source/compatibility and release checks are not silently marked complete.
+
+## Stage2 owner-authorized correction checkpoint
+
+Stage1 is accepted. The owner authorized Stage2 at26361fa6 and subsequently
+approved high-precision XLSX values as text while keeping ordinary values numeric.
+The [Stage2 report](V2_3_0_RELEASE_STAGE_2_REPORT.md) records corrections at2f09e9e and954138c,
+110 new regressions and full verification. The22 feature groups remain frozen;
+no new format, numerical default, source domain or PDF feature was introduced.
+The [upgrade draft](V2_3_0_UPGRADE_DRAFT.md) documents observable precision,
+editing and formula behavior. Conditional technical completion does not accept
+the proposed financial support scope, remove NO-GO, start Stage3 or authorize
+push/tag/publication. VittixReport remains on hold.

@@ -127,3 +127,39 @@ make release creation/upload nonpublishing or guarantee that a remote tag is not
 created. The tagged HEAD, named target branch and verified candidate must be
 checked for exact agreement before an explicitly authorized invocation. No token
 was read, remote endpoint called, branch pushed or tag created during Stage 1.
+
+## Stage2 actual consumer and persistence verification
+
+The owner-authorized [Stage2 report](V2_3_0_RELEASE_STAGE_2_REPORT.md) supersedes
+the Stage1-only execution gaps to the following extent. Actual v2.2.0 demo form
+source compiled against current components on Win32 and Win64. Its unmodified
+copied67-component DFM loaded and rewrote successfully using CreateNew (demo
+OnCreate, database setup and persisted-state access were not invoked).
+[Original and rewritten fixtures/harness](evidence/stage2/compatibility) and
+[run/build logs](evidence/stage2/verification) are retained. Current canonical
+legacy/default/layout/filter-set/corrupt-file tests pass in all four configs.
+This does not certify actual IDE registration, interactive inherited forms or
+every third-party consumer;REL-008/009 remain Stage3.
+
+Stage2 adds two private exporter methods and implementation-only filter restore
+helpers. Old public signatures/ordinals/provider GUIDs/defaults and layout2/
+filter-set1 remain. Existing class/record-layout rebuild requirements since
+v2.2.0 remain. Observable changes:exact native raw tokens;owner-approved XLSX
+high-precision text cells;pending-edit traversal rejection and deferred filter
+restoration. The existing explicit-scope exception type remains intact. No
+mandatory persistence schema migration or confirmed public signature removal
+was found. Keep v2.3.0 proposed;see [upgrade draft](V2_3_0_UPGRADE_DRAFT.md).
+
+Verified environment:compiler36.0,Studio23.0 local executable file29.0.55362.2017,
+Win32/Win64 Debug/Release;R/FD/D packages compile. Actual Firebird5.0.4 and matching
+client5.0.4.1812 x86/x64 are verified. Do not infer marketing12.2 or actual10.3
+support. The proposed unverified/experimental10.3 boundary and feature-specific
+native/SQLite/Firebird/provider contracts require owner acceptance;public
+metadata alignment and installed IDE verification retain their assigned gates.
+
+Stage2 provider follow-up (`954138c`): direct SQL-changing operations reject
+pending query edits;provider destruction preserves the editor/current SQL view
+(including wrapper SQL) instead of cancelling it. Browse-state original-SQL
+restoration is retained. Twelve cases fail before on both targets and pass after;
+the final matrix includes110 new cases. Applications should finish edits before
+releasing a provider when original-SQL teardown restoration is required.

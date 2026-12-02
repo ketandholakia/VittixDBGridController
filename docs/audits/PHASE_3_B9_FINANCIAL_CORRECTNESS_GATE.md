@@ -306,3 +306,20 @@ at a new owner gate. Do not combine unrelated functionality with these fixes.
 No incremental/cached aggregation, mutation tracking, provider coalescing,
 pagination, rendering, grouping, export additions or production numeric changes
 were implemented. B9 stops at this decision gate.
+
+## Stage2 release reconciliation — 2026-12-02
+
+The owner accepted Stage1 and authorized Stage2 from26361fa6. Historical B9/B9-A
+evidence and FIN identifiers above are retained. The
+[Stage2 report](../releases/V2_3_0_RELEASE_STAGE_2_REPORT.md) and
+[current ledger](../releases/V2_3_0_STAGE_2_EXECUTION_TABLE.md) govern current
+bounded dispositions. Existing FIN-001..021 arithmetic/source/filter/provider/
+publication regressions pass in the final four-config matrix (1553 executed/
+passed,2 inherited ignores,23 actual Firebird each). No arithmetic default or
+unsupported source domain was expanded. New REL-045 native export precision
+loss and REL-002 pending-edit posts were independently reproduced and corrected
+at2f09e9e.1818 after export comparisons and18 Calc round-trips have zero value
+mismatches;high-precision XLSX text cells were explicitly owner-approved.
+110 additional cases include independent randomized incremental expectations.
+Support-scope acceptance and later stress/IDE/scale/final-candidate gates remain;
+financial production NO-GO is not removed by these results.

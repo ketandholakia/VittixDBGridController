@@ -1,0 +1,10 @@
+{
+  "artifactBytesMatchWorkingTreeAndCommittedBlobs": 1040,
+  "actualTagConsumerFilesVerified": 3,
+  "ledgerItemsVerified": 45,
+  "newDocumentLocalLinksVerified": 26,
+  "finalMatrixInputsVerified": 148,
+  "precisionChecks": "1818 comparisons;0 mismatches;48 high-precision text cells per architecture",
+  "sourceCommit": "954138c4aa202bf9078f261202afccf0692f8f17",
+  "finalEvidenceCommit": "c7304707b7235ff10a163f47852f7838bf8b6748"
+}

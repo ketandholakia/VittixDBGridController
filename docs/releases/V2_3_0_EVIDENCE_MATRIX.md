@@ -111,3 +111,41 @@ Selection, filtered/entire/server scopes and incremental aggregate validity map 
 **None of these bounded closures lifts financial production NO-GO**. REL-045 separately records
 non-PDF AsFloat/15-digit export precision risk found during static Stage 1 inspection; a concrete
 independent reproduction and any correction are Stage 2 work, not an invented Stage 1 test result.
+
+## Stage2 fresh candidate execution — 2026-12-02
+
+The original Stage1 evidence/register and FIN-001..021 reconciliation above are
+retained. Stage2 started at26361fa6;production corrections are2f09e9e and retained
+evidence isd8c7b087. [Full report](V2_3_0_RELEASE_STAGE_2_REPORT.md),
+[artifact hashes](evidence/stage2/artifact-manifest.json) and
+[current45-row ledger](stage2/execution-table.json).
+
+| Check | Actual Stage2 result |
+| --- | --- |
+| Before canonical |1445 discovered/1443 passed/2 ignores per config;23 actual Firebird/0 unavailable;20 builds. |
+| Final canonical |1555 discovered/1553 executed/passed/2 ignores per config;0 failed/error/reported leaks;23 actual Firebird/0 unavailable;20 builds. |
+| Input provenance |148 final matrix hashes unchanged during and after execution;tracked generated resources restored. |
+| REL-045 native |100 verified rows/909 comparisons each architecture;before237/255 mismatches,after0/0. |
+| Actual spreadsheet |18 Calc workbooks before/18 after;88→0 value mismatches. Excel unavailable. Approved text cell types/styles independently inspected. |
+| REL-002/039 shared |58 cases;52 fail before both architectures;58 pass after.20 new deferred native filter lifecycle cases pass in final matrix. |
+| REL-030 random |20 fixed-seed x240 mutation combinations;independent integer/rational full-scan oracle;all pass. Existing deterministic/typed/failure coverage retained. |
+| REL-003 old consumer |Actual v2.2.0 form source compiles and original67-component DFM loads/rewrites on both architectures. Existing automated settings/schema tests pass. |
+| Extra builds |Four feature-demo,two native precision,two old consumer probes. |
+| Performance |48 matched rows;44 measured,four clipboard exclusions.1.04–2.61x median after/before;material display-format cost retained for REL-006. |
+| PDF |Four corrected strict-parse raster samples;native displayed values use existing approved formatter. No vector/searchable/tagged/hierarchy claim. |
+
+FIN-001/002,003/004,006/007,008/013,009,014,016,017,018/020,019,021 and
+selection/scope/incremental bounded corrections retain their mapped regression
+expectations in the final matrix;no new arithmetic defect was established.
+FIN-005 floating-backed original digit loss and FIN-010/011/015 source/backend/
+toolchain boundaries remain explicit. Raw retained-value export is not the same
+contract as exact arithmetic admission. REL-045 is now a verified correction,
+superseding the Stage1 source-risk-only description. Financial NO-GO remains;
+owner support/readiness and Stage3+ gates are not closed by this matrix.
+
+Stage2 provider follow-up (`954138c`): direct SQL-changing operations reject
+pending query edits;provider destruction preserves the editor/current SQL view
+(including wrapper SQL) instead of cancelling it. Browse-state original-SQL
+restoration is retained. Twelve cases fail before on both targets and pass after;
+the final matrix includes110 new cases. Applications should finish edits before
+releasing a provider when original-SQL teardown restoration is required.

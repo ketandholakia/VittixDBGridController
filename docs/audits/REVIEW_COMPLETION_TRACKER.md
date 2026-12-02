@@ -1,10 +1,13 @@
 # Source review completion tracker
 
-**Current release authority (2026-12-02): Stage1 only, now inventoried/preserved.**
-The [v2.3.0 release blocker ledger](../releases/V2_3_0_RELEASE_BLOCKER_LEDGER.md)
-is the authoritative checklist for subsequent gates. Financial production remains
-NO-GO; VittixReport is on hold; Stage2, pushing, tagging and publication are not
-currently authorized. Earlier full-review directions below are historical context.
+**Current release authority (2026-12-02): owner-authorized Stage2 completed for
+conditional owner review.** The [Stage2 report](../releases/V2_3_0_RELEASE_STAGE_2_REPORT.md)
+and [45-item ledger](../releases/V2_3_0_STAGE_2_EXECUTION_TABLE.md) record current
+bounded corrections and outstanding gates. Financial production remains NO-GO;
+VittixReport is on hold. Support-scope/performance acceptance remains outstanding.
+Stage3, pushing, tagging and publication are not authorized by completing Stage2.
+Earlier full-review directions below are historical context; full release review
+is still incomplete while the later ledger gates remain open.
 
 User direction, 2026-12-01: "complete all this, dont stop untill finish".
 This authorizes continuing past the historical B9-A stop gate. Earlier reports
@@ -388,3 +391,28 @@ risk requiring independent Stage2 tests; it is not a deferred feature.
 Existing open checkboxes are deliberately retained until evidence closes the
 applicable release gate. Stage1 completion is not financial or release clearance.
 Stop after Stage1; no Stage2 execution is authorized by this handoff.
+
+## Stage2 reconciliation — 2026-12-02
+
+- REL-045: independently reproduced and corrected native non-PDF decimal loss;
+  owner-approved high-precision XLSX text policy;1818 comparisons and18 actual
+  Calc after workbooks have zero value mismatches.
+- REL-002/039: pending-edit post regressions corrected;shared58 before/after
+  cases plus20 deferred lifecycle cases and canonical existing fault suites pass.
+- REL-003: actual v2.2.0 consumer compiles and original DFM loads/rewrites on both
+  architectures;API/default/schema comparison and automated persistence pass.
+- REL-030: existing validity suites plus20 fixed-seed x240 mutation cases pass.
+- Final canonical matrix:1555 discovered/1553 passed/2 inherited ignores each;
+  zero failed/error/reported leaks;23 actual Firebird each.20 canonical and
+  four extra demo builds pass. No process heap/IDE/scale clearance inferred.
+- Current remaining original blockers:REL-001 owner support-scope acceptance,
+  REL-010 Stage4 metadata and REL-017 Stage5 portable media. Full review checklist
+  remains open where these or assigned Stage3+ tasks apply. Export display cost
+  increased materially;owner review and REL-006 Stage3 measurements remain.
+
+Stage2 provider follow-up (`954138c`): direct SQL-changing operations reject
+pending query edits;provider destruction preserves the editor/current SQL view
+(including wrapper SQL) instead of cancelling it. Browse-state original-SQL
+restoration is retained. Twelve cases fail before on both targets and pass after;
+the final matrix includes110 new cases. Applications should finish edits before
+releasing a provider when original-SQL teardown restoration is required.

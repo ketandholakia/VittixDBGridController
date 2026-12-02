@@ -1,10 +1,22 @@
 # v2.3.0 consolidated release blocker ledger
 
 2026-12-02. **Authoritative checklist for later release gates. Financial production remains NO-GO.**
-Stage 1 records findings; it does not authorize Stage 2 implementation or any publication.
+The owner accepted Stage1 and authorized Stage2. Latest dispositions for all45
+identifiers are in the [Stage2 execution table](V2_3_0_STAGE_2_EXECUTION_TABLE.md)
+and its [machine-readable ledger](stage2/execution-table.json); these supersede
+the historical Stage1 final-disposition fields below. No later-stage clearance,
+financial production, push, tag or publication is authorized.
+
+Original four-blocker disposition: REL-045 **RESOLVED WITH EVIDENCE** under the
+approved XLSX policy; REL-001 **BLOCKER** pending owner support-scope acceptance;
+REL-010 **BLOCKER**, Stage4 metadata/support work; REL-017 **BLOCKER**, Stage5
+portable-media evidence. Stage2 overall **CONDITIONAL PASS for owner review**.
+REL-002/003 are resolved to the documented automated/native scope; shared-stage
+REL-004/013/014/041 retain their later/owner requirements. Measured display export
+slowdowns require owner review and REL-006 Stage3 investigation/acceptance.
 Feature source checkpoint: `aa8eec8998362d4f16aead042debbc1d081d1a0d`.
 
-Classification counts: BLOCKER 4; REQUIRED VERIFICATION 17; RESOLVED WITH EVIDENCE 13; ACCEPTED LIMITATION 6; DEFERRED FEATURE 5.
+Historical Stage1 classification counts: BLOCKER 4; REQUIRED VERIFICATION 17; RESOLVED WITH EVIDENCE 13; ACCEPTED LIMITATION 6; DEFERRED FEATURE 5.
 Open gating items by severity: Critical 2; High 16; Medium 3.
 Resolved rows describe bounded corrections with execution evidence, not global financial clearance.
 Accepted limitations are existing documented boundaries; final release acceptance remains with the owner.

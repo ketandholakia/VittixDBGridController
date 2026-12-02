@@ -6,6 +6,25 @@ releases only.
 
 ## [Unreleased]
 
+### Release preparation: correctness and compatibility
+
+- Preserve stored native integral,Currency and BCD/FMTBCD digits in raw export
+  and clipboard paths;format native decimals before applying display masks.
+  JSON remains numeric;floating source fields retain approximate formatting.
+- Apply the owner-approved XLSX policy:high-precision native values exceeding
+  15 significant digits become text cells;ordinary values stay numeric. Text
+  cells preserve digits but lose ordinary numeric formula behavior.
+- Preserve pending dataset edits during export,filter/sort,selection totals/copy
+  and filter teardown;defer native filter restoration until explicit edit
+  completion. Copying follows the grid's current source binding.
+- Verify copied actual v2.2.0 consumer/DFM compatibility and retain rebuild/
+  migration guidance. Add110 regressions,including fixed-seed independent
+  incremental oracles. Precise display formatting has a measured performance
+  cost requiring review. Financial production remains NO-GO;see the
+  [Stage2 report](docs/releases/V2_3_0_RELEASE_STAGE_2_REPORT.md) and
+  [upgrade draft](docs/releases/V2_3_0_UPGRADE_DRAFT.md).
+
+
 ### Grid-specific PDF printing
 
 - Implemented vefPDF and ExportToPDF with driver-independent native GDI raster
@@ -1167,3 +1186,10 @@ releases only.
 - Footer summary cells not lining up with DBGrid columns at startup
 - Footer alignment drift caused by coordinate-space mismatch
 - ClientDataSet sorting support and related sorting behavior regressions
+
+Stage2 provider follow-up (`954138c`): direct SQL-changing operations reject
+pending query edits;provider destruction preserves the editor/current SQL view
+(including wrapper SQL) instead of cancelling it. Browse-state original-SQL
+restoration is retained. Twelve cases fail before on both targets and pass after;
+the final matrix includes110 new cases. Applications should finish edits before
+releasing a provider when original-SQL teardown restoration is required.

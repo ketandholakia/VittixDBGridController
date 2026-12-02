@@ -1,8 +1,10 @@
 # Proposed v2.3.0 release plan
 
 Prepared 2026-12-02, Asia/Calcutta. Owner approved this plan in principle and
-Stage1 only. Stage1 inventory/preservation is complete; later release gates remain
-open and Stage2 has not been authorized or started.
+Stages1 and2. Stage1 inventory/preservation is complete. Owner-authorized Stage2
+corrections and verification are complete for conditional owner review;support
+scope/performance acceptance and later release gates remain open. Stage3 has not
+started. See the [Stage2 report](releases/V2_3_0_RELEASE_STAGE_2_REPORT.md).
 
 The [Stage1 report](releases/V2_3_0_RELEASE_STAGE_1_REPORT.md) records the actual
 checkpoint. The [release blocker ledger](releases/V2_3_0_RELEASE_BLOCKER_LEDGER.md)
@@ -80,15 +82,15 @@ Exit: reproducible source checkpoints and a finite, agreed release scope.
   SUM/AVG, extrema, exact aggregation, selection, local/server filters, scoped
   exports and failed-result publication. Exercise overflow, nulls, precision
   boundaries, filter context changes, rejection, recovery and callback contracts.
-- [ ] Confirm actual Firebird 5 identities/totals/errors against independent
+- [x] Confirm actual Firebird 5 identities/totals/errors against independent
   expectations; do not treat a client-availability notice or SQLite affinity as
   proof of native financial behavior. Unsupported sources must reject safely.
-- [ ] Audit all scanning paths for bookmark/restore exceptions, balanced controls
+- [x] Audit all scanning paths for bookmark/restore exceptions, balanced controls
   and protection against implicit posting of source edits.
 - [ ] Compare public/published APIs and defaults with v2.2.0; load old DFM/layout
   files, inherited forms and persisted settings. Verify enum ordinals, new-unit
   package dependencies, and clean rebuild/upgrade instructions.
-- [ ] Keep v2.3.0 provisional. If the audit finds an intentional incompatible
+- [x] Keep v2.3.0 provisional. If the audit finds an intentional incompatible
   public contract, either preserve compatibility or propose v3.0.0 with migration
   instructions. Requiring dependent package rebuilds must be stated explicitly.
 - [ ] Establish one support matrix: propose the verified Delphi 12 installation
@@ -201,3 +203,14 @@ compatibility and evidence inventories. Stop here. Proposed next work is Stage2
 financial/source/compatibility verification, including REL-045 non-PDF numeric
 export precision; it requires a new owner authorization. VittixReport stays on
 hold. No release date, tag, push or publication is authorized.
+
+## Stage2 execution checkpoint
+
+The [report](releases/V2_3_0_RELEASE_STAGE_2_REPORT.md),
+[upgrade draft](releases/V2_3_0_UPGRADE_DRAFT.md) and
+[all45 dispositions](releases/V2_3_0_STAGE_2_EXECUTION_TABLE.md) supersede planning
+assumptions with actual evidence. The source/backend audit and automated API/
+DFM/persistence work are performed to the reported bounded scope;owner support
+acceptance, actual IDE/inherited-form work and public metadata reconciliation
+remain open. Financial production NO-GO remains. The report's exact Stage3 list
+is a proposal only;no Stage3/installer/release action was started.

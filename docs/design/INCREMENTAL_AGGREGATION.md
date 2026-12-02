@@ -141,3 +141,15 @@ overflow, decimal header/carry/zero transitions, custom AVG scales and mutation
 during a scan. CDS oracles copy the packet; FD oracles use a separate read-only
 clone cursor. Both have separate columns/statistics and no incremental policy.
 See the batch 9 audit for the final compiler matrix and captured evidence.
+
+## Stage2 independent randomized verification
+
+Release preparation adds20 deterministic fixed-seed `$5EED2045` cases with240
+mutations each. CDS/FD xlegacy/exact xCOUNT/SUM/AVG/MIN/MAX are checked after
+every step against an independent bounded integer full scan;exact AVG uses
+integer rational half-even rounding to eight places. Initial incremental cache
+admission is asserted for SUM/COUNT/AVG;MIN/MAX continue full-scan fallback.
+Existing source/configuration/filter/scope/recovery tests remain complementary.
+See [Stage2 audit](../releases/V2_3_0_STAGE_2_CORRECTNESS_AUDIT.md). Supported
+incremental operations and source admission are unchanged;Stage3 scale/memory
+and owner acceptance remain outstanding.

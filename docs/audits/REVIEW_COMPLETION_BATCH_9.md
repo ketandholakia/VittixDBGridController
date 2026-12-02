@@ -103,3 +103,15 @@ scope. Conservative fallback is part of the implementation.
 
 Next review stage: controller extraction, followed by the remaining professional
 features and final release verification. No release, push or tag was performed.
+
+## Stage2 verification extension — 2026-12-02
+
+The original86-case batch and earlier evidence are unchanged. Stage2 adds20
+fixed-seed cases x240 mutations using a separate bounded integer full scan and
+rational half-even AVG expectation,across CDS/FD and legacy/exact modes for
+COUNT/SUM/AVG/MIN/MAX. Initial incremental admission is asserted for admitted
+operators;MIN/MAX remain full fallback. Existing mutation/source/configuration/
+scope/failure and100K-row tests rerun in the final1555-discovered matrix.
+See the [Stage2 audit](../releases/V2_3_0_STAGE_2_CORRECTNESS_AUDIT.md) and
+[report](../releases/V2_3_0_RELEASE_STAGE_2_REPORT.md). This neither broadens
+incremental admission nor replaces Stage3 process/scale/performance gates.
