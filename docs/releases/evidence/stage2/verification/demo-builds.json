@@ -1,0 +1,30 @@
+[
+  {
+    "platform": "Win32",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "9D4925F88673ACF38822B7B2A18B22F251A082D3BF07052025EDC0C7FE4CBEF3",
+    "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z\\demo-Win32-Debug-build.log"
+  },
+  {
+    "platform": "Win32",
+    "configuration": "Release",
+    "passed": true,
+    "exeSHA256": "EF2C4DE155433F43B13B9D434B09C2AD3BACA2CC7CDB30A9BD3E5ECA9624FB9E",
+    "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z\\demo-Win32-Release-build.log"
+  },
+  {
+    "platform": "Win64",
+    "configuration": "Debug",
+    "passed": true,
+    "exeSHA256": "8412A29E0B5B3FC5E92E7C92968E13A3F7CB8B82C758B74D1A189306D1579BC6",
+    "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z\\demo-Win64-Debug-build.log"
+  },
+  {
+    "platform": "Win64",
+    "configuration": "Release",
+    "passed": true,
+    "exeSHA256": "CD5DEDB4986D416E4442779DE2DE0B12D54144058DA427BFE49D5C1EDF4CEEF3",
+    "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z\\demo-Win64-Release-build.log"
+  }
+]

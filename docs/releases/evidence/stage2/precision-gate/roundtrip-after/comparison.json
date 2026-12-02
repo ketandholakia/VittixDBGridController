@@ -1,0 +1,2086 @@
+{
+  "application": "LibreOffice Calc headless; isolated profile",
+  "notExcel": true,
+  "workbooks": 18,
+  "rows": [
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C008",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-int64",
+      "caseId": "C009",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C008",
+      "expected": "1E-8",
+      "beforeStored": "0.00000001",
+      "afterStored": "1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C009",
+      "expected": "1234567890.12345678",
+      "beforeStored": "1234567890.12345678",
+      "afterStored": "1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C010",
+      "expected": "-1234567890.12345678",
+      "beforeStored": "-1234567890.12345678",
+      "afterStored": "-1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C011",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C012",
+      "expected": "123.123456",
+      "beforeStored": "123.123456",
+      "afterStored": "123.123456",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C013",
+      "expected": "123.12345678",
+      "beforeStored": "123.12345678",
+      "afterStored": "123.12345678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C014",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C015",
+      "expected": "1.23000000",
+      "beforeStored": "1.23",
+      "afterStored": "1.23",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C016",
+      "expected": "-1E-8",
+      "beforeStored": "-0.00000001",
+      "afterStored": "-1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-fmtbcd",
+      "caseId": "C017",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-currency",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-currency",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-currency",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-currency",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-currency",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-currency",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-bcd",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-bcd",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-bcd",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-bcd",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-bcd",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "cds-bcd",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C008",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-int64",
+      "caseId": "C009",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C008",
+      "expected": "1E-8",
+      "beforeStored": "0.00000001",
+      "afterStored": "1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C009",
+      "expected": "1234567890.12345678",
+      "beforeStored": "1234567890.12345678",
+      "afterStored": "1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C010",
+      "expected": "-1234567890.12345678",
+      "beforeStored": "-1234567890.12345678",
+      "afterStored": "-1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C011",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C012",
+      "expected": "123.123456",
+      "beforeStored": "123.123456",
+      "afterStored": "123.123456",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C013",
+      "expected": "123.12345678",
+      "beforeStored": "123.12345678",
+      "afterStored": "123.12345678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C014",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C015",
+      "expected": "1.23000000",
+      "beforeStored": "1.23",
+      "afterStored": "1.23",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C016",
+      "expected": "-1E-8",
+      "beforeStored": "-0.00000001",
+      "afterStored": "-1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C017",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-currency",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-currency",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-currency",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-currency",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-currency",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-currency",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-bcd",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-bcd",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-bcd",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-bcd",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-bcd",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "fdmem-bcd",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C008",
+      "expected": "1E-8",
+      "beforeStored": "0.00000001",
+      "afterStored": "1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C009",
+      "expected": "1234567890.12345678",
+      "beforeStored": "1234567890.12345678",
+      "afterStored": "1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C010",
+      "expected": "-1234567890.12345678",
+      "beforeStored": "-1234567890.12345678",
+      "afterStored": "-1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C011",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C012",
+      "expected": "123.123456",
+      "beforeStored": "123.123456",
+      "afterStored": "123.123456",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C013",
+      "expected": "123.12345678",
+      "beforeStored": "123.12345678",
+      "afterStored": "123.12345678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C014",
+      "expected": "123456789012345678901234567890.12345679",
+      "beforeStored": "123456789012345678901234567890.12345679",
+      "afterStored": "123456789012345678901234567890.12345679",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C015",
+      "expected": "-123456789012345678901234567890.12345679",
+      "beforeStored": "-123456789012345678901234567890.12345679",
+      "afterStored": "-123456789012345678901234567890.12345679",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C016",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C017",
+      "expected": "1.23000000",
+      "beforeStored": "1.23",
+      "afterStored": "1.23",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C018",
+      "expected": "-1E-8",
+      "beforeStored": "-0.00000001",
+      "afterStored": "-1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win32",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C019",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C008",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-int64",
+      "caseId": "C009",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C008",
+      "expected": "1E-8",
+      "beforeStored": "0.00000001",
+      "afterStored": "1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C009",
+      "expected": "1234567890.12345678",
+      "beforeStored": "1234567890.12345678",
+      "afterStored": "1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C010",
+      "expected": "-1234567890.12345678",
+      "beforeStored": "-1234567890.12345678",
+      "afterStored": "-1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C011",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C012",
+      "expected": "123.123456",
+      "beforeStored": "123.123456",
+      "afterStored": "123.123456",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C013",
+      "expected": "123.12345678",
+      "beforeStored": "123.12345678",
+      "afterStored": "123.12345678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C014",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C015",
+      "expected": "1.23000000",
+      "beforeStored": "1.23",
+      "afterStored": "1.23",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C016",
+      "expected": "-1E-8",
+      "beforeStored": "-0.00000001",
+      "afterStored": "-1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-fmtbcd",
+      "caseId": "C017",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-currency",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-currency",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-currency",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-currency",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-currency",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-currency",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-bcd",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-bcd",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-bcd",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-bcd",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-bcd",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "cds-bcd",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C008",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-int64",
+      "caseId": "C009",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C008",
+      "expected": "1E-8",
+      "beforeStored": "0.00000001",
+      "afterStored": "1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C009",
+      "expected": "1234567890.12345678",
+      "beforeStored": "1234567890.12345678",
+      "afterStored": "1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C010",
+      "expected": "-1234567890.12345678",
+      "beforeStored": "-1234567890.12345678",
+      "afterStored": "-1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C011",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C012",
+      "expected": "123.123456",
+      "beforeStored": "123.123456",
+      "afterStored": "123.123456",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C013",
+      "expected": "123.12345678",
+      "beforeStored": "123.12345678",
+      "afterStored": "123.12345678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C014",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C015",
+      "expected": "1.23000000",
+      "beforeStored": "1.23",
+      "afterStored": "1.23",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C016",
+      "expected": "-1E-8",
+      "beforeStored": "-0.00000001",
+      "afterStored": "-1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-fmtbcd",
+      "caseId": "C017",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-currency",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-currency",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-currency",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-currency",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-currency",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-currency",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-bcd",
+      "caseId": "C000",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-bcd",
+      "caseId": "C001",
+      "expected": "-1234.5678",
+      "beforeStored": "-1234.5678",
+      "afterStored": "-1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-bcd",
+      "caseId": "C002",
+      "expected": "123456789.1234",
+      "beforeStored": "123456789.1234",
+      "afterStored": "123456789.1234",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-bcd",
+      "caseId": "C003",
+      "expected": "0.0001",
+      "beforeStored": "0.0001",
+      "afterStored": "0.0001",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-bcd",
+      "caseId": "C004",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "fdmem-bcd",
+      "caseId": "C005",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C000",
+      "expected": "9007199254740991",
+      "beforeStored": "9007199254740991",
+      "afterStored": "9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C001",
+      "expected": "9007199254740992",
+      "beforeStored": "9007199254740992",
+      "afterStored": "9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C002",
+      "expected": "9007199254740993",
+      "beforeStored": "9007199254740993",
+      "afterStored": "9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C003",
+      "expected": "-9007199254740991",
+      "beforeStored": "-9007199254740991",
+      "afterStored": "-9007199254740991",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C004",
+      "expected": "-9007199254740992",
+      "beforeStored": "-9007199254740992",
+      "afterStored": "-9007199254740992",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C005",
+      "expected": "-9007199254740993",
+      "beforeStored": "-9007199254740993",
+      "afterStored": "-9007199254740993",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C006",
+      "expected": "9223372036854775807",
+      "beforeStored": "9223372036854775807",
+      "afterStored": "9223372036854775807",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C007",
+      "expected": "-9223372036854775808",
+      "beforeStored": "-9223372036854775808",
+      "afterStored": "-9223372036854775808",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C008",
+      "expected": "1E-8",
+      "beforeStored": "0.00000001",
+      "afterStored": "1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C009",
+      "expected": "1234567890.12345678",
+      "beforeStored": "1234567890.12345678",
+      "afterStored": "1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C010",
+      "expected": "-1234567890.12345678",
+      "beforeStored": "-1234567890.12345678",
+      "afterStored": "-1234567890.12345678",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C011",
+      "expected": "1234.5678",
+      "beforeStored": "1234.5678",
+      "afterStored": "1234.5678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C012",
+      "expected": "123.123456",
+      "beforeStored": "123.123456",
+      "afterStored": "123.123456",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C013",
+      "expected": "123.12345678",
+      "beforeStored": "123.12345678",
+      "afterStored": "123.12345678",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C014",
+      "expected": "123456789012345678901234567890.12345679",
+      "beforeStored": "123456789012345678901234567890.12345679",
+      "afterStored": "123456789012345678901234567890.12345679",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C015",
+      "expected": "-123456789012345678901234567890.12345679",
+      "beforeStored": "-123456789012345678901234567890.12345679",
+      "afterStored": "-123456789012345678901234567890.12345679",
+      "equal": true,
+      "afterCellType": "s"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C016",
+      "expected": "0",
+      "beforeStored": "0",
+      "afterStored": "0",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C017",
+      "expected": "1.23000000",
+      "beforeStored": "1.23",
+      "afterStored": "1.23",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C018",
+      "expected": "-1E-8",
+      "beforeStored": "-0.00000001",
+      "afterStored": "-1E-008",
+      "equal": true,
+      "afterCellType": "n"
+    },
+    {
+      "platform": "Win64",
+      "suite": "firebird-query-decimal38",
+      "caseId": "C019",
+      "expected": null,
+      "beforeStored": null,
+      "afterStored": null,
+      "equal": true,
+      "afterCellType": "n"
+    }
+  ],
+  "mismatches": 0,
+  "byPlatform": {
+    "Win32": 0,
+    "Win64": 0
+  },
+  "binaryHashes": [
+    {
+      "file": "Win32-cds-int64.xlsx",
+      "sha256": "6f3a1f5aa328d9ba13de96f9d93607e1af8f4c643b7fb74083b27a055e88ece8"
+    },
+    {
+      "file": "Win32-cds-fmtbcd.xlsx",
+      "sha256": "c8558e62bfef4fec38396e006891c0aa54d3e13235d69444f389318676ca5a9b"
+    },
+    {
+      "file": "Win32-cds-currency.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win32-cds-bcd.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win32-fdmem-int64.xlsx",
+      "sha256": "6f3a1f5aa328d9ba13de96f9d93607e1af8f4c643b7fb74083b27a055e88ece8"
+    },
+    {
+      "file": "Win32-fdmem-fmtbcd.xlsx",
+      "sha256": "c8558e62bfef4fec38396e006891c0aa54d3e13235d69444f389318676ca5a9b"
+    },
+    {
+      "file": "Win32-fdmem-currency.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win32-fdmem-bcd.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win32-firebird-query-decimal38.xlsx",
+      "sha256": "1abe1f4d6ffbf67a3f90988d099b945eb07fc2d81c76f6a6077e49fd20f2ccf7"
+    },
+    {
+      "file": "Win64-cds-int64.xlsx",
+      "sha256": "6f3a1f5aa328d9ba13de96f9d93607e1af8f4c643b7fb74083b27a055e88ece8"
+    },
+    {
+      "file": "Win64-cds-fmtbcd.xlsx",
+      "sha256": "c8558e62bfef4fec38396e006891c0aa54d3e13235d69444f389318676ca5a9b"
+    },
+    {
+      "file": "Win64-cds-currency.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win64-cds-bcd.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win64-fdmem-int64.xlsx",
+      "sha256": "6f3a1f5aa328d9ba13de96f9d93607e1af8f4c643b7fb74083b27a055e88ece8"
+    },
+    {
+      "file": "Win64-fdmem-fmtbcd.xlsx",
+      "sha256": "c8558e62bfef4fec38396e006891c0aa54d3e13235d69444f389318676ca5a9b"
+    },
+    {
+      "file": "Win64-fdmem-currency.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win64-fdmem-bcd.xlsx",
+      "sha256": "819583ff4278791cdea4f8d74a410de8ef5fad67d756a3ae779e0428d32db85d"
+    },
+    {
+      "file": "Win64-firebird-query-decimal38.xlsx",
+      "sha256": "1abe1f4d6ffbf67a3f90988d099b945eb07fc2d81c76f6a6077e49fd20f2ccf7"
+    }
+  ]
+}

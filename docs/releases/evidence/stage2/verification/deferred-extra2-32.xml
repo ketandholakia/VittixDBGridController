@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="78" errors="0" failures="0" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.333">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Success" success="True" time="0.333" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Success" success="True" time="0.333" asserts="0" >
+          <results>
+              <test-suite type="Namespace" name="ReleaseStage2" executed="true" result="Success" success="True" time="0.333" asserts="0" >
+                <results>
+                    <test-suite type="Fixture" name="TVittixReleaseStage2DeferredFilterTests" executed="True" result="Success" success="True" time="0.004" >
+                      <results>
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS clear cancel edit" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS clear post edit" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS free cancel edit" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS free post edit" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS clear cancel insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS clear post insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS free cancel insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.CDS free post insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD clear cancel edit" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD clear post edit" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD free cancel edit" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD free post edit" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD clear cancel insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD clear post insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD free cancel insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="PendingCleanupPreservesApplicationHandlers.FD free post insert" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="RepeatedPendingCleanupReusesHelper.CDS" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="RepeatedPendingCleanupReusesHelper.FD" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="ClosingPendingSourceDoesNotPost.CDS" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                        <test-case name="ClosingPendingSourceDoesNotPost.FD" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                      </results>
+                    </test-suite>
+                    <test-suite type="Fixture" name="TVittixReleaseStage2Tests" executed="True" result="Success" success="True" time="0.329" >
+                      <results>
+                        <test-case name="NativeDecimalRaw.CSV CDS" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                        <test-case name="NativeDecimalRaw.CSV FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeDecimalRaw.TSV CDS" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="NativeDecimalRaw.TSV FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeDecimalRaw.XML CDS" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="NativeDecimalRaw.XML FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeDecimalRaw.JSON CDS" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeDecimalRaw.JSON FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.HTML CDS" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.HTML FD" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Text CDS" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Text FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Locale CSV CDS" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Locale CSV FD" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.15 digits CDS" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.15 digits FD" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.16 digits CDS" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.16 digits FD" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.Int64 Max CDS" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.Int64 Max FD" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.Small quantity CDS" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.Small quantity FD" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.Rate CDS" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.Rate FD" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.18 digits CDS" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="ApprovedXlsxCellPolicy.18 digits FD" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="Int64XlsxLimitsUseText.CDS" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="Int64XlsxLimitsUseText.FD" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.CSV edit" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.CSV insert" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.TSV edit" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.TSV insert" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.XLSX edit" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.XLSX insert" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.HTML edit" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.HTML insert" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.XML edit" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.XML insert" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.JSON edit" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.JSON insert" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.PDF edit" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.PDF insert" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.Text edit" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExportNeverPostsPendingEdits.Text insert" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="FilterSortNeverPostsPendingEdits.Filter edit" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="FilterSortNeverPostsPendingEdits.Filter insert" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="FilterSortNeverPostsPendingEdits.Sort edit" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="FilterSortNeverPostsPendingEdits.Sort insert" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="SelectionFooterNeverPostsPendingEdits.Edit" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                        <test-case name="SelectionFooterNeverPostsPendingEdits.Insert" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="SelectionCopyNeverPostsPendingEdits.Edit" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="SelectionCopyNeverPostsPendingEdits.Insert" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="SingleCellCopyRetainsNativeDecimal" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="SelectionCopyUsesCurrentBinding" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                        <test-case name="ClearingFilterNeverPostsPendingEdits.Clear edit" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="ClearingFilterNeverPostsPendingEdits.Clear insert" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="ClearingFilterNeverPostsPendingEdits.Destroy edit" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ClearingFilterNeverPostsPendingEdits.Destroy insert" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                      </results>
+                    </test-suite>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "precision-after\\Win32\\cds-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "imageCounts": [
+      1
+    ],
+    "extractedText": [
+      ""
+    ],
+    "verifiedSourceRows": "first five native FMTBCD literals around 2^53; existing formatter; raster only"
+  },
+  {
+    "file": "precision-after\\Win32\\fdmem-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "imageCounts": [
+      1
+    ],
+    "extractedText": [
+      ""
+    ],
+    "verifiedSourceRows": "first five native FMTBCD literals around 2^53; existing formatter; raster only"
+  },
+  {
+    "file": "precision-after\\Win64\\cds-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "imageCounts": [
+      1
+    ],
+    "extractedText": [
+      ""
+    ],
+    "verifiedSourceRows": "first five native FMTBCD literals around 2^53; existing formatter; raster only"
+  },
+  {
+    "file": "precision-after\\Win64\\fdmem-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "imageCounts": [
+      1
+    ],
+    "extractedText": [
+      ""
+    ],
+    "verifiedSourceRows": "first five native FMTBCD literals around 2^53; existing formatter; raster only"
+  }
+]

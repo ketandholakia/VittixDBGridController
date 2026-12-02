@@ -1,0 +1,181 @@
+source\Vittix.DBGrid.FooterPanel.pas:922:    Bookmark := Dataset.GetBookmark;
+source\Vittix.DBGrid.FooterPanel.pas:923:  Dataset.DisableControls;
+source\Vittix.DBGrid.FooterPanel.pas:929:      if not Dataset.BookmarkValid(FGrid.SelectedRows.Items[RowIndex]) then
+source\Vittix.DBGrid.FooterPanel.pas:931:      Dataset.GotoBookmark(FGrid.SelectedRows.Items[RowIndex]);
+source\Vittix.DBGrid.FooterPanel.pas:983:          if Dataset.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.FooterPanel.pas:984:            Dataset.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.FooterPanel.pas:986:          Dataset.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.FooterPanel.pas:990:      Dataset.EnableControls;
+source\Vittix.DBGrid.Filter.Engine.pas:367:     (Data.State in dsEditModes) then Exit;
+source\Vittix.DBGrid.Filter.Engine.pas:1211:  if FDataSet.State in dsEditModes then
+source\Vittix.DBGrid.Filter.Engine.pas:1280:    FDataSet.DisableControls;
+source\Vittix.DBGrid.Filter.Engine.pas:1306:      FDataSet.EnableControls;
+source\Vittix.DBGrid.Filter.Engine.pas:1336:  if FFilterInstalled and (FDataSet.State in dsEditModes) then
+source\Vittix.DBGrid.Filter.Engine.pas:1353:  FDataSet.DisableControls;
+source\Vittix.DBGrid.Filter.Engine.pas:1381:    FDataSet.EnableControls;
+source\Vittix.DBGrid.Aggregation.Engine.pas:61:    FIncrementalValid, FSeeding, FCalculating: Boolean;
+source\Vittix.DBGrid.Aggregation.Engine.pas:138:    property Calculating: Boolean read FCalculating;
+source\Vittix.DBGrid.Aggregation.Engine.pas:680:  if FCalculating then
+source\Vittix.DBGrid.Aggregation.Engine.pas:718:  // Bulk changes are coalesced at EnableControls. The controller callback
+source\Vittix.DBGrid.Aggregation.Engine.pas:777:  if FSummaryPublished and not FCalculating and (Info <> nil) and
+source\Vittix.DBGrid.Aggregation.Engine.pas:1117:  if FDataSet.State in dsEditModes then
+source\Vittix.DBGrid.Aggregation.Engine.pas:1131:  if not FDataSet.IsEmpty then Bookmark := FDataSet.GetBookmark;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1132:  FDataSet.DisableControls;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1170:          if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Aggregation.Engine.pas:1171:            FDataSet.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.Aggregation.Engine.pas:1173:          FDataSet.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.Aggregation.Engine.pas:1177:      FDataSet.EnableControls;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1241:  if FCalculating then Exit;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1244:  FCalculating := True;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1259:    if FDataSet.State in dsEditModes then begin Clear; Exit end;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1290:      // Safety: If dataset is empty, GetBookmark might fail on some DB components
+source\Vittix.DBGrid.Aggregation.Engine.pas:1292:        Bookmark := FDataSet.GetBookmark;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1294:      FDataSet.DisableControls;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1338:              if FDataSet.Active and FDataSet.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Aggregation.Engine.pas:1339:                FDataSet.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.Aggregation.Engine.pas:1341:              FDataSet.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.Aggregation.Engine.pas:1345:          FDataSet.EnableControls;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1372:    FCalculating := False;
+source\Vittix.DBGrid.Aggregation.Engine.pas:1452:    if not FSummaryPublished or FCalculating or (FDataSet = nil) or not FDataSet.Active then Exit;
+source\Vittix.DBGrid.Controller.Search.pas:124:  if Data.State in dsEditModes then Exit;
+source\Vittix.DBGrid.Controller.Search.pas:317:  Bookmark := Data.GetBookmark;
+source\Vittix.DBGrid.Controller.Search.pas:319:    Data.DisableControls;
+source\Vittix.DBGrid.Controller.Search.pas:347:          if Data.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Controller.Search.pas:348:            Data.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.Controller.Search.pas:353:      Data.EnableControls;
+source\Vittix.DBGrid.Controller.Search.pas:357:      Data.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.Filter.Popup.pas:532:     (DataSet.State in dsEditModes) then
+source\Vittix.DBGrid.Filter.Popup.pas:550:      Bookmark := DataSet.GetBookmark;
+source\Vittix.DBGrid.Filter.Popup.pas:551:    DataSet.DisableControls;
+source\Vittix.DBGrid.Filter.Popup.pas:581:            if DataSet.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Filter.Popup.pas:582:              DataSet.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.Filter.Popup.pas:584:            DataSet.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.Filter.Popup.pas:588:        DataSet.EnableControls;
+source\Vittix.DBGrid.MasterDetail.pas:87:    FBuilding, FLoading, FNavigating, FUpdating, FValid, FDirty, FIntegerKey: Boolean;
+source\Vittix.DBGrid.MasterDetail.pas:211:begin Result:=FBuilding or FLoading or FNavigating end;
+source\Vittix.DBGrid.MasterDetail.pas:245:  if FBuilding and (FLink.DataSet=FScanSource) then
+source\Vittix.DBGrid.MasterDetail.pas:285:  if (FLink.DataSet<>nil) and (FLink.DataSet.State in dsEditModes) then
+source\Vittix.DBGrid.MasterDetail.pas:357:    Saved:=D.GetBookmark; D.DisableControls;
+source\Vittix.DBGrid.MasterDetail.pas:386:            if not D.BookmarkValid(Saved) then raise EVittixMasterDetailError.Create('Master bookmark expired');
+source\Vittix.DBGrid.MasterDetail.pas:387:            D.GotoBookmark(Saved);
+source\Vittix.DBGrid.MasterDetail.pas:389:        finally D.EnableControls end;
+source\Vittix.DBGrid.MasterDetail.pas:397:    if FScanSource=D then begin D.FreeBookmark(Saved); D.RemoveFreeNotification(Self); FScanSource:=nil end;
+source\Vittix.DBGrid.MasterDetail.pas:403:  FTimer.Enabled:=False; ClearSnapshot; FLastError:=''; FDirty:=False; FBuilding:=True;
+source\Vittix.DBGrid.MasterDetail.pas:407:  finally FBuilding:=False; NotifyIdle end;
+source\Vittix.DBGrid.MasterDetail.pas:542:  if not D.BookmarkValid(Bookmark) then begin InvalidateRows; Exit end;
+source\Vittix.DBGrid.MasterDetail.pas:544:  try D.GotoBookmark(Bookmark); Result:=SnapshotCurrent;
+source\Vittix.DBGrid.Paging.DataSet.pas:44:    procedure InternalGotoBookmark(Bookmark: TBookmark); override;
+source\Vittix.DBGrid.Paging.DataSet.pas:55:    function GetBookmark: TBookmark; override;
+source\Vittix.DBGrid.Paging.DataSet.pas:56:    function BookmarkValid(Bookmark: TBookmark): Boolean; override;
+source\Vittix.DBGrid.Paging.DataSet.pas:256:  if State in dsEditModes then
+source\Vittix.DBGrid.Paging.DataSet.pas:279:  DisableControls;
+source\Vittix.DBGrid.Paging.DataSet.pas:303:    EnableControls;
+source\Vittix.DBGrid.Paging.DataSet.pas:415:  if FLoading or (State in dsEditModes) then
+source\Vittix.DBGrid.Paging.DataSet.pas:566:function TVittixPagedDataSet.GetBookmark: TBookmark;
+source\Vittix.DBGrid.Paging.DataSet.pas:580:    Native := inherited GetBookmark;
+source\Vittix.DBGrid.Paging.DataSet.pas:595:    Result := inherited GetBookmark;
+source\Vittix.DBGrid.Paging.DataSet.pas:598:function TVittixPagedDataSet.BookmarkValid(Bookmark: TBookmark): Boolean;
+source\Vittix.DBGrid.Paging.DataSet.pas:615:    Result := inherited BookmarkValid(Bookmark);
+source\Vittix.DBGrid.Paging.DataSet.pas:649:procedure TVittixPagedDataSet.InternalGotoBookmark(Bookmark: TBookmark);
+source\Vittix.DBGrid.Paging.DataSet.pas:656:    if not BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Paging.DataSet.pas:666:    inherited InternalGotoBookmark(Native);
+source\Vittix.DBGrid.Paging.DataSet.pas:669:    inherited InternalGotoBookmark(Bookmark);
+source\Vittix.DBGrid.Export.Engine.pas:942:    if Assigned(Source) and (Source.State in dsEditModes) then
+source\Vittix.DBGrid.Export.Engine.pas:1161:    // This is decoupled from the bookmark: GetBookmark returns nil on an
+source\Vittix.DBGrid.Export.Engine.pas:1178:    FDataSet.FreeBookmark(ABookmark);
+source\Vittix.DBGrid.Export.Engine.pas:1276:      FDataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1313:          FDataset.EnableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1399:      FDataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1442:          FDataset.EnableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1606:      FDataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1643:          FDataset.EnableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1729:      FDataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1773:          FDataset.EnableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1883:      FDataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:1968:          FDataset.EnableControls;
+source\Vittix.DBGrid.Export.Engine.pas:2038:  if Assigned(Source) and (Source.State in dsEditModes) and
+source\Vittix.DBGrid.Export.Engine.pas:2073:      FDataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:2089:        Bookmark := FDataset.GetBookmark;
+source\Vittix.DBGrid.Export.Engine.pas:2095:          if not FDataset.BookmarkValid(FGrid.SelectedRows.Items[RowIndex]) then
+source\Vittix.DBGrid.Export.Engine.pas:2097:          FDataset.GotoBookmark(FGrid.SelectedRows.Items[RowIndex]);
+source\Vittix.DBGrid.Export.Engine.pas:2113:            if FDataset.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Export.Engine.pas:2114:              FDataset.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.Export.Engine.pas:2116:            FDataset.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.Export.Engine.pas:2119:        FDataset.EnableControls;
+source\Vittix.DBGrid.Export.Engine.pas:2426:    FExporter.Dataset.DisableControls;
+source\Vittix.DBGrid.Export.Engine.pas:2474:        FExporter.Dataset.EnableControls;
+source\Vittix.DBGrid.Controller.pas:344:    /// grid copy walking bookmarks (GotoBookmark would implicitly post the
+source\Vittix.DBGrid.Controller.pas:1038:  if Assigned(FDataset) and (FDataset.State in dsEditModes) then Exit;
+source\Vittix.DBGrid.Controller.pas:1049:  // EnableControls and Filtered changes on the SAME open dataset. Tearing
+source\Vittix.DBGrid.Controller.pas:1087:  if FDataset.State in dsEditModes then
+source\Vittix.DBGrid.Controller.pas:1101:  // Refresh calls stay synchronous, and DisableControls bulk operations
+source\Vittix.DBGrid.Controller.pas:1418:  Result := AEditorMode or (AState in dsEditModes);
+source\Vittix.DBGrid.Controller.pas:1604:       not (FDataset.State in dsEditModes) then
+source\Vittix.DBGrid.Controller.pas:2238:  if Assigned(FDataset) and (FDataset.State in dsEditModes) then
+source\Vittix.DBGrid.Controller.pas:2402:    FDataset.DisableControls;
+source\Vittix.DBGrid.Controller.pas:2406:      FDataset.EnableControls;
+source\Vittix.DBGrid.Controller.pas:2509:  if FDataset.State in dsEditModes then raise EVittixDataScopeError.Create('Post or cancel the edit before a scoped operation');
+source\Vittix.DBGrid.Provider.pas:338:  if ADataSet.State in dsEditModes then
+source\Vittix.DBGrid.Provider.pas:355:    ADataSet.DisableControls;
+source\Vittix.DBGrid.Provider.pas:357:      if not ADataSet.IsEmpty then Bookmark := ADataSet.GetBookmark;
+source\Vittix.DBGrid.Provider.pas:363:            if not ADataSet.BookmarkValid(ABookmarks[I]) then
+source\Vittix.DBGrid.Provider.pas:365:            ADataSet.GotoBookmark(ABookmarks[I]);
+source\Vittix.DBGrid.Provider.pas:381:          if Assigned(Bookmark) and ADataSet.Active and ADataSet.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.Provider.pas:382:            ADataSet.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.Provider.pas:387:        if Assigned(Bookmark) then ADataSet.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.Provider.pas:388:      finally ADataSet.EnableControls end;
+source\Vittix.DBGrid.Paging.FireDAC.pas:116:  if FQuery.State in dsEditModes then
+source\Vittix.DBGrid.Paging.FireDAC.pas:132:  FQuery.DisableControls;
+source\Vittix.DBGrid.Paging.FireDAC.pas:153:    FQuery.EnableControls;
+source\Vittix.DBGrid.Paging.FireDAC.pas:177:  if FQuery.State in dsEditModes then
+source\Vittix.DBGrid.Paging.FireDAC.pas:180:  FQuery.DisableControls;
+source\Vittix.DBGrid.Paging.FireDAC.pas:186:    FQuery.EnableControls;
+source\Vittix.DBGrid.Provider.FireDAC.pas:225:  // the query (DisableControls/Open walk data links that may already be
+source\Vittix.DBGrid.Provider.FireDAC.pas:841:  FQuery.DisableControls;
+source\Vittix.DBGrid.Provider.FireDAC.pas:851:    FQuery.EnableControls;
+source\Vittix.DBGrid.Provider.FireDAC.pas:897:      FQuery.DisableControls;
+source\Vittix.DBGrid.Provider.FireDAC.pas:905:        FQuery.EnableControls;
+source\Vittix.DBGrid.Provider.FireDAC.pas:1513:  if FQuery.State in dsEditModes then
+source\Vittix.DBGrid.pas:837:  if not D.BookmarkValid(Mark) then Exit;
+source\Vittix.DBGrid.pas:838:  D.GotoBookmark(Mark);
+source\Vittix.DBGrid.pas:1465:  // restart the scan. The scan itself runs with DisableControls, so the
+source\Vittix.DBGrid.pas:1485:      DataSet.DisableControls;
+source\Vittix.DBGrid.pas:1488:          Bookmark := DataSet.GetBookmark;
+source\Vittix.DBGrid.pas:1507:              if DataSet.BookmarkValid(Bookmark) then
+source\Vittix.DBGrid.pas:1508:                DataSet.GotoBookmark(Bookmark);
+source\Vittix.DBGrid.pas:1510:              DataSet.FreeBookmark(Bookmark);
+source\Vittix.DBGrid.pas:1515:        DataSet.EnableControls;
+source\Vittix.DBGrid.pas:2446:    if not DataSource.DataSet.BookmarkValid(SelectedRows[I]) then
+source\Vittix.DBGrid.pas:2462:    if not DataSet.BookmarkValid(SelectedRows[I]) then
+source\Vittix.DBGrid.Selection.pas:64:    Result := (Length(Mark) > 0) and D.BookmarkValid(Mark);
+source\Vittix.DBGrid.Selection.pas:77:    Result := (Length(Mark) > 0) and D.BookmarkValid(Mark) and Grid.SelectedRows.CurrentRowSelected;
+source\Vittix.DBGrid.Sort.Engine.pas:273:  if FDataSet.State in dsEditModes then
+source\Vittix.DBGrid.Sort.Engine.pas:312:      FDataSet.DisableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:317:        FDataSet.EnableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:358:    TCustomClientDataSet(FDataSet).DisableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:373:      TCustomClientDataSet(FDataSet).EnableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:378:    FDataSet.DisableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:382:      FDataSet.EnableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:468:    ClientDataSet.DisableControls;
+source\Vittix.DBGrid.Sort.Engine.pas:493:      ClientDataSet.EnableControls;
+source\Vittix.DBGrid.Editors.pas:411:    ALookupDataSet.DisableControls;
+source\Vittix.DBGrid.Editors.pas:423:      ALookupDataSet.EnableControls;
+source\Vittix.DBGrid.Editors.pas:1200:  WasEditing := Field.DataSet.State in dsEditModes;
+source\Vittix.DBGrid.Editors.pas:1308:       (Field.DataSet.State in dsEditModes) then
+source\Vittix.DBGrid.Grouping.pas:98:    FBuilding, FUpdating, FValid: Boolean;
+source\Vittix.DBGrid.Grouping.pas:303:  // Native First/GotoBookmark and other readers' Disable/EnableControls can
+source\Vittix.DBGrid.Grouping.pas:317:  if FBuilding then raise EVittixGroupingError.Create('Grouping is busy');
+source\Vittix.DBGrid.Grouping.pas:341:  if FBuilding or (csDestroying in ComponentState) then Exit;
+source\Vittix.DBGrid.Grouping.pas:351:  if (FLink.DataSet <> nil) and (FLink.DataSet.State in dsEditModes) then
+source\Vittix.DBGrid.Grouping.pas:529:      Saved := D.GetBookmark;
+source\Vittix.DBGrid.Grouping.pas:530:      if not D.BookmarkValid(Saved) then raise EVittixGroupingError.Create('Grouping requires stable bookmarks');
+source\Vittix.DBGrid.Grouping.pas:532:    D.DisableControls;
+source\Vittix.DBGrid.Grouping.pas:580:          if not D.BookmarkValid(Saved) then raise EVittixGroupingError.Create('Grouping bookmark expired');
+source\Vittix.DBGrid.Grouping.pas:581:          D.GotoBookmark(Saved);
+source\Vittix.DBGrid.Grouping.pas:583:      finally D.EnableControls end;
+source\Vittix.DBGrid.Grouping.pas:589:    try D.FreeBookmark(Saved) finally Candidate.Free end;
+source\Vittix.DBGrid.Grouping.pas:595:  if FBuilding then raise EVittixGroupingError.Create('Grouping is busy');
+source\Vittix.DBGrid.Grouping.pas:596:  FTimer.Enabled := False; ClearRows; FLastError := ''; FBuilding := True;
+source\Vittix.DBGrid.Grouping.pas:609:  finally FBuilding := False end;
+source\Vittix.DBGrid.Grouping.pas:722:  if not D.BookmarkValid(R.Detail.Bookmark) then begin InvalidateRows; Exit end;
+source\Vittix.DBGrid.Grouping.pas:723:  D.GotoBookmark(R.Detail.Bookmark); Result := True;
