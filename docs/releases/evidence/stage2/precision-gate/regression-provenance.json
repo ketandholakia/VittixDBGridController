@@ -1,0 +1,8 @@
+{
+  "productionSourceSHA": "26361fa66dad952c4862934a4677b6ed6f85fb5a",
+  "sourceEditsBeforeRun": 0,
+  "fixture": "tests/src/Vittix.Tests.ReleaseStage2.pas",
+  "fixtureSHA256": "04a83c0e48fc83910094873f9e10b1096b32aefef79920ebc1a722d7a48488cc",
+  "run": "Win32/Win64 Debug; identical new fixture against unchanged production source",
+  "approval": "Owner approved high-precision XLSX text cells, ordinary values numeric, in async reply 2026-12-02; no numeric default aggregation mode change"
+}

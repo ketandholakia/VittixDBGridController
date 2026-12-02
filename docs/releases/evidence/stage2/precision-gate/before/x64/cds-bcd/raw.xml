@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <row>
+    <CaseId>C000</CaseId>
+    <N>1234.5678</N>
+  </row>
+  <row>
+    <CaseId>C001</CaseId>
+    <N>-1234.5678</N>
+  </row>
+  <row>
+    <CaseId>C002</CaseId>
+    <N>123456789.1234</N>
+  </row>
+  <row>
+    <CaseId>C003</CaseId>
+    <N>0.0001</N>
+  </row>
+  <row>
+    <CaseId>C004</CaseId>
+    <N>0</N>
+  </row>
+  <row>
+    <CaseId>C005</CaseId>
+    <N></N>
+  </row>
+</data>

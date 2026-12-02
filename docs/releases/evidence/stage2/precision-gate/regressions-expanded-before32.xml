@@ -1,0 +1,691 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="58" errors="0" failures="52" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.315">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="0.315" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="0.315" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixReleaseStage2Tests" executed="True" result="Failure" success="False" time="0.315" >
+                <results>
+                  <test-case name="NativeDecimalRaw.CSV CDS" executed="True" result="Failure" success="False" time="0.016" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.CSV FD" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.TSV CDS" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.TSV FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.XML CDS" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.XML FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.JSON CDS" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeDecimalRaw.JSON FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] 9007199254740993 => 9.00719925474099E15 ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.HTML CDS" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Exported Data</title>
+<style>
+table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+th { background-color: #4CAF50; color: white; padding: 8px; text-align: left; border: 1px solid #ddd; }
+td { padding: 8px; border: 1px solid #ddd; }
+tr:nth-child(even) { background-color: #f2f2f2; }
+tr:hover { background-color: #ddd; }
+tr.footer-row td { font-weight: bold; background-color: #d9e1f2; }
+@media print {
+  @page { margin: 12mm; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  tr:hover { background-color: inherit; }
+}
+</style>
+</head>
+<body>
+<table>
+<thead><tr><th>N</th></tr></thead>
+<tbody>
+<tr><td>9007199254740994.00</td></tr>
+</tbody>
+</table>
+</body>
+</html>
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.HTML FD" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Exported Data</title>
+<style>
+table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+th { background-color: #4CAF50; color: white; padding: 8px; text-align: left; border: 1px solid #ddd; }
+td { padding: 8px; border: 1px solid #ddd; }
+tr:nth-child(even) { background-color: #f2f2f2; }
+tr:hover { background-color: #ddd; }
+tr.footer-row td { font-weight: bold; background-color: #d9e1f2; }
+@media print {
+  @page { margin: 12mm; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  tr:hover { background-color: inherit; }
+}
+</style>
+</head>
+<body>
+<table>
+<thead><tr><th>N</th></tr></thead>
+<tbody>
+<tr><td>9007199254740994.00</td></tr>
+</tbody>
+</table>
+</body>
+</html>
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Text CDS" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [N                   
+------------------- 
+9007199254740994.00 
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Text FD" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [N                   
+------------------- 
+9007199254740994.00 
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Locale CSV CDS" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [N
+9007199254740994.00
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExplicitDisplayRoundingRetainsIntegralDigits.Locale CSV FD" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [N
+9007199254740994.00
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.15 digits CDS" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                  <test-case name="ApprovedXlsxCellPolicy.15 digits FD" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="ApprovedXlsxCellPolicy.16 digits CDS" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>9.00719925474099E15</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.16 digits FD" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>9.00719925474099E15</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.Int64 Max CDS" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>9.22337203685478E18</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.Int64 Max FD" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>9.22337203685478E18</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.Small quantity CDS" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>1E-8</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.Small quantity FD" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>1E-8</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.Rate CDS" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                  <test-case name="ApprovedXlsxCellPolicy.Rate FD" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="ApprovedXlsxCellPolicy.18 digits CDS" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>1234567890.12346</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ApprovedXlsxCellPolicy.18 digits FD" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>1234567890.12346</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="Int64XlsxLimitsUseText.CDS" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>9223372036854775807</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="Int64XlsxLimitsUseText.FD" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="13.57" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="n"><v>9223372036854775807</v></c>
+</row>
+</sheetData></worksheet>] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.CSV edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.CSV insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.TSV edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.TSV insert" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.XLSX edit" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.XLSX insert" executed="True" result="Failure" success="False" time="0.007" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.HTML edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.HTML insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.XML edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.XML insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.JSON edit" executed="True" result="Failure" success="False" time="0.007" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.JSON insert" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.PDF edit" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                  <test-case name="ExportNeverPostsPendingEdits.PDF insert" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="ExportNeverPostsPendingEdits.Text edit" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExportNeverPostsPendingEdits.Text insert" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Export posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="FilterSortNeverPostsPendingEdits.Filter edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Filter/sort posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="FilterSortNeverPostsPendingEdits.Filter insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Filter/sort posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="FilterSortNeverPostsPendingEdits.Sort edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Filter/sort posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="FilterSortNeverPostsPendingEdits.Sort insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Filter/sort posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SelectionFooterNeverPostsPendingEdits.Edit" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Selection footer posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SelectionFooterNeverPostsPendingEdits.Insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Selection footer posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SelectionCopyNeverPostsPendingEdits.Edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Selection copy posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SelectionCopyNeverPostsPendingEdits.Insert" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] Selection copy posted the application edit ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SingleCellCopyRetainsNativeDecimal" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SelectionCopyUsesCurrentBinding" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [20
+] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ClearingFilterNeverPostsPendingEdits.Clear edit" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ClearingFilterNeverPostsPendingEdits.Clear insert" executed="True" result="Failure" success="False" time="0.008" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ClearingFilterNeverPostsPendingEdits.Destroy edit" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ClearingFilterNeverPostsPendingEdits.Destroy insert" executed="True" result="Failure" success="False" time="0.006" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [0] but got [1] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>
