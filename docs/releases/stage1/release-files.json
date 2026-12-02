@@ -1,0 +1,7440 @@
+{
+  "base": "v2.2.0",
+  "preservedImplementation": "aa8eec8998362d4f16aead042debbc1d081d1a0d",
+  "paths": [
+    {
+      "change": "M",
+      "paths": [
+        ".github/workflows/delphi12.yml"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        ".gitignore"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "CHANGELOG.md"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/Verify-ExportCapture.ps1"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/VittixDBGridBenchmarks.dpr"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/VittixDBGridBenchmarks.dproj"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/VittixDBGridBenchmarks.res"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-075316067.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-075316067.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-075338962.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-075338962.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-093416950.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-093416950.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-093437443.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b7/bench-Win32-Release-20261201-093437443.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-1000/bench-Win32-Release-20261201-105957506.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-1000/bench-Win32-Release-20261201-105957506.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-10000/bench-Win32-Release-20261201-105959441.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-10000/bench-Win32-Release-20261201-105959441.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-100000/bench-Win32-Release-20261201-110027722.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-100000/bench-Win32-Release-20261201-110027722.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-50000/bench-Win32-Release-20261201-110008808.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/clientdataset-50000/bench-Win32-Release-20261201-110008808.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-1000/bench-Win32-Release-20261201-110027936.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-1000/bench-Win32-Release-20261201-110027936.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-10000/bench-Win32-Release-20261201-110029679.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-10000/bench-Win32-Release-20261201-110029679.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-100000/bench-Win32-Release-20261201-110055822.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-100000/bench-Win32-Release-20261201-110055822.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-50000/bench-Win32-Release-20261201-110038315.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/fdmemtable-50000/bench-Win32-Release-20261201-110038315.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/summary.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b8/verification-summary.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/binding-evidence.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/performance.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/profile.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/summary.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/win32-debug/all.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/win32-release/all.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/win32-release/performance.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/win32-release/profile.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/win64-debug/all.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9/win64-release/all.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation-summary.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/after/clientdataset-100000/bench-Win32-Release-20261201-140743931.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/after/clientdataset-100000/bench-Win32-Release-20261201-140743931.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/after/fdmemtable-100000/bench-Win32-Release-20261201-140818319.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/after/fdmemtable-100000/bench-Win32-Release-20261201-140818319.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/before/clientdataset-100000/bench-Win32-Release-20261201-140721130.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/before/clientdataset-100000/bench-Win32-Release-20261201-140721130.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/before/fdmemtable-100000/bench-Win32-Release-20261201-140801281.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-1/before/fdmemtable-100000/bench-Win32-Release-20261201-140801281.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/after/clientdataset-100000/bench-Win32-Release-20261201-140837012.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/after/clientdataset-100000/bench-Win32-Release-20261201-140837012.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/after/fdmemtable-100000/bench-Win32-Release-20261201-140913053.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/after/fdmemtable-100000/bench-Win32-Release-20261201-140913053.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/before/clientdataset-100000/bench-Win32-Release-20261201-140855758.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/before/clientdataset-100000/bench-Win32-Release-20261201-140855758.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/before/fdmemtable-100000/bench-Win32-Release-20261201-140930181.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-confirmation/round-2/before/fdmemtable-100000/bench-Win32-Release-20261201-140930181.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-summary.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance-summary.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-1000/bench-Win32-Release-20261201-134214861.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-1000/bench-Win32-Release-20261201-134214861.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-10000/bench-Win32-Release-20261201-134218742.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-10000/bench-Win32-Release-20261201-134218742.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-100000/bench-Win32-Release-20261201-134316199.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-100000/bench-Win32-Release-20261201-134316199.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-50000/bench-Win32-Release-20261201-134237494.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/clientdataset-50000/bench-Win32-Release-20261201-134237494.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-1000/bench-Win32-Release-20261201-134316641.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-1000/bench-Win32-Release-20261201-134316641.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-10000/bench-Win32-Release-20261201-134320063.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-10000/bench-Win32-Release-20261201-134320063.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-100000/bench-Win32-Release-20261201-134414223.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-100000/bench-Win32-Release-20261201-134414223.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-50000/bench-Win32-Release-20261201-134337527.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/after/fdmemtable-50000/bench-Win32-Release-20261201-134337527.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-1000/bench-Win32-Release-20261201-134212878.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-1000/bench-Win32-Release-20261201-134212878.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-10000/bench-Win32-Release-20261201-134216866.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-10000/bench-Win32-Release-20261201-134216866.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-100000/bench-Win32-Release-20261201-134256531.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-100000/bench-Win32-Release-20261201-134256531.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-50000/bench-Win32-Release-20261201-134228092.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/clientdataset-50000/bench-Win32-Release-20261201-134228092.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-1000/bench-Win32-Release-20261201-134316424.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-1000/bench-Win32-Release-20261201-134316424.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-10000/bench-Win32-Release-20261201-134318353.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-10000/bench-Win32-Release-20261201-134318353.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-100000/bench-Win32-Release-20261201-134354495.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-100000/bench-Win32-Release-20261201-134354495.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-50000/bench-Win32-Release-20261201-134328470.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/b9a/performance/before/fdmemtable-50000/bench-Win32-Release-20261201-134328470.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/aggregation-large.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/export-large.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/filter-large.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/memory-medium.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/overhead-off.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/overhead-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/provider-firebird.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/provider-sqlite.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/render-large.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/sort-large.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/win64-aggregation.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/win64-export.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/win64-filter.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/win64-provider.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/win64-render.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/baseline/win64-sort.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-clientdataset-1000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-clientdataset-10000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-clientdataset-100000-n20-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-clientdataset-100000-n5-off.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-clientdataset-100000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-clientdataset-50000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-fdmemtable-1000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-fdmemtable-10000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-fdmemtable-100000-n20-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-fdmemtable-100000-n5-off.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-fdmemtable-100000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-after-fdmemtable-50000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-clientdataset-1000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-clientdataset-10000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-clientdataset-100000-n20-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-clientdataset-100000-n5-off.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-clientdataset-100000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-clientdataset-50000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-fdmemtable-1000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-fdmemtable-10000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-fdmemtable-100000-n20-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-fdmemtable-100000-n5-off.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-fdmemtable-100000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/filter-before-fdmemtable-50000-n5-on.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-after-aggregation.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-after-export.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-after-memory.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-after-sort.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-before-memory.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-reference-aggregation.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-reference-export.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/preservation-reference-sort.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/prototype-Win32-Debug.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/prototype-Win32-Release.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/prototype-Win64-Debug.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/prototype-Win64-Release.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/checkpoint-b/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/export-after.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/export-before.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/memory-after.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/memory-before.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/sort-after.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/sort-before.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/phase3/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-1000/bench-Win32-Release-20261201-154653676.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-1000/bench-Win32-Release-20261201-154653676.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-1000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-10000/bench-Win32-Release-20261201-154657605.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-10000/bench-Win32-Release-20261201-154657605.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-10000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-100000/bench-Win32-Release-20261201-154750760.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-100000/bench-Win32-Release-20261201-154750760.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-100000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-50000/bench-Win32-Release-20261201-154714904.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-50000/bench-Win32-Release-20261201-154714904.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/clientdataset-50000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-1000/bench-Win32-Release-20261201-154751119.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-1000/bench-Win32-Release-20261201-154751119.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-1000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-10000/bench-Win32-Release-20261201-154754402.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-10000/bench-Win32-Release-20261201-154754402.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-10000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-100000/bench-Win32-Release-20261201-154853597.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-100000/bench-Win32-Release-20261201-154853597.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-100000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-50000/bench-Win32-Release-20261201-154822076.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-50000/bench-Win32-Release-20261201-154822076.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/fdmemtable-50000/run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/run-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/results/review-completion/batch5/summary.csv"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Dataset.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Env.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Fixtures.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Options.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Report.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Runner.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Scenarios.Core.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Scenarios.ExactFilter.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Scenarios.Export.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Scenarios.Memory.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Scenarios.Provider.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Scenarios.Render.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "benchmarks/src/Vittix.Benchmarks.Stats.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "demos/features-demo/VITTIX_FULL_DEMO_README.md"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "demos/features-demo/VittixDBGridForm.dfm"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "demos/features-demo/VittixDBGridForm.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "demos/features-demo/VittixDBGridFullDemo.dproj"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "docs/API.md"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "docs/ROADMAP.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_1_1_VERIFICATION_GATE.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_1_CORE_STABILITY_AUDIT.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_2_PERFORMANCE_BASELINE.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_B7_EXACT_AGGREGATION_IMPLEMENTATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_B8_RECONCILIATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_B9A_FINANCIAL_SAFETY_IMPLEMENTATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_B9_FINANCIAL_CORRECTNESS_GATE.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_CHECKPOINT_B.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_1.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_10.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_11.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_12.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_13.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_14.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_15.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_16.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_17.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_18.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_19.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_2.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_3.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_4.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_5.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_6.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_7.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_8.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_BATCH_9.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/REVIEW_COMPLETION_TRACKER.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/artifact-hashes.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win32-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win32-firebird.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win32.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win32.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win64-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win64-firebird.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win64.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/before-Win64.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/b9a/regressions.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch1/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/architecture.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/Vittix.Tests.ControllerContracts.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/controller-before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/controller-before-contracts.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/controller-before-contracts.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/source-hashes.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/context-before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/controller-event-types.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/driver.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/public-controller-api.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win32-Debug/grid.dfm"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win32-Debug/layout.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win32-Release/grid.dfm"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win32-Release/layout.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win64-Debug/grid.dfm"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win64-Debug/layout.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win64-Release/grid.dfm"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/Win64-Release/layout.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/before/grid.dfm"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch10/snapshots/before/layout.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/Vittix.Tests.CellConditions.Compatibility.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/Vittix.Tests.TestData.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/VittixDBGridTests.dpr"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/VittixDBGridTests.dproj"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/build-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/source/Vittix.DBGrid.ColumnInfo.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/source/Vittix.DBGrid.Renderer.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/before/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/pre-epoch/Vittix.DBGrid.Conditions.before.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/pre-epoch/Vittix.Tests.CellConditions.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/pre-epoch/tests-before.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch11/pre-epoch/tests-before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/before/source/Vittix.DBGrid.Conditions.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/before/source/Vittix.DBGrid.Exact.Aggregation.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/visual/grouping.png"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/visual/render-test.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch12/visual/render-test.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/before/source/Vittix.DBGrid.Export.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/visual/checkbox-selection.png"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/visual/render-test.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch13/visual/render-test.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.Aggregation.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.ColumnInfo.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.Controller.Persistence.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.Export.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.FooterPanel.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.Grouping.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/visual/render-test.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/visual/render-test.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch14/visual/summary-expression.png"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/before/source/Vittix.DBGrid.Filter.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/visual/column-filter-row.png"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/visual/filter-row-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch15/visual/filter-row-tests.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.ColumnInfo.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Controller.Persistence.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Filter.Row.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Renderer.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/demo/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch16/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/demo/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/edge-before/Vittix.DBGrid.MasterDetail.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/edge-before/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/edge-before/master-detail-edge-before.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/edge-before/master-detail-edge-before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch17/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.ColumnInfo.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Controller.Persistence.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/color-before/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/color-before/column-bands-color-before.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/color-before/column-bands-color-before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/color-before/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/demo/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix-run.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch18/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/before/source-manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/before/source/Vittix.DBGrid.Export.Dialog.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/before/source/Vittix.DBGrid.Export.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/demo/Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/demo/Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/demo/Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/demo/Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/demo/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/validate_pdf.py"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch19/verification.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch2/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch3/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch4/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch5/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/firebird-before-failures.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/native-probe/NativeMapProbe.dpr"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch6/native-probe/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/before-tests.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/before-tests.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch7/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/context-before/context-before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/context-before/context-before.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/context-before/context-before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/context-before/source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/context-before/source/Vittix.DBGrid.Provider.FireDAC.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch8/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/.gitattributes"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/comparison.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/Vittix.Tests.IncrementalAggregation.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/incremental-before-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/incremental-before.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/incremental-before.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/run.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/source-hashes.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/source/Vittix.DBGrid.Aggregation.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/source/Vittix.DBGrid.Mutations.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/context-before/source/Vittix.DBGrid.Provider.FireDAC.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/ExactAggregationProbe-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/ExactAggregationProbe-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridBenchmarks-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridBenchmarks-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerFD-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerFD-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerFD-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerFD-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerR-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerR-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerR-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridControllerR-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridTests-Win32-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridTests-Win32-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridTests-Win64-Debug-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/VittixDBGridTests-Win64-Release-build.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/driver.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/firebird-Win32-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/firebird-Win32-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/firebird-Win64-Debug.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/firebird-Win64-Release.txt"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/manifest.json"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win32-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win32-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win32-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win32-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win64-Debug.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win64-Debug.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win64-Release.log"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/audits/evidence/review-completion/batch9/matrix/tests-Win64-Release.xml"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/CHECKBOX_ROW_SELECTION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/COLUMN_BAND_HEADERS.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/COLUMN_FILTER_ROW.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/CONTROLLER_COLLABORATORS.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/DATA_SCOPES.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/EXACT_FILTER_PERFORMANCE_DESIGN.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/EXACT_NUMERIC_FILTER_CORRECTION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/EXACT_SERVER_FILTER_DESIGN.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/FILTER_FAST_PATH_DESIGN.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/GRID_PDF_PRINTING.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/INCREMENTAL_AGGREGATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/LEGACY_FINANCIAL_MIGRATION.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/MASTER_DETAIL_ROWS.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/MULTILINE_CELLS.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/ROW_GROUPING.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/SUMMARY_EXPRESSIONS.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/TYPED_AGGREGATION_DESIGN.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "docs/design/TYPED_CELL_CONDITIONS.md"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "packages/D10_3/VittixDBGridControllerR.dpk"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "packages/D10_3/VittixDBGridControllerR.dproj"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "packages/VittixDBGridControllerD.dproj"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "packages/VittixDBGridControllerFD.dproj"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "packages/VittixDBGridControllerR.dpk"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "packages/VittixDBGridControllerR.dproj"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Aggregation.Engine.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.ColumnInfo.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Conditions.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Controller.DataLink.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Controller.Persistence.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Controller.Search.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Controller.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Diagnostics.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Exact.Aggregation.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Export.Dialog.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Export.Engine.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Filter.Engine.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Filter.Popup.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Filter.Row.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.FooterPanel.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Grouping.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Header.Bands.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Layout.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.MasterDetail.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Mutations.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Paging.Controls.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Paging.DataSet.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Paging.FireDAC.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Print.PDF.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Provider.FireDAC.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Provider.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Renderer.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Selection.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.Sort.Engine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "source/Vittix.DBGrid.Summary.Expressions.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "source/Vittix.DBGrid.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/Verify-ExactFilter.ps1"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/Verify-FinancialSafety.ps1"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/VittixDBGridTests.dpr"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/VittixDBGridTests.dproj"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/build-tests.bat"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/.gitignore"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/ExactAggregationProbe.dpr"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/ExactAggregationProbe.dproj"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/Vittix.Tests.ExactAccumulatorPrototype.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/.gitignore"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.Evidence.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.FastMath.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.LedgerProbe.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.PerformanceProbe.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.ProfileProbe.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.ServerProbe.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9.SourceProbe.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9FinancialProbe.dpr"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/B9FinancialProbe.dproj"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/Build-Summaries.cjs"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/Prepare-Prototype.cjs"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/README.md"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9/Run-Investigation.ps1"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9a/Collect-Evidence.ps1"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/b9a/Summarize-Performance.cjs"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/rtl-notify-hang.dpr"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/probes/rtl-notify-probe.dpr"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.AggregationEngine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.CellConditions.Compatibility.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.CellConditions.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.CheckboxSelection.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.ClipboardCopy.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.Controller.Regression.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.ControllerContracts.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.DataScopes.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.Diagnostics.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.ExactFilter.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.ExportEngine.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.FilterEngine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.FilterFastPaths.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.FilterReference.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.FilterRow.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.FinancialSafety.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.Grouping.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.HeaderBands.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.IncrementalAggregation.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.MasterDetail.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.Multiline.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.PDFPrint.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.ProviderFireDAC.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.SQLBuilder.pas"
+      ]
+    },
+    {
+      "change": "M",
+      "paths": [
+        "tests/src/Vittix.Tests.SortEngine.pas"
+      ]
+    },
+    {
+      "change": "A",
+      "paths": [
+        "tests/src/Vittix.Tests.SummaryExpressions.pas"
+      ]
+    }
+  ]
+}

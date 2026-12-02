@@ -1,5 +1,11 @@
 # Source review completion tracker
 
+**Current release authority (2026-12-02): Stage1 only, now inventoried/preserved.**
+The [v2.3.0 release blocker ledger](../releases/V2_3_0_RELEASE_BLOCKER_LEDGER.md)
+is the authoritative checklist for subsequent gates. Financial production remains
+NO-GO; VittixReport is on hold; Stage2, pushing, tagging and publication are not
+currently authorized. Earlier full-review directions below are historical context.
+
 User direction, 2026-12-01: "complete all this, dont stop untill finish".
 This authorizes continuing past the historical B9-A stop gate. Earlier reports
 remain historical evidence; their restrictions do not override this direction.
@@ -81,11 +87,25 @@ item below. An implemented subset or green regression suite is not completion.
       draft application, inline errors, filter-context guards and presentation
       persistence. Grouped/banded filter editing remains separate. See
       [batch 15](REVIEW_COMPLETION_BATCH_15.md).
-- [ ] Multi-line cell rendering.
-- [ ] Master-detail expandable rows.
-- [ ] Column band headers.
-- [ ] Grid-specific PDF printing.
-- [ ] Export to VittixReport.
+- [x] Ordinary-grid multi-line cell rendering: per-column wrapping, uniform font/
+      DPI-aware row heights, memo content, clipping, styling/custom drawing and
+      DFM/layout persistence. Variable heights/grouped wrapping remain separate.
+      See [batch 16](REVIEW_COMPLETION_BATCH_16.md).
+- [x] Master-detail expandable rows within the native read-only CDS/FDMemTable
+      contract: stable keys, lazy independent child snapshots, source/edit/context
+      guards, bounded expansion, input and settings persistence. Editable/nested/
+      provider master views remain separate. See [batch 17](REVIEW_COMPLETION_BATCH_17.md).
+- [x] Ordinary-grid nested column band headers: bounded paths, adjacent-prefix
+      merging, frozen/scrolling geometry, inert band input, native leaf gestures,
+      shared filter sizing and DFM/layout persistence. Projection/compound-title
+      and whole-band actions remain separate. See [batch 18](REVIEW_COMPLETION_BATCH_18.md).
+- [x] Grid-specific raster PDF printing: explicit master-record scopes, repeated
+      headers/bands, wrapped rows, reserved numeric widths, page numbering,
+      matching footer totals, cancellation/atomic files and dialog/demo entry.
+      Searchable/vector/hierarchy presentation printing remains separate.
+      See [batch 19](REVIEW_COMPLETION_BATCH_19.md).
+- [ ] Export to VittixReport — on hold by user direction (2026-12-02); excluded
+      from the proposed next-version release.
 
 ## Verification and production readiness
 
@@ -287,3 +307,84 @@ rebuilds. See [batch 15 evidence and limits](REVIEW_COMPLETION_BATCH_15.md).
 
 Current next feature: multi-line cell rendering. The complete source review and
 final release verification remain open.
+
+Batch 16 adds opt-in per-column WordWrap and uniform DataRowLines, memo/display
+text rendering, clipped Unicode/newline/tab handling, font/DPI geometry and
+DFM/optional layout persistence. It preserves filter-editor showing/focus through
+layout changes and updates the feature demo. Final matrix: 1270 discovered /
+1268 passed / 2 existing ignores in each of four configurations, 58 multiline
+cases, 23 actual Firebird cases each and 20 successful rebuilds. Four additional
+feature-demo rebuilds pass. See [batch 16](REVIEW_COMPLETION_BATCH_16.md).
+
+Current next feature: master-detail expandable rows. The complete source review
+and final release verification remain open.
+
+Batch 17 adds a lazy native master-detail projection with exact integer/string
+keys, independent loader datasets, bounded snapshots, inline input/error/retry,
+original bookmark navigation and master-only totals/exports. Filter/sort/mutation
+changes discard cached expansion; source view changes cannot restore old-view
+bookmarks, and invalidation clears old cell text. Final matrix: 1339 discovered /
+1337 passed / 2 existing ignores in four configurations, 69 new cases, 23 actual
+Firebird cases each and 20 successful rebuilds, plus four feature-demo builds.
+See [batch 17 evidence and limits](REVIEW_COMPLETION_BATCH_17.md).
+
+Current next feature: column band headers. The complete source review and final
+release verification remain open.
+
+Batch 18 adds nested HeaderBandPath metadata and opt-in ColumnBandsVisible, with
+clipped merged spans, frozen-boundary splits, leaf/filter/data height separation,
+native leaf gestures and persistence. Hidden-column filter editors now use native
+raw slots. Final matrix: 1399 discovered / 1397 passed / 2 existing ignores in four
+configurations, 59 band cases plus the new filter-slot regression (41 filter-row
+cases total), 23 actual Firebird cases each and 20 successful rebuilds, plus four
+feature-demo builds. See [batch 18 evidence and limits](REVIEW_COMPLETION_BATCH_18.md).
+
+Batch 18 next feature: grid-specific PDF printing. The complete source review and
+final release verification remain open.
+
+
+## Grid-specific PDF printing completed (2026-12-02)
+
+Native GDI raster pages are written directly as PDF 1.4 without a printer driver
+or reporting component. ExportToPDF/vefPDF reuse included columns and explicit
+operation scopes, preserve source state, repeat headers/bands, wrap text, reserve
+numeric widths and print matching master totals. Bounds/oversized content reject
+before publication; cancellation and generation failure preserve existing output.
+PDFOptions, file-only export-dialog paper/orientation choices and the demo's
+Print PDF action are available. Text is rasterized and not searchable/selectable;
+expanded/grouped presentation rows and custom drawing are outside this stage.
+
+Final matrix: 1445 discovered / 1443 passed / 2 existing ignores in four
+configurations, 46 PDF cases, 23 actual Firebird cases each, twenty standard
+rebuilds plus four isolated feature-demo builds. Strict independent PDF parsing
+and all ten rendered pages per architecture were checked. See
+[batch 19](REVIEW_COMPLETION_BATCH_19.md) and its evidence for limits and hashes.
+
+Current next work: next-version release preparation. Export to VittixReport is
+on hold by user direction (2026-12-02). See the
+[proposed v2.3.0 release plan](../RELEASE_PLAN_2_3.md). The complete source review
+and final production/release verification remain open.
+
+
+## v2.3.0 release Stage1 handoff (2026-12-02)
+
+The owner authorized preservation/inventory only. Batches16–19 are now preserved
+as one real combined checkpoint aa8eec8998362d4f16aead042debbc1d081d1a0d; they share
+layout/persistence/project/demo integration. No production implementation bytes
+were edited during Stage1. Existing numerical defaults were not changed.
+
+All17 open checklist items above have release dispositions in
+[tracker-dispositions.json](../releases/stage1/tracker-dispositions.json).
+The authoritative ledger has45 entries:4 BLOCKER,17 REQUIRED VERIFICATION,
+13 RESOLVED WITH EVIDENCE,6 ACCEPTED LIMITATION and5 DEFERRED FEATURE.
+Open gate severities:2 Critical,16 High,3 Medium. In particular REL-045 records
+AsFloat/15-digit conversion in non-PDF numeric export as a source-level precision
+risk requiring independent Stage2 tests; it is not a deferred feature.
+
+[Scope](../releases/V2_3_0_RELEASE_SCOPE.md),
+[compatibility](../releases/V2_3_0_COMPATIBILITY_INVENTORY.md),
+[evidence matrix](../releases/V2_3_0_EVIDENCE_MATRIX.md) and
+[Stage1 report](../releases/V2_3_0_RELEASE_STAGE_1_REPORT.md) are the handoff.
+Existing open checkboxes are deliberately retained until evidence closes the
+applicable release gate. Stage1 completion is not financial or release clearance.
+Stop after Stage1; no Stage2 execution is authorized by this handoff.

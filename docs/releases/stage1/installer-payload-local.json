@@ -1,0 +1,50 @@
+[
+  {
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\installer\\payload\\Delphi12Athens\\Win32\\Bpl\\VittixDBGridControllerD.bpl",
+    "bytes": 47104,
+    "sha256": "50318A98217389BAC9E817A5AE42101ABCFE10252562536091F8842E93EC6997",
+    "fileVersion": "1.1.0.0",
+    "productVersion": "1.1.0.0",
+    "sourceSHA": "Not established for this local payload; presence is not candidate provenance"
+  },
+  {
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\installer\\payload\\Delphi12Athens\\Win32\\Bpl\\VittixDBGridControllerFD.bpl",
+    "bytes": 68608,
+    "sha256": "3C1295593890704250734418D0B705691C0E878CBF9433112060ECF0557FF69E",
+    "fileVersion": "1.1.0.0",
+    "productVersion": "1.1.0.0",
+    "sourceSHA": "Not established for this local payload; presence is not candidate provenance"
+  },
+  {
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\installer\\payload\\Delphi12Athens\\Win32\\Bpl\\VittixDBGridControllerR.bpl",
+    "bytes": 700416,
+    "sha256": "648A586508FE3A440D2344551ECFE6127CA77AC1F1D82B2CC21F0714674D4488",
+    "fileVersion": "1.1.0.0",
+    "productVersion": "1.1.0.0",
+    "sourceSHA": "Not established for this local payload; presence is not candidate provenance"
+  },
+  {
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\installer\\payload\\Delphi12Athens\\Win32\\Dcp\\VittixDBGridControllerD.dcp",
+    "bytes": 17549,
+    "sha256": "7D65F59B81483AC29B4C8EB41EB33230BE24959D0F6A6E5B06155A7F7C41E673",
+    "fileVersion": null,
+    "productVersion": null,
+    "sourceSHA": "Not established for this local payload; presence is not candidate provenance"
+  },
+  {
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\installer\\payload\\Delphi12Athens\\Win32\\Dcp\\VittixDBGridControllerFD.dcp",
+    "bytes": 45019,
+    "sha256": "9F804DF071055F2E8D64F387CC2873CEF0F1C5CB5DC59F3A3615098EB44B7FB7",
+    "fileVersion": null,
+    "productVersion": null,
+    "sourceSHA": "Not established for this local payload; presence is not candidate provenance"
+  },
+  {
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\installer\\payload\\Delphi12Athens\\Win32\\Dcp\\VittixDBGridControllerR.dcp",
+    "bytes": 1340799,
+    "sha256": "A68AF1521BBDF97623B581F9726894425F60231317E6DC4CAFBEB84A3DF65408",
+    "fileVersion": null,
+    "productVersion": null,
+    "sourceSHA": "Not established for this local payload; presence is not candidate provenance"
+  }
+]

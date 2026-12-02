@@ -1,0 +1,52 @@
+[
+  {
+    "path": ".github/workflows/delphi12.yml",
+    "sha256": "4ef7189bfe96879d64f38aad79c5aef158480ff5af4590e1fd2b78d792e2ac28",
+    "declarations": [
+      "  workflow_dispatch:",
+      "      matrix:",
+      "        platform: [Win32, Win64]"
+    ]
+  },
+  {
+    "path": "installer/README.md",
+    "sha256": "ee0ccbe4680e411a180b505576d33105b59befdf04509099ec6b3c93f84a9502",
+    "declarations": [
+      "`/dHaveDelphi<ver>=1` flag per built version plus `/dMyAppVersion`.",
+      "`-SkipInstallerBuild`, `-SkipTagPush`, `-SkipReleaseCreate`, `-Repository`,"
+    ]
+  },
+  {
+    "path": "installer/VittixDBGridController.iss",
+    "sha256": "c0ebabc127f1eb7a021535ffa83bf41d86624ea80fa0c3d935cc813cab65027e",
+    "declarations": [
+      "#ifndef MyAppVersion",
+      "#define MyAppVersion \"2.2.0\"",
+      "AppVersion={#MyAppVersion}"
+    ]
+  },
+  {
+    "path": "installer/build-installer.ps1",
+    "sha256": "e23453c35a311974e79d2c81b18c8bfa9561acc0a3f09201d04a43429b02460d",
+    "declarations": [
+      "  [ValidateSet(\"Debug\", \"Release\")]",
+      "  [ValidateSet(\"Win32\")]",
+      "  [string]$Version = \"2.1.0\",",
+      "  [string[]]$Versions = @(\"10.3\", \"12\"),",
+      "$builtVersions = @()",
+      "  $isccArgs = @($issFile, \"/dMyAppVersion=$Version\") + $haveFlags"
+    ]
+  },
+  {
+    "path": "installer/release-github.ps1",
+    "sha256": "4f5297dcbcf188adf16d66d948c9ec5c9af7fa994e4674ece3ed9acaf74f4b0b",
+    "declarations": [
+      "  [string[]]$Versions = @(\"10.3\", \"12\"),",
+      "  [switch]$SkipTagPush,",
+      "    tag_name = $Tag",
+      "  return Invoke-GitHubApi -Method POST -Uri \"https://api.github.com/repos/$Repo/releases\" -Body $payload",
+      "if (-not $SkipTagPush) {",
+      "if (-not $SkipTagPush) {"
+    ]
+  }
+]

@@ -4,6 +4,9 @@ Start with the [main README](../README.md) for installation, package
 structure, usage examples, export formats, filtering, and layout persistence.
 Its screenshots are [one](ss1.png), [two](ss2.png), and [three](ss3.png).
 
+- [v2.3.0 Stage1 release report](releases/V2_3_0_RELEASE_STAGE_1_REPORT.md) - preserved scope, compatibility, evidence and gate handoff.
+- [Authoritative release blocker ledger](releases/V2_3_0_RELEASE_BLOCKER_LEDGER.md) - remaining release requirements and acceptance criteria.
+- [Proposed v2.3.0 release plan](RELEASE_PLAN_2_3.md) - scope, release gates and candidate verification.
 - [Roadmap](ROADMAP.md) — completed work, remaining fixes, and larger features.
 - [API guide](API.md) — grid settings, controller operations, persistence, and
   dialog entry points.

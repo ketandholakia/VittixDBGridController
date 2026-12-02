@@ -1,0 +1,1197 @@
+[
+  {
+    "path": "CHANGELOG.md",
+    "bytes": 65340,
+    "sha256": "d81dbcb0ace0ad718bc6a27b5b7ec07b0603c9453eb97e6165260f49e58ea291"
+  },
+  {
+    "path": "README.md",
+    "bytes": 22690,
+    "sha256": "fba99d7d381a694a86bd47249756fa53f6c7a096effd47a8118e6e1a7af36e39"
+  },
+  {
+    "path": "demos/features-demo/VITTIX_FULL_DEMO_README.md",
+    "bytes": 4562,
+    "sha256": "e6d2f8b61d528b71b34ec579d7056400e0e0d8bff52df937014ee98d5783d923"
+  },
+  {
+    "path": "demos/features-demo/VittixDBGridForm.dfm",
+    "bytes": 14648,
+    "sha256": "71247129f5eb30e12716a31049a9b872c520fb1a9273eec2d4d2785e7e78f228"
+  },
+  {
+    "path": "demos/features-demo/VittixDBGridForm.pas",
+    "bytes": 37615,
+    "sha256": "5b1f296fa2699f2bede8af5b2c373ecfac6473e498944844076131034ea30d54"
+  },
+  {
+    "path": "demos/features-demo/VittixDBGridFullDemo.dproj",
+    "bytes": 10101,
+    "sha256": "e5001311fc0a9f5b614835715b6d1201eac13f918cbdbb10e31b793ba04094dd"
+  },
+  {
+    "path": "docs/API.md",
+    "bytes": 27924,
+    "sha256": "42841533b1b0b35e443ea0c827c0a0dfc7e6ae7d3efef818fb9d1db1598f5464"
+  },
+  {
+    "path": "docs/README.md",
+    "bytes": 1164,
+    "sha256": "f48868265a2080c03e1c48e48944055065c19fbdcc7fd6ae239be5a78017ca16"
+  },
+  {
+    "path": "docs/ROADMAP.md",
+    "bytes": 57237,
+    "sha256": "8af2c43faad89c2d735238513fd4cc121b4cf13afbd83b56370dff7a8bddbb98"
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_TRACKER.md",
+    "bytes": 23486,
+    "sha256": "a675d31f84c45abbd742ed85a8e318104c667ab68c9951f6048fe672266d5482"
+  },
+  {
+    "path": "packages/D10_3/VittixDBGridControllerR.dpk",
+    "bytes": 3581,
+    "sha256": "723f00c550770fcaf98a525edc3bf992d59019adf847ac20a075a46dffd078bb"
+  },
+  {
+    "path": "packages/D10_3/VittixDBGridControllerR.dproj",
+    "bytes": 9623,
+    "sha256": "225f0c9e892fcd13c628fe1783d75ccc9cf72149644d28de421f3c9408bff49e"
+  },
+  {
+    "path": "packages/VittixDBGridControllerR.dpk",
+    "bytes": 3470,
+    "sha256": "08feaa54a17b2ec49a7b93610be3e6883d2cd0846afa29723801a5eecff56c89"
+  },
+  {
+    "path": "packages/VittixDBGridControllerR.dproj",
+    "bytes": 52891,
+    "sha256": "76d93c98fd07cf6092eda41969863120f0ed180e79fa11a690cef950497a724c"
+  },
+  {
+    "path": "source/Vittix.DBGrid.ColumnInfo.pas",
+    "bytes": 21752,
+    "sha256": "80c602b31853cc21c26fc52dcdd30522a883aecaa0756f99d551dc24d24a7422"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.Persistence.pas",
+    "bytes": 12987,
+    "sha256": "7e7d6694109b29db4282911ac429e91145ed4077425abf4409068c380cfb93ce"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.pas",
+    "bytes": 118118,
+    "sha256": "bbc8c410fe8b3f645a8e525787ea58195792cf16cfd3d457557dc9e6428ae027"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Dialog.pas",
+    "bytes": 26402,
+    "sha256": "40722414f3d8a0f0676191231248d2fae530ac544b2d511c85b9a8d029a0714c"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Engine.pas",
+    "bytes": 85699,
+    "sha256": "5a56500b807e576cf38d78adc0de58ce21fed631a8e70277d7acadbde64a6dbb"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Row.pas",
+    "bytes": 10584,
+    "sha256": "7274c2a02e116fc7e63a3e0d36a9c42066ed28430dbc09ade1a664a2d0dd8d17"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Layout.pas",
+    "bytes": 19209,
+    "sha256": "a0b62f58dc7bcd836455ded2f0d2b656fc6af3b343b1aa35c3bc0e53d43b917d"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Renderer.pas",
+    "bytes": 7678,
+    "sha256": "86243bb5df28c8a2361fe6c3a36e9857316defdb45686926123e1ad3cdfbc993"
+  },
+  {
+    "path": "source/Vittix.DBGrid.pas",
+    "bytes": 92456,
+    "sha256": "555c1a64813bfc9b559c5a42caefbf4f0393187177690598131069063115b025"
+  },
+  {
+    "path": "tests/VittixDBGridTests.dpr",
+    "bytes": 3737,
+    "sha256": "aefb28222cca9dc7c3ad7cf09e0b6a14064de9d65e5b4c3ed0d12b1121072910"
+  },
+  {
+    "path": "tests/VittixDBGridTests.dproj",
+    "bytes": 4567,
+    "sha256": "4e54459a9429b9c884440ab5520c889e57ce24730f6fe7655c46fe3e10d92c9c"
+  },
+  {
+    "path": "tests/src/Vittix.Tests.ExportEngine.pas",
+    "bytes": 86216,
+    "sha256": "68b77207b82cc8e6b1ef5b60d29e73e3d5df9cd177aae8846e7f5be361d4bb24"
+  },
+  {
+    "path": "tests/src/Vittix.Tests.FilterRow.pas",
+    "bytes": 19005,
+    "sha256": "845209f29a76501a8e30d25811a681756bfb373839f406e66abfd53661cd10aa"
+  },
+  {
+    "path": "docs/RELEASE_PLAN_2_3.md",
+    "bytes": 13696,
+    "sha256": "5fcfd571ba198a4ea1e9d7b81214c1ec5a57bea7bc59aaef66f5eb134841ef24"
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_16.md",
+    "bytes": 5078,
+    "sha256": "5089e34fbd497f4ee0555c15c5a61966d8c9a2bc12f5e92fa6a3152b225bcb4c"
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_17.md",
+    "bytes": 6091,
+    "sha256": "e8f773c541526740d8c4d8121e580c83052cbd1f2379b92ad45874c0ebbdd81e"
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_18.md",
+    "bytes": 5677,
+    "sha256": "77cba85b7722e63d4c5c0978236a6536267d5316a1ba40a4f9f859d58d9bb53b"
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_19.md",
+    "bytes": 5482,
+    "sha256": "dc9340dc66d1200c0e419f213402ae5197d1b10c0bf0a4239cc6bc0e7c977579"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/.gitattributes",
+    "bytes": 48,
+    "sha256": "f46fd411c72bd8d8815793a362727188cd97f0b590591afd23a087ddaaa56a15"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/README.md",
+    "bytes": 1939,
+    "sha256": "7368f1c059d268c7819c337d6ed5b018a6f7009fb53ca3f326dad159d9cada2e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source-manifest.json",
+    "bytes": 7528,
+    "sha256": "87e9cc1dcc6f7e4a7faf4286f478e1e437ba59fd9b1f79d03476e09424125e08"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.ColumnInfo.pas",
+    "bytes": 21238,
+    "sha256": "5a8d06a9604acd8b0f8b7e55d8cb7eb207dbcaebaa2432fba0cee329c4895775"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Controller.Persistence.pas",
+    "bytes": 12752,
+    "sha256": "53cc1ff1412f54c3adb0883e2dd666086ed72d4559dbcab2c795e897ff5dc510"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Controller.pas",
+    "bytes": 117323,
+    "sha256": "651140ef889bb1b586397141d791aa850a11cc4bb82c336473961c1d52f41a24"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Filter.Row.pas",
+    "bytes": 10485,
+    "sha256": "dceb37f2d87037a990fd9d2f5404852908f9f34b9e0f68ea06ba37a20f64ef1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Layout.pas",
+    "bytes": 16165,
+    "sha256": "5a1f48af9cf46f467d7208c8e8ad0b10a1fec0666f895688b09714dbe88eb891"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Renderer.pas",
+    "bytes": 5023,
+    "sha256": "f45ae4d9e5bd5a8f78137b6ee4de8875cef5ffa7476437d37dce28cd92b54b8b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.pas",
+    "bytes": 78487,
+    "sha256": "c056f002d77cec202d9f98e4e31abac287ef8badc5750cc4bb37cb81f2737af7"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/demo/manifest.json",
+    "bytes": 1464,
+    "sha256": "87b81246cde44f82231ac0a95e67c11c947d1ad85bc9af9565b676b309281ca8"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win32-Debug-build.log",
+    "bytes": 9555,
+    "sha256": "bcf390ab66da8e9a2eb4efbc0f274e12a2802bc13752ed46105b12629d6226b2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win32-Release-build.log",
+    "bytes": 9555,
+    "sha256": "bcf390ab66da8e9a2eb4efbc0f274e12a2802bc13752ed46105b12629d6226b2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win64-Debug-build.log",
+    "bytes": 9555,
+    "sha256": "bcf390ab66da8e9a2eb4efbc0f274e12a2802bc13752ed46105b12629d6226b2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win64-Release-build.log",
+    "bytes": 9555,
+    "sha256": "bcf390ab66da8e9a2eb4efbc0f274e12a2802bc13752ed46105b12629d6226b2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix-run.log",
+    "bytes": 572,
+    "sha256": "9aef80b2e44dd9ecceb5e33a55e7463bd09e65e6d5c45bdfa1e02ba3d8fb1d40"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/ExactAggregationProbe-Win32-Release-build.log",
+    "bytes": 2737,
+    "sha256": "b62f52daaa06c837ca2660b2961e204367e21a763ea12d85915d1da923eb0bd0"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/ExactAggregationProbe-Win64-Release-build.log",
+    "bytes": 2737,
+    "sha256": "b62f52daaa06c837ca2660b2961e204367e21a763ea12d85915d1da923eb0bd0"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+    "bytes": 10713,
+    "sha256": "8c7f23d1149bb58c45725892f875446a478dd828d40e38315584f5a8f36b34ae"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+    "bytes": 10713,
+    "sha256": "8c7f23d1149bb58c45725892f875446a478dd828d40e38315584f5a8f36b34ae"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+    "bytes": 5303,
+    "sha256": "eee334e2bffad573576eecac7122bda16bb3deb0322e01a808f778fa5bb6ad61"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win32-Release-build.log",
+    "bytes": 5303,
+    "sha256": "eee334e2bffad573576eecac7122bda16bb3deb0322e01a808f778fa5bb6ad61"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+    "bytes": 5303,
+    "sha256": "eee334e2bffad573576eecac7122bda16bb3deb0322e01a808f778fa5bb6ad61"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win64-Release-build.log",
+    "bytes": 5303,
+    "sha256": "eee334e2bffad573576eecac7122bda16bb3deb0322e01a808f778fa5bb6ad61"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+    "bytes": 5595,
+    "sha256": "e709c2bf2f0563ab07dbd18a8d7f29863bad1005979f1b31d71dc06dfcd5fa9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+    "bytes": 5595,
+    "sha256": "e709c2bf2f0563ab07dbd18a8d7f29863bad1005979f1b31d71dc06dfcd5fa9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+    "bytes": 5595,
+    "sha256": "e709c2bf2f0563ab07dbd18a8d7f29863bad1005979f1b31d71dc06dfcd5fa9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+    "bytes": 5595,
+    "sha256": "e709c2bf2f0563ab07dbd18a8d7f29863bad1005979f1b31d71dc06dfcd5fa9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+    "bytes": 5303,
+    "sha256": "1864c4c8a5d25b1fe17d03c8ce31c1bd8af119ae46aa80111a7e42d49c213ece"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win32-Release-build.log",
+    "bytes": 5303,
+    "sha256": "1864c4c8a5d25b1fe17d03c8ce31c1bd8af119ae46aa80111a7e42d49c213ece"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+    "bytes": 5303,
+    "sha256": "1864c4c8a5d25b1fe17d03c8ce31c1bd8af119ae46aa80111a7e42d49c213ece"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win64-Release-build.log",
+    "bytes": 5303,
+    "sha256": "1864c4c8a5d25b1fe17d03c8ce31c1bd8af119ae46aa80111a7e42d49c213ece"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win32-Debug-build.log",
+    "bytes": 20973,
+    "sha256": "e0c36aebb39f5d0b8b6e31176ed8d2fd55c3b569c8667338ff8104917a2b610a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win32-Release-build.log",
+    "bytes": 20973,
+    "sha256": "e0c36aebb39f5d0b8b6e31176ed8d2fd55c3b569c8667338ff8104917a2b610a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win64-Debug-build.log",
+    "bytes": 20973,
+    "sha256": "e0c36aebb39f5d0b8b6e31176ed8d2fd55c3b569c8667338ff8104917a2b610a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win64-Release-build.log",
+    "bytes": 20973,
+    "sha256": "e0c36aebb39f5d0b8b6e31176ed8d2fd55c3b569c8667338ff8104917a2b610a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win32-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win32-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win64-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/firebird-Win64-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/manifest.json",
+    "bytes": 30813,
+    "sha256": "dda8b5f5278b7667c64b6a5f739e399383b3375151044582571acace4967d935"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Debug.log",
+    "bytes": 3078,
+    "sha256": "bb5fee2459b775e68ccadfc428215d1d3ae1e15212c63f4eb460b6822a10d6e4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Debug.xml",
+    "bytes": 217289,
+    "sha256": "e39abb06c199509d7f9c901415cfc48a223d3237c4206817c62178522cf08adb"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Release.log",
+    "bytes": 3078,
+    "sha256": "bb5fee2459b775e68ccadfc428215d1d3ae1e15212c63f4eb460b6822a10d6e4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Release.xml",
+    "bytes": 217291,
+    "sha256": "889468ec8550d4eb6187de1cc3b04f6b93c8b15c95acd177e921d7873b6e43dc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Debug.log",
+    "bytes": 3078,
+    "sha256": "bb5fee2459b775e68ccadfc428215d1d3ae1e15212c63f4eb460b6822a10d6e4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Debug.xml",
+    "bytes": 217289,
+    "sha256": "36306665e81cec76e51ebea2c3c2d3f095096eef86463fea2fb440a11c1938a3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Release.log",
+    "bytes": 3078,
+    "sha256": "bb5fee2459b775e68ccadfc428215d1d3ae1e15212c63f4eb460b6822a10d6e4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Release.xml",
+    "bytes": 217291,
+    "sha256": "94504a2d7faf56ea8fc74f9613e973be229f7cbff033eaa8900cdb359b90b27e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch16/verification.json",
+    "bytes": 1745,
+    "sha256": "0d436af152f0812509204a07435d4f43987845ab4730a856da44803e3ee68bb8"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/.gitattributes",
+    "bytes": 48,
+    "sha256": "f46fd411c72bd8d8815793a362727188cd97f0b590591afd23a087ddaaa56a15"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/README.md",
+    "bytes": 2249,
+    "sha256": "b30a092f8f1408167b855930546e937bc906bdb445dfbaefff9124ee382ecb20"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/before/source-manifest.json",
+    "bytes": 7602,
+    "sha256": "b062282277ce04314e4d0cb132ec727d370dde2e5750976ae256501ccd896779"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.Controller.pas",
+    "bytes": 117495,
+    "sha256": "9b1a67646d38bd752d75ed37faf80fed688a21e3e17cf2e6a8771cf68c00a4a7"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.Layout.pas",
+    "bytes": 16666,
+    "sha256": "9292096e0b4ea8c05e94a2c601d85855ef2bba0e0496cdbf629fa114406f80b6"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.pas",
+    "bytes": 81883,
+    "sha256": "4c9fb2ef037c5b1c07ce922d322054318ae11752f0f1e53f5e80391069de1b13"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/demo/manifest.json",
+    "bytes": 1464,
+    "sha256": "51a7f2e6d15cf07e08a35ec1c95a1813e21f8cf79dd72388802c1159b511fedd"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win32-Debug-build.log",
+    "bytes": 10080,
+    "sha256": "4f8f4b99de2893e28e4760ce96814ad6d88ab866ee9b7a2feb32c69c5e05a8a2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win32-Release-build.log",
+    "bytes": 10080,
+    "sha256": "4f8f4b99de2893e28e4760ce96814ad6d88ab866ee9b7a2feb32c69c5e05a8a2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win64-Debug-build.log",
+    "bytes": 10080,
+    "sha256": "4f8f4b99de2893e28e4760ce96814ad6d88ab866ee9b7a2feb32c69c5e05a8a2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win64-Release-build.log",
+    "bytes": 10080,
+    "sha256": "4f8f4b99de2893e28e4760ce96814ad6d88ab866ee9b7a2feb32c69c5e05a8a2"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/edge-before/Vittix.DBGrid.MasterDetail.pas",
+    "bytes": 29576,
+    "sha256": "cd4bd87c6e7eaaa3202761da9d2bdb92b572ab9ed8576d7384c43bd266c19cc3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/edge-before/manifest.json",
+    "bytes": 339,
+    "sha256": "904503e3b44e62d97a8480e6d498c62a26423ed822a799d38d01a2533c8074ca"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/edge-before/master-detail-edge-before.log",
+    "bytes": 1041,
+    "sha256": "9b301fe4bb854a851c45c1501783da286efc27674289007685c124bb959a64e7"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/edge-before/master-detail-edge-before.xml",
+    "bytes": 11798,
+    "sha256": "4a00364235eb409f48686fe588084b1afbdc85710cd231503b0ddb6b112dddac"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix-run.log",
+    "bytes": 572,
+    "sha256": "510bfc7317f5bf1db20d97fcdf804fa1d6b900aa51586061a196f489d7e2f4d6"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/ExactAggregationProbe-Win32-Release-build.log",
+    "bytes": 2737,
+    "sha256": "b62f52daaa06c837ca2660b2961e204367e21a763ea12d85915d1da923eb0bd0"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/ExactAggregationProbe-Win64-Release-build.log",
+    "bytes": 2737,
+    "sha256": "b62f52daaa06c837ca2660b2961e204367e21a763ea12d85915d1da923eb0bd0"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+    "bytes": 11224,
+    "sha256": "7cec16879a5fe91fcabda51129b2e3bca550e54756c71c8c1df6c8f7e79f9746"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+    "bytes": 11224,
+    "sha256": "7cec16879a5fe91fcabda51129b2e3bca550e54756c71c8c1df6c8f7e79f9746"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "e9f286c1ca88a9ab68b750eca9cbf235d0facf1af82526a8b80b9f4cb3ac0a63"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win32-Release-build.log",
+    "bytes": 5812,
+    "sha256": "e9f286c1ca88a9ab68b750eca9cbf235d0facf1af82526a8b80b9f4cb3ac0a63"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "e9f286c1ca88a9ab68b750eca9cbf235d0facf1af82526a8b80b9f4cb3ac0a63"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win64-Release-build.log",
+    "bytes": 5812,
+    "sha256": "e9f286c1ca88a9ab68b750eca9cbf235d0facf1af82526a8b80b9f4cb3ac0a63"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+    "bytes": 6106,
+    "sha256": "6251bfcba3235baf7975ab8120384eef26db4981df70b73c288d118542808482"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+    "bytes": 6106,
+    "sha256": "6251bfcba3235baf7975ab8120384eef26db4981df70b73c288d118542808482"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+    "bytes": 6106,
+    "sha256": "6251bfcba3235baf7975ab8120384eef26db4981df70b73c288d118542808482"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+    "bytes": 6106,
+    "sha256": "6251bfcba3235baf7975ab8120384eef26db4981df70b73c288d118542808482"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "84899869f58d9c245d728e49427e6329821645dde20094ae8552fe2cf8d7667b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win32-Release-build.log",
+    "bytes": 5812,
+    "sha256": "84899869f58d9c245d728e49427e6329821645dde20094ae8552fe2cf8d7667b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "84899869f58d9c245d728e49427e6329821645dde20094ae8552fe2cf8d7667b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win64-Release-build.log",
+    "bytes": 5812,
+    "sha256": "84899869f58d9c245d728e49427e6329821645dde20094ae8552fe2cf8d7667b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win32-Debug-build.log",
+    "bytes": 21464,
+    "sha256": "757a7f18b24ead72e7d1c93c964d2729ebd864e098f97b4fbd76bb1c307e7fa4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win32-Release-build.log",
+    "bytes": 21464,
+    "sha256": "757a7f18b24ead72e7d1c93c964d2729ebd864e098f97b4fbd76bb1c307e7fa4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win64-Debug-build.log",
+    "bytes": 21464,
+    "sha256": "757a7f18b24ead72e7d1c93c964d2729ebd864e098f97b4fbd76bb1c307e7fa4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win64-Release-build.log",
+    "bytes": 21464,
+    "sha256": "757a7f18b24ead72e7d1c93c964d2729ebd864e098f97b4fbd76bb1c307e7fa4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win32-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win32-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win64-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/firebird-Win64-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/manifest.json",
+    "bytes": 31125,
+    "sha256": "7776e860b6655b82a6f3da66cd00c5e1e0758a95580bd421c792f155f506d966"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Debug.log",
+    "bytes": 3216,
+    "sha256": "0cb3db01661e2a138ad28e1eeb1cc5dd93535f0f68b06219ddf811bec884fa0a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Debug.xml",
+    "bytes": 228011,
+    "sha256": "218ea2767de0dd27c66cb8d5cf91b37df6e3cf3ae098d33e59523a2003596031"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Release.log",
+    "bytes": 3216,
+    "sha256": "0cb3db01661e2a138ad28e1eeb1cc5dd93535f0f68b06219ddf811bec884fa0a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Release.xml",
+    "bytes": 228013,
+    "sha256": "eb9aecf82865978595da7e1a27bebf65dd230c7671e60573a5fc18a0978a4dc7"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Debug.log",
+    "bytes": 3216,
+    "sha256": "0cb3db01661e2a138ad28e1eeb1cc5dd93535f0f68b06219ddf811bec884fa0a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Debug.xml",
+    "bytes": 228011,
+    "sha256": "f34888851dabad92c8008692736d3a23773c2c52b479f51bf9506ccdf5008ca7"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Release.log",
+    "bytes": 3216,
+    "sha256": "0cb3db01661e2a138ad28e1eeb1cc5dd93535f0f68b06219ddf811bec884fa0a"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Release.xml",
+    "bytes": 228015,
+    "sha256": "9d57dad146dff9c0b16176f2ea25542a36218e30fa6af526075a0b3966d2b20c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch17/verification.json",
+    "bytes": 1802,
+    "sha256": "5c7df80198e7329594b662c345dfb6bfbb70e02968f955e7b1722735a26b7a06"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/.gitattributes",
+    "bytes": 48,
+    "sha256": "f46fd411c72bd8d8815793a362727188cd97f0b590591afd23a087ddaaa56a15"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/README.md",
+    "bytes": 2394,
+    "sha256": "c35ddd859c005749bcd22710e11556cc4b944c984f5f18658ce735de7c8b38b9"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/before/source-manifest.json",
+    "bytes": 7780,
+    "sha256": "626149dd642772a83ebd011bfa1968297681e99d143de5f2ca8a45a217a3c1b1"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.ColumnInfo.pas",
+    "bytes": 21371,
+    "sha256": "fb7c43757a922215d069e36ac7127fd9b31dce59350eb98ccd3af278caab3879"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Controller.Persistence.pas",
+    "bytes": 12856,
+    "sha256": "dfb7c2987e8c6cc7031ce6694cd39c0fb7534e880cfdc4e998387049b6203bca"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Controller.pas",
+    "bytes": 117909,
+    "sha256": "32f45233a6dfb59439f4b837b6b4554fc4d7267a28e42c6b841e57f3fdeeeea6"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Layout.pas",
+    "bytes": 18600,
+    "sha256": "6429207594ea14b0c7f47e0b0b598e000976ffef1ebe394c00ddff9eab3cf69f"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.pas",
+    "bytes": 85013,
+    "sha256": "1925d8d2a7baa9df079f7a85020caad5b66748fb7e9714ad9132c73c1b743c57"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/color-before/Vittix.DBGrid.pas",
+    "bytes": 92239,
+    "sha256": "0828c7a49c9f19d09d45692ef6e7fd3614dcb9f80ed6dee5795f928e015bc7be"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/color-before/column-bands-color-before.log",
+    "bytes": 806,
+    "sha256": "57d4db92ea059f62c02784f184ff069e8447872647e5f04ab15e1915011e13a6"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/color-before/column-bands-color-before.xml",
+    "bytes": 10162,
+    "sha256": "917f77fd8f8939b82079c8a3b1acef4dd6ba6be0046e71f94821fadd9e4b10ae"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/color-before/manifest.json",
+    "bytes": 328,
+    "sha256": "8fc175129991c0df3e5a3064cc2a781e4c39ff13604accd44b6e2b31a3954d9f"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win32-Debug-build.log",
+    "bytes": 10080,
+    "sha256": "d826e90602761712654e8d777c4ff07869549ea9bc7feb8679bc36ede4f00c6f"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win32-Release-build.log",
+    "bytes": 10080,
+    "sha256": "d826e90602761712654e8d777c4ff07869549ea9bc7feb8679bc36ede4f00c6f"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win64-Debug-build.log",
+    "bytes": 10080,
+    "sha256": "d826e90602761712654e8d777c4ff07869549ea9bc7feb8679bc36ede4f00c6f"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win64-Release-build.log",
+    "bytes": 10080,
+    "sha256": "d826e90602761712654e8d777c4ff07869549ea9bc7feb8679bc36ede4f00c6f"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/demo/manifest.json",
+    "bytes": 1464,
+    "sha256": "eb265784f9a532e8ddd237a7ff5afb18e0123c1c20a9e4c5c64ab6f1826db5d4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix-run.log",
+    "bytes": 572,
+    "sha256": "70915e5304160df482a1eda8d261e00d8bc1703a206fccfa0abb1cec9249f5d5"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/ExactAggregationProbe-Win32-Release-build.log",
+    "bytes": 2737,
+    "sha256": "85b7151e02ea3fb699392246002c2a2d2f3011804b6e2f12c160288417a429cf"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/ExactAggregationProbe-Win64-Release-build.log",
+    "bytes": 2737,
+    "sha256": "85b7151e02ea3fb699392246002c2a2d2f3011804b6e2f12c160288417a429cf"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+    "bytes": 11224,
+    "sha256": "1020d58c39dc64744a6f6b4682f056977dc2c814c35c9f5b58ea6d48e059edb3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+    "bytes": 11224,
+    "sha256": "1020d58c39dc64744a6f6b4682f056977dc2c814c35c9f5b58ea6d48e059edb3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win32-Release-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win64-Release-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win32-Release-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win64-Release-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win32-Debug-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win32-Release-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win64-Debug-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win64-Release-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win32-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win32-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win64-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/firebird-Win64-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/manifest.json",
+    "bytes": 31436,
+    "sha256": "8dd1a34204b545a4200dff42d962404b8778a20391253297bd4302fbb1943d59"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Debug.log",
+    "bytes": 3336,
+    "sha256": "7865c4774a53d06229b0f00446250e99d8c247417c7ae2863c8e575fe1b6ea48"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Debug.xml",
+    "bytes": 237584,
+    "sha256": "55f155cad029904580f66c0d58e7425f665ca1f6e45255ca4222f012c57c86f1"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Release.log",
+    "bytes": 3336,
+    "sha256": "7865c4774a53d06229b0f00446250e99d8c247417c7ae2863c8e575fe1b6ea48"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Release.xml",
+    "bytes": 237586,
+    "sha256": "5d05e4df56dbe4bde79ede523b1a0af130572d517a371a5ac13efb0e601ee2bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Debug.log",
+    "bytes": 3336,
+    "sha256": "7865c4774a53d06229b0f00446250e99d8c247417c7ae2863c8e575fe1b6ea48"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Debug.xml",
+    "bytes": 237586,
+    "sha256": "897c7ab84d4ceb526d75398864f01d6341f14a340a3b5997e0e38b0b413238e8"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Release.log",
+    "bytes": 3336,
+    "sha256": "7865c4774a53d06229b0f00446250e99d8c247417c7ae2863c8e575fe1b6ea48"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Release.xml",
+    "bytes": 237588,
+    "sha256": "45097b5a319b7b66cb91ad7bc7c8872cf633f2e3e538981b09a24b3d948efd62"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch18/verification.json",
+    "bytes": 2018,
+    "sha256": "c34055fb8022d1b52670dca507bd7f8fcb21bf29c5f45d71b898fb440e0ab4d4"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/README.md",
+    "bytes": 2736,
+    "sha256": "fc575dba9d92acb719b6897d7784575a3159fd9022a80887a066a1575bb51683"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/before/source-manifest.json",
+    "bytes": 6329,
+    "sha256": "810c7b1fa1b01098e2545378d950acf0725413a2cab89a70db65ce7d311051be"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/before/source/Vittix.DBGrid.Export.Dialog.pas",
+    "bytes": 23581,
+    "sha256": "a00151c9dedb764adb76d190afa5816139ba0c17a813f12ec176e001c0d2c177"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/before/source/Vittix.DBGrid.Export.Engine.pas",
+    "bytes": 78055,
+    "sha256": "86b8ec63af41c4e076e8a85d0503e36b638a08fc50dc3ec5b5bac35545d870ea"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/demo/Win32-Debug-build.log",
+    "bytes": 10080,
+    "sha256": "cb3beadaa9442823d6bd23db2b2744e4159ea9ddc06a726eb147f2c5fdb23e5b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/demo/Win32-Release-build.log",
+    "bytes": 10080,
+    "sha256": "cb3beadaa9442823d6bd23db2b2744e4159ea9ddc06a726eb147f2c5fdb23e5b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/demo/Win64-Debug-build.log",
+    "bytes": 10080,
+    "sha256": "cb3beadaa9442823d6bd23db2b2744e4159ea9ddc06a726eb147f2c5fdb23e5b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/demo/Win64-Release-build.log",
+    "bytes": 10080,
+    "sha256": "cb3beadaa9442823d6bd23db2b2744e4159ea9ddc06a726eb147f2c5fdb23e5b"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/demo/manifest.json",
+    "bytes": 8642,
+    "sha256": "f966d63d98431e2b65666e794a3c40d9aaa49704a79908b4e14a1f60e5086204"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/ExactAggregationProbe-Win32-Release-build.log",
+    "bytes": 2737,
+    "sha256": "85b7151e02ea3fb699392246002c2a2d2f3011804b6e2f12c160288417a429cf"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/ExactAggregationProbe-Win64-Release-build.log",
+    "bytes": 2737,
+    "sha256": "85b7151e02ea3fb699392246002c2a2d2f3011804b6e2f12c160288417a429cf"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+    "bytes": 11224,
+    "sha256": "1020d58c39dc64744a6f6b4682f056977dc2c814c35c9f5b58ea6d48e059edb3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+    "bytes": 11224,
+    "sha256": "1020d58c39dc64744a6f6b4682f056977dc2c814c35c9f5b58ea6d48e059edb3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win32-Release-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win64-Release-build.log",
+    "bytes": 5812,
+    "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+    "bytes": 6106,
+    "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win32-Release-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win64-Release-build.log",
+    "bytes": 5812,
+    "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win32-Debug-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win32-Release-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win64-Debug-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win64-Release-build.log",
+    "bytes": 21868,
+    "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win32-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win32-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win64-Debug.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/firebird-Win64-Release.txt",
+    "bytes": 253,
+    "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/manifest.json",
+    "bytes": 31741,
+    "sha256": "35a125a91254c8e62911e1b93f46189a3d1acceb4f5342bc10ad1cae5d580076"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Debug.log",
+    "bytes": 3428,
+    "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Debug.xml",
+    "bytes": 244877,
+    "sha256": "26fe562f0c7b28d1709ad6f1e1aaef1a2f3ff19005430289c17ef9f8b0b48f00"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Release.log",
+    "bytes": 3428,
+    "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Release.xml",
+    "bytes": 244879,
+    "sha256": "40e3135e43ba639f30be02acd558b4a57883440463272cfa6a301f1fc6ccc8f0"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Debug.log",
+    "bytes": 3428,
+    "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Debug.xml",
+    "bytes": 244877,
+    "sha256": "c310a710eea7ed6d878b2a27b9f64b603c906338f0752d9fcf6783bdceaa1acd"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Release.log",
+    "bytes": 3428,
+    "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Release.xml",
+    "bytes": 244879,
+    "sha256": "43f86e73cd3b5330d32c7d8415ba08d913b961e4933191b8b797a80464b5b564"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/validate_pdf.py",
+    "bytes": 3884,
+    "sha256": "ce56c45de7299f500adcf5958558dc67f9a0b291700204172cdf09989531bac3"
+  },
+  {
+    "path": "docs/audits/evidence/review-completion/batch19/verification.json",
+    "bytes": 2844,
+    "sha256": "a78dda1cec8406ea0f3b1293fc2a8174033ff17ceaa427bae1250e1b316b48c7"
+  },
+  {
+    "path": "docs/design/COLUMN_BAND_HEADERS.md",
+    "bytes": 5516,
+    "sha256": "742458c3b9b2a1f03d9eb7bb8c74ed9d012cec9e0053eb4a2f07b19e5fe4e97c"
+  },
+  {
+    "path": "docs/design/GRID_PDF_PRINTING.md",
+    "bytes": 7190,
+    "sha256": "8e7a9526f417a0461bd4d3f46d4fb43139db2a0e156b3c1c4edd987d901a58a8"
+  },
+  {
+    "path": "docs/design/MASTER_DETAIL_ROWS.md",
+    "bytes": 7074,
+    "sha256": "5c6d3dd4d766953f4909b11eefd3b92ac2ea72241ca6e6d4023ce7484ca3468c"
+  },
+  {
+    "path": "docs/design/MULTILINE_CELLS.md",
+    "bytes": 4012,
+    "sha256": "efe267c30e4198dbe69df487219836f8808388bb8a23b99a8f17fbf7110e10cc"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Header.Bands.pas",
+    "bytes": 4175,
+    "sha256": "b7ad8234ebb99e0b267f07f0238ad88b329d099c8026daf913e908f69c76e854"
+  },
+  {
+    "path": "source/Vittix.DBGrid.MasterDetail.pas",
+    "bytes": 30305,
+    "sha256": "9d35e13404c443074c4cc95e2a3eff44467f8e772969cf8bd16f934d0d05bf69"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Print.PDF.pas",
+    "bytes": 17813,
+    "sha256": "31f4ec3613815736acd0f7d715ca7599c662d5c4d52041d2b9a3b594b5f94407"
+  },
+  {
+    "path": "tests/src/Vittix.Tests.HeaderBands.pas",
+    "bytes": 25757,
+    "sha256": "80dab8d5afc46847ae026e4ea397f802ca83839b261094d43d9861b34be8d080"
+  },
+  {
+    "path": "tests/src/Vittix.Tests.MasterDetail.pas",
+    "bytes": 32758,
+    "sha256": "260d913d5284dd88c582a8f48dd2e97152c50363f4967f46eb89f2413abbae2e"
+  },
+  {
+    "path": "tests/src/Vittix.Tests.Multiline.pas",
+    "bytes": 25733,
+    "sha256": "8074bf906c13ece431c61cb5526447bb9ae0655248935f36cbbbb5562b70f89f"
+  },
+  {
+    "path": "tests/src/Vittix.Tests.PDFPrint.pas",
+    "bytes": 23172,
+    "sha256": "aeb9a594f24ec790c042b26bbae6e3953ad3b244093e8506c475c58ec8b52a28"
+  }
+]
