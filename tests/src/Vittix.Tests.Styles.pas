@@ -28,9 +28,55 @@ type
     procedure PaletteCoversFooterAndDialogSurfaces;
     [Test]
     procedure ScaleForPPIResolvesCurrentPPI;
+    [TestCase('Default stripe','0')]
+    [TestCase('Explicit stripe','1')]
+    [TestCase('Selection','2')]
+    [TestCase('Conditional override','3')]
+    procedure DarkStyleStripeRetainsReadableDefaultAndColorPrecedence(Mode: Integer);
   end;
 
 implementation
+
+uses System.SysUtils, System.Types, System.IOUtils, System.StrUtils, Data.DB, Datasnap.DBClient,
+  Vcl.Styles, Vcl.Grids, Vittix.DBGrid, Vittix.DBGrid.Controller,
+  Vittix.DBGrid.ColumnInfo, Vittix.Tests.TestData;
+
+procedure TVittixStylesTests.DarkStyleStripeRetainsReadableDefaultAndColorPrecedence(Mode: Integer);
+var Data: TClientDataSet; Form: TForm; Grid: TVittixDBGrid;
+  OriginalStyle,StyleFile: string; Color: COLORREF; Rule: TVittixDBGridCellCondition;
+  State: TGridDrawState;
+begin
+  Data := nil; Form := nil; OriginalStyle := TStyleManager.ActiveStyle.Name;
+  StyleFile := TPath.Combine(GetCurrentDir,'demos\features-demo\styles\Carbon.vsf');
+  Assert.IsTrue(TFile.Exists(StyleFile),'Run from repository root; actual Carbon style fixture required');
+  try
+    if not TStyleManager.IsValidStyle(StyleFile) then Assert.Fail('Invalid Carbon fixture');
+    if not MatchText('Carbon',TStyleManager.StyleNames) then TStyleManager.LoadFromFile(StyleFile);
+    Assert.IsTrue(TStyleManager.TrySetStyle('Carbon',False));
+    Data := TClientDataSet.Create(nil); Data.FieldDefs.Add('ID',ftInteger); Data.CreateDataSet;
+    Data.AppendRecord([1]); Data.First; Grid := CreateHeadlessGrid(Data,Form);
+    Grid.AlternatingRowColors := True; State := [];
+    Grid.Canvas.Brush.Color := clBlack; Grid.Canvas.Font.Color := clWhite;
+    if Mode=1 then Grid.AlternateRowColor := clYellow;
+    if Mode=2 then begin State := [gdSelected]; Grid.Canvas.Brush.Color := clNavy end;
+    if Mode=3 then begin
+      Rule := Grid.ColumnInfo.FindByFieldName('ID').CellConditions.Add;
+      Rule.Enabled := True; Rule.Value := '1'; Rule.BackgroundColor := clRed; Rule.FontColor := clYellow;
+    end;
+    Grid.Controller.DoDrawColumnCell(Rect(0,0,100,24),0,Grid.Columns[0],State);
+    Color := ColorToRGB(Grid.Canvas.Brush.Color);
+    case Mode of
+      0: begin
+        Assert.IsTrue((299*GetRValue(Color)+587*GetGValue(Color)+114*GetBValue(Color)) div 1000 < 128,
+          'Default alternate row must remain dark with Carbon light text');
+        Assert.AreEqual(Integer(clWhite),Integer(Grid.Canvas.Font.Color));
+      end;
+      1: Assert.AreEqual(Integer(clYellow),Integer(Grid.Canvas.Brush.Color));
+      2: Assert.AreEqual(Integer(clNavy),Integer(Grid.Canvas.Brush.Color));
+      3: begin Assert.AreEqual(Integer(clRed),Integer(Grid.Canvas.Brush.Color)); Assert.AreEqual(Integer(clYellow),Integer(Grid.Canvas.Font.Color)) end;
+    end;
+  finally Form.Free; Data.Free; TStyleManager.TrySetStyle(OriginalStyle) end;
+end;
 
 { TVittixStylesTests }
 

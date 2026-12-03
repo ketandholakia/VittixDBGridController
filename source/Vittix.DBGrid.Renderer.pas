@@ -30,7 +30,21 @@ type
 
 implementation
 
-uses Winapi.Windows, System.SysUtils, Vcl.Controls;
+uses Winapi.Windows, System.SysUtils, Vcl.Controls, Vittix.DBGrid.Styles;
+
+function EffectiveAlternateColor(Grid: TDBGrid; Color: TColor): TColor;
+var Base: COLORREF; R,G,B: Integer;
+begin
+  Result := Color;
+  // The native default is a pale literal, which cannot accompany a dark
+  // style's light window text. Adapt that default only; application colors
+  // and later conditional/event formatting retain their existing precedence.
+  if (Color <> $00F7F7F7) or not TVittixStylePalette.IsCustomStyleActive(Grid) then Exit;
+  Base := ColorToRGB(TVittixStylePalette.WindowColor(Grid));
+  R := GetRValue(Base); G := GetGValue(Base); B := GetBValue(Base);
+  if (299*R+587*G+114*B) div 1000 >= 128 then Exit;
+  Result := RGB(R+(255-R) div 16,G+(255-G) div 16,B+(255-B) div 16);
+end;
 
 class function TVittixDBGridRenderer.CellDisplayText(Field: TField): string;
 const MaxPaintText = 32768;
@@ -143,7 +157,7 @@ begin
           FStripeCacheOdd := Odd(Grid.DataSource.DataSet.RecNo);
       end;
       if FStripeCacheOdd then
-        Grid.Canvas.Brush.Color := AlternateRowColor;
+        Grid.Canvas.Brush.Color := EffectiveAlternateColor(Grid,AlternateRowColor);
     end
     else
       InvalidateStripeCache;
