@@ -487,6 +487,48 @@ begin
   Result := not Assigned(Info) or Info.ExportInclude;
 end;
 
+function NativeCurrencyDisplayBcd(Value: Currency): TBcd;
+var
+  Units: Int64;
+  Magnitude: UInt64;
+  Scale, I, Digit: Integer;
+  Digits: string;
+begin
+  // Currency is a signed, scaled Int64. Build the same canonical BCD payload
+  // as CurrToStr + StrToBcd without formatting and parsing a decimal string.
+  Result := Default(TBcd);
+  Move(Value, Units, SizeOf(Units));
+  Scale := 4;
+  if Units < 0 then Magnitude := UInt64(-(Units + 1)) + 1
+  else Magnitude := UInt64(Units);
+  if Magnitude = 0 then Exit(StrToBcd('0', TFormatSettings.Invariant));
+  while (Scale > 0) and (Magnitude mod 10 = 0) do
+  begin Magnitude := Magnitude div 10; Dec(Scale) end;
+  Digits := UIntToStr(Magnitude);
+  while Length(Digits) <= Scale do Digits := '0' + Digits;
+  // The RTL parser appends a zero nibble to make precision even.
+  if Odd(Length(Digits)) then begin Digits := Digits + '0'; Inc(Scale) end;
+  Result.Precision := Length(Digits);
+  Result.SignSpecialPlaces := Scale;
+  if Units < 0 then Result.SignSpecialPlaces := Result.SignSpecialPlaces or $80;
+  for I := 0 to Length(Digits) - 1 do
+  begin
+    Digit := Ord(Digits[I + 1]) - Ord('0');
+    if I mod 2 = 0 then Result.Fraction[I div 2] := Digit shl 4
+    else Result.Fraction[I div 2] := Result.Fraction[I div 2] or Digit;
+  end;
+end;
+
+function FormatNativeExportDecimal(const Mask: string; const Value: TBcd): string;
+begin
+  // Preserve the shared scientific-zero workaround and existing scientific
+  // mask behavior. Ordinary masks avoid allocating a temporary BCD Variant.
+  if (Pos('E', Mask) > 0) or (Pos('e', Mask) > 0) then
+    Result := FormatVittixNumericValue(Mask, VarFMTBcdCreate(Value))
+  else
+    Result := FormatBcd(Mask, Value);
+end;
+
 function TVittixDBGridExporter.FormatFieldValue(Field: TField): string;
 begin
   Result := FormatFieldValue(Field, False);
@@ -518,7 +560,8 @@ begin
     ftCurrency:
       if AMachineReadable and not FOptions.ExportLocaleFormat then
         Result := NativeNumericText(Field)
-      else Result := FormatVittixNumericValue(FOptions.CurrencyFormat, Field.AsCurrency);
+      else Result := FormatNativeExportDecimal(FOptions.CurrencyFormat,
+        NativeCurrencyDisplayBcd(Field.AsCurrency));
     ftBCD, ftFMTBcd:
       begin
         if AMachineReadable and not FOptions.ExportLocaleFormat then
@@ -528,7 +571,7 @@ begin
           if Field is TBCDField then Native := TBCDField(Field).AsBCD
           else if Field is TFMTBCDField then Native := TFMTBCDField(Field).AsBCD
           else raise EVittixExportError.Create('Native decimal field access is required');
-          Result := FormatVittixNumericValue(FOptions.FloatFormat,VarFMTBcdCreate(Native));
+          Result := FormatNativeExportDecimal(FOptions.FloatFormat, Native);
         end;
       end;
     ftFloat:
