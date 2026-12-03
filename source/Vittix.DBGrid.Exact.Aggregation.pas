@@ -260,13 +260,65 @@ begin
     if Result.Negative then Result.Outside := -1 else Result.Outside := 1;
 end;
 
+function FormatNativeDecimalDisplay(const Mask: string; const Value: TBcd): string;
+var
+  Sections: array[0..2] of string;
+  Section, First, I, Selected: Integer;
+  Quote: Char;
+  Negative, Scientific, Zero: Boolean;
+begin
+  // The installed RTL FormatBcd dereferences nil for scientific zero.
+  // Use the legacy mask formatter only for the exact literal zero in the
+  // selected scientific section. All working BCD formatting stays unchanged.
+  if (Pos('E',Mask)>0) or (Pos('e',Mask)>0) then
+  begin
+    Zero := (Value.Precision>=1) and (Value.Precision<=64) and
+      ((Value.SignSpecialPlaces and $40)=0);
+    for I := Low(Value.Fraction) to High(Value.Fraction) do
+      if Value.Fraction[I]<>0 then begin Zero := False; Break end;
+    if Zero then
+    begin
+      Section := 0; First := 1; Quote := #0;
+      for I := 1 to Length(Mask) do
+        if Quote<>#0 then begin if Mask[I]=Quote then Quote := #0 end
+        else if (Mask[I]=#39) or (Mask[I]=#34) then Quote := Mask[I]
+        else if Mask[I]=';' then
+        begin
+          if Section=2 then Exit(FormatBcd(Mask,Value));
+          Sections[Section] := Copy(Mask,First,I-First); Inc(Section); First := I+1;
+        end;
+      Sections[Section] := Copy(Mask,First,MaxInt);
+      Negative := (Value.SignSpecialPlaces and $80)<>0;
+      if Negative then Selected := 1 else Selected := 2;
+      if (Selected>Section) or (Sections[Selected]='') then Selected := 0;
+      Scientific := False; Quote := #0;
+      for I := 1 to Length(Sections[Selected]) do
+        if Quote<>#0 then begin if Sections[Selected][I]=Quote then Quote := #0 end
+        else if (Sections[Selected][I]=#39) or (Sections[Selected][I]=#34) then Quote := Sections[Selected][I]
+        else if (I+2<=Length(Sections[Selected])) and
+          CharInSet(Sections[Selected][I],['E','e']) and
+          CharInSet(Sections[Selected][I+1],['+','-']) and (Sections[Selected][I+2]='0') then
+          Scientific := True;
+      if Scientific then
+      begin
+        // No source decimal is converted to floating point. The literal zero
+        // also retains the installed RTL's platform-specific zero exponent.
+        Result := FormatFloat(Sections[Selected],0.0);
+        if Negative and (Selected=0) then Result := '-'+Result;
+        Exit;
+      end;
+    end;
+  end;
+  Result := FormatBcd(Mask,Value);
+end;
+
 function FormatVittixNumericValue(const AFormat: string;
   const AValue: Variant): string;
 var
   Native: TBcd;
 begin
   if VarType(AValue) = varFMTBcd then
-    Exit(FormatBcd(AFormat, VarToBcd(AValue)));
+    Exit(FormatNativeDecimalDisplay(AFormat, VarToBcd(AValue)));
   case VarType(AValue) and varTypeMask of
     varShortInt, varByte, varSmallint, varWord, varInteger, varLongWord, varInt64:
       Native := StrToBcd(IntToStr(Int64(AValue)), TFormatSettings.Invariant);
@@ -278,7 +330,7 @@ begin
   else
     Exit(FormatFloat(AFormat, AValue));
   end;
-  Result := FormatBcd(AFormat, Native);
+  Result := FormatNativeDecimalDisplay(AFormat, Native);
 end;
 
 function BigTrim(const AValue: string): string;

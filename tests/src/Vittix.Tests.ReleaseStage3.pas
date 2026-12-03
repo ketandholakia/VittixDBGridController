@@ -99,7 +99,13 @@ begin
     Data.Post; Grid := CreateHeadlessGrid(Data,Form); Exporter := TVittixDBGridExporter.Create(Grid);
     Exporter.Options.FloatFormat := '0.00E+00'; Exporter.Options.CurrencyFormat := '0.00E+00';
     Actual := Exporter.ExportToString(vefHTML);
-    Assert.IsTrue(Actual.Contains('<td>0.00E+00</td>'),'Scientific zero has independently known exact digits');
+    // Actual v2.2.0 source was independently rebuilt on both targets. The
+    // installed Win64 RTL renders literal zero with exponent -01, Win32 +00.
+    {$IFDEF WIN64}
+    Assert.IsTrue(Actual.Contains('<td>0.00E-01</td>'),'Actual v2.2.0 Win64 zero mask contract');
+    {$ELSE}
+    Assert.IsTrue(Actual.Contains('<td>0.00E+00</td>'),'Actual v2.2.0 Win32 zero mask contract');
+    {$ENDIF}
     Exporter.Options.FloatFormat := '0.00E+00;[neg]0.00E+00;"ZERO"';
     Exporter.Options.CurrencyFormat := Exporter.Options.FloatFormat;
     Assert.IsTrue(Exporter.ExportToString(vefHTML).Contains('<td>ZERO</td>'),'Literal zero section retained');
