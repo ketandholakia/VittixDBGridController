@@ -1,4 +1,4 @@
-﻿unit Vittix.Tests.Layout;
+unit Vittix.Tests.Layout;
 
 interface
 
@@ -9,6 +9,7 @@ uses
   System.IniFiles,
   Datasnap.DBClient,
   Vcl.Forms,
+  Vcl.StdCtrls,
   Vcl.Clipbrd,
   Vcl.Graphics,
   Vcl.DBGrids,
@@ -111,7 +112,6 @@ type
     [Test]
     procedure FooterCanCopyAllAggregations;
     [Test]
-    [Ignore('Clipboard contention makes this flaky in headless runs')]
     procedure FooterCanCopyFooterSummary;
     [Test]
     procedure ChooserAllowReorderDisablesDragOverWhenFalse;
@@ -122,7 +122,6 @@ type
     [Test]
     procedure ChooserCanAdjustColumnWidthThroughPublicApi;
     [Test]
-    [Ignore('Focus requires a visible window; headless console runs raise CannotFocus intermittently')]
     procedure ChooserFocusSearchBoxSelectsSearchEdit;
     [Test]
     procedure ChooserClampsToMinimumSizeOnResize;
@@ -1120,7 +1119,7 @@ begin
     FGrid.ColumnInfoByColumn(FGrid.Columns[2]).FooterText := 'Avg: 5';
     VittixSetClipboardText('');
     Footer.CopyFooterSummary;
-    Assert.IsTrue(Clipboard.AsText.Contains('Sum: 42'#9'Avg: 5'));
+    Assert.IsTrue(VittixGetClipboardText.Contains('Sum: 42'#9'Avg: 5'));
   finally
     Footer.Free;
   end;
@@ -1265,10 +1264,16 @@ begin
       Grid.Parent := OwnerForm;
       Chooser := TVittixDBGridColumnChooserForm.CreateChooser(OwnerForm, Grid);
       try
+        OwnerForm.Show;
+        Chooser.Show;
+        Application.ProcessMessages;
         Chooser.SearchText := 'abc';
         Chooser.FocusSearchBox;
         Assert.IsTrue(Assigned(Chooser.ActiveControl));
         Assert.AreEqual('abc', Chooser.SearchText);
+        Assert.IsTrue(Chooser.ActiveControl is TEdit);
+        Assert.IsTrue(Chooser.ActiveControl.Focused);
+        Assert.AreEqual('abc', TEdit(Chooser.ActiveControl).SelText);
       finally
         Chooser.Free;
       end;
