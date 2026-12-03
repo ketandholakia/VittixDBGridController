@@ -143,11 +143,29 @@ end;
 
 procedure RunLifecycle(FireDAC: Boolean; Cycles: Integer; const Scenario,OutputFile: string);
 var Exercise: TExercise; Writer: TStreamWriter; I: Integer; Row: TJSONObject; Snapshot: TResources;
+  Data: TDataSet; Form: TForm; Grid: TVittixDBGrid; Filter: TVittixDBGridFilterEngine;
 begin
   Exercise := TExercise.Create; Writer := TStreamWriter.Create(OutputFile,False,TEncoding.UTF8);
+  Data := nil; Form := nil; Filter := nil;
   try
+    if Scenario='proxy-reuse' then begin
+      Data := BuildNative(FireDAC,140); Data.AfterPost := Exercise.Posted;
+      Grid := MakeGrid(Data,Form);
+      Grid.ColumnInfo.FindByFieldName('ID').HasFilter := True;
+      Grid.ColumnInfo.FindByFieldName('ID').FilterText := '>=1';
+    end;
     for I := -19 to Cycles do begin
-      if Scenario='provider' then Exercise.ProviderCycle
+      if Scenario='proxy-reuse' then begin
+        Filter := TVittixDBGridFilterEngine.Create(Data,Grid.ColumnInfo);
+        Filter.Active := True; Filter.ApplyFilter;
+        Data.Edit; Data.Fields[1].AsLargeInt := 777;
+        FreeAndNil(Filter);
+        Require((Data.State=dsEdit) and (Data.Fields[1].AsLargeInt=777),'Repeated proxy teardown preserves edit');
+        Require(Exercise.Posts=0,'Repeated proxy teardown must not post');
+        Data.Cancel;
+        Require(not Data.Filtered,'Repeated proxy deferred removal');
+      end
+      else if Scenario='provider' then Exercise.ProviderCycle
       else begin Exercise.NativeCycle(FireDAC,Scenario); if Scenario='combined' then Exercise.ProviderCycle end;
       if (I=0) or ((I>0) and ((I mod 10=0) or (I=Cycles))) then begin
         Snapshot := TResources.Capture; Row := Snapshot.JSON;
@@ -156,7 +174,7 @@ begin
         Row.AddPair('correctness','PASS'); WriteJSONLine(Writer,Row);
       end;
     end;
-  finally Writer.Free; Exercise.Free end;
+  finally Filter.Free; Form.Free; Data.Free; Writer.Free; Exercise.Free end;
 end;
 
 end.

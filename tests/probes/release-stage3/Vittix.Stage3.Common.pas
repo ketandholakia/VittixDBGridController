@@ -10,7 +10,7 @@ type
     PrivateBytes, WorkingSet, PeakWorkingSet, PeakPagefileUsage, HeapAllocated: UInt64;
     Handles, Gdi, User: Cardinal;
     function JSON: TJSONObject;
-    class function Capture: TResources; static;
+    class function Capture(IncludeHeap: Boolean=True): TResources; static;
   end;
 
 function BuildNative(FireDAC: Boolean; Rows: Integer): TDataSet;
@@ -34,7 +34,7 @@ begin {$IFDEF WIN64} Result := 'Win64' {$ELSE} Result := 'Win32' {$ENDIF} end;
 procedure Require(Condition: Boolean; const MessageText: string);
 begin if not Condition then raise EInvalidOp.Create(MessageText) end;
 
-class function TResources.Capture: TResources;
+class function TResources.Capture(IncludeHeap: Boolean): TResources;
 var Info: PROCESS_MEMORY_COUNTERS_EX; HandleCount: DWORD;
 begin
   Result := Default(TResources); FillChar(Info,SizeOf(Info),0); Info.cb := SizeOf(Info);
@@ -44,7 +44,7 @@ begin
   end;
   HandleCount := 0; GetProcessHandleCount(GetCurrentProcess,HandleCount); Result.Handles := HandleCount;
   Result.Gdi := GetGuiResources(GetCurrentProcess,0); Result.User := GetGuiResources(GetCurrentProcess,1);
-  Result.HeapAllocated := GetHeapStatus.TotalAllocated;
+  if IncludeHeap then Result.HeapAllocated := GetHeapStatus.TotalAllocated;
 end;
 
 function TResources.JSON: TJSONObject;

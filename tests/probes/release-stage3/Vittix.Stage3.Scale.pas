@@ -30,9 +30,14 @@ procedure TPeakSampler.Execute;
 var Current: TResources;
 begin
   repeat
-    Current := TResources.Capture;
+    // Enumerating Delphi heap pools from a competing sampler can stall a
+    // heavily allocating export. Heap snapshots belong to the main thread.
+    Current := TResources.Capture(False);
     if Current.PrivateBytes>Peak.PrivateBytes then Peak.PrivateBytes := Current.PrivateBytes;
     if Current.WorkingSet>Peak.WorkingSet then Peak.WorkingSet := Current.WorkingSet;
+    if Current.PeakWorkingSet>Peak.PeakWorkingSet then Peak.PeakWorkingSet := Current.PeakWorkingSet;
+    if Current.PeakPagefileUsage>Peak.PeakPagefileUsage then Peak.PeakPagefileUsage := Current.PeakPagefileUsage;
+    if Current.HeapAllocated>Peak.HeapAllocated then Peak.HeapAllocated := Current.HeapAllocated;
     if Current.Handles>Peak.Handles then Peak.Handles := Current.Handles;
     if Current.Gdi>Peak.Gdi then Peak.Gdi := Current.Gdi;
     if Current.User>Peak.User then Peak.User := Current.User;
@@ -156,6 +161,9 @@ var
       end);
   end;
 begin
+  Writer := nil; Data := nil; ScopeView := nil; Form := nil; Exporter := nil;
+  Filter := nil; Sort := nil; Columns := nil; Engine := nil;
+  try
   CheckFullAggregates := procedure
   var V: Variant; Exact: TVittixExactAggregateResult; ExpectedMin,ExpectedMax: Int64; J: Integer;
   begin
@@ -195,9 +203,8 @@ begin
   end;
   Require((Rows>=1000) and (Samples>=1),'Scale requires positive explicit rows/samples');
   Failures := 0;
-  ForceDirectories(OutputDirectory); Writer := TStreamWriter.Create(TPath.Combine(OutputDirectory,'results.jsonl'),False,TEncoding.UTF8);
-  Data := nil; ScopeView := nil; Form := nil; Exporter := nil; Filter := nil; Sort := nil; Columns := nil; Engine := nil;
-  try
+  Require(ForceDirectories(OutputDirectory),'Cannot create scale output directory');
+  Writer := TStreamWriter.Create(TPath.Combine(OutputDirectory,'results.jsonl'),False,TEncoding.UTF8);
     Started := TStopwatch.StartNew; Data := BuildNative(FireDAC,Rows); ActualClass := Data.ClassName;
     Grid := MakeGrid(Data,Form); TVittixDBGridDiagnostics.SetEnabled(True);
     Row := TResources.Capture.JSON; Row.AddPair('operation','generation'); Row.AddPair('actualDatasetClass',ActualClass);
@@ -226,14 +233,14 @@ begin
     Grid.ColumnInfo.FindByFieldName('ID').HasFilter := True;
     Grid.ColumnInfo.FindByFieldName('ID').FilterText := '>'+IntToStr(Rows div 2);
     Filter.Active := True;
-    Measure('filter_legacy','ID > N/2','legacy native integer',procedure begin Filter.ApplyFilter end,
+    Measure('filter_legacy','ID > N/2;materialized selected view','legacy native integer',procedure begin Filter.ApplyFilter; Data.Last; Data.First end,
       procedure begin VerifyIdentities(1) end);
     Filter.Clear; Grid.ColumnInfo.FindByFieldName('ID').HasFilter := False;
     Grid.ColumnInfo.FindByFieldName('Qty').HasFilter := True;
     Grid.ColumnInfo.FindByFieldName('Qty').FilterText := '>1234567890.12345677';
     Filter.NumericMode := vfnExact;
     Filter.Active := True;
-    Measure('filter_exact','positive non-null quantities','exact decimal operand',procedure begin Filter.ApplyFilter end,
+    Measure('filter_exact','positive non-null quantities;materialized selected view','exact decimal operand',procedure begin Filter.ApplyFilter; Data.Last; Data.First end,
       procedure begin VerifyIdentities(2) end);
     Filter.Clear; Filter := nil; Grid.ColumnInfo.FindByFieldName('Qty').HasFilter := False;
     VerifyIdentities(0);
@@ -275,6 +282,12 @@ begin
     Grid.Controller.FilterEngine.NumericMode := vfnLegacy; Grid.Controller.FilterEngine.Active := True;
     ScopeMeasure('filtered_scope_snapshot',vdsFilteredDataset,Rows div 2+1,Rows);
     Grid.Controller.ClearFilters; Data.First;
+    // Native CDS posts can move the restored record to the end of its natural
+    // order. Establish the export fixture's declared ID order explicitly.
+    Grid.ColumnInfo.FindByFieldName('ID').SortOrder := vsoAsc;
+    Grid.ColumnInfo.FindByFieldName('ID').SortIndex := 0;
+    Grid.Controller.SortEngine.ApplySorting;
+    VerifyIdentities(0);
     Exporter := TVittixDBGridExporter.Create(Grid); Exporter.Options.ExportVisibleOnly := False;
     DoExport(vefCSV,'csv'); DoExport(vefTSV,'tsv'); DoExport(vefText,'txt');
     DoExport(vefHTML,'html'); DoExport(vefXML,'xml'); DoExport(vefJSON,'json'); DoExport(vefExcelXLSX,'xlsx');
