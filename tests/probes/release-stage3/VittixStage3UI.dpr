@@ -2,7 +2,7 @@ program VittixStage3UI;
 uses Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.Math,
   System.Variants, Data.DB, Datasnap.DBClient,
   Vcl.Forms, Vcl.Controls, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.DBGrids,
-  Vcl.Themes, Vcl.Styles, Vittix.DBGrid, Vittix.DBGrid.Controller,
+  Vcl.Themes, Vcl.Styles, Vittix.DBGrid, Vittix.DBGrid.Controller, Vittix.DBGrid.Styles,
   Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Exact.Aggregation,
   Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail,
   Vittix.DBGrid.Export.Dialog, Vittix.Stage3.Common;
@@ -45,7 +45,13 @@ procedure TUIFixture.KeyAction(Sender: TObject; var Key: Word; Shift: TShiftStat
 begin
   if ssAlt in Shift then Exit;
   case Key of
-    VK_F2: begin StyleIndex := (StyleIndex+1) mod 3; Require(TStyleManager.TrySetStyle(Styles[StyleIndex]),'Installed style unavailable') end;
+    VK_F2: begin
+      StyleIndex := (StyleIndex+1) mod 3;
+      Require(TStyleManager.TrySetStyle(Styles[StyleIndex],False),'Installed style unavailable');
+      TPanel(Instructions.Parent).ParentBackground := False;
+      TPanel(Instructions.Parent).Color := TVittixStylePalette.FaceColor;
+      Instructions.Font.Color := TVittixStylePalette.TextColor;
+    end;
     VK_F3: begin
       PPIIndex := (PPIIndex+1) mod 4; Grid.ScaleForPPI(PPIs[PPIIndex]);
     end;
