@@ -19,11 +19,27 @@ param(
     [switch]$IncludeFireDAC,
     [switch]$RunUIProbe,
     [switch]$SkipBuild,
-    [string]$PythonExe = 'python'
+    [string]$PythonExe
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# Without an explicit -PythonExe: prefer a real `python`, skip the Microsoft
+# Store stub (it lives in %LOCALAPPDATA%\Microsoft\WindowsApps and only opens
+# the Store), then the `py` launcher, then plain `python` as a last resort.
+function Resolve-PythonExe {
+    $storeDir = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps'
+    $python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($python -and -not $python.Source.StartsWith($storeDir, [StringComparison]::OrdinalIgnoreCase)) {
+        return $python.Source
+    }
+    if (Get-Command py -CommandType Application -ErrorAction SilentlyContinue) { return 'py' }
+    return 'python'
+}
+if (-not $PSBoundParameters.ContainsKey('PythonExe') -or [string]::IsNullOrWhiteSpace($PythonExe)) {
+    $PythonExe = Resolve-PythonExe
+}
 
 $repo      = Split-Path $PSScriptRoot -Parent
 $probesDir = Join-Path $PSScriptRoot 'probes\release-stage3'
