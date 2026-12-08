@@ -6,6 +6,19 @@ uses System.Classes, System.SysUtils, Vcl.DBGrids, Vcl.Graphics,
   Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Layout, Vittix.DBGrid.FilterSets;
 
 type
+  TVittixPersistTrigger = (vptOnDataOpen, vptOnDataClose, vptOnDestroy,
+    vptOnColumnChange);
+  TVittixPersistTriggers = set of TVittixPersistTrigger;
+
+const
+  VITTIX_DEFAULT_PERSIST_TRIGGERS: TVittixPersistTriggers =
+    [vptOnDataOpen, vptOnDataClose, vptOnDestroy];
+  VITTIX_DEFAULT_LAYOUT_SCHEMA_VERSION = 1;
+  VITTIX_DEFAULT_AUTOSAVE_DEBOUNCE_MS = 500;
+  /// <summary>PPI that persisted column widths are normalized to.</summary>
+  VITTIX_LAYOUT_STORAGE_PPI = 96;
+
+type
   // Owns paths, the lazy saved-set repository, layout serialization and staging.
   // Grid/dataset lifetimes and application event dispatch belong to the facade.
   TVittixControllerPersistence = class
@@ -19,6 +32,11 @@ type
     destructor Destroy; override;
     procedure EnsureFilterSetListLoaded;
     function ResolveFilterSetsFileName: string;
+    /// <summary>Layout file the manual API would use, or '' when neither
+    /// LayoutStorageFileName nor PersistenceRootPath is set. Never raises.</summary>
+    function ResolveLayoutFileName: string;
+    /// <summary>Atomic same-volume write of already-serialized layout bytes.</summary>
+    procedure SaveBytesToFile(const FileName: string; const Bytes: TBytes);
     procedure SaveLayoutToStream(Stream: TStream; const Capture: TProc<TVittixDBGridLayoutState>);
     procedure SaveLayoutToFile(const FileName: string; const Capture: TProc<TVittixDBGridLayoutState>);
     procedure LoadLayoutFromStream(Stream: TStream; const Apply: TProc<TVittixDBGridLayoutState>);
@@ -36,7 +54,20 @@ type
 
 implementation
 
-uses System.IOUtils, System.TypInfo, Data.DB;
+uses System.IOUtils, System.TypInfo, Data.DB, Winapi.Windows;
+
+function NormalizeWidth(AWidth, ACurrentPPI: Integer): Integer;
+begin
+  if ACurrentPPI <= 0 then Exit(AWidth);
+  Result := MulDiv(AWidth, VITTIX_LAYOUT_STORAGE_PPI, ACurrentPPI);
+end;
+
+function ScaleStoredWidth(AWidth, AStoredPPI, ACurrentPPI: Integer): Integer;
+begin
+  // AStoredPPI = 0: legacy file written before normalization (raw pixels).
+  if (AStoredPPI <= 0) or (ACurrentPPI <= 0) then Exit(AWidth);
+  Result := MulDiv(AWidth, ACurrentPPI, AStoredPPI);
+end;
 
 destructor TVittixControllerPersistence.Destroy;
 begin
@@ -77,6 +108,48 @@ begin
     Result := TPath.Combine(FPersistenceRootPath, 'filtersets.json')
   else
     Result := '';
+end;
+
+function TVittixControllerPersistence.ResolveLayoutFileName: string;
+begin
+  if FLayoutStorageFileName <> '' then
+    Result := FLayoutStorageFileName
+  else if FPersistenceRootPath <> '' then
+    Result := TPath.Combine(FPersistenceRootPath, 'layout.json')
+  else
+    Result := '';
+end;
+
+procedure TVittixControllerPersistence.SaveBytesToFile(const FileName: string;
+  const Bytes: TBytes);
+var
+  Dir, TempFile, BackupFile: string;
+  Stream: TFileStream;
+begin
+  Dir := TPath.GetDirectoryName(FileName);
+  if Dir <> '' then ForceDirectories(Dir);
+  TempFile := TPath.Combine(Dir, '~vittix-' + TPath.GetGUIDFileName(False) + '.tmp');
+  BackupFile := TempFile + '.bak';
+  try
+    Stream := TFileStream.Create(TempFile, fmCreate);
+    try
+      if Length(Bytes) > 0 then Stream.WriteBuffer(Bytes[0], Length(Bytes));
+    finally
+      Stream.Free;
+    end;
+    if TFile.Exists(FileName) then
+    begin
+      TFile.Replace(TempFile, FileName, BackupFile);
+      if TFile.Exists(BackupFile) then
+        try TFile.Delete(BackupFile) except end;
+    end
+    else
+      TFile.Move(TempFile, FileName);
+  except
+    if TFile.Exists(TempFile) then
+      try TFile.Delete(TempFile) except end;
+    raise;
+  end;
 end;
 
 procedure TVittixControllerPersistence.SaveLayoutToStream(Stream: TStream;
@@ -229,6 +302,7 @@ var
 begin
   if (State = nil) or not Assigned(Grid) then Exit;
   State.Clear;
+  State.WidthPpi := VITTIX_LAYOUT_STORAGE_PPI;
   State.FooterVisible := FooterVisible;
   State.AlternatingRowColors := AlternatingRowColors;
   State.AlternateRowColor := AlternateRowColor;
@@ -239,7 +313,7 @@ begin
     if (Col = nil) or (Col.FieldName = '') then Continue;
     Item.FieldName := Col.FieldName;
     Item.DisplayIndex := Col.Index;
-    Item.Width := Col.Width;
+    Item.Width := NormalizeWidth(Col.Width, Grid.CurrentPPI);
     Item.Visible := Col.Visible;
     // Schema v2 defaults for columns without ColumnInfo
     Item.WordWrap := False;
@@ -302,7 +376,7 @@ begin
       if SameText(Grid.Columns[J].FieldName, Item.FieldName) then
       begin Col := Grid.Columns[J]; Break end;
     if Col = nil then Continue;
-    Col.Width := Item.Width;
+    Col.Width := ScaleStoredWidth(Item.Width, State.WidthPpi, Grid.CurrentPPI);
     Col.Visible := Item.Visible;
     OldIndex := Col.Index;
     if OldIndex <> Item.DisplayIndex then

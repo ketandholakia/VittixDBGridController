@@ -20,7 +20,8 @@ uses
   Vittix.DBGrid.Paging.GlobalScroll,
   Vittix.DBGrid.Provider,
   Vittix.DBGrid.Grouping, Vittix.DBGrid.Filter.Row, Vittix.DBGrid.MasterDetail,
-  Vittix.DBGrid.Controller;
+  Vittix.DBGrid.Controller,
+  Vittix.DBGrid.Controller.Persistence; // TVittixPersistTriggers (not transitive)
 
 type
   TVittixDBGridPersistenceSettings = record
@@ -29,6 +30,10 @@ type
     FilterHistoryFileName: string;
     FilterSetsFileName: string;
     PersistenceRootPath: string;
+    AutoSaveLayout: Boolean;
+    PersistTriggers: TVittixPersistTriggers;
+    LayoutSchemaVersion: Integer;
+    AutoSaveDebounceMs: Cardinal;
   end;
 
   /// <summary>VCL data grid with controller-owned sorting, filtering,
@@ -143,6 +148,13 @@ type
     procedure SetChooserStateFileName(const Value: string);
     procedure SetFilterHistoryFileName(const Value: string);
     procedure SetPersistenceRootPath(const Value: string);
+    procedure SetAutoSaveLayout(const Value: Boolean);
+    procedure SetPersistTriggers(const Value: TVittixPersistTriggers);
+    procedure SetLayoutSchemaVersion(const Value: Integer);
+    procedure SetAutoSaveDebounceMs(const Value: Cardinal);
+    function GetOnLayoutAutoSaveError: TVittixLayoutAutoSaveErrorEvent;
+    procedure SetOnLayoutAutoSaveError(const Value: TVittixLayoutAutoSaveErrorEvent);
+    procedure ColumnInfoChanged(Sender: TObject);
 
     // Notification events delegate to the controller's storage so assigning
     // through the grid or the controller reaches the same handlers and an
@@ -170,6 +182,7 @@ type
     procedure CreateWnd; override;
     function CreateColumns: TDBGridColumns; override;
     procedure ColumnMoved(FromIndex, ToIndex: Longint); override;
+    procedure ColWidthsChanged; override;
 
     // Controller integration via virtual overrides instead of event-hooking:
     // application code can freely assign OnTitleClick/OnDrawColumnCell/etc.
@@ -196,6 +209,9 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure BeforeDestruction; override;
+    /// <summary>Adds a ColumnInfo entry for every named column. Called by the
+    /// controller before it captures a layout outside LayoutChanged.</summary>
+    procedure EnsureColumnInfo;
     procedure RefreshColumnBands;
     function GetHeaderBandCells: TArray<TVittixHeaderBandCell>;
     function GetLeafTitleRect(ACol: Integer): TRect;
@@ -474,6 +490,32 @@ type
     /// and filter set files when their individual paths are empty.</summary>
     property PersistenceRootPath: string
       read FPersistence.PersistenceRootPath write SetPersistenceRootPath;
+
+    /// <summary>Master switch for automatic runtime layout save/restore
+    /// (driven by PersistTriggers). Default False.</summary>
+    property AutoSaveLayout: Boolean
+      read FPersistence.AutoSaveLayout write SetAutoSaveLayout default False;
+
+    /// <summary>When the layout is auto-loaded/saved. vptOnColumnChange adds
+    /// a debounced save after resize/move/sort/visibility changes.</summary>
+    property PersistTriggers: TVittixPersistTriggers
+      read FPersistence.PersistTriggers write SetPersistTriggers
+      default [vptOnDataOpen, vptOnDataClose, vptOnDestroy];
+
+    /// <summary>Application revision of the saved layout. A file saved under
+    /// a different value is ignored on auto-load (baseline kept).</summary>
+    property LayoutSchemaVersion: Integer
+      read FPersistence.LayoutSchemaVersion write SetLayoutSchemaVersion default 1;
+
+    /// <summary>Debounce window (ms) for vptOnColumnChange saves; 0 saves
+    /// immediately.</summary>
+    property AutoSaveDebounceMs: Cardinal
+      read FPersistence.AutoSaveDebounceMs write SetAutoSaveDebounceMs default 500;
+
+    /// <summary>Fired when an automatic layout save failed; the exception is
+    /// swallowed afterwards. Shares storage with the controller.</summary>
+    property OnLayoutAutoSaveError: TVittixLayoutAutoSaveErrorEvent
+      read GetOnLayoutAutoSaveError write SetOnLayoutAutoSaveError;
 
     property ColumnBandsVisible: Boolean read FColumnBandsVisible write SetColumnBandsVisible default False;
     property DataRowLines: Integer read FDataRowLines write SetDataRowLines default 1;
@@ -929,6 +971,7 @@ var
 begin
   inherited;
   FColumnsInfo := TVittixDBGridColumns.Create(Self);
+  FColumnsInfo.OnChange := ColumnInfoChanged;
   FGrouping := TVittixGroupingSettings.Create(GroupingChanged);
   FMasterDetail := TVittixMasterDetailSettings.Create(MasterDetailChanged);
 
@@ -947,6 +990,10 @@ begin
   FFrozenColumns := 0;
   FFooterReserve := 0;
   FFilterMode := vcmClient;
+  // Record fields start zeroed; match the published defaults.
+  FPersistence.PersistTriggers := VITTIX_DEFAULT_PERSIST_TRIGGERS;
+  FPersistence.LayoutSchemaVersion := VITTIX_DEFAULT_LAYOUT_SCHEMA_VERSION;
+  FPersistence.AutoSaveDebounceMs := VITTIX_DEFAULT_AUTOSAVE_DEBOUNCE_MS;
 
   // Create controller with Self as owner so it is freed automatically.
   // The controller's own constructor defaults (ShowFooter/AlternatingRowColors
@@ -966,6 +1013,12 @@ end;
 
 procedure TVittixDBGrid.BeforeDestruction;
 begin
+  // Must come first: the layout capture reads Columns, ColumnInfo, Grouping
+  // and MasterDetail, which are freed below.
+  if Assigned(FController) then
+    FController.NotifyGridDestroying;
+  if Assigned(FColumnsInfo) then
+    FColumnsInfo.OnChange := nil;
   FreeAndNil(FDetailView);
   FreeAndNil(FMasterDetail);
   FreeAndNil(FFilterRow);
@@ -1436,6 +1489,12 @@ begin
     9: AutoFitColumn(FHeaderMenuColumn);
     10: AutoFitAllColumns;
   end;
+  // Sort (1-3), freeze (6/7), chooser (8) and auto-fit (9/10) change the
+  // persisted layout; the menu has no direct visibility toggle (the chooser
+  // owns visibility).
+  if Assigned(FController) and
+     ((Sender as TMenuItem).Tag in [1, 2, 3, 6, 7, 8, 9, 10]) then
+    FController.NotifyLayoutDirty;
 end;
 
 procedure TVittixDBGrid.ShowHeaderMenu(X, Y: Integer; Column: TColumn);
@@ -1996,6 +2055,64 @@ procedure TVittixDBGrid.SetOnProviderError(
 begin
   if Assigned(FController) then
     FController.OnProviderError := Value;
+end;
+
+procedure TVittixDBGrid.SetAutoSaveLayout(const Value: Boolean);
+begin
+  FPersistence.AutoSaveLayout := Value;
+  if Assigned(FController) then FController.AutoSaveLayout := Value;
+end;
+
+procedure TVittixDBGrid.SetPersistTriggers(const Value: TVittixPersistTriggers);
+begin
+  FPersistence.PersistTriggers := Value;
+  if Assigned(FController) then FController.PersistTriggers := Value;
+end;
+
+procedure TVittixDBGrid.SetLayoutSchemaVersion(const Value: Integer);
+begin
+  FPersistence.LayoutSchemaVersion := Value;
+  if Assigned(FController) then FController.LayoutSchemaVersion := Value;
+end;
+
+procedure TVittixDBGrid.SetAutoSaveDebounceMs(const Value: Cardinal);
+begin
+  FPersistence.AutoSaveDebounceMs := Value;
+  if Assigned(FController) then FController.AutoSaveDebounceMs := Value;
+end;
+
+function TVittixDBGrid.GetOnLayoutAutoSaveError: TVittixLayoutAutoSaveErrorEvent;
+begin
+  if Assigned(FController) then
+    Result := FController.OnLayoutAutoSaveError
+  else
+    Result := nil;
+end;
+
+procedure TVittixDBGrid.SetOnLayoutAutoSaveError(
+  const Value: TVittixLayoutAutoSaveErrorEvent);
+begin
+  if Assigned(FController) then FController.OnLayoutAutoSaveError := Value;
+end;
+
+procedure TVittixDBGrid.ColumnInfoChanged(Sender: TObject);
+begin
+  if Assigned(FController) and not (csLoading in ComponentState) and
+     not (csDestroying in ComponentState) then
+    FController.NotifyLayoutDirty;
+end;
+
+procedure TVittixDBGrid.EnsureColumnInfo;
+begin
+  SyncColumnInfo;
+end;
+
+procedure TVittixDBGrid.ColWidthsChanged;
+begin
+  inherited;
+  if Assigned(FController) and not (csLoading in ComponentState) and
+     not FController.IsUpdating then
+    FController.NotifyLayoutDirty;
 end;
 
 procedure TVittixDBGrid.SetPersistenceRootPath(const Value: string);

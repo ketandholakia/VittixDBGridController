@@ -164,6 +164,15 @@ type
     // Runtime-only accumulator state (not streamed)
     FAggregation: TVittixAggregation;
     procedure SetHeaderBandPath(const Value: string);
+    procedure SetWordWrap(Value: Boolean);
+    procedure SetPinned(Value: Boolean);
+    procedure SetTitleCaption(const Value: string);
+    procedure SetDisplayFormat(const Value: string);
+    procedure SetFooterText(const Value: string);
+    procedure SetSummaryExpression(const Value: string);
+    procedure SetAggregationType(Value: TVittixAggregationType);
+    procedure SetExportInclude(Value: Boolean);
+    procedure SetExportCaption(const Value: string);
     procedure SetCellConditions(const Value: TVittixDBGridCellConditions);
   protected
     function GetDisplayName: string; override;
@@ -192,43 +201,43 @@ type
       read FHasFilter write FHasFilter stored False default False;
 
     property AggregationType: TVittixAggregationType
-      read FAggregationType write FAggregationType default vatNone;
+      read FAggregationType write SetAggregationType default vatNone;
 
     property HeaderBandPath: string read FHeaderBandPath write SetHeaderBandPath;
-    property WordWrap: Boolean read FWordWrap write FWordWrap default False;
+    property WordWrap: Boolean read FWordWrap write SetWordWrap default False;
 
-    property SummaryExpression: string read FSummaryExpression write FSummaryExpression;
+    property SummaryExpression: string read FSummaryExpression write SetSummaryExpression;
 
     property FooterText: string
-      read FFooterText write FFooterText;
+      read FFooterText write SetFooterText;
     property CellConditions: TVittixDBGridCellConditions read FCellConditions write SetCellConditions;
 
     /// <summary>Column belongs to the frozen (fixed left) region. The grid
     /// derives its FrozenColumns count from the leading run of pinned
     /// visible columns.</summary>
     property Pinned: Boolean
-      read FPinned write FPinned default False;
+      read FPinned write SetPinned default False;
 
     /// <summary>Custom title caption applied to the grid column by
     /// ApplyLayout. Empty leaves the column's own caption untouched.</summary>
     property TitleCaption: string
-      read FTitleCaption write FTitleCaption;
+      read FTitleCaption write SetTitleCaption;
 
     /// <summary>Custom DisplayFormat applied to the backing field by
     /// ApplyLayout (numeric and datetime fields only). Empty leaves the
     /// field format untouched.</summary>
     property DisplayFormat: string
-      read FDisplayFormat write FDisplayFormat;
+      read FDisplayFormat write SetDisplayFormat;
 
     /// <summary>When False the column is excluded from every export format
     /// regardless of visibility settings.</summary>
     property ExportInclude: Boolean
-      read FExportInclude write FExportInclude default True;
+      read FExportInclude write SetExportInclude default True;
 
     /// <summary>Custom header caption used by the export engine and the
     /// clipboard copy. Empty falls back to the column title caption.</summary>
     property ExportCaption: string
-      read FExportCaption write FExportCaption;
+      read FExportCaption write SetExportCaption;
 
     /// <summary>Custom popup editor opened by F2/double click. Default
     /// veNone keeps the built-in memo/date behavior unchanged.</summary>
@@ -276,7 +285,10 @@ type
   // ------------------------------------------------------------
   TVittixDBGridColumns = class(TOwnedCollection)
   private
+    FOnChange: TNotifyEvent;
     function GetItem(Index: Integer): TVittixDBGridColumnInfo;
+  protected
+    procedure Update(Item: TCollectionItem); override;
   public
     constructor Create(AOwner: TPersistent);
     function Add: TVittixDBGridColumnInfo;
@@ -285,6 +297,10 @@ type
 
     property Items[Index: Integer]: TVittixDBGridColumnInfo
       read GetItem; default;
+    /// <summary>Fired after a layout-relevant ColumnInfo setter changed a
+    /// value (and for collection structure changes). Not streamed; the owning
+    /// grid wires it to its layout auto-persist notification.</summary>
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;
 
 function CellConditionsToJson(Conditions: TVittixDBGridCellConditions): string;
@@ -480,7 +496,82 @@ begin
 end;
 
 procedure TVittixDBGridColumnInfo.SetHeaderBandPath(const Value: string);
-begin FHeaderBandPath := TVittixHeaderBands.NormalizePath(Value) end;
+var Normalized: string;
+begin
+  Normalized := TVittixHeaderBands.NormalizePath(Value);
+  if FHeaderBandPath = Normalized then Exit;
+  FHeaderBandPath := Normalized;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetWordWrap(Value: Boolean);
+begin
+  if FWordWrap = Value then Exit;
+  FWordWrap := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetPinned(Value: Boolean);
+begin
+  if FPinned = Value then Exit;
+  FPinned := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetTitleCaption(const Value: string);
+begin
+  if FTitleCaption = Value then Exit;
+  FTitleCaption := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetDisplayFormat(const Value: string);
+begin
+  if FDisplayFormat = Value then Exit;
+  FDisplayFormat := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetFooterText(const Value: string);
+begin
+  if FFooterText = Value then Exit;
+  FFooterText := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetSummaryExpression(const Value: string);
+begin
+  if FSummaryExpression = Value then Exit;
+  FSummaryExpression := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetAggregationType(Value: TVittixAggregationType);
+begin
+  if FAggregationType = Value then Exit;
+  FAggregationType := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetExportInclude(Value: Boolean);
+begin
+  if FExportInclude = Value then Exit;
+  FExportInclude := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetExportCaption(const Value: string);
+begin
+  if FExportCaption = Value then Exit;
+  FExportCaption := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumns.Update(Item: TCollectionItem);
+begin
+  inherited;
+  if Assigned(FOnChange) then FOnChange(Self);
+end;
 
 procedure TVittixDBGridColumnInfo.SetCellConditions(const Value: TVittixDBGridCellConditions);
 begin

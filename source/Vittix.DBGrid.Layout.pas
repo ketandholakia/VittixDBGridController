@@ -64,6 +64,9 @@ type
     // v2 optional: name of the applied filter set ('' = none). Applying a
     // layout skips the name silently when the set no longer exists.
     FActiveFilterSetName: string;
+    // Optional keys (still schema v2; older readers ignore them).
+    FAppLayoutVersion: Integer;
+    FWidthPpi: Integer; // 0 = legacy raw pixels
     FColumns: TList<TVittixDBGridLayoutColumnState>;
   public
     constructor Create;
@@ -80,6 +83,10 @@ type
     property AlternatingRowColors: Boolean read FAlternatingRowColors write FAlternatingRowColors;
     property AlternateRowColor: TColor read FAlternateRowColor write FAlternateRowColor;
     property ActiveFilterSetName: string read FActiveFilterSetName write FActiveFilterSetName;
+    /// <summary>Application-level layout revision (default 1).</summary>
+    property AppLayoutVersion: Integer read FAppLayoutVersion write FAppLayoutVersion;
+    /// <summary>PPI the column widths were normalized to; 0 = legacy raw pixels.</summary>
+    property WidthPpi: Integer read FWidthPpi write FWidthPpi;
     property Columns: TList<TVittixDBGridLayoutColumnState> read FColumns;
   end;
 
@@ -155,6 +162,8 @@ begin
   FFooterVisible := True;
   FAlternatingRowColors := True;
   FAlternateRowColor := $00F7F7F7;
+  FAppLayoutVersion := 1;
+  FWidthPpi := 0;
 end;
 
 destructor TVittixDBGridLayoutState.Destroy;
@@ -178,6 +187,8 @@ begin
   FFooterVisible := True;
   FAlternatingRowColors := True;
   FAlternateRowColor := $00F7F7F7;
+  FAppLayoutVersion := 1;
+  FWidthPpi := 0;
 end;
 
 procedure TVittixDBGridLayoutJsonStorage.SaveToStream(
@@ -203,6 +214,9 @@ begin
     if State.SelectionCheckboxes then Root.AddPair('selectionCheckboxes', TJSONBool.Create(True));
     // v2 optional field; an empty name means no filter set is applied
     Root.AddPair('activeFilterSet', State.ActiveFilterSetName);
+    Root.AddPair('appLayoutVersion', TJSONNumber.Create(State.AppLayoutVersion));
+    if State.WidthPpi > 0 then
+      Root.AddPair('widthPpi', TJSONNumber.Create(State.WidthPpi));
 
     if State.MasterDetail.Enabled or (State.MasterDetail.KeyField <> '') or
       (State.MasterDetail.MaxMasters <> 100000) or (State.MasterDetail.MaxDetailRows <> 1000) or
@@ -314,6 +328,8 @@ begin
       Result.AlternatingRowColors := Root.GetValue<Boolean>('alternatingRowColors', True);
       Result.AlternateRowColor := TColor(Root.GetValue<Integer>('alternateRowColor', $00F7F7F7));
       Result.ActiveFilterSetName := Root.GetValue<string>('activeFilterSet', '');
+      Result.AppLayoutVersion := Root.GetValue<Integer>('appLayoutVersion', 1);
+      Result.WidthPpi := Root.GetValue<Integer>('widthPpi', 0);
       if Root.GetValue('masterDetail') <> nil then
       begin
         if not (Root.GetValue('masterDetail') is TJSONObject) then

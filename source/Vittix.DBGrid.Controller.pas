@@ -118,6 +118,13 @@ type
   TVittixProviderErrorEvent = procedure(Sender: TObject; E: Exception;
     var Handled: Boolean) of object;
 
+  /// <summary>Raised when an automatic layout save failed (disk full,
+  /// read-only target, ...). The exception is swallowed afterwards: auto-save
+  /// runs on dataset close and grid destruction and must never raise there.
+  /// Exceptions from the handler itself are swallowed too.</summary>
+  TVittixLayoutAutoSaveErrorEvent = procedure(Sender: TObject;
+    const FileName: string; E: Exception) of object;
+
   TVittixGridDataLink = class(TVittixControllerDataLink)
   public
     constructor Create(AController: TVittixDBGridController);
@@ -161,6 +168,17 @@ type
     // One-shot timer that coalesces bursts of record changes into a
     // single footer recalculation (created on first use).
     FAggDebounceTimer: TTimer;
+
+    // Runtime layout persistence (AutoSaveLayout)
+    FAutoSaveLayout: Boolean;
+    FPersistTriggers: TVittixPersistTriggers;
+    FLayoutSchemaVersion: Integer;
+    FAutoSaveDebounceMs: Cardinal;
+    FLayoutRestored, FLayoutDirty, FLinkWasActive, FAutoPersistBusy: Boolean;
+    FLayoutSnapshot, FLastPersisted: TBytes;
+    FBaselineLayout: TVittixDBGridLayoutState;
+    FAutoSaveTimer: TTimer;
+    FOnLayoutAutoSaveError: TVittixLayoutAutoSaveErrorEvent;
 
     // Notification events. Handlers are cached here (assignment must survive
     // engine recreation while datasets close/reopen) and pushed to the
@@ -207,6 +225,20 @@ type
     // whenever the row-to-record mapping can change (dataset events,
     // scroll, layout).
     FRenderer: TVittixDBGridRenderer;
+
+    // Runtime layout persistence helpers
+    function CanAutoPersist(AAllowDestroying: Boolean = False): Boolean;
+    function CaptureLayoutBytes: TBytes;
+    procedure RefreshLayoutSnapshot;
+    procedure SyncAutoPersistAfterManualLoad(AFromFile: Boolean;
+      const ASourceFile: string);
+    function TryAutoLoadLayout: Boolean;
+    function TryAutoSaveLayout: Boolean;
+    procedure AutoPersistOnOpen;
+    procedure AutoPersistOnClose;
+    procedure RestartAutoSaveTimer;
+    procedure AutoSaveTimerExpired(Sender: TObject);
+    procedure ApplyLayoutGuarded(State: TVittixDBGridLayoutState);
 
     // Internal helpers
     function GetLayoutStorageFileName: string;
@@ -390,6 +422,30 @@ type
     procedure CaptureLayout(State: TVittixDBGridLayoutState);
     /// <summary>Restores a captured layout to the attached grid.</summary>
     procedure ApplyLayout(State: TVittixDBGridLayoutState);
+
+    /// <summary>Marks the layout changed. With AutoSaveLayout and
+    /// vptOnColumnChange it (re)starts the debounce timer. No-op before the
+    /// layout was restored/baselined, while applying a layout and at design
+    /// time.</summary>
+    procedure NotifyLayoutDirty;
+    /// <summary>Called first thing from TVittixDBGrid.BeforeDestruction while
+    /// columns, ColumnInfo and Grouping are still alive.</summary>
+    procedure NotifyGridDestroying;
+    /// <summary>Re-applies the layout captured just before the saved layout
+    /// was auto-loaded (the grid as designed). No-op without a baseline.</summary>
+    procedure ApplyBaselineLayout;
+    property AutoSaveLayout: Boolean read FAutoSaveLayout write FAutoSaveLayout;
+    property PersistTriggers: TVittixPersistTriggers
+      read FPersistTriggers write FPersistTriggers;
+    property LayoutSchemaVersion: Integer
+      read FLayoutSchemaVersion write FLayoutSchemaVersion;
+    property AutoSaveDebounceMs: Cardinal
+      read FAutoSaveDebounceMs write FAutoSaveDebounceMs;
+    /// <summary>True once the current dataset open has a baselined/restored
+    /// layout, so auto-save is allowed to write.</summary>
+    property LayoutRestored: Boolean read FLayoutRestored;
+    property OnLayoutAutoSaveError: TVittixLayoutAutoSaveErrorEvent
+      read FOnLayoutAutoSaveError write FOnLayoutAutoSaveError;
     /// <summary>True while the controller is applying a guarded update.</summary>
     function IsUpdating: Boolean;
     /// <summary>Writes the current layout as JSON to Stream. Nil Stream is
@@ -754,6 +810,9 @@ begin
   FAlternatingRowColors := True;
   FAlternateRowColor := DEFAULT_ALTERNATE_ROW_COLOR;
   FUpdating := False;
+  FPersistTriggers := VITTIX_DEFAULT_PERSIST_TRIGGERS;
+  FLayoutSchemaVersion := VITTIX_DEFAULT_LAYOUT_SCHEMA_VERSION;
+  FAutoSaveDebounceMs := VITTIX_DEFAULT_AUTOSAVE_DEBOUNCE_MS;
 
   FAggregationDirty := True;
   FAggregationNumericMode := vanLegacy;
@@ -780,6 +839,7 @@ begin
   if Assigned(FDataset) then
     FDataset.RemoveFreeNotification(Self);
   DestroyEngines;
+  FreeAndNil(FBaselineLayout);
   FreeAndNil(FPersistence);
   FreeAndNil(FSearch);
   FreeAndNil(FRenderer);
@@ -788,6 +848,7 @@ end;
 
 procedure TVittixDBGridController.Detach;
 begin
+  if Assigned(FAutoSaveTimer) then FAutoSaveTimer.Enabled := False;
   UnhookGrid;
 end;
 
@@ -1013,10 +1074,21 @@ begin
 end;
 
 procedure TVittixDBGridController.DataLinkActiveChanged;
+var
+  NowActive, OpenEdge: Boolean;
 begin
   if not Assigned(FDataLink) then Exit;
   Inc(FDataScopeGeneration);
   if FAggregationBusy then Exit;
+
+  NowActive := FDataLink.Active;
+  OpenEdge := NowActive and not FLinkWasActive;
+  // Close edge: persist while the layout is still known, before the engines
+  // (and, for dynamic columns, possibly the TColumns) go away.
+  if FLinkWasActive and not NowActive then
+    AutoPersistOnClose;
+  FLinkWasActive := NowActive;
+
   InvalidateStripeCache;
   ReplaceDatasetPointer(FDataLink.DataSet);
   if Assigned(FDataset) and FDataset.Active then
@@ -1029,6 +1101,8 @@ begin
     SetAggregationDirty;
     Refresh;
     GridLayoutChanged;
+    if OpenEdge then
+      AutoPersistOnOpen; // engines exist, so sort/filter restore works
   end;
 end;
 
@@ -1295,6 +1369,7 @@ begin
     Refresh;
     // Reached only when ToggleSort applied without raising.
     DoAfterSort(Column);
+    NotifyLayoutDirty;
   end;
 end;
 
@@ -1756,6 +1831,7 @@ begin
     Info.SummaryExpression := '';
     SetAggregationDirty;
     Refresh;
+    NotifyLayoutDirty;
   end;
 end;
 
@@ -1826,6 +1902,7 @@ begin
   State.FilterRowVisible := Grid.FilterRowVisible;
   State.ColumnBandsVisible := Grid.ColumnBandsVisible;
   State.DataRowLines := Grid.DataRowLines;
+  State.AppLayoutVersion := FLayoutSchemaVersion;
 end;
 
 procedure TVittixDBGridController.ApplyLayout(State: TVittixDBGridLayoutState);
@@ -1890,12 +1967,259 @@ begin
   if Stream = nil then Exit;
   FPersistence.LoadLayoutFromStream(Stream,
     procedure(State: TVittixDBGridLayoutState) begin ApplyLayout(State) end);
+  SyncAutoPersistAfterManualLoad(False, '');
 end;
 
 procedure TVittixDBGridController.LoadLayoutFromFile(const FileName: string);
 begin
   FPersistence.LoadLayoutFromFile(FileName,
     procedure(State: TVittixDBGridLayoutState) begin ApplyLayout(State) end);
+  SyncAutoPersistAfterManualLoad(True, FileName);
+end;
+
+{ ============================================================================= }
+{ AUTOMATIC RUNTIME LAYOUT PERSISTENCE }
+{ ============================================================================= }
+
+// AAllowDestroying: TComponent.Destroying marks every owned component
+// csDestroying BEFORE their BeforeDestruction runs (form teardown), so the
+// final destroy-time save must not reject that state.
+function TVittixDBGridController.CanAutoPersist(AAllowDestroying: Boolean): Boolean;
+begin
+  Result := FAutoSaveLayout and Assigned(FGrid) and
+    not (csDesigning in FGrid.ComponentState) and
+    not (csLoading in FGrid.ComponentState) and
+    (AAllowDestroying or not (csDestroying in FGrid.ComponentState));
+end;
+
+// Only a capture with at least one named column counts: an empty capture
+// (closed dataset, dynamic columns already gone) must never overwrite a file.
+function TVittixDBGridController.CaptureLayoutBytes: TBytes;
+var
+  State: TVittixDBGridLayoutState;
+  Mem: TBytesStream;
+  Storage: IVittixDBGridLayoutStorage;
+begin
+  Result := nil;
+  if not Assigned(FGrid) then Exit;
+  State := TVittixDBGridLayoutState.Create;
+  try
+    CaptureLayout(State);
+    if State.Columns.Count = 0 then Exit;
+    Storage := TVittixDBGridLayoutJsonStorage.Create;
+    Mem := TBytesStream.Create;
+    try
+      Storage.SaveToStream(State, Mem);
+      Result := Copy(Mem.Bytes, 0, Mem.Size); // Bytes is over-allocated
+    finally
+      Mem.Free;
+    end;
+  finally
+    State.Free;
+  end;
+end;
+
+procedure TVittixDBGridController.RefreshLayoutSnapshot;
+var
+  B: TBytes;
+begin
+  B := CaptureLayoutBytes;
+  if Length(B) > 0 then FLayoutSnapshot := B;
+end;
+
+// A manual load keeps the auto-persist bookkeeping consistent. When the
+// layout came from the auto-save target itself the file already holds it, so
+// the byte-diff baseline moves with it. A load from any other source (another
+// file, a stream) differs from the target file: keep the old baseline and mark
+// the layout dirty so the next auto-save writes it.
+procedure TVittixDBGridController.SyncAutoPersistAfterManualLoad(
+  AFromFile: Boolean; const ASourceFile: string);
+var
+  Target: string;
+  FromTarget: Boolean;
+begin
+  if not FLayoutRestored then Exit;
+  RefreshLayoutSnapshot;
+  Target := FPersistence.ResolveLayoutFileName;
+  // An empty file name means "the default target" (see LoadLayoutFromFile).
+  FromTarget := AFromFile and (Target <> '') and
+    ((ASourceFile = '') or SameText(ExpandFileName(ASourceFile), ExpandFileName(Target)));
+  if FromTarget then
+  begin
+    FLastPersisted := FLayoutSnapshot;
+    FLayoutDirty := False;
+  end
+  else
+    NotifyLayoutDirty;
+end;
+
+procedure TVittixDBGridController.ApplyLayoutGuarded(State: TVittixDBGridLayoutState);
+var
+  WasUpdating: Boolean;
+begin
+  // ApplyLayout ends with FUpdating := False; keep an outer
+  // DataSourceChanged guard intact.
+  WasUpdating := FUpdating;
+  FUpdating := False;
+  try
+    ApplyLayout(State);
+  finally
+    FUpdating := WasUpdating;
+  end;
+end;
+
+// False = a layout file exists but could not be read (never overwrite it).
+function TVittixDBGridController.TryAutoLoadLayout: Boolean;
+var
+  Target: string;
+  Applied: Boolean;
+begin
+  Result := True;
+  Target := FPersistence.ResolveLayoutFileName;
+  if (Target = '') or not FileExists(Target) then Exit;
+  Applied := False;
+  try
+    FPersistence.LoadLayoutFromFile(Target,
+      procedure(State: TVittixDBGridLayoutState)
+      begin
+        // Stale application revision: discard, keep the baseline defaults.
+        if State.AppLayoutVersion <> FLayoutSchemaVersion then Exit;
+        ApplyLayoutGuarded(State);
+        Applied := True;
+      end);
+  except
+    on Exception do Exit(False); // corrupt/locked file must not break Open
+  end;
+  if Applied then
+  begin
+    RefreshLayoutSnapshot;
+    FLastPersisted := FLayoutSnapshot;
+  end;
+end;
+
+function TVittixDBGridController.TryAutoSaveLayout: Boolean;
+var
+  Target: string;
+  Bytes: TBytes;
+begin
+  Result := False;
+  if FAutoPersistBusy then Exit;
+  Target := FPersistence.ResolveLayoutFileName;
+  if Target = '' then Exit;
+  Bytes := CaptureLayoutBytes;
+  if Length(Bytes) = 0 then Bytes := FLayoutSnapshot;
+  if Length(Bytes) = 0 then Exit;
+  if (Length(Bytes) = Length(FLastPersisted)) and
+     CompareMem(@Bytes[0], @FLastPersisted[0], Length(Bytes)) and
+     FileExists(Target) then
+  begin
+    FLayoutDirty := False; // unchanged since last save/load: skip the I/O
+    Exit(True);
+  end;
+  FAutoPersistBusy := True;
+  try
+    try
+      FPersistence.SaveBytesToFile(Target, Bytes);
+      FLastPersisted := Bytes;
+      FLayoutDirty := False;
+      Result := True;
+    except
+      on E: Exception do
+      begin
+        // Close/destroy paths must not raise; the layout stays dirty.
+        if Assigned(FOnLayoutAutoSaveError) then
+          try FOnLayoutAutoSaveError(Self, Target, E) except end;
+      end;
+    end;
+  finally
+    FAutoPersistBusy := False;
+  end;
+end;
+
+procedure TVittixDBGridController.AutoPersistOnOpen;
+begin
+  FLayoutRestored := False;
+  FLayoutDirty := False;
+  FLayoutSnapshot := nil;
+  FLastPersisted := nil;
+  if not CanAutoPersist or (FGrid.Columns.Count = 0) then Exit;
+
+  VittixGrid(FGrid).EnsureColumnInfo;
+  FreeAndNil(FBaselineLayout); // baseline BEFORE the saved user state loads
+  FBaselineLayout := TVittixDBGridLayoutState.Create;
+  CaptureLayout(FBaselineLayout);
+
+  if vptOnDataOpen in FPersistTriggers then
+    FLayoutRestored := TryAutoLoadLayout
+  else
+    FLayoutRestored := True;
+  if FLayoutRestored then
+  begin
+    RefreshLayoutSnapshot;
+    FLayoutDirty := False;
+  end;
+end;
+
+procedure TVittixDBGridController.AutoPersistOnClose;
+begin
+  if Assigned(FAutoSaveTimer) then FAutoSaveTimer.Enabled := False;
+  if FLayoutRestored and CanAutoPersist and
+     ((vptOnDataClose in FPersistTriggers) or
+      (FLayoutDirty and (vptOnColumnChange in FPersistTriggers))) then
+    TryAutoSaveLayout;
+  FLayoutRestored := False; // the next open reloads
+  FLayoutDirty := False;
+  FLayoutSnapshot := nil;
+end;
+
+procedure TVittixDBGridController.NotifyGridDestroying;
+begin
+  if Assigned(FAutoSaveTimer) then FAutoSaveTimer.Enabled := False; // flush
+  if FLayoutRestored and CanAutoPersist(True) and
+     ((vptOnDestroy in FPersistTriggers) or
+      (FLayoutDirty and (vptOnColumnChange in FPersistTriggers))) then
+    TryAutoSaveLayout;
+  FLayoutRestored := False;
+end;
+
+procedure TVittixDBGridController.NotifyLayoutDirty;
+begin
+  if not FLayoutRestored or FUpdating or FAutoPersistBusy or
+     not CanAutoPersist then Exit;
+  FLayoutDirty := True;
+  RefreshLayoutSnapshot;
+  if vptOnColumnChange in FPersistTriggers then
+    RestartAutoSaveTimer;
+end;
+
+procedure TVittixDBGridController.RestartAutoSaveTimer;
+begin
+  if FAutoSaveDebounceMs = 0 then
+  begin
+    TryAutoSaveLayout;
+    Exit;
+  end;
+  if FAutoSaveTimer = nil then
+  begin
+    FAutoSaveTimer := TTimer.Create(Self);
+    FAutoSaveTimer.Enabled := False;
+    FAutoSaveTimer.OnTimer := AutoSaveTimerExpired;
+  end;
+  FAutoSaveTimer.Enabled := False; // restart the window
+  FAutoSaveTimer.Interval := FAutoSaveDebounceMs;
+  FAutoSaveTimer.Enabled := True;
+end;
+
+procedure TVittixDBGridController.AutoSaveTimerExpired(Sender: TObject);
+begin
+  FAutoSaveTimer.Enabled := False;
+  if FLayoutRestored and FLayoutDirty and CanAutoPersist then
+    TryAutoSaveLayout;
+end;
+
+procedure TVittixDBGridController.ApplyBaselineLayout;
+begin
+  if Assigned(FBaselineLayout) then ApplyLayoutGuarded(FBaselineLayout);
 end;
 
 procedure TVittixDBGridController.ResetLayout;
@@ -1959,6 +2283,7 @@ begin
     VittixGrid(FGrid).RefreshFrozenColumns;
     SetAggregationDirty;
     Refresh;
+    NotifyLayoutDirty;
   end;
 end;
 
@@ -3062,6 +3387,7 @@ begin
   GridLayoutChanged;
   UpdateFilterSetHint;
   DoFilterSetApplied(Set_.Name);
+  NotifyLayoutDirty;
   Result := True;
 end;
 
@@ -3155,6 +3481,7 @@ procedure TVittixDBGridController.DoColumnMoved(Column: TColumn;
 begin
   if Assigned(FOnColumnMoved) then
     FOnColumnMoved(Self, Column, OldIndex, NewIndex);
+  NotifyLayoutDirty;
 end;
 
 function TVittixDBGridController.GetOnValidateFilter: TFilterValidationEvent;
