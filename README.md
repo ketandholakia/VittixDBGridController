@@ -505,6 +505,34 @@ are pushed onto the grid column and the backing field by `ApplyLayout`,
 and `ExportInclude`/`ExportCaption` control the export engine. Unknown
 fields from future versions are ignored on load.
 
+### Automatic runtime layout persistence
+
+With `AutoSaveLayout := True` the grid restores its saved layout when the
+dataset opens and saves it again when the dataset closes and when the grid is
+destroyed, without any layout calls in application code. It needs a resolvable
+layout file: set `LayoutStorageFileName` or `PersistenceRootPath`. With neither,
+nothing is read or written. Auto-save is inactive at design time.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `AutoSaveLayout` | `False` | Master switch for automatic load and save. |
+| `PersistTriggers` | `[vptOnDataOpen, vptOnDataClose, vptOnDestroy]` | Which events load or save: `vptOnDataOpen` loads on open, `vptOnDataClose` and `vptOnDestroy` save, and `vptOnColumnChange` also saves shortly after a column change. The type lives in `Vittix.DBGrid.Controller.Persistence`; add that unit to your `uses` clause. |
+| `AutoSaveDebounceMs` | `500` | Quiet time after the last column change before a `vptOnColumnChange` save. `0` saves immediately. |
+| `LayoutSchemaVersion` | `1` | Your layout revision, stored in the file. A saved layout with a different version is discarded and the designed layout is kept, so raise it when you change columns incompatibly. |
+| `OnLayoutAutoSaveError` | none | `procedure(Sender: TObject; const FileName: string; E: Exception) of object`. Called when an automatic save fails (disk full, read-only target). The exception is swallowed afterwards, because auto-save runs on close and destruction and never raises there. |
+
+Auto-save is conservative. It never writes a capture that has no columns, and
+it never overwrites a layout file it could not read.
+
+`Grid.Controller.ApplyBaselineLayout` re-applies the layout captured just before
+the saved layout was loaded, which is the grid as designed. It does nothing when
+no baseline exists. Use it to implement a "reset to default layout" command.
+
+Column widths are stored normalized to 96 PPI (`widthPpi` in the JSON file) and
+scaled to the grid's current PPI on load, so a layout saved on one display
+scaling restores at the same visual width on another. Files without `widthPpi`
+(written by older versions) load as raw pixels.
+
 ### Chooser, filter, and footer behavior
 
 The current chooser and popup surfaces now include a few small but useful affordances:

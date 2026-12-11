@@ -22,7 +22,10 @@ date until the required evidence and installer smoke tests are complete.
 Include all relevant changes since v2.2.0, including the committed numerical,
 filtering, scope, incremental aggregation and lifecycle work, controller
 extraction, conditional formatting, grouping/subtotals, checkbox selection,
-summary expressions and filter row. Include currently uncommitted batches 16–19:
+summary expressions, filter row and automatic runtime layout persistence
+(`AutoSaveLayout`, `PersistTriggers`, `AutoSaveDebounceMs`, `LayoutSchemaVersion`,
+`OnLayoutAutoSaveError`, `ApplyBaselineLayout` and 96-PPI width normalization;
+implemented and documented in the README). Include currently uncommitted batches 16–19:
 multi-line cells, master-detail rows, column band headers and raster PDF printing.
 Review the full tag-to-candidate diff; the four newest features alone are not the
 release scope. Keep the current source/provider/precision bounds for each feature.
