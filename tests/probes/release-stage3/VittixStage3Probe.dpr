@@ -1,6 +1,7 @@
 program VittixStage3Probe;
 {$APPTYPE CONSOLE}
-uses System.SysUtils, Vcl.Forms, Vittix.Stage3.Common, Vittix.Stage3.Profile,
+uses MidasLib, // static Midas: measure the library, not whichever midas.dll is on PATH (the Win64 DLL scales poorly)
+  System.SysUtils, Vcl.Forms, Vittix.Stage3.Common, Vittix.Stage3.Profile,
   Vittix.Stage3.Lifecycle, Vittix.Stage3.Scale, Vittix.Stage3.ProviderScale, Vittix.Stage3.Bounds;
 var IntentionalLeak: Pointer;
 begin

@@ -18,6 +18,7 @@ param(
     [int]$Samples = 3,
     [switch]$IncludeFireDAC,
     [switch]$RunUIProbe,
+    [int]$StressCycles = 0,
     [switch]$SkipBuild,
     [string]$PythonExe
 )
@@ -98,6 +99,18 @@ try {
 
     Write-Step 'verify_scale.py'
     Invoke-Checked $PythonExe (@((Join-Path $probesDir 'verify_scale.py')) + $scaleDirs) (Join-Path $outDir 'verify_scale.log')
+
+    if ($StressCycles -gt 0) {
+        # Lifecycle/leak stress: the probe enables ReportMemoryLeaksOnShutdown and logs per-cycle
+        # memory, handle, GDI and USER counts to JSONL.
+        foreach ($b in $backends) {
+            foreach ($s in @('combined', 'provider', 'proxy-reuse')) {
+                Write-Step "Lifecycle stress ($b, $s, $StressCycles cycles)"
+                $f = Join-Path $outDir "stress-$b-$s.jsonl"
+                Invoke-Checked $probe @('stress', $b, "$StressCycles", $s, $f) (Join-Path $outDir "stress-$b-$s.log")
+            }
+        }
+    }
 
     if ($RunUIProbe) {
         Write-Step 'UI probe (interactive)'

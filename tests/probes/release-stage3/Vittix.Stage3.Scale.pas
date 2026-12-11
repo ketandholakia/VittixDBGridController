@@ -269,6 +269,11 @@ begin
       if not Data.Fields[1].IsNull and (Data.Fields[1].AsLargeInt<>AmountAt(Data.Fields[0].AsInteger)) then begin Data.Edit; Data.Fields[1].AsLargeInt := AmountAt(Data.Fields[0].AsInteger); Data.Post end;
       Data.Next;
     end finally Data.EnableControls end;
+    // The edits above leave the native change log populated. A populated log makes every
+    // later full scan of a 1M-row source several times slower (worse on Win64), which would
+    // make the scope-snapshot and export timings measure edit history, not the operation.
+    if Data is TClientDataSet then TClientDataSet(Data).MergeChangeLog
+    else if Data is TFDMemTable then TFDMemTable(Data).CommitUpdates;
     Grid.IncrementalAggregation := False; Data.First;
     Grid.Options := Grid.Options+[dgMultiSelect]; Grid.SelectionCheckboxes := True;
     Grid.ValidateRowSelection; Data.First;
