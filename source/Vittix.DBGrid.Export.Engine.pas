@@ -699,12 +699,36 @@ begin
 end;
 
 function TVittixDBGridExporter.EscapeHTML(const Value: string): string;
+var
+  SB: TStringBuilder;
+  Ch: Char;
+  NeedsEscape: Boolean;
 begin
-  Result := StringReplace(Value, '&', '&amp;', [rfReplaceAll]);
-  Result := StringReplace(Result, '<', '&lt;', [rfReplaceAll]);
-  Result := StringReplace(Result, '>', '&gt;', [rfReplaceAll]);
-  Result := StringReplace(Result, '"', '&quot;', [rfReplaceAll]);
-  Result := StringReplace(Result, '''', '&#39;', [rfReplaceAll]);
+  // Single pass; identical output to replacing & first and then < > " '.
+  NeedsEscape := False;
+  for Ch in Value do
+    if CharInSet(Ch, ['&', '<', '>', '"', '''']) then
+    begin
+      NeedsEscape := True;
+      Break;
+    end;
+  if not NeedsEscape then Exit(Value);
+  SB := TStringBuilder.Create(Length(Value) + 16);
+  try
+    for Ch in Value do
+      case Ch of
+        '&': SB.Append('&amp;');
+        '<': SB.Append('&lt;');
+        '>': SB.Append('&gt;');
+        '"': SB.Append('&quot;');
+        '''': SB.Append('&#39;');
+      else
+        SB.Append(Ch);
+      end;
+    Result := SB.ToString;
+  finally
+    SB.Free;
+  end;
 end;
 
 function TVittixDBGridExporter.EscapeXML(const Value: string): string;
@@ -1585,8 +1609,9 @@ procedure TVittixDBGridExporter.WriteHTMLStream(Stream: TStream);
 var
   Writer: TStreamWriter;
   Columns: TList<TColumn>;
+  RowBuffer: TStringBuilder;
   I, RowCount: Integer;
-  Col: TColumn;
+  CellField: TField;
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
   FilteredToggledOff: Boolean;
@@ -1598,8 +1623,12 @@ begin
   FCancelled := False;
 
   SavePos := Stream.Position;
+  RowBuffer := nil;
   Writer := TStreamWriter.Create(Stream, TEncoding.UTF8);
   try
+    // One buffered write per row: per-token TStreamWriter.Write calls dominate
+    // the cost of a large export.
+    RowBuffer := TStringBuilder.Create(4096);
     Columns := GetExportColumns;
     try
       // HTML header
@@ -1659,18 +1688,20 @@ begin
           if FCancelled then
             Break;
 
-          Writer.Write('<tr>');
+          RowBuffer.Clear;
+          RowBuffer.Append('<tr>');
 
           for I := 0 to Columns.Count - 1 do
           begin
-            Writer.Write('<td>');
-            Col := Columns[I];
-            if Assigned(ResolveField(Col)) then
-              Writer.Write(EscapeHTML(FormatFieldValue(ResolveField(Col))));
-            Writer.Write('</td>');
+            RowBuffer.Append('<td>');
+            CellField := ResolveField(Columns[I]);
+            if Assigned(CellField) then
+              RowBuffer.Append(EscapeHTML(FormatFieldValue(CellField)));
+            RowBuffer.Append('</td>');
           end;
 
-          Writer.WriteLine('</tr>');
+          RowBuffer.Append('</tr>');
+          Writer.WriteLine(RowBuffer.ToString);
 
           Inc(RowCount);
           if RowCount mod 100 = 0 then
@@ -1710,6 +1741,7 @@ begin
       Columns.Free;
     end;
   finally
+    RowBuffer.Free;
     Writer.Free;
   end;
 
@@ -1738,8 +1770,10 @@ procedure TVittixDBGridExporter.WriteXMLStream(Stream: TStream);
 var
   Writer: TStreamWriter;
   Columns: TList<TColumn>;
+  RowBuffer: TStringBuilder;
   I, RowCount: Integer;
   Col: TColumn;
+  CellField: TField;
   FieldName: string;
   TagNames: TArray<string>;
   FooterRow: TArray<string>;
@@ -1754,8 +1788,10 @@ begin
 
   SavePos := Stream.Position;
 
+  RowBuffer := nil;
   Writer := TStreamWriter.Create(Stream, TEncoding.UTF8);
   try
+    RowBuffer := TStringBuilder.Create(4096);
     Columns := GetExportColumns;
     try
       SetLength(TagNames, Columns.Count);
@@ -1782,25 +1818,27 @@ begin
           if FCancelled then
             Break;
 
-          Writer.WriteLine('  <row>');
+          RowBuffer.Clear;
+          RowBuffer.Append('  <row>').Append(Writer.NewLine);
 
           for I := 0 to Columns.Count - 1 do
           begin
-            Col := Columns[I];
-            if Assigned(ResolveField(Col)) then
+            CellField := ResolveField(Columns[I]);
+            if Assigned(CellField) then
             begin
               FieldName := TagNames[I];
-              Writer.Write('    <'); // Indent for readability
-              Writer.Write(FieldName);
-              Writer.Write('>');
-              Writer.Write(EscapeXML(FormatFieldValue(ResolveField(Col), True)));
-              Writer.Write('</');
-              Writer.Write(FieldName);
-              Writer.WriteLine('>');
+              RowBuffer.Append('    <'); // Indent for readability
+              RowBuffer.Append(FieldName);
+              RowBuffer.Append('>');
+              RowBuffer.Append(EscapeXML(FormatFieldValue(CellField, True)));
+              RowBuffer.Append('</');
+              RowBuffer.Append(FieldName);
+              RowBuffer.Append('>').Append(Writer.NewLine);
             end;
           end;
 
-          Writer.WriteLine('  </row>');
+          RowBuffer.Append('  </row>').Append(Writer.NewLine);
+          Writer.Write(RowBuffer.ToString);
 
           Inc(RowCount);
           if RowCount mod 100 = 0 then
@@ -1848,6 +1886,7 @@ begin
       Columns.Free;
     end;
   finally
+    RowBuffer.Free;
     Writer.Free;
   end;
 
@@ -1899,8 +1938,10 @@ procedure TVittixDBGridExporter.WriteJSONStream(Stream: TStream);
 var
   Writer: TStreamWriter;
   Columns: TList<TColumn>;
+  RowBuffer: TStringBuilder;
   I, RowCount: Integer;
   Col: TColumn;
+  CellField: TField;
   FirstRow, FirstCol: Boolean;
   FooterRow: TArray<string>;
   Bookmark: TBookmark;
@@ -1913,8 +1954,10 @@ begin
   FCancelled := False;
 
   SavePos := Stream.Position;
+  RowBuffer := nil;
   Writer := TStreamWriter.Create(Stream, TEncoding.UTF8);
   try
+    RowBuffer := TStringBuilder.Create(4096);
     Columns := GetExportColumns;
     try
       Writer.WriteLine('[');
@@ -1937,30 +1980,32 @@ begin
           if FCancelled then
             Break;
 
+          RowBuffer.Clear;
           if not FirstRow then
-            Writer.WriteLine(',');
+            RowBuffer.Append(',').Append(Writer.NewLine);
           FirstRow := False;
 
-          Writer.Write('  {');
+          RowBuffer.Append('  {');
 
           FirstCol := True;
           for I := 0 to Columns.Count - 1 do
           begin
-            Col := Columns[I];
-            if Assigned(ResolveField(Col)) then
+            CellField := ResolveField(Columns[I]);
+            if Assigned(CellField) then
             begin
               if not FirstCol then
-                Writer.Write(', ');
+                RowBuffer.Append(', ');
               FirstCol := False;
 
-              Writer.Write('"');
-              Writer.Write(EscapeJSON(ResolveField(Col).FieldName));
-              Writer.Write('": ');
-              Writer.Write(JSONValueForField(ResolveField(Col)));
+              RowBuffer.Append('"');
+              RowBuffer.Append(EscapeJSON(CellField.FieldName));
+              RowBuffer.Append('": ');
+              RowBuffer.Append(JSONValueForField(CellField));
             end;
           end;
 
-          Writer.Write('}');
+          RowBuffer.Append('}');
+          Writer.Write(RowBuffer.ToString);
 
           Inc(RowCount);
           if RowCount mod 100 = 0 then
@@ -2018,6 +2063,7 @@ begin
       Columns.Free;
     end;
   finally
+    RowBuffer.Free;
     Writer.Free;
   end;
 
