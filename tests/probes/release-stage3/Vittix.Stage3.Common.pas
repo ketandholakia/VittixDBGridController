@@ -83,6 +83,10 @@ begin
     with Result.FieldDefs.AddFieldDef do begin Name := 'Qty'; DataType := ftFMTBcd; Precision := 24; Size := 8 end;
     Result.FieldDefs.Add('Notes',ftWideString,60);
     if FireDAC then TFDMemTable(Result).CreateDataSet else TClientDataSet(Result).CreateDataSet;
+    // Fixture rows are initial data, not user edits. Logging them would leave a log with one
+    // entry per row, which makes every later Edit/Post on a large source cost O(rows) and
+    // takes minutes to merge at 1M rows. Logging is restored below for the measured edits.
+    if not FireDAC then TClientDataSet(Result).LogChanges := False;
     Result.DisableControls;
     try
       for I := 1 to Rows do begin
@@ -100,6 +104,7 @@ begin
       end;
       Result.First;
     finally Result.EnableControls end;
+    if not FireDAC then TClientDataSet(Result).LogChanges := True;
   except Result.Free; raise end;
 end;
 
