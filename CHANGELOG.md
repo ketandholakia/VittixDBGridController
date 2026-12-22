@@ -6,6 +6,14 @@ releases only.
 
 ## [Unreleased]
 
+### Internal: controller split
+
+- Move layout auto-save, scoped/server aggregation, server filter and sort
+  routing, saved filter sets and shared state out of
+  `Vittix.DBGrid.Controller.pas` into `Vittix.DBGrid.Controller.*` units.
+  The public API is unchanged. Projects that list source units explicitly
+  must add the five new units.
+
 ### Release preparation: correctness and compatibility
 
 - Preserve stored native integral,Currency and BCD/FMTBCD digits in raw export

@@ -114,6 +114,11 @@
         <DCCReference Include="..\source\Vittix.DBGrid.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Clipboard.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Controller.DataLink.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.State.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.AutoPersist.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.Aggregation.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.Routing.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.FilterSets.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Controller.Search.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Controller.Persistence.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Renderer.pas"/>
