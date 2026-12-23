@@ -370,25 +370,28 @@ begin Prepare; Enable; FForm.Show;
   finally FForm.Hide end end;
 
 procedure TVittixHeaderBandTests.CustomHeaderColorsAreRetained;
-var DC: HDC; R: TRect; X,Y,RedPixels,BluePixels: Integer;
+var Shot: Vcl.Graphics.TBitmap; R: TRect; X,Y,RedPixels,BluePixels: Integer;
 begin Prepare; FGrid.FixedColor:=clYellow; FGrid.TitleFont.Color:=clRed;
   FGrid.TitleFont.Quality:=fqNonAntialiased; FGrid.Columns[1].Title.Font.Color:=clBlue;
-  FGrid.Columns[2].Title.Color:=clAqua; Enable; FForm.Show;
+  FGrid.Columns[2].Title.Color:=clAqua; Enable;
+  // Painted off screen: screen pixels are unreadable whenever the window is
+  // clipped or covered. No border, so bitmap and client coordinates agree.
+  FGrid.BorderStyle:=bsNone; FForm.Show;
+  Shot:=Vcl.Graphics.TBitmap.Create;
   try Application.ProcessMessages;
-    RedrawWindow(FForm.Handle,nil,0,RDW_INVALIDATE or RDW_ALLCHILDREN or RDW_UPDATENOW);
-    DC:=GetDC(FGrid.Handle);
-    try Assert.AreEqual(ColorToRGB(clYellow),TColor(GetPixel(DC,2,2)));
-      R:=FGrid.GetLeafTitleRect(3);
-      Assert.AreEqual(ColorToRGB(clAqua),TColor(GetPixel(DC,R.Right-4,R.Top+2)));
-      RedPixels:=0; BluePixels:=0;
-      for Y:=0 to FGrid.HeaderBandHeight-1 do for X:=120 to 325 do
-        if GetPixel(DC,X,Y)=ColorToRGB(clRed) then Inc(RedPixels);
-      R:=FGrid.GetLeafTitleRect(2);
-      for Y:=R.Top to R.Bottom-1 do for X:=R.Left to R.Right-1 do
-        if GetPixel(DC,X,Y)=ColorToRGB(clBlue) then Inc(BluePixels);
-      Assert.IsTrue(RedPixels>0); Assert.IsTrue(BluePixels>0);
-    finally ReleaseDC(FGrid.Handle,DC) end;
-  finally FForm.Hide end;
+    Shot.SetSize(FGrid.Width,FGrid.Height); FGrid.PaintTo(Shot.Canvas.Handle,0,0);
+    Assert.AreEqual(ColorToRGB(clYellow),Integer(Shot.Canvas.Pixels[2,2]));
+    R:=FGrid.GetLeafTitleRect(3);
+    Assert.AreEqual(ColorToRGB(clAqua),Integer(Shot.Canvas.Pixels[R.Right-4,R.Top+2]));
+    RedPixels:=0; BluePixels:=0;
+    for Y:=0 to FGrid.HeaderBandHeight-1 do for X:=120 to 325 do
+      if Shot.Canvas.Pixels[X,Y]=clRed then Inc(RedPixels);
+    R:=FGrid.GetLeafTitleRect(2);
+    for Y:=R.Top to R.Bottom-1 do for X:=R.Left to R.Right-1 do
+      if Shot.Canvas.Pixels[X,Y]=clBlue then Inc(BluePixels);
+    Assert.IsTrue(RedPixels>0,'band text lost the title font colour');
+    Assert.IsTrue(BluePixels>0,'leaf title lost its column font colour');
+  finally Shot.Free; FForm.Hide end;
 end;
 
 initialization
