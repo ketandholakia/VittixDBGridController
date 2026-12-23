@@ -241,6 +241,8 @@ procedure TfrmVittixDemo.FormCreate(Sender: TObject);
 begin
   // Column filters open as a list of values with tick boxes.
   VittixGrid.FilterPopupStyle := vfpChecklist;
+  // Hover a cell whose text is cut off to read it all.
+  VittixGrid.CellTooltips := True;
   Caption := 'Vittix DBGrid - Complete Feature Demo';
 
   ConfigurePersistence;

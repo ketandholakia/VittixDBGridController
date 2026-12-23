@@ -13,6 +13,7 @@ uses
   Vittix.Tests.MasterDetail in 'src\Vittix.Tests.MasterDetail.pas',
   Vittix.Tests.Multiline in 'src\Vittix.Tests.Multiline.pas',
   Vittix.Tests.FilterRow in 'src\Vittix.Tests.FilterRow.pas',
+  Vittix.Tests.CellTooltips in 'src\Vittix.Tests.CellTooltips.pas',
   Vittix.Tests.ChecklistFilter in 'src\Vittix.Tests.ChecklistFilter.pas',
   Vittix.Tests.SummaryExpressions in 'src\Vittix.Tests.SummaryExpressions.pas',
   Vittix.Tests.CheckboxSelection in 'src\Vittix.Tests.CheckboxSelection.pas',

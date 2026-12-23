@@ -6,6 +6,11 @@ releases only.
 
 ## [Unreleased]
 
+### Cell tooltips
+
+- `CellTooltips := True` shows a cell's full text as a hint when it does not
+  fit. Off by default.
+
 ### Checklist filter
 
 - `FilterPopupStyle := vfpChecklist` opens a column filter as a searchable list

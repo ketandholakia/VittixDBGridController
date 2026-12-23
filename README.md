@@ -18,6 +18,7 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Opt-in tooltips for cell text that does not fit (`CellTooltips`)
 - Opt-in checklist filter: tick the values to keep, with search
   ([details](#checklist-filter))
 - Opt-in column filter row with Enter-to-apply drafts and inline errors

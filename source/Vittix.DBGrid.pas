@@ -66,6 +66,8 @@ type
     FShowSortArrows: Boolean;
     FShowFilterIndicators: Boolean;
     FHeaderMenu: Boolean;
+    FCellTooltips: Boolean;
+    FTooltipCol, FTooltipRow: Integer;
     FFilterPopupStyle: TVittixFilterPopupStyle;
     FFilterListMaxValues: Integer;
     FOnGetFilterValues: TVittixGetFilterValuesEvent;
@@ -104,6 +106,7 @@ type
     procedure DrawSelectionCheckbox(ARow: Integer; const Cell: TRect);
     function CheckboxMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean;
     procedure SetMasterDetail(Value: TVittixMasterDetailSettings);
+    procedure SetCellTooltips(Value: Boolean);
     procedure SetOnLoadDetails(Value: TVittixLoadDetailsEvent);
     procedure MasterDetailChanged(Sender: TObject);
     procedure SetGrouping(Value: TVittixGroupingSettings);
@@ -209,6 +212,7 @@ type
     procedure WMDpiChanged(var Message: TMessage); message WM_DPICHANGED;
     procedure WMNCCalcSize(var Message: TWMNCCalcSize); message WM_NCCALCSIZE;
     procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
+    procedure CMHintShow(var Message: TCMHintShow); message CM_HINTSHOW;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -252,6 +256,9 @@ type
     /// <summary>Protected on TCustomGrid — exposes cell pixel geometry
     /// without needing a cracker class.</summary>
     function GetCellRect(ACol, ARow: Integer): TRect;
+    /// <summary>The text CellTooltips shows for a data cell, addressed as
+    /// MouseCoord returns it; '' when the cell's text fits.</summary>
+    function CellTooltipText(ACol, ARow: Integer): string;
 
     /// <summary>Maps an ABSOLUTE grid column index (as supplied by
     /// DrawCell and MouseCoord: the indicator column first, then the
@@ -398,6 +405,11 @@ type
     /// used. Default True.</summary>
     property HeaderMenu: Boolean
       read FHeaderMenu write FHeaderMenu default True;
+
+    /// <summary>Shows a data cell's full text as a hint when it does not fit.
+    /// Setting it also turns ShowHint on.</summary>
+    property CellTooltips: Boolean
+      read FCellTooltips write SetCellTooltips default False;
 
     /// <summary>vfpChecklist opens the column filter as a list of values with
     /// tick boxes.</summary>
@@ -1001,6 +1013,8 @@ begin
   FHeaderMenu := True;
   FFilterPopupStyle := vfpOperator;
   FFilterListMaxValues := 10000;
+  FTooltipCol := -1;
+  FTooltipRow := -1;
   FHoverColumn := -1;
   FHeaderMenuColumn := nil;
   FFrozenColumns := 0;
@@ -1692,6 +1706,17 @@ begin
     Exit;
   end;
   inherited MouseMove(Shift, X, Y);
+  if FCellTooltips then
+  begin
+    Coord := MouseCoord(X, Y);
+    if (Coord.X <> FTooltipCol) or (Coord.Y <> FTooltipRow) then
+    begin
+      FTooltipCol := Coord.X;
+      FTooltipRow := Coord.Y;
+      // Restart the hint timer so the next cell is asked for its own text.
+      Application.CancelHint;
+    end;
+  end;
   NewHover := -1;
   if dgTitles in Options then
   begin
@@ -1710,6 +1735,93 @@ begin
     // grid on every column change repaints every visible cell for nothing.
     InvalidateRow(0);
   end;
+end;
+
+procedure TVittixDBGrid.SetCellTooltips(Value: Boolean);
+begin
+  FCellTooltips := Value;
+  if Value then
+    ShowHint := True;
+end;
+
+function TVittixDBGrid.CellTooltipText(ACol, ARow: Integer): string;
+const
+  MaxTooltipText = 2000;
+var
+  Column: TColumn;
+  Info: TVittixDBGridColumnInfo;
+  Cell, Measured: TRect;
+  BufferRow, Saved, Visible: Integer;
+  Text: string;
+  Fits: Boolean;
+begin
+  Result := '';
+  if not HandleAllocated or (DataLink = nil) or not DataLink.Active then
+    Exit;
+  Column := ColumnAtGridCol(ACol);
+  BufferRow := ARow - Ord(dgTitles in Options);
+  if (Column = nil) or (Column.Field = nil) or (BufferRow < 0) or
+     (BufferRow >= DataLink.RecordCount) then
+    Exit;
+  Cell := CellRect(ACol, ARow);
+  Visible := Min(Cell.Right, ClientWidth) - Max(Cell.Left, 0);
+  if Visible <= 0 then
+    Exit;
+
+  Info := nil;
+  if FColumnsInfo <> nil then
+    Info := FColumnsInfo.FindByFieldName(Column.FieldName);
+  Saved := DataLink.ActiveRecord;
+  try
+    DataLink.ActiveRecord := BufferRow;
+    Text := TVittixDBGridRenderer.CellDisplayText(Column.Field);
+    if Text = '' then
+      Exit;
+    Canvas.Font.Assign(Column.Font);
+    if (Info <> nil) and Info.WordWrap and not Assigned(OnDrawColumnCell) then
+    begin
+      // The same padding and flags as DrawWrappedCell.
+      Measured := Rect(0, 0, Max(Cell.Width - 6, 1), 0);
+      Winapi.Windows.DrawText(Canvas.Handle, PChar(Text), Length(Text),
+        Measured, DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX or
+        DT_EXPANDTABS or DT_EDITCONTROL);
+      Fits := (Measured.Height <= Cell.Height - 3) and
+        (Measured.Width <= Visible - 6);
+    end
+    else
+      // A memo drawn as a placeholder never shows its text.
+      Fits := ((Text = Column.Field.DisplayText) or
+          Assigned(OnDrawColumnCell)) and
+        (Text.IndexOfAny([#10, #13]) < 0) and
+        (Canvas.TextWidth(Text) + 4 <= Visible) and
+        // A clipped cell hides the end that right-aligned text sits against.
+        ((Column.Alignment = taLeftJustify) or (Visible >= Cell.Width));
+  finally
+    DataLink.ActiveRecord := Saved;
+  end;
+  if Fits then
+    Exit;
+  if Length(Text) > MaxTooltipText then
+    Text := Copy(Text, 1, MaxTooltipText) + '...';
+  Result := Text;
+end;
+
+procedure TVittixDBGrid.CMHintShow(var Message: TCMHintShow);
+var
+  Coord: TGridCoord;
+  Text: string;
+begin
+  inherited;
+  if not FCellTooltips then
+    Exit;
+  Coord := MouseCoord(Message.HintInfo.CursorPos.X, Message.HintInfo.CursorPos.Y);
+  Text := CellTooltipText(Coord.X, Coord.Y);
+  if Text = '' then
+    Exit; // the grid's own Hint, if any, still applies
+  Message.HintInfo.HintStr := Text;
+  Message.HintInfo.CursorRect := CellRect(Coord.X, Coord.Y);
+  Message.HintInfo.HintMaxWidth := ScalePx(500);
+  Message.Result := 0;
 end;
 
 procedure TVittixDBGrid.CMMouseLeave(var Message: TMessage);

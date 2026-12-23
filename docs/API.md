@@ -435,6 +435,14 @@ end;
 `VittixFilterTryParseList` reads its payload. See
 [matching and server rules](../README.md#checklist-filter).
 
+## Cell tooltips
+
+`Grid.CellTooltips := True` shows a data cell's full text as a hint when it does
+not fit, including the content of a memo drawn as a placeholder. It turns
+`ShowHint` on. Text is measured as the default drawing shows it, so a custom
+`OnDrawColumnCell` that draws something else still gets the field's text.
+Tooltips stop at 2,000 characters. Titles have none.
+
 ## Column filter row
 
 Set `Grid.FilterRowVisible := True` to show per-field editors beneath ordinary
