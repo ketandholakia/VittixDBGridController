@@ -6,6 +6,13 @@ releases only.
 
 ## [Unreleased]
 
+### Filter popup value list
+
+- The list offers values as the column displays them, so picking one matches on
+  columns with a `DisplayFormat` or `OnGetText`. Operators that parse their
+  operand (numeric and date comparisons, date equality) still list the stored
+  values, and the list follows the chosen operator.
+
 ### Server mode and footer fixes
 
 - A provider bound to a different dataset than the grid's no longer raises

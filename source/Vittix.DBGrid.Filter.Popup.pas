@@ -5,6 +5,7 @@ interface
 uses
   System.Classes,
   System.SysUtils,
+  Data.DB,
   Vcl.Forms,
   Vcl.Controls,
   Vcl.StdCtrls,
@@ -37,6 +38,13 @@ type
     FValidationLabel: TLabel;
     FUseDistinctValuesOnly: Boolean;
 
+    // Distinct values as displayed and as stored (AsString). Which one the
+    // value list offers depends on how the engine reads the operand.
+    FShownValues: TStringList;
+    FRawValues: TStringList;
+    FValueFieldType: TFieldType;
+    FListsRawValues: Boolean;
+
     FColumnInfo: TVittixDBGridColumnInfo;
     FOriginalText: string;
     // Per-instance persistence settings resolved from the owning grid.
@@ -61,6 +69,9 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure ComboChange(Sender: TObject);
     procedure LoadDistinctValues;
+    function OperandIsTyped: Boolean;
+    procedure RefreshValueList;
+    procedure OperatorChange(Sender: TObject);
     function ValidateInput: Boolean;
     function GetOperatorPrefix: string;
     function OperatorIndexFromPrefix(const Prefix: string): Integer;
@@ -81,6 +92,7 @@ type
       AOwner: TComponent;
       AColumnInfo: TVittixDBGridColumnInfo
     ); reintroduce;
+    destructor Destroy; override;
 
     /// <summary>Opens a filter editor for AColumnInfo. Applies the filter
     /// on OK and returns True; returns False on cancel or nil metadata.
@@ -105,7 +117,6 @@ type
 implementation
 
 uses
-  Data.DB,
   System.IOUtils,
   System.IniFiles,
   System.Math,
@@ -168,6 +179,9 @@ begin
   FColumnInfo := AColumnInfo;
   FOriginalText := '';
   FUseDistinctValuesOnly := False;
+  FShownValues := TStringList.Create;
+  FRawValues := TStringList.Create;
+  FValueFieldType := ftUnknown;
 
   // Per-grid persistence settings: the controller passes the grid as owner,
   // so resolve root path / history file from the grid itself instead of the
@@ -332,12 +346,78 @@ begin
   end
   else
     LoadDistinctValues;
-  
+  // Persisted history may have changed the operator after the scan.
+  RefreshValueList;
+
   // Select all text so user can type to replace immediately
   FRecentCombo.SelectAll;
 
   ActiveControl := FRecentCombo;
   FRecentCombo.OnChange := ComboChange;
+  FOperatorCombo.OnChange := OperatorChange;
+end;
+
+destructor TVittixDBGridFilterPopup.Destroy;
+begin
+  FShownValues.Free;
+  FRawValues.Free;
+  inherited;
+end;
+
+// True when the engine parses the operand for this field and operator, so the
+// value must be in its parseable form. Otherwise the engine compares it with
+// the field's display text.
+function TVittixDBGridFilterPopup.OperandIsTyped: Boolean;
+const
+  DateTypes = [ftDate, ftTime, ftDateTime, ftTimeStamp];
+  NumericTypes = [ftShortint, ftByte, ftSmallint, ftWord, ftInteger,
+    ftLongWord, ftLargeint, ftAutoInc, ftSingle, ftFloat, ftExtended,
+    ftCurrency, ftBCD, ftFMTBcd];
+begin
+  case VittixFilterOperatorDefinition(FOperatorCombo.ItemIndex).Mode of
+    vfmGreaterThan, vfmGreaterOrEqual, vfmLessThan, vfmLessOrEqual,
+    vfmBetween, vfmNotBetween:
+      Result := FValueFieldType in DateTypes + NumericTypes;
+    vfmEquals, vfmNotEquals:
+      Result := FValueFieldType in DateTypes;
+  else
+    Result := False;
+  end;
+end;
+
+// Swaps the listed values when the operator changes how they are read,
+// keeping the history entries and whatever the user has typed.
+procedure TVittixDBGridFilterPopup.RefreshValueList;
+var
+  Typed: Boolean;
+  Text: string;
+  History: TStringList;
+begin
+  Typed := OperandIsTyped;
+  if Typed = FListsRawValues then
+    Exit;
+  FListsRawValues := Typed;
+
+  Text := FRecentCombo.Text;
+  FRecentCombo.Items.BeginUpdate;
+  try
+    FRecentCombo.Items.Clear;
+    if GFilterHistory.TryGetValue(FHistoryKey, History) then
+      FRecentCombo.Items.Assign(History);
+    if Typed then
+      FRecentCombo.Items.AddStrings(FRawValues)
+    else
+      FRecentCombo.Items.AddStrings(FShownValues);
+  finally
+    FRecentCombo.Items.EndUpdate;
+  end;
+  FRecentCombo.Text := Text;
+end;
+
+procedure TVittixDBGridFilterPopup.OperatorChange(Sender: TObject);
+begin
+  RefreshValueList;
+  ValidateInput;
 end;
 
 function TVittixDBGridFilterPopup.NormalizeDisplayFilterText(
@@ -372,6 +452,7 @@ begin
 
   FRecentCombo.Text := '';
   FOperatorCombo.ItemIndex := 0;
+  RefreshValueList;
   ValidateInput;
 end;
 
@@ -512,13 +593,23 @@ var
   Grid: TDBGrid;
   DataSet: TDataSet;
   Field: TField;
-  Values: TStringList;
-  Seen: TDictionary<string, Byte>;
+  Seen: array[Boolean] of TDictionary<string, Byte>;
   Bookmark: TBookmark;
-  Value: string;
-  ValueKey: string;
+  Shown: string;
   HasBlank: Boolean;
   RowsVisited: Integer;
+
+  procedure AddDistinct(Raw: Boolean; Values: TStringList; const Value: string);
+  var
+    Key: string;
+  begin
+    Key := AnsiUpperCase(Value);
+    if (Value = '') or Seen[Raw].ContainsKey(Key) then
+      Exit;
+    Seen[Raw].Add(Key, 0);
+    Values.Add(Value);
+  end;
+
 begin
   if not (Owner is TDBGrid) then
     Exit;
@@ -535,14 +626,16 @@ begin
   Field := DataSet.FindField(FColumnInfo.FieldName);
   if not Assigned(Field) then
     Exit;
+  FValueFieldType := Field.DataType;
 
   TVittixDBGridDiagnostics.Inc(vdcDistinctValueScanCalls);
   RowsVisited := 0;
 
-  Values := TStringList.Create;
-  Seen := nil;
+  Seen[False] := nil;
+  Seen[True] := nil;
   try
-    Seen := TDictionary<string, Byte>.Create;
+    Seen[False] := TDictionary<string, Byte>.Create;
+    Seen[True] := TDictionary<string, Byte>.Create;
     HasBlank := False;
 
     Bookmark := nil;
@@ -558,17 +651,17 @@ begin
           HasBlank := True
         else
         begin
-          Value := Trim(Field.AsString);
-          if Value = '' then
+          // The same text the engine matches against.
+          if Field.DataType in [ftMemo, ftWideMemo, ftFmtMemo] then
+            Shown := Trim(Field.AsString)
+          else
+            Shown := Trim(Field.DisplayText);
+          if Shown = '' then
             HasBlank := True
           else
           begin
-            ValueKey := AnsiUpperCase(Value);
-            if not Seen.ContainsKey(ValueKey) then
-            begin
-              Seen.Add(ValueKey, 0);
-              Values.Add(Value);
-            end;
+            AddDistinct(False, FShownValues, Shown);
+            AddDistinct(True, FRawValues, Trim(Field.AsString));
           end;
         end;
         DataSet.Next;
@@ -589,15 +682,22 @@ begin
       end;
     end;
 
-    Values.Sort;
+    FShownValues.Sort;
+    FRawValues.Sort;
     if HasBlank then
-      FRecentCombo.Items.Add(BlankValueCaption);
-    if Values.Count > 0 then
-      FRecentCombo.Items.AddStrings(Values);
+    begin
+      FShownValues.Insert(0, BlankValueCaption);
+      FRawValues.Insert(0, BlankValueCaption);
+    end;
+    FListsRawValues := OperandIsTyped;
+    if FListsRawValues then
+      FRecentCombo.Items.AddStrings(FRawValues)
+    else
+      FRecentCombo.Items.AddStrings(FShownValues);
   finally
     TVittixDBGridDiagnostics.Inc(vdcDistinctValueRowsVisited, RowsVisited);
-    Seen.Free;
-    Values.Free;
+    Seen[False].Free;
+    Seen[True].Free;
   end;
 end;
 
@@ -793,6 +893,7 @@ begin
     // Reflect the applied first-group conditions in this popup's editors.
     FOriginalText := FColumnInfo.FilterText;
     ApplySavedTextToControls(FOriginalText);
+    RefreshValueList;
   end;
 end;
 
