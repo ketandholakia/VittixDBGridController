@@ -1941,6 +1941,7 @@ begin
   if Assigned(FState.AggregationEngine) then
     FState.AggregationEngine.SetExactFilterInvalid(False);
   FFilterSets.ClearActiveName;
+  FFilterSets.UpdateFilterSetHint;
   if FState.ServerFilterActive then
   begin
     if Assigned(FState.Provider) then

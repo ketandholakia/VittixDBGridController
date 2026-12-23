@@ -274,6 +274,15 @@ type
       out AReason: string): Boolean;
   end;
 
+  /// <summary>Optional. Says whether the provider is bound to a dataset,
+  /// independently of whether it can rewrite that dataset's SQL (CanHandle).
+  /// The controller does not take footer totals from a provider bound to a
+  /// different dataset. Providers without it are assumed bound.</summary>
+  IVittixBoundDataProvider = interface
+    ['{77F3213A-BB2A-4380-B1B5-7A2C7DF64002}']
+    function IsBoundTo(ADataSet: TDataSet): Boolean;
+  end;
+
   /// <summary>SQL-scope aggregates, independent of fetch/page limits. Filtered
   /// includes provider WHERE; Entire retains the application's original SQL.
   /// Controller admits/rejects local refinements before calling this capability.</summary>

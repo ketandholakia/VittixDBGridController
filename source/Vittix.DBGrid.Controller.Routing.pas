@@ -413,7 +413,7 @@ var
   Fields: TArray<TVittixSQLFieldInfo>;
   Mode: TVittixFilterMode;
   Reason: string;
-  Handled, Applied: Boolean;
+  Handled, Applied, Unhandled: Boolean;
 begin
   if FState.Updating or not Assigned(FState.SortEngine) then Exit;
   if (FState.Grid is TVittixDBGrid) and (TVittixDBGrid(FState.Grid).DetailView <> nil) then
@@ -423,10 +423,13 @@ begin
   Columns := CollectSortColumns;
   Fields := CollectFieldInfos;
 
-  if (Mode = vcmClient) or (FState.Provider = nil) or
-     (not FState.ServerSortActive and not FState.ServerFilterActive and
-      (Mode = vcmAuto) and (Length(Columns) > 0) and
-      not FState.Provider.CanHandle(FState.Dataset)) then
+  // Without an active server state, a provider that cannot handle the grid's
+  // dataset must not be asked to sort: it would reorder its own query.
+  Unhandled := (Mode <> vcmClient) and (FState.Provider <> nil) and
+    not FState.ServerSortActive and not FState.ServerFilterActive and
+    (Length(Columns) > 0) and not FState.Provider.CanHandle(FState.Dataset);
+
+  if (Mode = vcmClient) or (FState.Provider = nil) or Unhandled then
   begin
     // Client path. An active server sort is torn down first.
     if FState.ServerSortActive then
@@ -436,6 +439,9 @@ begin
     end;
     FState.SortEngine.ClientApplyEnabled := True;
     FState.SortEngine.ApplySorting;
+    // vcmServer reports the fallback, as filtering does; vcmAuto stays quiet.
+    if Unhandled and (Mode = vcmServer) then
+      FFallback(FState.Provider.GetLastFallbackReason);
     Exit;
   end;
 

@@ -94,6 +94,16 @@ type
 
     [Test]
     procedure ServerFilterEqualsClientFilter;
+    [Test]
+    procedure UnboundProviderLeavesFooterTotalsOnTheClient;
+    [Test]
+    procedure UnboundProviderSortsOnTheClientInServerMode;
+    [Test]
+    procedure ClearFiltersRemovesTheFilterSetHint;
+    [Test]
+    procedure FooterFollowsGridVisibility;
+    [Test]
+    procedure ServerFilterStaysOnTheServerAfterAServerSort;
     [TestCase('Filter edit','0,False')] [TestCase('Filter insert','0,True')]
     [TestCase('Sort edit','1,False')] [TestCase('Sort insert','1,True')]
     [TestCase('Clear filter edit','2,False')] [TestCase('Clear filter insert','2,True')]
@@ -299,10 +309,12 @@ type
 implementation
 
 uses
+  System.Rtti,
   System.Types,
   System.IOUtils,
   Vittix.Tests.TestData,
-  Vittix.DBGrid.Export.Engine;
+  Vittix.DBGrid.Export.Engine,
+  Vittix.DBGrid.FooterPanel;
 
 function TVittixUnknownTestProvider.CanHandle(ADataSet: TDataSet): Boolean;
 begin
@@ -711,6 +723,118 @@ begin
   FGrid := nil;
   FQuery.Free;
   FConnection.Free;
+end;
+
+// The provider is bound to FQuery, the grid shows a different query: the
+// state an application is in before it moves its grid onto the provider's one.
+procedure TVittixProviderFireDACTests.UnboundProviderLeavesFooterTotalsOnTheClient;
+var
+  Other: TFDQuery;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+begin
+  Other := TFDQuery.Create(nil);
+  Form := nil;
+  try
+    Other.Connection := FConnection;
+    Other.SQL.Text := 'SELECT id, amount FROM customers WHERE id <= 4';
+    Other.Open;
+    Grid := CreateHeadlessGrid(Other, Form);
+    Grid.Controller.Provider := FProvider;
+    Grid.FilterMode := vcmServer;
+    Grid.Controller.SetColumnAggregation(
+      Grid.Controller.FindColumnByFieldName('id'), vatSum);
+    Assert.AreEqual<Int64>(10,
+      Grid.ColumnInfo.FindByFieldName('id').Aggregation.SumInt);
+  finally
+    Form.Free;
+    Other.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.UnboundProviderSortsOnTheClientInServerMode;
+var
+  Other: TFDQuery;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+  BoundSQL: string;
+begin
+  Other := TFDQuery.Create(nil);
+  Form := nil;
+  try
+    Other.Connection := FConnection;
+    Other.SQL.Text := 'SELECT id, amount FROM customers WHERE id <= 4';
+    Other.Open;
+    Grid := CreateHeadlessGrid(Other, Form);
+    Grid.Controller.Provider := FProvider;
+    Grid.FilterMode := vcmServer;
+    BoundSQL := FQuery.SQL.Text;
+    // Descending: the second toggle of the same column.
+    Grid.Controller.DoTitleClick(Grid.Controller.FindColumnByFieldName('id'));
+    Grid.Controller.DoTitleClick(Grid.Controller.FindColumnByFieldName('id'));
+    Other.First;
+    Assert.AreEqual(4, Other.FieldByName('id').AsInteger);
+    Assert.IsFalse(Grid.Controller.ServerSortActive);
+    Assert.AreEqual(BoundSQL, FQuery.SQL.Text);
+  finally
+    Form.Free;
+    Other.Free;
+  end;
+end;
+
+procedure TVittixProviderFireDACTests.ClearFiltersRemovesTheFilterSetHint;
+var
+  I: Integer;
+  Footer: TComponent;
+  Context: TRttiContext;
+  Hint: TRttiField;
+begin
+  SetColumnFilter('name', 'a');
+  FGrid.Controller.SaveCurrentFilterAs('saved');
+  Footer := nil;
+  for I := 0 to FGrid.Controller.ComponentCount - 1 do
+    if FGrid.Controller.Components[I] is TVittixDBGridFooterPanel then
+      Footer := FGrid.Controller.Components[I];
+  Assert.IsNotNull(Footer);
+  Context := TRttiContext.Create;
+  Hint := Context.GetType(TVittixDBGridFooterPanel).GetField('FFilterSetHint');
+  Assert.AreEqual('Filter set: saved', Hint.GetValue(Footer).AsString);
+
+  FGrid.Controller.ClearFilters;
+  Assert.AreEqual('', Hint.GetValue(Footer).AsString);
+end;
+
+procedure TVittixProviderFireDACTests.FooterFollowsGridVisibility;
+var
+  I: Integer;
+  Footer: TVittixDBGridFooterPanel;
+begin
+  Footer := nil;
+  for I := 0 to FGrid.Controller.ComponentCount - 1 do
+    if FGrid.Controller.Components[I] is TVittixDBGridFooterPanel then
+      Footer := TVittixDBGridFooterPanel(FGrid.Controller.Components[I]);
+  Assert.IsNotNull(Footer);
+
+  FGrid.Visible := False;
+  Assert.IsFalse(Footer.Visible, 'hidden grid');
+  FGrid.Visible := True;
+  Assert.IsTrue(Footer.Visible, 'shown grid');
+end;
+
+procedure TVittixProviderFireDACTests.ServerFilterStaysOnTheServerAfterAServerSort;
+begin
+  FGrid.OnProviderFallback := HandleFallback;
+  FGrid.FilterMode := vcmServer;
+  FGrid.Controller.DoTitleClick(FGrid.Controller.FindColumnByFieldName('amount'));
+  Assert.IsTrue(FGrid.Controller.ServerSortActive);
+
+  SetColumnFilter('id', '<=10');
+  FGrid.Controller.RefreshFiltering;
+
+  Assert.AreEqual('', FFallbackReason);
+  Assert.IsTrue(FGrid.Controller.ServerFilterActive);
+  Assert.IsTrue(FGrid.Controller.ServerSortActive);
+  Assert.AreEqual(10, CountRows);
 end;
 
 procedure TVittixProviderFireDACTests.ExactSQLiteIntegerIsExactDecimalIsApproximate;

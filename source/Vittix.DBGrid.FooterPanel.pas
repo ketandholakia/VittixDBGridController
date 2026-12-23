@@ -230,6 +230,9 @@ begin
 
   FSyncingLayout := True;
   try
+    // The footer is a sibling of the grid, so hiding the grid does not hide it.
+    Visible := FGrid.Visible;
+
     // Text metrics only change when the grid font changes, so cache them
     // instead of allocating a screen DC on every WM_PAINT/scroll sync.
     if (FCachedHeight = 0) or (FGrid.Font.Handle <> FCachedFontHandle) then

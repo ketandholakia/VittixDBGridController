@@ -260,6 +260,7 @@ var
   Field: TField;
   ExactProvider: IVittixExactAggregateProvider;
   ScopedProvider: IVittixScopedAggregateProvider;
+  BoundProvider: IVittixBoundDataProvider;
   UseScoped, ExplicitScope: Boolean;
   OperationScope: TVittixDataScope;
   ScopeReason: string;
@@ -316,6 +317,11 @@ begin
      (not ExplicitScope and not FState.ServerFilterActive and (FState.FilterMode <> vcmClient) and not FState.HasGridFilterConditions));
   if ExplicitScope and not UseScoped then Exit;
   if not FState.ServerFilterActive and not UseScoped then Exit;
+  // With no server WHERE and no requested scope, a provider bound to another
+  // dataset has no authority over these totals.
+  if not ExplicitScope and not FState.ServerFilterActive and
+    Supports(FState.Provider, IVittixBoundDataProvider, BoundProvider) and
+    not BoundProvider.IsBoundTo(FState.Dataset) then Exit;
   if (OperationScope = vdsFilteredDataset) and Assigned(FState.FilterEngine) and FState.FilterEngine.HasApplicationFilter then
   begin
     FState.AggregationEngine.Clear;

@@ -6,6 +6,18 @@ releases only.
 
 ## [Unreleased]
 
+### Server mode and footer fixes
+
+- A provider bound to a different dataset than the grid's no longer raises
+  from the footer totals, and no longer takes over sorting in `vcmServer`;
+  both stay on the client. `IVittixBoundDataProvider` is a new optional
+  provider interface; `TVittixFireDACProvider` implements it.
+- `ClearFilters` removes the footer's filter set name.
+- A filter or search applied after a server sort stays on the server. It fell
+  back to the client with "the query contains ORDER BY".
+- Hiding a grid now hides its footer.
+- Features demo: Server and Auto modes show a grid bound to the SQLite query.
+
 ### Internal: controller split
 
 - Move layout auto-save, scoped/server aggregation, server filter and sort

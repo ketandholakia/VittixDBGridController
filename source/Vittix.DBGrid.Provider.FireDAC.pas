@@ -68,7 +68,8 @@ type
   /// provider inert (no dangling reference) instead of crashing later.</summary>
   TVittixFireDACProvider = class(TInterfacedObject,
     IVittixDataProvider, IVittixExactAggregateProvider, IVittixExactFilterProvider,
-    IVittixDataScopeProvider, IVittixScopedAggregateProvider)
+    IVittixDataScopeProvider, IVittixScopedAggregateProvider,
+    IVittixBoundDataProvider)
   private type
     TWideAggregateResult = record
       FieldName: string;
@@ -124,6 +125,7 @@ type
     destructor Destroy; override;
 
     { IVittixDataProvider }
+    function IsBoundTo(ADataSet: TDataSet): Boolean;
     function CanHandle(ADataSet: TDataSet): Boolean;
     function ApplyFilter(const AGroups: TVittixFilterConditionGroups;
       const AGlobalSearch: string;
@@ -542,9 +544,14 @@ begin
   Result := True;
 end;
 
+function TVittixFireDACProvider.IsBoundTo(ADataSet: TDataSet): Boolean;
+begin
+  Result := Assigned(FQuery) and (ADataSet = FQuery);
+end;
+
 function TVittixFireDACProvider.CanHandle(ADataSet: TDataSet): Boolean;
 var
-  Reason: string;
+  Reason, SQL: string;
 begin
   Result := False;
   FLastFallbackReason := '';
@@ -553,7 +560,11 @@ begin
     FLastFallbackReason := 'the provider is not bound to this dataset';
     Exit;
   end;
-  Result := CheckWrappable(FQuery.SQL.Text, Reason);
+  // While a server sort or filter is live, FQuery holds this provider's own
+  // wrapper (ORDER BY included); what gets wrapped again is the original.
+  SQL := FOriginalSQL;
+  if SQL = '' then SQL := FQuery.SQL.Text;
+  Result := CheckWrappable(SQL, Reason);
   if not Result then
     FLastFallbackReason := Reason;
 end;
