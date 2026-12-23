@@ -47,6 +47,7 @@ contains
   Vittix.DBGrid.Grouping in '..\..\source\Vittix.DBGrid.Grouping.pas',
   Vittix.DBGrid in '..\..\source\Vittix.DBGrid.pas',
   Vittix.DBGrid.Clipboard in '..\..\source\Vittix.DBGrid.Clipboard.pas',
+  Vittix.DBGrid.Paste in '..\..\source\Vittix.DBGrid.Paste.pas',
   Vittix.DBGrid.Controller.DataLink in '..\..\source\Vittix.DBGrid.Controller.DataLink.pas',
   Vittix.DBGrid.Controller.State in '..\..\source\Vittix.DBGrid.Controller.State.pas',
   Vittix.DBGrid.Controller.AutoPersist in '..\..\source\Vittix.DBGrid.Controller.AutoPersist.pas',

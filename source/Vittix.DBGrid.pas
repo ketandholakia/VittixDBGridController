@@ -62,6 +62,7 @@ type
     FIncrementalSearchMode: TVittixIncrementalSearchMode;
     FIncrementalSearchTimeout: Integer;
     FCopyIncludeHeaders: Boolean;
+    FAllowPaste: Boolean;
     // Header decoration (sort arrows, filter funnels/buttons, context menu)
     FShowSortArrows: Boolean;
     FShowFilterIndicators: Boolean;
@@ -259,6 +260,13 @@ type
     /// <summary>The text CellTooltips shows for a data cell, addressed as
     /// MouseCoord returns it; '' when the cell's text fits.</summary>
     function CellTooltipText(ACol, ARow: Integer): string;
+    /// <summary>Pastes tab-separated text from the current cell on and returns
+    /// the number of rows written. Works whatever AllowPaste is. Raises
+    /// EVittixPasteError, before writing anything, when a cell is not
+    /// acceptable.</summary>
+    function PasteText(const AText: string): Integer;
+    /// <summary>PasteText with the clipboard's text.</summary>
+    function PasteFromClipboard: Integer;
 
     /// <summary>Maps an ABSOLUTE grid column index (as supplied by
     /// DrawCell and MouseCoord: the indicator column first, then the
@@ -380,6 +388,10 @@ type
     /// includes headers regardless of this setting. Default False.</summary>
     property CopyIncludeHeaders: Boolean
       read FCopyIncludeHeaders write FCopyIncludeHeaders default False;
+
+    /// <summary>Lets Ctrl+V and Shift+Insert paste copied spreadsheet cells
+    /// into the rows and columns from the current cell on.</summary>
+    property AllowPaste: Boolean read FAllowPaste write FAllowPaste default False;
 
     /// <summary>Number of leading visible columns kept fixed while the rest
     /// of the grid scrolls horizontally (default 0). The setter clamps to
@@ -578,7 +590,8 @@ type
 implementation
 
 uses
-  Vittix.DBGrid.Strings, Vcl.Forms,
+  Vittix.DBGrid.Strings, Vittix.DBGrid.Paste, Vittix.DBGrid.Clipboard,
+  Vcl.Forms,
   System.Math,
   Vittix.DBGrid.Styles,
   Vittix.DBGrid.Diagnostics, Vittix.DBGrid.Selection, Vittix.DBGrid.Renderer;
@@ -1808,6 +1821,19 @@ begin
   if Length(Text) > MaxTooltipText then
     Text := Copy(Text, 1, MaxTooltipText) + '...';
   Result := Text;
+end;
+
+function TVittixDBGrid.PasteText(const AText: string): Integer;
+begin
+  if (FGroupingView <> nil) or
+     ((FDetailView <> nil) and FDetailView.Visible) then
+    raise EVittixPasteError.Create(SVittixPasteUngroup);
+  Result := TVittixGridPaste.Execute(Self, AText, OnValidateCell);
+end;
+
+function TVittixDBGrid.PasteFromClipboard: Integer;
+begin
+  Result := PasteText(VittixGetClipboardText);
 end;
 
 procedure TVittixDBGrid.CMHintShow(var Message: TCMHintShow);

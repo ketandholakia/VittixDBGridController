@@ -236,6 +236,27 @@ resourcestring
   SVittixExportHeading = 'Export Grid Data';
   SVittixExportSubheading = 'Choose format, configure options, and export your data';
   SVittixEnterFilePath = 'Enter file path...';
+  // Paste
+  SVittixPasteRejected = 'Nothing was pasted. Correct these cells and paste again:';
+  SVittixPasteCellError = 'Row %d, %s: %s';
+  SVittixPasteMoreErrors = '...and %d more';
+  SVittixPasteColumn = 'Nothing was pasted. %s: %s';
+  SVittixPasteReadOnly = 'this column does not accept pasted values.';
+  SVittixPasteNotNumber = 'not a number.';
+  SVittixPasteNotDate = 'not a valid date or time.';
+  SVittixPasteNotBoolean = 'enter Yes or No.';
+  SVittixPasteOutOfRange = 'the number is out of range.';
+  SVittixPasteTooManyDecimals = 'at most %d decimal places are allowed.';
+  SVittixPasteTooLong = 'at most %d characters are allowed.';
+  SVittixPasteTooWide = 'Nothing was pasted. The copied cells need %d columns, but only %d are available from here.';
+  SVittixPasteTooTall = 'Nothing was pasted. The copied cells need %d rows, but only %d are available from here.';
+  SVittixPasteNoRow = 'There is no row to paste into.';
+  SVittixPasteFinishEdit = 'Post or cancel the dataset edit before pasting';
+  SVittixPasteGridReadOnly = 'This grid is read-only.';
+  SVittixPasteNoBookmarks = 'This dataset does not support pasting several cells.';
+  SVittixPastePaged = 'Pasting is not available while the grid scrolls over pages.';
+  SVittixPasteUngroup = 'Turn off grouping or the master-detail view before pasting.';
+  SVittixPasteStopped = 'Row %d could not be saved: %s'#13#10'Rows saved before it: %d. This row and those after it were not changed.';
 
 implementation
 

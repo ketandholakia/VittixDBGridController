@@ -15,6 +15,7 @@ uses
   Vittix.Tests.FilterRow in 'src\Vittix.Tests.FilterRow.pas',
   Vittix.Tests.CellTooltips in 'src\Vittix.Tests.CellTooltips.pas',
   Vittix.Tests.Localization in 'src\Vittix.Tests.Localization.pas',
+  Vittix.Tests.Paste in 'src\Vittix.Tests.Paste.pas',
   Vittix.Tests.ChecklistFilter in 'src\Vittix.Tests.ChecklistFilter.pas',
   Vittix.Tests.SummaryExpressions in 'src\Vittix.Tests.SummaryExpressions.pas',
   Vittix.Tests.CheckboxSelection in 'src\Vittix.Tests.CheckboxSelection.pas',

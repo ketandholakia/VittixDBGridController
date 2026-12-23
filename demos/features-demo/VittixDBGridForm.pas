@@ -243,6 +243,8 @@ begin
   VittixGrid.FilterPopupStyle := vfpChecklist;
   // Hover a cell whose text is cut off to read it all.
   VittixGrid.CellTooltips := True;
+  // Ctrl+V pastes cells copied from a spreadsheet.
+  VittixGrid.AllowPaste := True;
   Caption := 'Vittix DBGrid - Complete Feature Demo';
 
   ConfigurePersistence;

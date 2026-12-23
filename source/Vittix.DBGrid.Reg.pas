@@ -76,7 +76,7 @@ begin
      'ShowSortArrows', 'ShowFilterIndicators']);
   RegisterPropertiesInCategory(sBehaviorCategoryName, TVittixDBGrid,
     ['IncrementalSearch', 'IncrementalSearchMode',
-     'IncrementalSearchTimeout', 'CopyIncludeHeaders', 'FilterMode',
+     'IncrementalSearchTimeout', 'CopyIncludeHeaders', 'AllowPaste', 'FilterMode',
      'HeaderMenu']);
   RegisterPropertiesInCategory('Persistence', TVittixDBGrid,
     ['LayoutStorageFileName', 'ChooserStateFileName',

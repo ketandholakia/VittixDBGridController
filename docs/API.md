@@ -96,6 +96,7 @@ source/binary compatibility limits.
 | `ShowSortArrows`, `ShowFilterIndicators`, `HeaderMenu` | Header decoration and right-click menu (all default True). `AutoFitColumn`/`AutoFitAllColumns` size columns to content. |
 | `IncrementalSearch`, `IncrementalSearchMode`, `IncrementalSearchTimeout` | Type-ahead locate behavior. `IncrementalSearchMode` is `ismAuto` (search only when the grid cannot edit; default), `ismAlways`, or `ismOff`. |
 | `CopyIncludeHeaders` | Include headers for plain Ctrl+C; Ctrl+Shift+C includes them regardless. |
+| `AllowPaste` | Let Ctrl+V and Shift+Insert paste copied spreadsheet cells. Default False. |
 | `FilterMode` | `vcmClient` (default), `vcmServer`, or `vcmAuto` routing. Set `Controller.Provider` before using server routing. |
 | `LayoutStorageFileName`, `ChooserStateFileName`, `FilterHistoryFileName`, `FilterSetsFileName`, `PersistenceRootPath` | Per-grid persistence locations. |
 
@@ -128,6 +129,7 @@ Use `Grid.Controller` for these operations:
 | Set a column's footer aggregation | `SetColumnAggregation(Column, Aggregation)` |
 | Open the column chooser | `ShowColumnChooser` |
 | Copy current cell or selected rows as TSV | `CopySelectionToClipboard(IncludeHeaders)` |
+| Paste cells from the current cell on | `Grid.PasteFromClipboard`, `Grid.PasteText(Text)`; return the rows written, raise `EVittixPasteError` |
 | Save, apply, or delete named filter sets | `SaveCurrentFilterAs`, `ApplyFilterSet`, `DeleteFilterSet` |
 
 `CaptureLayout` and `ApplyLayout` transfer layout state objects. The stream

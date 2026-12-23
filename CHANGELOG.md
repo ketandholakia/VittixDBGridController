@@ -6,6 +6,14 @@ releases only.
 
 ## [Unreleased]
 
+### Pasting cells
+
+- `AllowPaste := True` lets Ctrl+V and Shift+Insert paste copied spreadsheet
+  cells. All cells are validated before any row is written. Off by default.
+- New `PasteText` and `PasteFromClipboard`. New unit
+  `Vittix.DBGrid.Paste.pas`, which projects that list source units explicitly
+  must add.
+
 ### Localization
 
 - User-visible texts are `resourcestring`s in the new unit

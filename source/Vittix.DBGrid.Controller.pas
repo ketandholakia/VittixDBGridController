@@ -1687,6 +1687,16 @@ begin
     Exit(True);
   end;
 
+  if (((Key = Ord('V')) and ([ssCtrl, ssAlt, ssShift] * Shift = [ssCtrl])) or
+      ((Key = VK_INSERT) and ([ssCtrl, ssAlt, ssShift] * Shift = [ssShift]))) and
+     (FState.Grid is TVittixDBGrid) and TVittixDBGrid(FState.Grid).AllowPaste and
+     not ShouldBypassClipboardShortcut(FState.Grid.EditorMode, State) then
+  begin
+    Key := 0;
+    TVittixDBGrid(FState.Grid).PasteFromClipboard;
+    Exit(True);
+  end;
+
   if Key <> VK_F2 then Exit;
 
   Field := nil;

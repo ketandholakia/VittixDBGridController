@@ -18,6 +18,8 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Opt-in paste of spreadsheet cells, validated before anything is written
+  ([details](#pasting-cells))
 - Translatable menus, dialogs and messages ([details](#localization))
 - Opt-in tooltips for cell text that does not fit (`CellTooltips`)
 - Opt-in checklist filter: tick the values to keep, with search
@@ -135,6 +137,7 @@ Provides IDE integration and component registration:
 - `Vittix.DBGrid.Editors.pas` - Custom editors
 - `Vittix.DBGrid.Styles.pas` - VCL style color resolution
 - `Vittix.DBGrid.Strings.pas` - Translatable texts
+- `Vittix.DBGrid.Paste.pas` - Pasting spreadsheet cells
 - `Vittix.DBGrid.Export.Engine.pas` - Export engine
 - `Vittix.DBGrid.Export.Dialog.pas` - Export dialog
 - `Vittix.DBGrid.Reg.pas` - Design-time registration
@@ -282,6 +285,7 @@ Behavior worth knowing:
 | `Backspace` | Remove the last buffer character and re-locate (surrogate pairs go together) |
 | `Ctrl+C` | Copy the current cell (or the selected rows under `dgMultiSelect`) as TSV, with headers when `CopyIncludeHeaders` is True |
 | `Ctrl+Shift+C` | Same, always with a header row |
+| `Ctrl+V`, `Shift+Insert` | With `AllowPaste`, paste copied cells from the current cell on |
 | `Shift`+click a title | Add/remove that column from the multi-column sort (Ctrl is a legacy alias) |
 | Right-click a title | Open the header menu (sort, filter, freeze, chooser, auto-fit) |
 | Double-click a title border | Auto-fit the column to its content |
@@ -482,6 +486,33 @@ The selection is stored as filter text, so filter sets and
   exact server filtering rejects them.
 - SQL `UPPER` may fold non-ASCII letters differently from the client (SQLite
   folds only ASCII).
+
+## Pasting cells
+
+```pascal
+Grid.AllowPaste := True;                    // Ctrl+V and Shift+Insert
+Rows := Grid.PasteText('10'#9'2026-03-04'); // from code
+```
+
+Copied cells go into the rows and visible columns from the current cell on.
+Every cell is converted and checked first (`Required`, Min/Max, pick lists,
+`OnValidateCell`). If any is refused, nothing is written and the message lists
+the cells to correct.
+
+- Numbers follow the user's locale, including thousands separators, the
+  currency symbol and parentheses for negatives. Misplaced separators and
+  values with too many decimals are refused, never guessed or rounded.
+- Dates follow the locale or `yyyy-mm-dd`. An empty cell clears the field.
+- A block that does not fit is refused; pasting does not add rows. Read-only,
+  calculated and lookup columns, and fields with `OnSetText`, are refused.
+- `OnValidateCell` runs for all cells before any row is in edit state, so it
+  sees the other fields' old values.
+- Each row is posted separately. If the database refuses one, the paste stops
+  there and rows already posted stay; use a transaction to undo them.
+- While a cell is being edited, Ctrl+V pastes into the editor as usual. With
+  `dgAlwaysShowEditor` that is always, so call `PasteFromClipboard` instead.
+- Not available while grouped, with a visible master-detail view, or while the
+  grid scrolls over pages.
 
 ## Localization
 
