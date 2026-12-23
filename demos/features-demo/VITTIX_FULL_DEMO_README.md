@@ -14,6 +14,7 @@ The demo uses a `TClientDataSet` with 50 sample records and does not require an 
 - Global search across all columns
 - Footer aggregations with clear and copy actions plus keyboard shortcuts
 - Column chooser search, drag reordering, reset, and keyboard shortcuts
+- Column settings: captions, fonts, colors, alignment, order, freezing, formats and totals
 - JSON layout persistence for column order, widths, visibility, sort state, aggregations, footer visibility, and alternate row color
 - Export dialog with CSV, TSV, Excel, HTML, XML, JSON, clipboard, and text output
 - Memo editing, date/time editing, copy-cell/copy-row actions, alternating rows, and live status updates

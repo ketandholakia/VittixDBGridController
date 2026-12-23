@@ -8,7 +8,7 @@ interface
   System.JSON,
   System.Generics.Collections,
   Vcl.Graphics,
-  Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail;
+  Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.ColumnStyle, Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail;
 
 const
   /// <summary>Layout schema version written by this build. v1 files (no
@@ -48,6 +48,9 @@ type
     MaxValue: Double;
     Required: Boolean;
     DecimalPlaces: Integer;
+    // Optional run-time look (TVittixColumnStyle.ToText). A string, because it
+    // is empty also in a record whose creator does not know this field.
+    StyleJson: string;
   end;
 
   TVittixDBGridLayoutState = class
@@ -201,6 +204,7 @@ var
   Columns: TJSONArray;
   ColumnObj: TJSONObject;
   Col: TVittixDBGridLayoutColumnState;
+  Style: TVittixColumnStyle;
   Bytes: TBytes;
 begin
   Root := TJSONObject.Create;
@@ -272,6 +276,8 @@ begin
       ColumnObj.AddPair('maxValue', TJSONNumber.Create(Col.MaxValue));
       ColumnObj.AddPair('required', TJSONBool.Create(Col.Required));
       ColumnObj.AddPair('decimalPlaces', TJSONNumber.Create(Col.DecimalPlaces));
+      Style := TVittixColumnStyle.FromText(Col.StyleJson);
+      if Style.Assigned <> [] then ColumnObj.AddPair('style', Style.ToJson);
       Columns.AddElement(ColumnObj);
     end;
 
@@ -406,6 +412,9 @@ begin
           Col.MaxValue := ColObj.GetValue<Double>('maxValue', 0);
           Col.Required := ColObj.GetValue<Boolean>('required', False);
           Col.DecimalPlaces := ColObj.GetValue<Integer>('decimalPlaces', -1);
+          Col.StyleJson := '';
+          if ColObj.GetValue('style') is TJSONObject then
+            Col.StyleJson := ColObj.GetValue('style').ToJSON;
           Result.Columns.Add(Col);
         end;
     finally

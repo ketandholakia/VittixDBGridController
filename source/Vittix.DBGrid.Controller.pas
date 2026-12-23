@@ -31,6 +31,8 @@ uses
   // Vittix
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.ColumnChooser,
+  Vittix.DBGrid.ColumnStyle,
+  Vittix.DBGrid.ColumnSettings.Dialog,
   Vittix.DBGrid.Editors,
   Vittix.DBGrid.Sort.Engine,
   Vittix.DBGrid.Filter.Engine,
@@ -383,6 +385,10 @@ type
     procedure ApplyState;
     /// <summary>Opens the column chooser for the attached grid.</summary>
     procedure ShowColumnChooser;
+    /// <summary>Opens the column settings dialog with Column selected; nil
+    /// selects the current column. Works whatever AllowColumnSettings is.
+    /// Returns True when settings were applied.</summary>
+    function ShowColumnSettings(Column: TColumn = nil): Boolean;
     /// <summary>Sets the global search text used alongside column filters
     /// and refreshes the active filter route.</summary>
     procedure ApplyColumnFilterText(const FieldName, Text: string);
@@ -2076,6 +2082,7 @@ begin
     FPersistence.ApplyColumns(FState.Grid, VittixGrid(FState.Grid).ColumnInfo, State,
       procedure(Column: TColumn; OldIndex, NewIndex: Integer)
       begin DoColumnMoved(Column, OldIndex, NewIndex) end);
+    VittixGrid(FState.Grid).ApplyColumnOverrides;
     // Grid visual properties delegate to this controller (single source of
     // truth), so pushing through the grid setters is sufficient.
     VittixGrid(FState.Grid).FooterVisible := State.FooterVisible;
@@ -2224,6 +2231,7 @@ begin
   VittixGrid(FState.Grid).ColumnBandsVisible := False;
   VittixGrid(FState.Grid).DataRowLines := 1;
   VittixGrid(FState.Grid).MasterDetail.Enabled := False;
+  VittixGrid(FState.Grid).ClearColumnOverrides;
 
   FState.Grid.Columns.BeginUpdate;
   try
@@ -2258,6 +2266,15 @@ begin
   if Assigned(FState.AggregationEngine) then FState.AggregationEngine.Clear;
   Clear;
   GridLayoutChanged;
+end;
+
+function TVittixDBGridController.ShowColumnSettings(Column: TColumn): Boolean;
+begin
+  Result := False;
+  if not Assigned(FState.Grid) or (FState.Grid.Columns.Count = 0) then Exit;
+  if Column = nil then
+    Column := FState.Grid.Columns[Max(0, FState.Grid.SelectedIndex)];
+  Result := TVittixDBGridColumnSettingsForm.Execute(FState.Grid, Column.FieldName);
 end;
 
 procedure TVittixDBGridController.ShowColumnChooser;

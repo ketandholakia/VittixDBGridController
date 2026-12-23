@@ -46,16 +46,18 @@
 - Nested column band headers above native leaf titles, with scrolling/frozen
   geometry and persistence ([guide](docs/design/COLUMN_BAND_HEADERS.md))
 - Runtime column chooser
+- Opt-in column settings dialog: captions, fonts, colors, alignment, order,
+  formats and totals, saved in layouts ([details](#column-settings))
 - Column freezing at the left and right, with layout persistence
 - Header sort arrows, multi-sort index, filter funnels, hover filter button and a
-  right-click header menu (sort/filter/freeze/chooser/auto-fit), with double-click
+  right-click header menu (sort/filter/freeze/chooser/settings/auto-fit), with double-click
   column-border auto-fit
 - Per-column popup editors: pick list, searchable lookup, masked numeric with validation
 - Incremental search (type-ahead locate) with a footer hint
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (1445 tests discovered; two existing headless ignores)
+- DUnitX regression suite (1706 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
@@ -129,6 +131,9 @@ Provides IDE integration and component registration:
 - `Vittix.DBGrid.Controller.pas`
 - `Vittix.DBGrid.ColumnInfo.pas`
 - `Vittix.DBGrid.ColumnChooser.pas`
+- `Vittix.DBGrid.ColumnStyle.pas` - Column fonts, colors and alignments
+- `Vittix.DBGrid.ColumnSettings.pas` - Column settings, without the dialog
+- `Vittix.DBGrid.ColumnSettings.Dialog.pas` - Column settings dialog
 - `Vittix.DBGrid.Sort.Engine.pas`
 - `Vittix.DBGrid.Filter.Engine.pas` - Filtering engine
 - `Vittix.DBGrid.Filter.Popup.pas` - Filter popup UI
@@ -287,7 +292,7 @@ Behavior worth knowing:
 | `Ctrl+Shift+C` | Same, always with a header row |
 | `Ctrl+V`, `Shift+Insert` | With `AllowPaste`, paste copied cells from the current cell on |
 | `Shift`+click a title | Add/remove that column from the multi-column sort (Ctrl is a legacy alias) |
-| Right-click a title | Open the header menu (sort, filter, freeze, chooser, auto-fit) |
+| Right-click a title | Open the header menu (sort, filter, freeze, chooser, auto-fit, and settings with `AllowColumnSettings`) |
 | Double-click a title border | Auto-fit the column to its content |
 | Hover a title, click the filter button | Open that column's filter popup |
 
@@ -503,6 +508,27 @@ The selection is stored as filter text, so filter sets and
 - SQL `UPPER` may fold non-ASCII letters differently from the client (SQLite
   folds only ASCII).
 
+## Column settings
+
+```pascal
+Grid.AllowColumnSettings := True;    // "Column Settings..." in the header menu
+Grid.Controller.ShowColumnSettings;  // or open it from code
+```
+
+The dialog changes, for each column: caption, width, order, visibility,
+freezing, cell and title alignment, fonts and colors, display format, header
+band, word wrap, footer total and export options. The Grid page covers the
+footer, filter row, header bands, row shading and lines per row. Nothing changes
+until OK or Apply.
+
+- Changes are kept when the layout is saved, with `AutoSaveLayout` or
+  `SaveLayoutToFile`.
+- Of fonts, colors and alignments, only what the user changed is saved. The rest
+  keeps following the design, and Reset Column brings the original look back.
+- A column's own colors take precedence over row shading and the VCL style.
+- From code, change the column's `ColumnInfo.Style` and call
+  `Grid.ApplyColumnOverrides`.
+
 ## Pasting cells
 
 ```pascal
@@ -595,7 +621,9 @@ per-column `pinned`, `titleCaption`, `displayFormat`, `exportInclude` and
 `exportCaption` settings. The matching properties live on
 `TVittixDBGridColumnInfo` (reachable via the grid's `ColumnInfo`):
 `Pinned` feeds the frozen-column region, `TitleCaption`/`DisplayFormat`
-are pushed onto the grid column and the backing field by `ApplyLayout`,
+are pushed onto the grid column and the backing field by `ApplyLayout`
+(empty restores the original), `Style` holds changed fonts, colors and
+alignments and is saved as `style`,
 and `ExportInclude`/`ExportCaption` control the export engine. Unknown
 fields from future versions are ignored on load.
 

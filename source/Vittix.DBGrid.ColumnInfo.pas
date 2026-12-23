@@ -10,7 +10,7 @@ uses
   System.Math,
   System.JSON,
   Vcl.Graphics,
-  Data.DB, Vittix.DBGrid.Header.Bands;
+  Data.DB, Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnStyle;
 
 type
   TVittixCellConditionOperator = (
@@ -162,6 +162,7 @@ type
     FMaxValue: Double;
     FRequired: Boolean;
     FDecimalPlaces: Integer;
+    FStyle: TVittixColumnStyle;
     // Runtime-only accumulator state (not streamed)
     FAggregation: TVittixAggregation;
     procedure SetHeaderBandPath(const Value: string);
@@ -175,6 +176,7 @@ type
     procedure SetAggregationType(Value: TVittixAggregationType);
     procedure SetExportInclude(Value: Boolean);
     procedure SetExportCaption(const Value: string);
+    procedure SetStyle(const Value: TVittixColumnStyle);
     procedure SetCellConditions(const Value: TVittixDBGridCellConditions);
   protected
     function GetDisplayName: string; override;
@@ -282,6 +284,11 @@ type
     property DecimalPlaces: Integer
       read FDecimalPlaces write FDecimalPlaces default -1;
   public
+    /// <summary>Fonts, colors and alignment chosen at run time. Saved in
+    /// layouts, not in the DFM. TVittixDBGrid.ApplyColumnOverrides puts it on
+    /// the column.</summary>
+    property Style: TVittixColumnStyle read FStyle write SetStyle;
+
     // Runtime aggregation results (direct field access keeps record member
     // calls like Aggregation.Clear mutating the backing field)
     property Aggregation: TVittixAggregation
@@ -583,6 +590,13 @@ begin
   Changed(False);
 end;
 
+procedure TVittixDBGridColumnInfo.SetStyle(const Value: TVittixColumnStyle);
+begin
+  if FStyle = Value then Exit;
+  FStyle := Value;
+  Changed(False);
+end;
+
 procedure TVittixDBGridColumns.Update(Item: TCollectionItem);
 begin
   inherited;
@@ -632,6 +646,7 @@ begin
     FMaxValue := Src.MaxValue;
     FRequired := Src.Required;
     FDecimalPlaces := Src.DecimalPlaces;
+    FStyle := Src.Style;
     // We do NOT copy the runtime Aggregation results, only metadata
   end
   else

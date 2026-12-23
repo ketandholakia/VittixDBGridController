@@ -17,6 +17,7 @@ uses
   Vcl.Menus,
   Data.DB,
   Vittix.DBGrid.ColumnInfo,
+  Vittix.DBGrid.ColumnStyle,
   Vittix.DBGrid.Filter.Engine, Vittix.DBGrid.Header.Bands,
   Vittix.DBGrid.Paging.GlobalScroll,
   Vittix.DBGrid.Provider,
@@ -73,6 +74,8 @@ type
     FIncrementalSearchTimeout: Integer;
     FCopyIncludeHeaders: Boolean;
     FAllowPaste: Boolean;
+    FAllowColumnSettings: Boolean;
+    FOverrides: TVittixColumnOverrides;
     // Header decoration (sort arrows, filter funnels/buttons, context menu)
     FShowSortArrows: Boolean;
     FShowFilterIndicators: Boolean;
@@ -114,6 +117,9 @@ type
     function InBandArea(X,Y: Integer): Boolean;
     procedure PaintColumnBands;
     procedure DrawBandLeaf(ACol: Integer; const R: TRect);
+    procedure DrawLeafTitle(ACol: Integer; const Cell: TRect);
+    function PaintsOwnTitle(ACol: Integer): Boolean;
+    function OverrideFontVisible: Boolean;
     procedure SetDataRowLines(Value: Integer);
     procedure SyncDataRowHeight;
     procedure SetFilterRowVisible(Value: Boolean);
@@ -214,6 +220,7 @@ type
     procedure Loaded; override;
     procedure Paint; override;
     procedure LayoutChanged; override;
+    procedure LinkActive(Value: Boolean); override;
     procedure Notification(AComponent: TComponent; Operation: TOperation); override;
     procedure CreateWnd; override;
     function CreateColumns: TDBGridColumns; override;
@@ -354,6 +361,17 @@ type
     /// change; applications hiding columns directly can call it too.</summary>
     procedure RefreshFrozenColumns;
 
+    /// <summary>Puts each ColumnInfo's TitleCaption, DisplayFormat and Style
+    /// on its column, and restores the original values for those that were
+    /// emptied. Call it after changing them in code. OnlyApplied limits it to
+    /// columns that already have an override in effect.</summary>
+    procedure ApplyColumnOverrides(OnlyApplied: Boolean = False);
+    /// <summary>Removes every Style, and the captions and formats in effect,
+    /// and restores the original values.</summary>
+    procedure ClearColumnOverrides;
+    /// <summary>What a column looks like without overrides.</summary>
+    function ColumnDefaults(Column: TColumn): TVittixColumnDefaults;
+
     /// <summary>Reserves AHeight pixels at the bottom of the grid's client
     /// area for the sibling footer panel. The reservation is applied in
     /// WM_NCCALCSIZE, so the grid's outer bounds, Align and Anchors are
@@ -432,6 +450,11 @@ type
     /// <summary>Lets Ctrl+V and Shift+Insert paste copied spreadsheet cells
     /// into the rows and columns from the current cell on.</summary>
     property AllowPaste: Boolean read FAllowPaste write FAllowPaste default False;
+
+    /// <summary>Adds "Column Settings..." to the header menu, so users can
+    /// change captions, fonts, colors, alignment, order and more.</summary>
+    property AllowColumnSettings: Boolean
+      read FAllowColumnSettings write FAllowColumnSettings default False;
 
     /// <summary>Number of leading visible columns kept fixed while the rest
     /// of the grid scrolls horizontally (default 0). The setter clamps to
@@ -672,20 +695,28 @@ end;
 
 procedure TVittixDBGrid.SyncDataRowHeight;
 var Measure: TBitmap; I, LineHeight, H: Integer; Titles: TArray<Integer>;
+  Info: TVittixDBGridColumnInfo; Grown: Boolean;
 begin
   if FSyncingDataRowHeight or (FDataRowLines < 1) or
     (csLoading in ComponentState) or (csDestroying in ComponentState) then Exit;
-  if (FDataRowLines = 1) and not FMultilineHeightActive then Exit;
+  Grown := OverrideFontVisible;
+  if (FDataRowLines = 1) and not FMultilineHeightActive and not Grown then Exit;
   FSyncingDataRowHeight := True;
   try
     Measure := TBitmap.Create;
     try
       Measure.Canvas.Font.Assign(Font);
       LineHeight := Measure.Canvas.TextHeight('Wg');
-      if FDataRowLines > 1 then
+      if (FDataRowLines > 1) or Grown then
         for I := 0 to Columns.Count - 1 do
           if Columns[I].Visible then
           begin
+            if FDataRowLines = 1 then
+            begin
+              // Designed fonts keep the height the VCL gives a single line.
+              Info := ColumnInfoByColumn(Columns[I]);
+              if (Info = nil) or not (vcsFont in Info.Style.Assigned) then Continue;
+            end;
             Measure.Canvas.Font.Assign(Columns[I].Font);
             LineHeight := Max(LineHeight, Measure.Canvas.TextHeight('Wg'));
           end;
@@ -701,8 +732,72 @@ begin
       DefaultRowHeight := H;
       for I := 0 to High(Titles) do RowHeights[I] := Titles[I];
     end;
-    FMultilineHeightActive := FDataRowLines > 1;
+    FMultilineHeightActive := (FDataRowLines > 1) or Grown;
   finally FSyncingDataRowHeight := False end;
+end;
+
+function TVittixDBGrid.OverrideFontVisible: Boolean;
+var
+  I: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  Result := False;
+  if FColumnsInfo = nil then Exit;
+  for I := 0 to Columns.Count - 1 do
+    if Columns[I].Visible then
+    begin
+      Info := ColumnInfoByColumn(Columns[I]);
+      if (Info <> nil) and (vcsFont in Info.Style.Assigned) then Exit(True);
+    end;
+end;
+
+procedure TVittixDBGrid.ApplyColumnOverrides(OnlyApplied: Boolean);
+var
+  I: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  if (FOverrides = nil) or (FColumnsInfo = nil) then Exit;
+  Columns.BeginUpdate;
+  try
+    for I := 0 to FColumnsInfo.Count - 1 do
+    begin
+      Info := FColumnsInfo[I];
+      if (Info.FieldName = '') or (OnlyApplied and not FOverrides.Applied(Info.FieldName)) then
+        Continue;
+      if FController <> nil then
+        FOverrides.Apply(FController.FindColumnByFieldName(Info.FieldName),
+          Info.TitleCaption, Info.DisplayFormat, Info.Style, CurrentPPI);
+    end;
+  finally
+    Columns.EndUpdate;
+  end;
+end;
+
+procedure TVittixDBGrid.ClearColumnOverrides;
+var
+  I: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  if (FOverrides = nil) or (FColumnsInfo = nil) then Exit;
+  FColumnsInfo.BeginUpdate;
+  try
+    for I := 0 to FColumnsInfo.Count - 1 do
+    begin
+      Info := FColumnsInfo[I];
+      Info.Style := TVittixColumnStyle.Empty;
+      if not FOverrides.Applied(Info.FieldName) then Continue;
+      Info.TitleCaption := '';
+      Info.DisplayFormat := '';
+    end;
+  finally
+    FColumnsInfo.EndUpdate;
+  end;
+  ApplyColumnOverrides(True);
+end;
+
+function TVittixDBGrid.ColumnDefaults(Column: TColumn): TVittixColumnDefaults;
+begin
+  Result := FOverrides.Defaults(Column, CurrentPPI);
 end;
 
 procedure TVittixDBGrid.DefaultDrawWrappedCell(const Rect: TRect; DataCol: Integer;
@@ -1057,6 +1152,7 @@ begin
   inherited;
   FColumnsInfo := TVittixDBGridColumns.Create(Self);
   FColumnsInfo.OnChange := ColumnInfoChanged;
+  FOverrides := TVittixColumnOverrides.Create;
   FGrouping := TVittixGroupingSettings.Create(GroupingChanged);
   FMasterDetail := TVittixMasterDetailSettings.Create(MasterDetailChanged);
 
@@ -1116,6 +1212,7 @@ begin
   if Assigned(FController) then
     FController.Detach;
 
+  FreeAndNil(FOverrides);
   FreeAndNil(FColumnsInfo);
 
   inherited;
@@ -1286,6 +1383,8 @@ begin
   begin DrawBandLeaf(ACol,ARect); Exit end;
   if (ARow = 0) and (FFilterBandHeight > 0) then
     ARect.Bottom := ARect.Top + FFilterTitleHeight;
+  if (ARow = 0) and PaintsOwnTitle(ACol) then
+  begin DrawLeafTitle(ACol, ARect); Exit end;
   if SelectionCheckboxesActive and (ACol = 0) then ValidateRowSelection;
   inherited DrawCell(ACol, ARow, ARect, AState);
   if SelectionCheckboxesActive and (ACol = 0) then
@@ -1298,10 +1397,31 @@ begin
 end;
 
 procedure TVittixDBGrid.DrawBandLeaf(ACol: Integer; const R: TRect);
-var Cell, TextRect: TRect; Column: TColumn; Flags: Cardinal; Align: TAlignment; Text: string;
-  Info: TVittixDBGridColumnInfo; Reserve: Integer;
+var Cell: TRect;
 begin
   Cell:=R; Cell.Top:=FHeaderBandHeight; Cell.Bottom:=FFilterTitleHeight;
+  DrawLeafTitle(ACol,Cell);
+end;
+
+// The VCL ignores a title's color in themed drawing, and its font color while
+// a VCL style is active.
+function TVittixDBGrid.PaintsOwnTitle(ACol: Integer): Boolean;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  Result := False;
+  if not (dgTitles in Options) or (FColumnsInfo = nil) then Exit;
+  Info := ColumnInfoByColumn(ColumnAtGridCol(ACol));
+  if Info = nil then Exit;
+  Result := (vcsTitleColor in Info.Style.Assigned) or
+    ((vcsTitleFont in Info.Style.Assigned) and
+     TVittixStylePalette.IsCustomStyleActive(Self));
+end;
+
+procedure TVittixDBGrid.DrawLeafTitle(ACol: Integer; const Cell: TRect);
+var TextRect: TRect; Column: TColumn; Flags: Cardinal; Align: TAlignment; Text: string;
+  Info: TVittixDBGridColumnInfo; Reserve: Integer;
+begin
   Canvas.Brush.Style:=bsSolid; Canvas.Brush.Color:=TVittixStylePalette.FaceColor(Self);
   if FixedColor<>clBtnFace then Canvas.Brush.Color:=FixedColor;
   Column:=ResolveHeaderColumn(ACol);
@@ -1479,12 +1599,12 @@ end;
 procedure TVittixDBGrid.EnsureHeaderMenu;
 const
   // nil is a separator.
-  Captions: array[0..13] of PResStringRec = (
+  Captions: array[0..14] of PResStringRec = (
     @SVittixMenuSortAsc, @SVittixMenuSortDesc, @SVittixMenuClearSort, nil,
     @SVittixMenuFilter, @SVittixClearFilter, nil,
     @SVittixMenuFreeze, @SVittixMenuFreezeRight, @SVittixMenuUnfreeze, nil,
-    @SVittixMenuChooseColumns, @SVittixMenuAutoFitColumn, @SVittixMenuAutoFitAll);
-  Tags: array[0..13] of Integer = (1, 2, 3, 0, 4, 5, 0, 6, 11, 7, 0, 8, 9, 10);
+    @SVittixMenuChooseColumns, @SVittixMenuColumnSettings, @SVittixMenuAutoFitColumn, @SVittixMenuAutoFitAll);
+  Tags: array[0..14] of Integer = (1, 2, 3, 0, 4, 5, 0, 6, 11, 7, 0, 8, 12, 9, 10);
 var
   I: Integer;
   Item: TMenuItem;
@@ -1520,6 +1640,7 @@ begin
       6, 11: FHeaderMenuPopup.Items[I].Enabled := Assigned(FHeaderMenuColumn);
       7: FHeaderMenuPopup.Items[I].Enabled :=
            (FrozenColumns > 0) or (RightFrozenColumns > 0);
+      12: FHeaderMenuPopup.Items[I].Visible := FAllowColumnSettings;
     end;
 end;
 
@@ -1586,6 +1707,7 @@ begin
     9: AutoFitColumn(FHeaderMenuColumn);
     10: AutoFitAllColumns;
     11: FreezeFromColumn(FHeaderMenuColumn);
+    12: if Assigned(FController) then FController.ShowColumnSettings(FHeaderMenuColumn);
   end;
   // Sort (1-3), freeze (6/7), chooser (8) and auto-fit (9/10) change the
   // persisted layout; the menu has no direct visibility toggle (the chooser
@@ -1596,12 +1718,15 @@ begin
 end;
 
 procedure TVittixDBGrid.ShowHeaderMenu(X, Y: Integer; Column: TColumn);
+var
+  Where: TPoint;
 begin
   if not Assigned(Column) then Exit;
   EnsureHeaderMenu;
   FHeaderMenuColumn := Column;
   UpdateHeaderMenuState;
-  FHeaderMenuPopup.Popup(X, Y);
+  Where := ClientToScreen(Point(X, Y));
+  FHeaderMenuPopup.Popup(Where.X, Where.Y);
 end;
 
 procedure TVittixDBGrid.ShowColumnFilterPopup(Column: TColumn);
@@ -2442,6 +2567,13 @@ begin
   finally
     DiagScope.Stop;
   end;
+end;
+
+procedure TVittixDBGrid.LinkActive(Value: Boolean);
+begin
+  inherited;
+  // Opening creates new columns when they come from the dataset.
+  if Value then ApplyColumnOverrides(True);
 end;
 
 procedure TVittixDBGrid.LayoutChanged;

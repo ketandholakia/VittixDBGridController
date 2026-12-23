@@ -30,7 +30,8 @@ type
 
 implementation
 
-uses Winapi.Windows, System.SysUtils, Vcl.Controls, Vittix.DBGrid.Styles;
+uses Winapi.Windows, System.SysUtils, Vcl.Controls, Vittix.DBGrid.Styles,
+  Vittix.DBGrid.ColumnStyle;
 
 function EffectiveAlternateColor(Grid: TDBGrid; Color: TColor): TColor;
 var Base: COLORREF; R,G,B: Integer;
@@ -125,7 +126,12 @@ var
   TextRead: Boolean;
   Match: Boolean;
   Background, Foreground: TColor;
+  PlainCell: Boolean;
 begin
+  PlainCell := not (gdSelected in State) and not (gdFixed in State);
+  Info := nil;
+  if PlainCell and Assigned(Column) and (Column.FieldName <> '') then
+    Info := Columns.FindByFieldName(Column.FieldName);
   // Called from TVittixDBGrid.DrawColumnCell BEFORE the application handler
   // or default drawing — only tweaks Brush/Font, never paints.
 
@@ -165,13 +171,21 @@ begin
   else
     InvalidateStripeCache;
 
+  // Colors the user chose win over the stripes, and over a VCL style, which
+  // the VCL lets replace the column's own colors.
+  if Assigned(Info) then
+  begin
+    if vcsColor in Info.Style.Assigned then
+      Grid.Canvas.Brush.Color := Info.Style.Color;
+    if (vcsFont in Info.Style.Assigned) and Grid.Enabled and
+      (Info.Style.Font.Color <> clWindowText) then
+      Grid.Canvas.Font.Color := Info.Style.Font.Color;
+  end;
+
   // Selection/header styling belongs to the VCL/application painter.
-  if (gdSelected in State) or (gdFixed in State) then Exit;
+  if not PlainCell then Exit;
   if not Assigned(Grid.DataSource) or not Assigned(Grid.DataSource.DataSet) or
     not Grid.DataSource.DataSet.Active or Grid.DataSource.DataSet.IsEmpty then Exit;
-  Info := nil;
-  if Assigned(Column) and (Column.FieldName <> '') then
-    Info := Columns.FindByFieldName(Column.FieldName);
   TextRead := False;
   if Assigned(Info) then
     for I := 0 to Info.CellConditions.Count - 1 do

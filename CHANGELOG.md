@@ -6,6 +6,22 @@ releases only.
 
 ## [Unreleased]
 
+### Column settings
+
+- `AllowColumnSettings := True` adds "Column Settings..." to the header menu.
+  Users can change a column's caption, fonts, colors, alignment, width, order,
+  visibility, freezing, display format, footer total and export options, plus
+  the grid's footer, filter row, bands, row shading and lines per row. Off by
+  default; `Controller.ShowColumnSettings` opens the dialog from code.
+- Changed fonts, colors and alignments are saved in layouts as `style`, and are
+  available in code as `ColumnInfo.Style`. Existing layouts still load.
+- Clearing `TitleCaption` or `DisplayFormat` and applying a layout now brings
+  back the column's original caption or format.
+- New units `Vittix.DBGrid.ColumnStyle.pas`, `Vittix.DBGrid.ColumnSettings.pas`
+  and `Vittix.DBGrid.ColumnSettings.Dialog.pas`, which projects that list source
+  units explicitly must add.
+- Fixed: the header menu opened at the wrong place on the screen.
+
 ### Columns frozen at the right
 
 - `RightFrozenColumns`, `FreezeFromColumn` and a header menu item keep the last

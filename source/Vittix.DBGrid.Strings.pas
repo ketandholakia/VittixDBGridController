@@ -31,6 +31,7 @@ resourcestring
   SVittixMenuFreezeRight = 'Freeze from here to the right';
   SVittixMenuUnfreeze = 'Unfreeze';
   SVittixMenuChooseColumns = 'Choose Columns...';
+  SVittixMenuColumnSettings = 'Column Settings...';
   SVittixMenuAutoFitColumn = 'Auto-fit Column';
   SVittixMenuAutoFitAll = 'Auto-fit All';
   SVittixSelectionUnloaded =
@@ -124,6 +125,57 @@ resourcestring
   SVittixOneMatch = '1 match';
   SVittixMatchCount = '%d matches';
   SVittixColumnNumber = 'Column %d';
+
+  // Column settings
+  SVittixColumnSettings = 'Column Settings';
+  SVittixApply = 'Apply';
+  SVittixResetFormatting = 'Reset Column';
+  SVittixResetAllFormatting = 'Reset All Columns';
+  SVittixResetFormattingHint = 'Restores captions, formats, fonts, colors and alignment';
+  SVittixTabColumn = 'Column';
+  SVittixTabAppearance = 'Appearance';
+  SVittixTabFooterExport = 'Footer and Export';
+  SVittixTabGrid = 'Grid';
+  SVittixSetCaption = 'Caption:';
+  SVittixSetWidth = 'Width:';
+  SVittixSetFreeze = 'Freeze:';
+  SVittixSetCellAlignment = 'Cell alignment:';
+  SVittixSetTitleAlignment = 'Title alignment:';
+  SVittixSetDisplayFormat = 'Display format:';
+  SVittixSetHeaderBand = 'Header band:';
+  SVittixSetHeaderBandHint = 'Group title above the column; use / for nested groups';
+  SVittixSetWordWrap = 'Wrap long text (needs more than one line per row)';
+  SVittixFreezeNone = 'Not frozen';
+  SVittixFreezeLeft = 'Left edge';
+  SVittixFreezeRight = 'Right edge';
+  SVittixAlignDefault = 'Default';
+  SVittixAlignLeft = 'Left';
+  SVittixAlignCenter = 'Center';
+  SVittixAlignRight = 'Right';
+  SVittixSetCells = 'Cells';
+  SVittixSetTitle = 'Title';
+  SVittixSetFont = 'Font:';
+  SVittixSetSize = 'Size:';
+  SVittixSetBold = 'Bold';
+  SVittixSetItalic = 'Italic';
+  SVittixSetUnderline = 'Underline';
+  SVittixSetStrikeOut = 'Strikeout';
+  SVittixSetTextColor = 'Text color:';
+  SVittixSetDefaultColor = 'Default';
+  SVittixSetBackground = 'Background:';
+  SVittixCopyAppearance = 'Use for All Columns';
+  SVittixSetFooterTotal = 'Footer total:';
+  SVittixNoTotal = 'None';
+  SVittixSetIncludeExport = 'Include in exports';
+  SVittixSetExportCaption = 'Export caption:';
+  SVittixSetShowFooter = 'Show footer';
+  SVittixSetStripes = 'Shade alternate rows';
+  SVittixSetStripeColor = 'Shade color:';
+  SVittixSetFilterRow = 'Show filter row';
+  SVittixSetBands = 'Show header bands';
+  SVittixSetRowLines = 'Lines per row:';
+  SVittixSetPreview = 'Preview';
+  SVittixKeepOneVisible = 'Keep at least one column visible.';
 
   // Saved filters dialog
   SVittixSavedFilters = 'Saved Filters';

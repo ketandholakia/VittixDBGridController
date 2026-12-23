@@ -80,6 +80,7 @@ type
     chkAlternateRows: TCheckBox;
     chkShowFooter: TCheckBox;
     btnColumnChooser: TButton;
+    btnColumnSettings: TButton;
 
     grpExport: TGroupBox;
     btnExportDialog: TButton; // Renamed from btnExportCSV
@@ -161,6 +162,7 @@ type
     procedure chkAlternateRowsClick(Sender: TObject);
     procedure chkShowFooterClick(Sender: TObject);
     procedure btnColumnChooserClick(Sender: TObject);
+    procedure btnColumnSettingsClick(Sender: TObject);
 
     // Export & Config
     procedure btnExportDialogClick(Sender: TObject); // Renamed from btnExportCSVClick
@@ -245,6 +247,8 @@ begin
   VittixGrid.CellTooltips := True;
   // Ctrl+V pastes cells copied from a spreadsheet.
   VittixGrid.AllowPaste := True;
+  // "Column Settings..." in the menu of a right-clicked title.
+  VittixGrid.AllowColumnSettings := True;
   Caption := 'Vittix DBGrid - Complete Feature Demo';
 
   ConfigurePersistence;
@@ -685,6 +689,15 @@ begin
   Controller := GetGridController;
   if Assigned(Controller) then
     Controller.ShowColumnChooser;
+end;
+
+procedure TfrmVittixDemo.btnColumnSettingsClick(Sender: TObject);
+var
+  Controller: TVittixDBGridController;
+begin
+  Controller := GetGridController;
+  if Assigned(Controller) then
+    Controller.ShowColumnSettings;
 end;
 
 { Export & Config }

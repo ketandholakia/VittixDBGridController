@@ -17,6 +17,7 @@ uses
   Vittix.Tests.Localization in 'src\Vittix.Tests.Localization.pas',
   Vittix.Tests.Paste in 'src\Vittix.Tests.Paste.pas',
   Vittix.Tests.RightFreeze in 'src\Vittix.Tests.RightFreeze.pas',
+  Vittix.Tests.ColumnSettings in 'src\Vittix.Tests.ColumnSettings.pas',
   Vittix.Tests.ChecklistFilter in 'src\Vittix.Tests.ChecklistFilter.pas',
   Vittix.Tests.SummaryExpressions in 'src\Vittix.Tests.SummaryExpressions.pas',
   Vittix.Tests.CheckboxSelection in 'src\Vittix.Tests.CheckboxSelection.pas',
