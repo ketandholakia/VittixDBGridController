@@ -1,0 +1,20 @@
+[
+  {
+    "file": "staged.patch",
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage1-2026-12-02T13-22-18-913Z\\staged.patch",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "unstaged.patch",
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage1-2026-12-02T13-22-18-913Z\\unstaged.patch",
+    "bytes": 105358,
+    "sha256": "c6411a307425c562f29a4a431721ca018bbd7f7063b7cf61b801687df46f6f77"
+  },
+  {
+    "file": "release-tracked.patch",
+    "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage1-2026-12-02T13-22-18-913Z\\release-tracked.patch",
+    "bytes": 22929169,
+    "sha256": "d4523226b970dc50e0a81824bc4aba015f487770db07512d4459ea3872a2390b"
+  }
+]

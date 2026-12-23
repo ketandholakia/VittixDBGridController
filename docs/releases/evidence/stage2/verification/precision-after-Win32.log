@@ -1,0 +1,9 @@
+CAPTURED cds-int64 rows=10
+CAPTURED cds-fmtbcd rows=18
+CAPTURED cds-currency rows=6
+CAPTURED cds-bcd rows=6
+CAPTURED fdmem-int64 rows=10
+CAPTURED fdmem-fmtbcd rows=18
+CAPTURED fdmem-currency rows=6
+CAPTURED fdmem-bcd rows=6
+CAPTURED firebird-query-decimal38 rows=20

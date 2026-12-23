@@ -1,0 +1,793 @@
+{
+  "schema": "vittix-b9a-verification/1",
+  "sourceCommit": "7b50c5ce2ee3ab91c6cf76c6e027d86c47732171",
+  "compiler": "Delphi 12 / 36.0",
+  "sourceFiles": [
+    {
+      "path": "source/Vittix.DBGrid.Header.Bands.pas",
+      "sha256": "B7AD8234EBB99E0B267F07F0238AD88B329D099C8026DAF913E908F69C76E854"
+    },
+    {
+      "path": "source/Vittix.DBGrid.MasterDetail.pas",
+      "sha256": "9D35E13404C443074C4CC95E2A3EFF44467F8E772969CF8BD16F934D0D05BF69"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Print.PDF.pas",
+      "sha256": "31F4EC3613815736ACD0F7D715CA7599C662D5C4D52041D2B9A3B594B5F94407"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.HeaderBands.pas",
+      "sha256": "80DAB8D5AFC46847AE026E4EA397F802CA83839B261094D43D9861B34BE8D080"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.MasterDetail.pas",
+      "sha256": "260D913D5284DD88C582A8F48DD2E97152C50363F4967F46EB89F2413ABBAE2E"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Multiline.pas",
+      "sha256": "8074BF906C13ECE431C61CB5526447BB9AE0655248935F36CBBBB5562B70F89F"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.PDFPrint.pas",
+      "sha256": "AEB9A594F24EC790C042B26BBAE6E3953AD3B244093E8506C475C58EC8B52A28"
+    },
+    {
+      "path": "benchmarks/VittixDBGridBenchmarks.dpr",
+      "sha256": "71CDAC84B2325888FDD9D00E53CFC467781D5C79E99E0EA1B4DED380D3300CAA"
+    },
+    {
+      "path": "benchmarks/VittixDBGridBenchmarks.dproj",
+      "sha256": "4393D6F63A7064923DD40444EE9EBABC9AC468AFBBB30927ABE8CAF292ED08F7"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Dataset.pas",
+      "sha256": "AA0EC5810874384F6A1B3A2C491B3BF2B0235023BA86ADE232FA515D65C27967"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Env.pas",
+      "sha256": "71BFA9EC640927C1351B84D7EBD577F7E575287B45BB42365A93B044043CC095"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Fixtures.pas",
+      "sha256": "FDF2967A7A052931460D0E691D32F187CC851927F7C4C52DF5DD82737117E592"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Options.pas",
+      "sha256": "9E631B586B631031A72A8D8990FE3DD0D1FA44EC75C66180C4C310F9EFBF0F4E"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Report.pas",
+      "sha256": "1D002712E3947F75D32E35750942554A6BF313A1E7B1D1949CF1CC5D85C2B026"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Runner.pas",
+      "sha256": "D37F65F72748B82FFC7CC8D04BF11E53A4A5D08DD92358FBD3F57B9256937991"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Core.pas",
+      "sha256": "BCF9AFFEEE2272BC7491132B99E5EF9A74687B8BFD3D07E7163F2FB91FC9F7E4"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.ExactFilter.pas",
+      "sha256": "08E61A5AF991C6A62E6305DFDBDABC0B0CEF0765E2EF3CD5CBE28DC3E4A1E709"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Export.pas",
+      "sha256": "8AB1D8692E211F10960F866CF88439FDAF04F2EF76EEA7EAEA95B1B3A455598C"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Memory.pas",
+      "sha256": "3AB2E2A7000F815C6BD1D5D461586594AE1AEBC3BAFFE5DAE8ABA2090CB6D936"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Provider.pas",
+      "sha256": "F28FE9F0DE8DD4FBA98D7ABB14FCE2B469C646EC2C34FE98C751123C8FE1A2E5"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Render.pas",
+      "sha256": "68F4C1749BC183B5AEABFA6579ABF04C5C079605ED1851E76887D1111C40411F"
+    },
+    {
+      "path": "benchmarks/src/Vittix.Benchmarks.Stats.pas",
+      "sha256": "7A0B34D10C98EA9F77E3B10736F3936F175B4A4E426C583356DD902738338B82"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridController.groupproj",
+      "sha256": "8C72EAE99394D1C6CB5C5FC88193533DD56111458BA0458659735418EE75C44A"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerD.dpk",
+      "sha256": "0225EDCB96E1EE645F1CB2177B67D5A613C070CCEB5B789422A2E807607C3A2A"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerD.dproj",
+      "sha256": "A6E2B0B2C7615FBEBA70BF65FF50189E829B065BAE09835521CFC317931E5F02"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerFD.dpk",
+      "sha256": "C2838E629EF66C9D22C38A26832B4C5D0CFAF3B31913C18ADC2E72181D401EDB"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerFD.dproj",
+      "sha256": "D7FEC703D5DF24C39CF13F57EF6466E571F711CFA99D10F512D61DBFE6E8D6E8"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerR.dpk",
+      "sha256": "723F00C550770FCAF98A525EDC3BF992D59019ADF847AC20A075A46DFFD078BB"
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerR.dproj",
+      "sha256": "225F0C9E892FCD13C628FE1783D75CCC9CF72149644D28DE421F3C9408BFF49E"
+    },
+    {
+      "path": "packages/VittixDBGridController.groupproj",
+      "sha256": "8C72EAE99394D1C6CB5C5FC88193533DD56111458BA0458659735418EE75C44A"
+    },
+    {
+      "path": "packages/VittixDBGridControllerD.dpk",
+      "sha256": "B6FA3C9DCEC96949CDFDEBF4D2565527C4F207E01A6989C158E6312DE9961AD9"
+    },
+    {
+      "path": "packages/VittixDBGridControllerD.dproj",
+      "sha256": "C7C019D311B3341DF38336DD6A1935A8B821F48A805DB442E4E308FB0E0CA698"
+    },
+    {
+      "path": "packages/VittixDBGridControllerFD.dpk",
+      "sha256": "A1358F7532C2BB9C7591D0F3189CFCCF64D70B2DFFAFBA2542B73AA263A4D2AA"
+    },
+    {
+      "path": "packages/VittixDBGridControllerFD.dproj",
+      "sha256": "A4E0B1281D1C2F673D75F7399EA2063229149DCC9ADFD5E906DB5C5A3EDAE315"
+    },
+    {
+      "path": "packages/VittixDBGridControllerR.dpk",
+      "sha256": "08FEAA54A17B2EC49A7B93610BE3E6883D2CD0846AFA29723801A5EECFF56C89"
+    },
+    {
+      "path": "packages/VittixDBGridControllerR.dproj",
+      "sha256": "76D93C98FD07CF6092EDA41969863120F0ED180E79FA11A690CEF950497A724C"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Aggregation.Engine.pas",
+      "sha256": "8FD64338B4B14AE1F7D7CA9E17566C485F673345C41972FFCCBE19A795718BE9"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Clipboard.pas",
+      "sha256": "172871D7DC67F852E8616EDB5507D7A32E8A12AF6504411875BA9834B0FFF661"
+    },
+    {
+      "path": "source/Vittix.DBGrid.ColumnChooser.pas",
+      "sha256": "3EA6D6AB2EB5E5291AA47499D6B96D2A220C6EA9825182D86C940BC1196B1907"
+    },
+    {
+      "path": "source/Vittix.DBGrid.ColumnInfo.pas",
+      "sha256": "80C602B31853CC21C26FC52DCDD30522A883AECAA0756F99D551DC24D24A7422"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Conditions.pas",
+      "sha256": "82A399B81BB63616F4DC35A5D249B3E7D17E88BC6A9EB6921A8AB958AF0611A1"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Controller.DataLink.pas",
+      "sha256": "55A0CD8712E101E0513B4FB6341991A56C90047985ADCDD63F3D874E74DA99C4"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Controller.Persistence.pas",
+      "sha256": "7E7D6694109B29DB4282911AC429E91145ED4077425ABF4409068C380CFB93CE"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Controller.Search.pas",
+      "sha256": "3C9F2EDF8079B1B734B12550CAACDC38A912CCC67824FEA465831432CB5E1092"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Controller.pas",
+      "sha256": "BBC8C410FE8B3F645A8E525787EA58195792CF16CFD3D457557DC9E6428AE027"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Defines.inc",
+      "sha256": "E7B8F5B762020B185DA963B0116EA2959366AC69CEBF12241172FC3764B23342"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Diagnostics.pas",
+      "sha256": "4A3D5297F2AB171D71AC51FEC15E4B297AEBD82F8A1D910FC760A7F3476A7BBD"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Editor.pas",
+      "sha256": "80868B10E34918847D76254559C2B74D7C72C2337AFE6095FA4F122004D0E0B6"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Editors.pas",
+      "sha256": "7A8E335F149B431537B2A48D91CCB07094DFAA05093F8FEF0B3C500D8C7A8AB8"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Exact.Aggregation.pas",
+      "sha256": "EF0050FF43868FD860367984C16A6B2DBB34FCDEAF6F4E0F86A2D625DC1315E7"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Export.Dialog.dfm",
+      "sha256": "6C853F360E73071B1BBDB44190116FE2D84221B4136A48EF4A9F5824BD8EBB94"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Export.Dialog.pas",
+      "sha256": "40722414F3D8A0F0676191231248D2FAE530AC544B2D511C85B9A8D029A0714C"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Export.Engine.pas",
+      "sha256": "5A56500B807E576CF38D78ADC0DE58CE21FED631A8E70277D7ACADBDE64A6DBB"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Filter.Engine.pas",
+      "sha256": "CAF8D9DA787F44244E6899386AB2217E73B24E74B595E48AB713FD30559171AC"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Filter.Popup.pas",
+      "sha256": "9E320FFB54D5FA0C1DCF6CB790B3545C7A6B70A84EAE64CD1258F64369D4ADFF"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Filter.Row.pas",
+      "sha256": "7274C2A02E116FC7E63A3E0D36A9C42066ED28430DBC09ADE1A664A2D0DD8D17"
+    },
+    {
+      "path": "source/Vittix.DBGrid.FilterSets.Dialog.pas",
+      "sha256": "C4F33646E798544D6E1060342EA6A66F75DC97CB0A2F4A5E3F664238528E83AC"
+    },
+    {
+      "path": "source/Vittix.DBGrid.FilterSets.pas",
+      "sha256": "27543405105F00AA6E27B14FC6F7D76D1F2C600712279F63F787F2CBF01E5A56"
+    },
+    {
+      "path": "source/Vittix.DBGrid.FooterPanel.pas",
+      "sha256": "3035281979AEBEA0793F04FF20E80618AFF36633A5B51726FA055CA4D56E066D"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Grouping.pas",
+      "sha256": "96D7E369D069A8A0C33A5A59104EB5DE21AFE7811C63D7F72B491F6B40FA0D6E"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Layout.pas",
+      "sha256": "A0B62F58DC7BCD836455DED2F0D2B656FC6AF3B343B1AA35C3BC0E53D43B917D"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Mutations.pas",
+      "sha256": "2C2AAC51A91E6BDF35CD3838B43896BBB2792261F3FE72F66B82AC05FE14A652"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.Controls.Base.pas",
+      "sha256": "177F96F6526B6E6C90C75124122FBF035C1A5DCCDB9AD223F95D3240EF4EBE1C"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.Controls.pas",
+      "sha256": "0F1C2B194B4FC321E6AA356D998EF6FBD9FE7078A6F9E19C0F1C6F6DCCD4C529"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.DataSet.Controls.pas",
+      "sha256": "593CE1AC9EBD3B938405E9F9D238DC24DAF71BEE519A763791A28C887E462338"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.DataSet.pas",
+      "sha256": "E42A92D531AF97923194A4A9786FA77031A111F1B6AA6ABD3CBA477ACE354A9F"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.FireDAC.pas",
+      "sha256": "9339F57AE7890DF43FBF9F47D07E059C3C4087E212BA9C735E57CC349B4C0728"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.GlobalScroll.pas",
+      "sha256": "891692A6C6DD1906E040A45622698C8B96931F1A40374D2A1784930C0E9153B8"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Provider.FireDAC.pas",
+      "sha256": "958AF0CC9A8147AAF7E71F1C7ADABF90DE1B7EF1F09E852FE461A71C5978B106"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Provider.pas",
+      "sha256": "31E99BA5FD7BA226959BF8D503710859D997CC2921FFA0B1FEA0FC77C5261BE4"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Reg.pas",
+      "sha256": "57B8DBD1C322EB29FB84898126751DF57EC32FC7871DDC42BF71C9AB552B68C5"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Renderer.pas",
+      "sha256": "86243BB5DF28C8A2361FE6C3A36E9857316DEFDB45686926123E1AD3CDFBC993"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Selection.pas",
+      "sha256": "94EFA53452EA3D0449B4BF29BB87C768D52557BF4DB8EC124ED39D9727748B7A"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Sort.Engine.pas",
+      "sha256": "5E639CF426E282D6DD3C276EA7F7A21A3D9154210B4F213AB7B82A2D3C7B506D"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Styles.pas",
+      "sha256": "2480F84778B33A1D02D42077FF47BC6C7E8CCDF4B1A20B5BB7481DBEBD23E9B5"
+    },
+    {
+      "path": "source/Vittix.DBGrid.Summary.Expressions.pas",
+      "sha256": "CF3ABEF89616EB15F242DD8B58BF91593A92C8A0FFD8052270934E46EF2E20BE"
+    },
+    {
+      "path": "source/Vittix.DBGrid.pas",
+      "sha256": "555C1A64813BFC9B559C5A42CAEFBF4F0393187177690598131069063115B025"
+    },
+    {
+      "path": "tests/Verify-ExactFilter.ps1",
+      "sha256": "3E9BCE4CC995F57364A37BCB880A99CA04D42C80CB15B1730EF76DBDFC689FAA"
+    },
+    {
+      "path": "tests/Verify-FinancialSafety.ps1",
+      "sha256": "9777B791D00264FFD105A4B9EC37B70B725A1B08FBDA95952827D8A0154E3BBC"
+    },
+    {
+      "path": "tests/VittixDBGridTests.dpr",
+      "sha256": "AEFB28222CCA9DC7C3AD7CF09E0B6A14064DE9D65E5B4C3ED0D12B1121072910"
+    },
+    {
+      "path": "tests/VittixDBGridTests.dproj",
+      "sha256": "4E54459A9429B9C884440AB5520C889E57CE24730F6FE7655C46FE3E10D92C9C"
+    },
+    {
+      "path": "tests/build-tests.bat",
+      "sha256": "62C0C889D60BF523160EDB8692A1E688A61C98A136CB9AB5670193C75AB9E903"
+    },
+    {
+      "path": "tests/probes/.gitignore",
+      "sha256": "25BFD728F208F76825B46C5655FCDDD0D3D93C6BD3B7C8AFCED7038232191436"
+    },
+    {
+      "path": "tests/probes/ExactAggregationProbe.dpr",
+      "sha256": "74B6B65F0ECF4C887389DDB3AC9B01D1D6DA468517C20C8F3A53AC592AE7B600"
+    },
+    {
+      "path": "tests/probes/ExactAggregationProbe.dproj",
+      "sha256": "E276DFA849B24CA22BC22BDC5C0370D7E0F5C540B48B14B679AC86C2DF46DE13"
+    },
+    {
+      "path": "tests/probes/README.md",
+      "sha256": "A656D4B8064390E05248BA3507DCF803C9784DF6AE0F4E2983EFB27764F8E374"
+    },
+    {
+      "path": "tests/probes/Vittix.Tests.ExactAccumulatorPrototype.pas",
+      "sha256": "CF53A09328B0A822DA29FCA3331FD979E3C41A7F1DAD2A2462519B4BE5568246"
+    },
+    {
+      "path": "tests/probes/b9/.gitignore",
+      "sha256": "DE6BAABC99C9C6AFA5D4A3FF8F2020348A1EFC8E32D2D389C8C6BF42FDEB1927"
+    },
+    {
+      "path": "tests/probes/b9/B9.Evidence.pas",
+      "sha256": "FFFE29BC805BD2C23D7829ECBB06B0633E273E5BD87FADF2F6530BB2CA5B359F"
+    },
+    {
+      "path": "tests/probes/b9/B9.FastMath.pas",
+      "sha256": "19903C4837AEE49ED0217EFC40FA585C336B81EB017BBECBE68FC45C50DAB7CF"
+    },
+    {
+      "path": "tests/probes/b9/B9.LedgerProbe.pas",
+      "sha256": "43B7F8600439DA0D2732B2B98365558F063586FBAEBD02B79290A373CA4C4112"
+    },
+    {
+      "path": "tests/probes/b9/B9.PerformanceProbe.pas",
+      "sha256": "018C41C20F50B0698ABFFE2F3BFAEC2EA3BED31437F3362CFD242C5466B85881"
+    },
+    {
+      "path": "tests/probes/b9/B9.ProfileProbe.pas",
+      "sha256": "B2ED2D079358E8798090340E659634F91DB52383DDFB64D9A08F89A2481C4EDC"
+    },
+    {
+      "path": "tests/probes/b9/B9.ServerProbe.pas",
+      "sha256": "9A6C4905E1E0399EEC9489DD9E142390669EEE97804D965E465991FAC70EAF63"
+    },
+    {
+      "path": "tests/probes/b9/B9.SourceProbe.pas",
+      "sha256": "6DB8B304468ACAD371167EA18810255DAB5601E1E155B16CA8718D06C573DB1A"
+    },
+    {
+      "path": "tests/probes/b9/B9FinancialProbe.dpr",
+      "sha256": "06456EE1DF55E4739EA91F4FFBC61CB97B0D11CEAEEC45BEEBA8B7F978A36E82"
+    },
+    {
+      "path": "tests/probes/b9/B9FinancialProbe.dproj",
+      "sha256": "FA477FFCE5A7265790470A5D4544CE97A5C91351B2A00763674AD1E6D2B1F230"
+    },
+    {
+      "path": "tests/probes/b9/Build-Summaries.cjs",
+      "sha256": "D42F480A8996E231FFFA1FC6F8F41C36783287946F27D194D51F848BA96993A8"
+    },
+    {
+      "path": "tests/probes/b9/Prepare-Prototype.cjs",
+      "sha256": "FE1EC0A9C1A68D399E52E5029A005C40F3E1D530BD48F2A2B0A2921DAC8449F0"
+    },
+    {
+      "path": "tests/probes/b9/README.md",
+      "sha256": "FA6EB38F4974165EAE2BD42A5B73E009A9C2FFD7018ABEF5DFC8FFFCA5CE26E7"
+    },
+    {
+      "path": "tests/probes/b9/Run-Investigation.ps1",
+      "sha256": "3F0E64F10E2DEAA5D18DA1AA596853E2577BCC9EBAFDBF033CF996C96DBC268E"
+    },
+    {
+      "path": "tests/probes/b9a/Collect-Evidence.ps1",
+      "sha256": "19B15937F518E31AAE5DC49519B36E5AD7D9288F51C3713698751C7D92EA571F"
+    },
+    {
+      "path": "tests/probes/b9a/Summarize-Performance.cjs",
+      "sha256": "140FCE55A81C98EA35942321BBE405FA3ED54E6914268FB9CC04C5B97D2EC6D8"
+    },
+    {
+      "path": "tests/probes/rtl-notify-hang.dpr",
+      "sha256": "97C8BFC695E89218A464594576B4556555CFB9725F17DA300EBAAEA96C17BAD1"
+    },
+    {
+      "path": "tests/probes/rtl-notify-probe.dpr",
+      "sha256": "E2D446C0E905C6E418C6C5417660962345D5A68CE7BD35B1067D8D29235A4BFC"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.AggregationEngine.pas",
+      "sha256": "C8325EEF394FE09D155D0B38D7E97BE382EADD48E110FDFDDDD2F18115AE0DA5"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.CellConditions.Compatibility.pas",
+      "sha256": "DC7F5C08662DDBB746D6B7C3AF1FA7095FA6293293A470C92C2C7A41F172C12F"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.CellConditions.pas",
+      "sha256": "9FC5A6D4B59381C857850F85CF3DEB7FD1D8DB35854285C107517B53A94CA911"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.CheckboxSelection.pas",
+      "sha256": "9EDC4FF88EE69FCF1D28B4F95D2E8085EB7D2F7468B487EED4643739894DCCDD"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ClipboardCopy.pas",
+      "sha256": "659767C23EEA7465F11F12B81C02AE632BBA7E8C5E250F38B6DE7B4A711A303C"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ColumnInfo.pas",
+      "sha256": "7B724A12B159F82C51C98F00BA9A7C90DB3C7BB455929A97BBF0570B952F2943"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Controller.Regression.pas",
+      "sha256": "9FE7114AAC786E8954DBDED477E0883CFA057682FE1CA95A0748F1D62241CF9D"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ControllerContracts.pas",
+      "sha256": "66752A972117B1F8BFEED31BF8C7D692B883FC066761126A3FE0817A92A8CE14"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.DataScopes.pas",
+      "sha256": "F6F57ADE2E03D4987C09B6D720FAB6A02AFEBDC2135FA5A3E7D98F939BCDF102"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Diagnostics.pas",
+      "sha256": "EDF06894DCDDABC224C8B998EBE289E5538A35703343E49053C0CA08670702EA"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Editors.pas",
+      "sha256": "1E8BFF7DD7670F3014089C35B69D28C5E2919769AF42CC316B558321B7276D83"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ExactFilter.pas",
+      "sha256": "4838ACFF3B37A6C8F4FA32E3D15D29468E5E68A21E5703672F2CB5BEA4C38FDF"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ExportEngine.pas",
+      "sha256": "68B77207B82CC8E6B1EF5B60D29E73E3D5DF9CD177AAE8846E7F5BE361D4BB24"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FilterEngine.pas",
+      "sha256": "02001D1053AC0C25FDB84BF9859BAFF735C6B0D03A9A828E9BDC134DFFE24960"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FilterFastPaths.pas",
+      "sha256": "493E5F5E20C28F135A33F150B6F4EDA02CA77648DC2B261FD45D042AB09026B7"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FilterOperators.pas",
+      "sha256": "401EDC80872BB57A69D5DE2FC0BEA029445E4FD592F74BFA15A5CAE581A9C2C2"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FilterReference.pas",
+      "sha256": "158F9C2D723B628128E10BBDF083B8AC483667F75F6BF09635ADE3B8149DB28C"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FilterRow.pas",
+      "sha256": "845209F29A76501A8E30D25811A681756BFB373839F406E66ABFD53661CD10AA"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FilterSets.pas",
+      "sha256": "2381DE37959DE2E48E9BBA39833F89DA38B7A9FA825B00365255C30662CE87B3"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FinancialSafety.pas",
+      "sha256": "E9526C2889FB56F85D7F28364E316A438920275B66C7DD6D36AC05D6D416E395"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FooterGeometry.pas",
+      "sha256": "960E4B81F980588A86AC1949C84A99E5B06B1069D2EF2AACD2B4AFA7B5878D0B"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.FreezeColumns.pas",
+      "sha256": "E2B34F47D077F506CCB66CDA7F6E11A0D522A876C0C83EF2B77E89363945BD7D"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Grouping.pas",
+      "sha256": "581DACD04B17E77D012C3D2FDE7927924311799E24570847D9A28F4D9085DEFB"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Header.pas",
+      "sha256": "C4857AC98BF52AA896B575964B9638F38530D16F2E65426B4B01AAA595B732F3"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.IncrementalAggregation.pas",
+      "sha256": "E573DF64E606CA3B0ED01FA52CF7A17A99823B2FF9802DD0FE6A97F43A02A484"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.IncrementalSearch.pas",
+      "sha256": "AF8A718FA75AD638A63881CB645924D47C4CDEB79A4FAC149E39BAC3F0492EA0"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Layout.pas",
+      "sha256": "D673B41FEA7F43BB16688D15DC7201A70AA62012F8A7AF6D2A119188F273B562"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.LayoutSchema.pas",
+      "sha256": "43A04A01F8ADB8F7D2C14992AA26A41F872085AD8C42C3545F3F47057F904E61"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.PagedDataSet.pas",
+      "sha256": "E73ACE8F56D7DF648EF63110C24922EC3189C54B1AD7F21DFECEFB2B49420E7B"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.ProviderFireDAC.pas",
+      "sha256": "FF1573DBD158A37997C48649A84F15F756304D947ED9BFB9D27C56BE758BBF31"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.SQLBuilder.pas",
+      "sha256": "D63B3E59A32AF10E5D2CF107A8E15115B203AA32C92B75250BE592219EC1B4C6"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.SortEngine.pas",
+      "sha256": "37CA909E106E630D32114CE469CB655A65415ADCAE574539AEE966F51CF3B845"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.Styles.pas",
+      "sha256": "4DD76A0A521DD5626BB01F4F25E44116CFE28FB1B896275701234C4E7BD242E8"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.SummaryExpressions.pas",
+      "sha256": "207CF68A4D04957CB99CCC1496C5A8E39AE3DC69637B1CC12F153209E9B70232"
+    },
+    {
+      "path": "tests/src/Vittix.Tests.TestData.pas",
+      "sha256": "FFD45A845E89872445909A5AA5B84D8FFDF555B4E9BB88111CDB9828681631AF"
+    }
+  ],
+  "entries": [
+    {
+      "kind": "build",
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridTests-Win32-Debug-build.log"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "C1F6D7E06D3E658EE9346253D62085C3F9846F279C35AD06639150B42D952F69",
+      "clientSHA256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Debug.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Debug.xml"
+    },
+    {
+      "kind": "build",
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridTests-Win32-Release-build.log"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "CCDB840DCA691418C7B79FB8B780C9856505AD0F6A69EB7A586721FCA388E5B0",
+      "clientSHA256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Release.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Release.xml"
+    },
+    {
+      "kind": "build",
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridTests-Win64-Debug-build.log"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "0DD6F9AD812DA3C021000A08CDE88540F7AFF0F86EE98ECBC8D4ECF5AF8BEA8F",
+      "clientSHA256": "0B8B81B733820008A0287498912C0A308CFCC35370DE8CC4D496538DF7AA93A6",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Debug.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Debug.xml"
+    },
+    {
+      "kind": "build",
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridTests-Win64-Release-build.log"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "72ED540F8496478E086E96B0DB106828A22DA1BAFD75C2349E2CCFF94D80D58C",
+      "clientSHA256": "0B8B81B733820008A0287498912C0A308CFCC35370DE8CC4D496538DF7AA93A6",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Release.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Release.xml"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerR-Win32-Debug-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerFD-Win32-Debug-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerD-Win32-Debug-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerR-Win32-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerFD-Win32-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerD-Win32-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "benchmarks/VittixDBGridBenchmarks.dproj",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridBenchmarks-Win32-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "tests/probes/ExactAggregationProbe.dproj",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\ExactAggregationProbe-Win32-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerR-Win64-Debug-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerFD-Win64-Debug-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerD-Win64-Debug-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerR-Win64-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerFD-Win64-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridControllerD-Win64-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "benchmarks/VittixDBGridBenchmarks.dproj",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\VittixDBGridBenchmarks-Win64-Release-build.log"
+    },
+    {
+      "kind": "build",
+      "project": "tests/probes/ExactAggregationProbe.dproj",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\ExactAggregationProbe-Win64-Release-build.log"
+    }
+  ]
+}

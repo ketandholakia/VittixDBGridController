@@ -1,0 +1,17 @@
+{
+  "schema": "vittix-stage2-final/1",
+  "startingSHA": "26361fa66dad952c4862934a4677b6ed6f85fb5a",
+  "correctionSHA": "2f09e9e45a696c8ea80c9cf0c45e4f0e8ff8b45c",
+  "branch": "codex/release-2.3",
+  "finalMatrixInputHashesVerified": 148,
+  "ownerXlsxDecision": "Use text cells for high-precision values; keep ordinary values numeric",
+  "probeSHA256": "8F61856ED96F86394BAA93826975B4DA75E3F8F7D2088AD72C0FFCB859897D1B",
+  "oracleSHA256": "7BF7589990D14B959772A576A2FC430CAA3799934AFD3E0233ECB830FDFC89B3",
+  "oracleVersionNote": "Initial before provenance retains original oracle hash; current oracle adds application-resaved shared-string/missing-null cell reading. Native probe bytes are unchanged.",
+  "finalFullMatrix": "1543 discovered;1541 executed/passed;2 ignored;0 failed/error/leaked;23 actual Firebird/0 unavailable per configuration",
+  "actualSpreadsheet": "LibreOffice Calc 26.8.3.1;18 after workbooks;0 mismatches;Excel unavailable",
+  "binaryPolicy": "No generated binaries, databases, PDFs, images or XLSX committed; preserved under local run directory",
+  "financialProduction": "NO-GO",
+  "laterStages": "Not started",
+  "nativeRunDirectory": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z"
+}

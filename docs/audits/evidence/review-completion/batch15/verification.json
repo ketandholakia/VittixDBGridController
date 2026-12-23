@@ -1,0 +1,54 @@
+{
+  "checkpoint": "Completed batch 14 source immediately before column filter row; not original HEAD",
+  "baseline": "New API; no matched old-test failure count or historical performance comparison",
+  "filterRowFixtureSHA256": "19E7109326BEF245D08658D5A62F8EC562B7CB89E2146309F56FA9FAB4228E07",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulBuilds": 20,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1212,
+      "passed": 1210,
+      "ignored": 2,
+      "filterRowPassed": 40,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1212,
+      "passed": 1210,
+      "ignored": 2,
+      "filterRowPassed": 40,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1212,
+      "passed": 1210,
+      "ignored": 2,
+      "filterRowPassed": 40,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1212,
+      "passed": 1210,
+      "ignored": 2,
+      "filterRowPassed": 40,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "visualSHA256": "9277AB6BFBAE0621967AE733FF464C908D9064217C79EAB34BB149A57D100A32"
+}

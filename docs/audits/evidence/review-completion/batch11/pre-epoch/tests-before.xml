@@ -1,0 +1,113 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="71" errors="0" failures="2" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.299">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="0.299" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="0.299" asserts="0" >
+          <results>
+              <test-suite type="Namespace" name="CellConditions" executed="true" result="Failure" success="False" time="0.299" asserts="0" >
+                <results>
+                    <test-suite type="Fixture" name="TVittixConditionCompatibilityTests" executed="True" result="Success" success="True" time="0.031" >
+                      <results>
+                        <test-case name="PaintedCell.Cross field" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                        <test-case name="PaintedCell.Null predicate" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="PaintedCell.ISO date range" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="PaintedCell.Fraction below Int64 maximum" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="PaintedCell.Legacy text" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="LegacyConditionsSurviveDfm" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                      </results>
+                    </test-suite>
+                    <test-suite type="Fixture" name="TVittixCellConditionTests" executed="True" result="Failure" success="False" time="0.268" >
+                      <results>
+                        <test-case name="NativeIntegerEqualityBoundaries.Equals" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeIntegerEqualityBoundaries.Not equals" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeIntegerEqualityBoundaries.Greater" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeIntegerEqualityBoundaries.At least" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeIntegerEqualityBoundaries.Less" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeIntegerEqualityBoundaries.At most" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="AdjacentWideIntegersAndFractionalThresholds.CDS" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="AdjacentWideIntegersAndFractionalThresholds.FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="IntegralExtremesAndOutsideDomainOperands.CDS" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="IntegralExtremesAndOutsideDomainOperands.FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="DecimalDigitsBeyondFloatAndMixedScale.CDS" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="DecimalDigitsBeyondFloatAndMixedScale.FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CurrencyComparisonsUseNativeFourPlaces.CDS" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="CurrencyComparisonsUseNativeFourPlaces.FD" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="InclusiveRangesAndReversedBounds.Inside" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InclusiveRangesAndReversedBounds.Outside" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="InvalidNumericOperandsNeverMatch.Equals" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InvalidNumericOperandsNeverMatch.Not equals" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InvalidNumericOperandsNeverMatch.Greater" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="InvalidNumericOperandsNeverMatch.Between" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InvalidNumericOperandsNeverMatch.Not between" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="TypedOperandsIgnoreGlobalLocale" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NullPredicatesAndNullComparisons.Null" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NullPredicatesAndNullComparisons.Not null" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeDatesAndTimesUseIsoOperands.CDS Date" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeDatesAndTimesUseIsoOperands.CDS Time" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeDatesAndTimesUseIsoOperands.CDS DateTime" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeDatesAndTimesUseIsoOperands.FD Date" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="NativeDatesAndTimesUseIsoOperands.FD Time" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="NativeDatesAndTimesUseIsoOperands.FD DateTime" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="TimestampKeepsNineFractionDigits.CDS" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="TimestampKeepsNineFractionDigits.FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="DatesBeforeDelphiEpochCompareCorrectly.CDS" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [255] but got [16777215] ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="DatesBeforeDelphiEpochCompareCorrectly.FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [255] but got [16777215] ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="InvalidDatesNeverMatch.Timezone" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="InvalidDatesNeverMatch.Invalid leap day" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InvalidDatesNeverMatch.Too many milliseconds" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InvalidDatesNeverMatch.Invalid time" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="BooleanEqualityUsesBooleanOperands" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="TextModeRetainsTrimAndCaseRules" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="TypedTextDoesNotBecomeNumeric" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CrossFieldAndMissingFieldRules" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="FirstEnabledMatchWins" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CallbackRunsAfterRulesWithFacadeSender" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="SelectedAndFixedCellsSkipRulesAndCallback" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CallbackExceptionsPropagate" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CallbacksSurviveDatasetReopen" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="DisabledMemoRulesDoNotReadPayload" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="EditBufferIsNotPostedOrNavigated" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ConditionsAssignCopiesIndependentMetadata" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="JsonAndLayoutRoundTripTypedRules" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="InvalidJsonPreservesExistingRules" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="LegacyJsonDefaultsAndOperatorOrdinals" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="TypedRuleDfmRoundTrip" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.Smallint" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.Integer" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.Word" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.LongWord" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.Shortint" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.Byte" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="OtherNativeIntegerClasses.AutoInc" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="FloatingFieldsKeepApproximateSemantics.CDS" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="FloatingFieldsKeepApproximateSemantics.FD" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CustomNumericAccessorsRequireCallback" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="CallbackWorksWithoutRulesAndCanClearThem" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                      </results>
+                    </test-suite>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

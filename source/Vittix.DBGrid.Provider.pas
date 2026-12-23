@@ -29,7 +29,8 @@ uses
   System.Variants,
   Data.DB,
   Vittix.DBGrid.ColumnInfo,
-  Vittix.DBGrid.Filter.Engine;
+  Vittix.DBGrid.Filter.Engine,
+  Vittix.DBGrid.Exact.Aggregation;
 
 type
   /// <summary>Data routing mode. vcmClient (default) evaluates everything
@@ -41,6 +42,12 @@ type
   /// (server filter with client sort) would mean two re-queries per
   /// change and two disagreeing row orders for no practical gain.</summary>
   TVittixFilterMode = (vcmClient, vcmServer, vcmAuto);
+
+  /// <summary>Default preserves legacy routing. Entire means the application's
+  /// base query/dataset, never a database-wide table scan or removal of SQL WHERE.</summary>
+  TVittixDataScope = (vdsDefault, vdsCurrentPage, vdsFilteredDataset,
+    vdsEntireDataset, vdsSelectedRows);
+  EVittixDataScopeError = class(Exception);
 
   /// <summary>SQL dialects the builder knows. The dialect controls
   /// identifier quoting, the ESCAPE literal and explicit NULL placement
@@ -59,6 +66,12 @@ type
     Name: string;
     DataType: TFieldType;
     Hidden: Boolean;
+  end;
+
+  // Additive domain metadata; the existing field-info record stays unchanged.
+  TVittixSQLNumericDomain = record
+    FieldName: string;
+    Precision, Scale: Integer;
   end;
 
   /// <summary>One sort column for BuildOrderBy.</summary>
@@ -83,6 +96,14 @@ type
     Value: Variant;
     Count: Integer;
     NullCount: Integer;
+  end;
+
+  /// <summary>Additive exact-provider contract. Existing provider and
+  /// TVittixAggResult records remain unchanged for legacy callers.</summary>
+  TVittixExactAggResult = record
+    FieldName: string;
+    AggType: TVittixAggregationType;
+    Result: TVittixExactAggregateResult;
   end;
 
   /// <summary>A typed SQL parameter. Values never appear in the generated
@@ -122,13 +143,20 @@ type
     class function ParseNeedleNumber(const AText: string;
       out AValue: Double): Boolean; static;
     class function BuildCondition(ADialect: TVittixSQLDialect;
-      const AField: TVittixSQLFieldInfo; const AFilterText: string;
+      const AField: TVittixSQLFieldInfo; const ADomain: TVittixSQLNumericDomain;
+      const AFilterText: string;
       var ACounter: Integer; out ASQL: string;
       out AParams: TVittixSQLParams; out AReason: string): Boolean; static;
     class function TextOpSQL(ADialect: TVittixSQLDialect;
       const AColumn, AParamName: string; AMode: TVittixFilterMatchMode;
       AEscape: Boolean; ANullPasses: Boolean): string; static;
   public
+    class function BuildWhere(ADialect: TVittixSQLDialect;
+      const AFields: TArray<TVittixSQLFieldInfo>;
+      const ADomains: TArray<TVittixSQLNumericDomain>;
+      const AGroups: TVittixFilterConditionGroups; const AGlobalSearch: string;
+      out AWhere: string; out AParams: TVittixSQLParams;
+      out ANotExpressible: string; out ATruncated: Boolean): Boolean; overload; static;
     /// <summary>Quotes an identifier for the dialect. Names arrive
     /// validated from the dataset's field list; embedded quote characters
     /// are doubled so nothing can break out of the quoting.</summary>
@@ -205,9 +233,13 @@ type
     /// mode switches).</summary>
     procedure RestoreOriginal;
 
-    /// <summary>Computes footer aggregates with one SELECT against the
-    /// same WHERE as the active filter. False when it cannot (then the
-    /// controller falls back to the client scan).</summary>
+    /// <summary>Fetches backend aggregate values/counts against the active
+    /// SQL scope. Values retain backend SQL types/rounding; this raw legacy
+    /// interface does not classify numeric exactness. The controller requests
+    /// SUM/count for AVG and applies its checked representation policy.
+    /// False means unavailable; an authoritative server footer then raises
+    /// instead of substituting a possibly limited client scan. Use the exact
+    /// capability below for classified direct financial aggregate results.</summary>
     function FetchAggregates(const ARequests: TArray<TVittixAggRequest>;
       out AResults: TArray<TVittixAggResult>): Boolean;
 
@@ -218,11 +250,159 @@ type
     function GetDialectName: string;
   end;
 
+  /// <summary>Optional strict server filter capability. Preflight must not
+  /// requery or change the provider scope. Rejection/error never authorizes
+  /// a client fallback. Implementations advertise only proved domains.
+  /// Existing provider interfaces and record layouts remain unchanged.</summary>
+  IVittixExactFilterProvider = interface
+    ['{04DA21C0-56CE-4BDE-8115-1497C30F5DE1}']
+    function CanApplyExactFilter(const AGroups: TVittixFilterConditionGroups;
+      const AGlobalSearch: string; const AFields: TArray<TVittixSQLFieldInfo>;
+      out AReason: string): Boolean;
+    function ApplyExactFilter(const AGroups: TVittixFilterConditionGroups;
+      const AGlobalSearch: string;
+      const AFields: TArray<TVittixSQLFieldInfo>): Boolean;
+  end;
+
+  /// <summary>Optional independent source cursor. Caller owns the returned
+  /// dataset. No live page/cursor/query mutation; local grid/application filters
+  /// are the caller's responsibility. Continue=False aborts acquisition.</summary>
+  IVittixDataScopeProvider = interface
+    ['{C17468C2-D42F-47B1-A8C1-965DE0E77CD4}']
+    function OpenDataScope(ADataSet: TDataSet; AScope: TVittixDataScope;
+      const AContinue: TFunc<Boolean>; out AResult: TDataSet;
+      out AReason: string): Boolean;
+  end;
+
+  /// <summary>Optional. Says whether the provider is bound to a dataset,
+  /// independently of whether it can rewrite that dataset's SQL (CanHandle).
+  /// The controller does not take footer totals from a provider bound to a
+  /// different dataset. Providers without it are assumed bound.</summary>
+  IVittixBoundDataProvider = interface
+    ['{77F3213A-BB2A-4380-B1B5-7A2C7DF64002}']
+    function IsBoundTo(ADataSet: TDataSet): Boolean;
+  end;
+
+  /// <summary>SQL-scope aggregates, independent of fetch/page limits. Filtered
+  /// includes provider WHERE; Entire retains the application's original SQL.
+  /// Controller admits/rejects local refinements before calling this capability.</summary>
+  IVittixScopedAggregateProvider = interface
+    ['{C53131F2-475D-42C3-8B50-68C59D462B77}']
+    function CanAggregateScope(ADataSet: TDataSet; AScope: TVittixDataScope;
+      out AReason: string): Boolean;
+    function FetchScopedAggregates(AScope: TVittixDataScope;
+      const ARequests: TArray<TVittixAggRequest>;
+      out AResults: TArray<TVittixAggResult>): Boolean;
+    function FetchScopedExactAggregates(AScope: TVittixDataScope;
+      const ARequests: TArray<TVittixAggRequest>;
+      out AResults: TArray<TVittixExactAggResult>): Boolean;
+  end;
+
+  /// <summary>Optional exact-aggregate provider capability. A provider that
+  /// does not implement this interface is explicitly unsupported in exact
+  /// aggregation mode; it never receives a silent client fallback.</summary>
+  IVittixExactAggregateProvider = interface
+    ['{B17A1D43-3AFA-4F54-9D09-71E5C6E2C44D}']
+    function FetchExactAggregates(
+      const ARequests: TArray<TVittixAggRequest>;
+      out AResults: TArray<TVittixExactAggResult>): Boolean;
+  end;
+
   /// <summary>Raised by nothing in this unit; kept as the shared base for
   /// provider-related errors so applications can catch generically.</summary>
   EVittixProviderError = class(Exception);
 
+/// <summary>Captures loaded rows (or the supplied selection) without crossing
+/// page boundaries. Caller owns the result. Entire disables only local Filtered
+/// temporarily, restoring it independently of bookmark availability.</summary>
+function VittixCaptureDataScope(ADataSet: TDataSet; AScope: TVittixDataScope;
+  const ABookmarks: TArray<TBookmark>; const AContinue: TFunc<Boolean> = nil): TDataSet;
+
 implementation
+
+uses Data.FmtBcd, Datasnap.DBClient;
+
+function VittixCaptureDataScope(ADataSet: TDataSet; AScope: TVittixDataScope;
+  const ABookmarks: TArray<TBookmark>; const AContinue: TFunc<Boolean>): TDataSet;
+var
+  CopySet: TClientDataSet;
+  Bookmark: TBookmark;
+  WasFiltered: Boolean;
+  I, Rows: Integer;
+  procedure CaptureRow;
+  var J: Integer;
+  begin
+    Inc(Rows);
+    if (Rows mod 100 = 0) and Assigned(AContinue) and not AContinue() then
+      raise EAbort.Create('Scope acquisition cancelled');
+    CopySet.Append;
+    for J := 0 to ADataSet.FieldCount - 1 do
+      if ADataSet.Fields[J].FieldKind = fkData then
+        CopySet.FieldByName(ADataSet.Fields[J].FieldName).Value := ADataSet.Fields[J].Value;
+    CopySet.Post;
+  end;
+begin
+  if not Assigned(ADataSet) or not ADataSet.Active then
+    raise EVittixDataScopeError.Create('Scope source is not active');
+  if ADataSet.State in dsEditModes then
+    raise EVittixDataScopeError.Create('Post or cancel the edit before a scoped operation');
+  if Assigned(AContinue) and not AContinue() then raise EAbort.Create('Scope acquisition cancelled');
+  Rows := 0;
+  CopySet := TClientDataSet.Create(nil);
+  try
+    ADataSet.FieldDefs.Update;
+    CopySet.FieldDefs.Assign(ADataSet.FieldDefs);
+    for I := 0 to CopySet.FieldDefs.Count - 1 do
+    begin
+      // A snapshot copies stored identities; it must not generate new ones.
+      if CopySet.FieldDefs[I].DataType = ftAutoInc then CopySet.FieldDefs[I].DataType := ftInteger;
+      CopySet.FieldDefs[I].Attributes := CopySet.FieldDefs[I].Attributes - [faReadonly];
+    end;
+    CopySet.CreateDataSet;
+    Bookmark := nil;
+    WasFiltered := ADataSet.Filtered;
+    ADataSet.DisableControls;
+    try
+      if not ADataSet.IsEmpty then Bookmark := ADataSet.GetBookmark;
+      try
+        if AScope = vdsEntireDataset then ADataSet.Filtered := False;
+        if AScope = vdsSelectedRows then
+          for I := 0 to High(ABookmarks) do
+          begin
+            if not ADataSet.BookmarkValid(ABookmarks[I]) then
+              raise EVittixDataScopeError.Create('A selected row is no longer in the current page/view');
+            ADataSet.GotoBookmark(ABookmarks[I]);
+            CaptureRow;
+          end
+        else
+        begin
+          ADataSet.First;
+          while not ADataSet.Eof do
+          begin
+            CaptureRow;
+            ADataSet.Next;
+          end;
+        end;
+      finally
+        try
+          ADataSet.Filtered := WasFiltered;
+        finally
+          if Assigned(Bookmark) and ADataSet.Active and ADataSet.BookmarkValid(Bookmark) then
+            ADataSet.GotoBookmark(Bookmark);
+        end;
+      end;
+    finally
+      try
+        if Assigned(Bookmark) then ADataSet.FreeBookmark(Bookmark);
+      finally ADataSet.EnableControls end;
+    end;
+    CopySet.First;
+    Result := CopySet;
+  except
+    CopySet.Free;
+    raise;
+  end;
+end;
 
 const
   LIKE_ESCAPE_CHAR = '\';
@@ -435,7 +615,8 @@ begin
 end;
 
 class function TVittixSQLBuilder.BuildCondition(ADialect: TVittixSQLDialect;
-  const AField: TVittixSQLFieldInfo; const AFilterText: string;
+  const AField: TVittixSQLFieldInfo; const ADomain: TVittixSQLNumericDomain;
+  const AFilterText: string;
   var ACounter: Integer; out ASQL: string; out AParams: TVittixSQLParams;
   out AReason: string): Boolean;
 var
@@ -449,6 +630,8 @@ var
   Parts: TArray<string>;
   TextParam: string;
   BoolValue: Boolean;
+  NativeIntegral: Boolean;
+  LowSQL, HighSQL: string;
 
   procedure AddParam(const AName: string; const AValue: Variant;
     ADataType: TFieldType);
@@ -457,6 +640,85 @@ var
     AParams[High(AParams)].Name := AName;
     AParams[High(AParams)].Value := AValue;
     AParams[High(AParams)].DataType := ADataType;
+  end;
+
+  function NativeRelation(const Text: string; Op: TVittixFilterMatchMode;
+    out SQL: string): Boolean;
+  var
+    Decimal: TBcd;
+    Operand: TVittixIntegralOperand;
+    P, S, IntegralDigits, CommonScale, CommonPrecision, Comparison: Integer;
+    Name, Effective, SQLType: string;
+    Matches: Boolean;
+  begin
+    Result := False;
+    SQL := '';
+    if not TryParseExactDecimalText(Text, FormatSettings, Decimal, P, S) then
+    begin
+      AReason := 'invalid native numeric operand';
+      Exit;
+    end;
+    case Op of
+      vfmGreaterThan: Effective := ' > ';
+      vfmGreaterOrEqual: Effective := ' >= ';
+      vfmLessThan: Effective := ' < ';
+      vfmLessOrEqual: Effective := ' <= ';
+    else
+      AReason := 'invalid native numeric operator';
+      Exit;
+    end;
+    if NativeIntegral then
+    begin
+      Operand := CompileVittixIntegralOperand(Decimal);
+      if Operand.Outside <> 0 then
+      begin
+        Comparison := -Operand.Outside;
+        case Op of
+          vfmGreaterThan: Matches := Comparison > 0;
+          vfmGreaterOrEqual: Matches := Comparison >= 0;
+          vfmLessThan: Matches := Comparison < 0;
+        else Matches := Comparison <= 0;
+        end;
+        if Matches then SQL := Col + ' IS NOT NULL' else SQL := '1 = 0';
+        Exit(True);
+      end;
+      if Operand.Fractional then
+        if Op in [vfmGreaterThan, vfmGreaterOrEqual] then
+          if Operand.Negative then Effective := ' >= ' else Effective := ' > '
+        else
+          if Operand.Negative then Effective := ' < ' else Effective := ' <= ';
+      Name := NextParamName(ACounter);
+      AddParam(Name, Operand.Integral, ftLargeint);
+      SQLType := 'BIGINT';
+      if ADialect = sdMySQL then SQLType := 'SIGNED';
+      SQL := Col + Effective + 'CAST(:' + Name + ' AS ' + SQLType + ')';
+      Exit(True);
+    end;
+    // Decimal binding is proved only for bounded native Firebird domains.
+    if (ADialect <> sdFirebird) or (ADomain.Precision < 1) or
+       (ADomain.Precision > 38) or (ADomain.Scale < 0) or
+       (ADomain.Scale > 28) or (ADomain.Scale > ADomain.Precision) then
+    begin
+      AReason := 'native decimal comparison requires a verified Firebird precision/scale domain';
+      Exit;
+    end;
+    IntegralDigits := ADomain.Precision - ADomain.Scale;
+    if P - S > IntegralDigits then IntegralDigits := P - S;
+    CommonScale := ADomain.Scale;
+    if S > CommonScale then CommonScale := S;
+    CommonPrecision := IntegralDigits + CommonScale;
+    if (CommonPrecision < 1) or (CommonPrecision > 38) then
+    begin
+      AReason := 'native decimal comparison exceeds Firebird exact capacity';
+      Exit;
+    end;
+    SQLType := 'DECIMAL(' + IntToStr(CommonPrecision) + ',' +
+      IntToStr(CommonScale) + ')';
+    Name := NextParamName(ACounter);
+    AddParam(Name, VarFMTBcdCreate(Decimal), ftFMTBcd);
+    SQL := 'CAST(' + Col + ' AS ' + SQLType + ')' + Effective +
+      'CAST(:' + Name + ' AS ' + SQLType + ')';
+    Result := True;
   end;
 
 begin
@@ -542,6 +804,34 @@ begin
       AReason := 'ordered comparison on a non-numeric column matches ' +
         'formatted display text';
       Exit(False);
+    end;
+    NativeIntegral := AField.DataType in [ftShortint, ftByte, ftSmallint,
+      ftWord, ftInteger, ftLongWord, ftLargeint, ftAutoInc];
+    if NativeIntegral or (AField.DataType in [ftBCD, ftFMTBcd]) then
+    begin
+      if Mode in [vfmBetween, vfmNotBetween] then
+      begin
+        Parts := Needle.Split(['|']);
+        if Length(Parts) <> 2 then
+        begin
+          AReason := 'native numeric range requires two bounds';
+          Exit(False);
+        end;
+        if Mode = vfmBetween then
+        begin
+          if not NativeRelation(Parts[0], vfmGreaterOrEqual, LowSQL) or
+             not NativeRelation(Parts[1], vfmLessOrEqual, HighSQL) then Exit(False);
+          ASQL := '(' + LowSQL + ' AND ' + HighSQL + ')';
+        end
+        else
+        begin
+          if not NativeRelation(Parts[0], vfmLessThan, LowSQL) or
+             not NativeRelation(Parts[1], vfmGreaterThan, HighSQL) then Exit(False);
+          ASQL := '(' + LowSQL + ' OR ' + HighSQL + ')';
+        end;
+        Exit(True);
+      end;
+      Exit(NativeRelation(Needle, Mode, ASQL));
     end;
     if Mode in [vfmBetween, vfmNotBetween] then
     begin
@@ -666,6 +956,18 @@ class function TVittixSQLBuilder.BuildWhere(ADialect: TVittixSQLDialect;
   const AGlobalSearch: string;
   out AWhere: string; out AParams: TVittixSQLParams;
   out ANotExpressible: string; out ATruncated: Boolean): Boolean;
+begin
+  Result := BuildWhere(ADialect, AFields, nil, AGroups, AGlobalSearch,
+    AWhere, AParams, ANotExpressible, ATruncated);
+end;
+
+class function TVittixSQLBuilder.BuildWhere(ADialect: TVittixSQLDialect;
+  const AFields: TArray<TVittixSQLFieldInfo>;
+  const ADomains: TArray<TVittixSQLNumericDomain>;
+  const AGroups: TVittixFilterConditionGroups;
+  const AGlobalSearch: string;
+  out AWhere: string; out AParams: TVittixSQLParams;
+  out ANotExpressible: string; out ATruncated: Boolean): Boolean;
 var
   G, C, I, ParamCounter: Integer;
   CondSQL: string;
@@ -677,6 +979,7 @@ var
   SearchParam: string;
   SearchParts: TStringList;
   Field: TVittixSQLFieldInfo;
+  Domain: TVittixSQLNumericDomain;
 begin
   Result := False;
   AWhere := '';
@@ -703,7 +1006,14 @@ begin
           Exit(False);
         end;
         Field := AFields[FieldIndex];
-        if not BuildCondition(ADialect, Field, AGroups[G][C].FilterText,
+        Domain := Default(TVittixSQLNumericDomain);
+        for I := 0 to High(ADomains) do
+          if SameText(ADomains[I].FieldName, Field.Name) then
+          begin
+            Domain := ADomains[I];
+            Break;
+          end;
+        if not BuildCondition(ADialect, Field, Domain, AGroups[G][C].FilterText,
           ParamCounter, CondSQL, CondParams, ANotExpressible) then
           Exit(False);
         for I := 0 to High(CondParams) do

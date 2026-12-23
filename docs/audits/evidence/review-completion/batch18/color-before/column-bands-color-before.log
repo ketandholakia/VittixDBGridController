@@ -1,0 +1,23 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.................................................................................................................F....
+
+Tests Found   : 59
+Tests Ignored : 0
+Tests Passed  : 58
+Tests Leaked  : 0
+Tests Failed  : 1
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.HeaderBands.TVittixHeaderBandTests.CustomHeaderColorsAreRetained
+  Message: Expected [65535] but got [15790320]
+
+

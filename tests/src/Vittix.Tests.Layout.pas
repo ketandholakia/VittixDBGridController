@@ -1,14 +1,16 @@
-﻿unit Vittix.Tests.Layout;
+unit Vittix.Tests.Layout;
 
 interface
 
 uses
+  Winapi.Windows, // first: later units (SysUtils.DeleteFile) must win name clashes
   System.SysUtils,
   System.Classes,
   System.IOUtils,
   System.IniFiles,
   Datasnap.DBClient,
   Vcl.Forms,
+  Vcl.StdCtrls,
   Vcl.Clipbrd,
   Vcl.Graphics,
   Vcl.DBGrids,
@@ -30,7 +32,12 @@ type
     FOwnerForm: TForm;
     FGrid: TVittixDBGrid;
     FController: TVittixDBGridController;
+    FInfoChanges: Integer;
+    FReportedFile: string;
     procedure SetupGrid;
+    procedure CountInfoChange(Sender: TObject);
+    procedure RecordAutoSaveError(Sender: TObject; const FileName: string;
+      E: Exception);
   public
     [Setup]
     procedure Setup;
@@ -111,7 +118,6 @@ type
     [Test]
     procedure FooterCanCopyAllAggregations;
     [Test]
-    [Ignore('Clipboard contention makes this flaky in headless runs')]
     procedure FooterCanCopyFooterSummary;
     [Test]
     procedure ChooserAllowReorderDisablesDragOverWhenFalse;
@@ -122,7 +128,6 @@ type
     [Test]
     procedure ChooserCanAdjustColumnWidthThroughPublicApi;
     [Test]
-    [Ignore('Focus requires a visible window; headless console runs raise CannotFocus intermittently')]
     procedure ChooserFocusSearchBoxSelectsSearchEdit;
     [Test]
     procedure ChooserClampsToMinimumSizeOnResize;
@@ -138,11 +143,37 @@ type
     procedure ChooserMoveSelectedItemReordersColumns;
     [Test]
     procedure ChooserReportsShortcutSummary;
+    [Test]
+    procedure AutoLayout_IsOffByDefault;
+    [Test]
+    procedure AutoLayout_LoadsOnDataSetOpen;
+    [Test]
+    procedure AutoLayout_SavesOnDataSetClose;
+    [Test]
+    procedure AutoLayout_SavesOnGridDestroy;
+    [Test]
+    procedure AutoLayout_NoOverwriteWhenDestroyedBeforeOpen;
+    [Test]
+    procedure AutoLayout_SchemaVersionMismatchKeepsBaseline;
+    [Test]
+    procedure AutoLayout_DynamicColumnsPersistOnClose;
+    [Test]
+    procedure AutoLayout_ManualLoadFromTargetKeepsBaselineInSync;
+    [Test]
+    procedure AutoLayout_ColumnChangeSavesAfterDebounce;
+    [Test]
+    procedure AutoLayout_SaveErrorFiresEventAndDoesNotRaise;
+    [Test]
+    procedure ColumnInfoSetters_NotifyCollectionOnChange;
+    [Test]
+    procedure LayoutState_WidthsAreNormalizedAndLegacyFilesLoadRaw;
   end;
 
 implementation
 
 uses
+  Data.DB,
+  Vittix.DBGrid.Controller.Persistence,
   Vittix.Tests.TestData;
 
 // Bare TVittixDBGrid instances start with no useful columns (no dataset means
@@ -1120,7 +1151,7 @@ begin
     FGrid.ColumnInfoByColumn(FGrid.Columns[2]).FooterText := 'Avg: 5';
     VittixSetClipboardText('');
     Footer.CopyFooterSummary;
-    Assert.IsTrue(Clipboard.AsText.Contains('Sum: 42'#9'Avg: 5'));
+    Assert.IsTrue(VittixGetClipboardText.Contains('Sum: 42'#9'Avg: 5'));
   finally
     Footer.Free;
   end;
@@ -1265,10 +1296,16 @@ begin
       Grid.Parent := OwnerForm;
       Chooser := TVittixDBGridColumnChooserForm.CreateChooser(OwnerForm, Grid);
       try
+        OwnerForm.Show;
+        Chooser.Show;
+        Application.ProcessMessages;
         Chooser.SearchText := 'abc';
         Chooser.FocusSearchBox;
         Assert.IsTrue(Assigned(Chooser.ActiveControl));
         Assert.AreEqual('abc', Chooser.SearchText);
+        Assert.IsTrue(Chooser.ActiveControl is TEdit);
+        Assert.IsTrue(Chooser.ActiveControl.Focused);
+        Assert.AreEqual('abc', TEdit(Chooser.ActiveControl).SelText);
       finally
         Chooser.Free;
       end;
@@ -1477,6 +1514,452 @@ begin
       OwnerForm.Free;
     end;
   finally
+  end;
+end;
+
+
+{ ---- Automatic runtime layout persistence ---- }
+
+function AutoNewDataSet: TClientDataSet;
+begin
+  // Field definitions only: the dataset stays closed until AutoOpen. A
+  // providerless TClientDataSet cannot be re-opened after Close, so every
+  // scenario uses its own instance.
+  Result := TClientDataSet.Create(nil);
+  Result.FieldDefs.Add('ID', ftInteger);
+  Result.FieldDefs.Add('Name', ftString, 50);
+  Result.FieldDefs.Add('Score', ftFloat);
+end;
+
+procedure AutoOpen(ADataSet: TClientDataSet);
+begin
+  ADataSet.CreateDataSet;
+  ADataSet.Append;
+  ADataSet.FieldByName('ID').AsInteger := 1;
+  ADataSet.FieldByName('Name').AsString := 'Alpha';
+  ADataSet.FieldByName('Score').AsFloat := 1.5;
+  ADataSet.Post;
+end;
+
+function AutoMakeGrid(ADataSet: TClientDataSet; const AFile: string;
+  ASchemaVersion: Integer; AExplicitColumns: Boolean;
+  out AForm: TForm): TVittixDBGrid;
+var
+  Source: TDataSource;
+  I: Integer;
+begin
+  AForm := TForm.CreateNew(nil);
+  Source := TDataSource.Create(AForm);
+  Source.DataSet := ADataSet;
+  Result := TVittixDBGrid.Create(AForm);
+  Result.Parent := AForm;
+  Result.DataSource := Source;
+  if AExplicitColumns then
+    for I := 0 to ADataSet.FieldDefs.Count - 1 do
+      with Result.Columns.Add do
+      begin
+        FieldName := ADataSet.FieldDefs[I].Name;
+        Width := 100;
+      end;
+  Result.LayoutStorageFileName := AFile;
+  Result.LayoutSchemaVersion := ASchemaVersion;
+  Result.AutoSaveLayout := True;
+end;
+
+function AutoTempFile: string;
+begin
+  Result := TPath.Combine(TPath.GetTempPath,
+    'vx-auto-' + TGUID.NewGuid.ToString + '.json');
+end;
+
+// Width stored for AField in the layout file, or -1 when absent.
+function AutoStoredWidth(const AFile, AField: string): Integer;
+var
+  State: TVittixDBGridLayoutState;
+  I: Integer;
+begin
+  Result := -1;
+  State := TVittixDBGridLayoutJsonStorage.LoadFromFile(AFile);
+  if State = nil then Exit;
+  try
+    for I := 0 to State.Columns.Count - 1 do
+      if SameText(State.Columns[I].FieldName, AField) then
+        Exit(State.Columns[I].Width);
+  finally
+    State.Free;
+  end;
+end;
+
+// Normalized (96 PPI) width the file should hold for a pixel width on Grid.
+function AutoNormalized(AGrid: TVittixDBGrid; AWidth: Integer): Integer;
+begin
+  Result := MulDiv(AWidth, 96, AGrid.CurrentPPI);
+end;
+
+function AutoNear(AExpected, AActual: Integer): Boolean;
+begin
+  Result := Abs(AExpected - AActual) <= 2;
+end;
+
+procedure TVittixLayoutTests.CountInfoChange(Sender: TObject);
+begin
+  Inc(FInfoChanges);
+end;
+
+procedure TVittixLayoutTests.RecordAutoSaveError(Sender: TObject;
+  const FileName: string; E: Exception);
+begin
+  FReportedFile := FileName;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_IsOffByDefault;
+var
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+  Dir: string;
+begin
+  DS := AutoNewDataSet;
+  Form := TForm.CreateNew(nil);
+  Dir := TPath.Combine(TPath.GetTempPath, 'vx-off-' + TGUID.NewGuid.ToString);
+  try
+    Grid := TVittixDBGrid.Create(Form);
+    Assert.IsFalse(Grid.AutoSaveLayout);
+    Assert.IsTrue(Grid.PersistTriggers = [vptOnDataOpen, vptOnDataClose, vptOnDestroy]);
+    Assert.AreEqual(1, Grid.LayoutSchemaVersion);
+    Assert.AreEqual(500, Integer(Grid.AutoSaveDebounceMs));
+    Grid.PersistenceRootPath := Dir;     // configured, but AutoSaveLayout is off
+    Form.Free;
+    Form := nil;
+    Assert.IsFalse(TDirectory.Exists(Dir), 'nothing written when disabled');
+  finally
+    Form.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_LoadsOnDataSetOpen;
+var
+  LFile: string;
+  DS1, DS2: TClientDataSet;
+  Form1, Form2: TForm;
+  GridA, GridB: TVittixDBGrid;
+begin
+  LFile := AutoTempFile;
+  DS1 := AutoNewDataSet;
+  DS2 := AutoNewDataSet;
+  try
+    GridA := AutoMakeGrid(DS1, LFile, 1, True, Form1);
+    AutoOpen(DS1);
+    GridA.Columns[1].Width := 222;
+    GridA.Controller.SaveLayoutToFile(LFile);   // seed
+    Form1.Free;
+
+    GridB := AutoMakeGrid(DS2, LFile, 1, True, Form2);
+    try
+      Assert.IsFalse(GridB.Controller.LayoutRestored, 'not before open');
+      Assert.AreEqual(100, GridB.Columns[1].Width);
+      AutoOpen(DS2);                              // open edge -> auto-load
+      Assert.IsTrue(GridB.Controller.LayoutRestored);
+      Assert.IsTrue(AutoNear(222, GridB.Columns[1].Width),
+        'width restored: ' + IntToStr(GridB.Columns[1].Width));
+    finally
+      Form2.Free;
+    end;
+  finally
+    DS2.Free;
+    DS1.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_SavesOnDataSetClose;
+var
+  LFile: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+begin
+  LFile := AutoTempFile;
+  DS := AutoNewDataSet;
+  try
+    Grid := AutoMakeGrid(DS, LFile, 1, True, Form);
+    try
+      AutoOpen(DS);
+      Assert.IsTrue(Grid.Controller.LayoutRestored);
+      Grid.Columns[2].Width := 333;
+      Grid.Controller.NotifyLayoutDirty;
+      Assert.IsFalse(TFile.Exists(LFile), 'no write before close (no column-change trigger)');
+      DS.Close;                                   // vptOnDataClose
+      Assert.IsTrue(TFile.Exists(LFile), 'saved on close');
+      Assert.IsTrue(AutoNear(AutoNormalized(Grid, 333), AutoStoredWidth(LFile, 'Score')));
+      Assert.IsFalse(Grid.Controller.LayoutRestored, 'a later open must reload');
+    finally
+      Form.Free;
+    end;
+  finally
+    DS.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_SavesOnGridDestroy;
+var
+  LFile: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+begin
+  LFile := AutoTempFile;
+  DS := AutoNewDataSet;
+  try
+    Grid := AutoMakeGrid(DS, LFile, 1, True, Form);
+    AutoOpen(DS);
+    Grid.Columns[1].Width := 444;
+    Grid.Controller.NotifyLayoutDirty;
+    Assert.IsFalse(TFile.Exists(LFile));
+    Form.Free;                                    // vptOnDestroy (dataset still open)
+    Assert.IsTrue(TFile.Exists(LFile), 'saved on destroy');
+    Assert.IsTrue(AutoStoredWidth(LFile, 'Name') > 0);
+  finally
+    DS.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_NoOverwriteWhenDestroyedBeforeOpen;
+const
+  Sentinel = '{"version":2,"appLayoutVersion":1,"columns":[]}';
+var
+  LFile: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+begin
+  LFile := AutoTempFile;
+  DS := AutoNewDataSet;
+  try
+    TFile.WriteAllText(LFile, Sentinel);
+    Grid := AutoMakeGrid(DS, LFile, 1, True, Form);
+    Assert.IsFalse(Grid.Controller.LayoutRestored);
+    Form.Free;                                    // dataset never opened
+    Assert.AreEqual(Sentinel, TFile.ReadAllText(LFile), 'file untouched');
+  finally
+    DS.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_SchemaVersionMismatchKeepsBaseline;
+var
+  LFile: string;
+  DS1, DS2: TClientDataSet;
+  Form1, Form2: TForm;
+  GridA, GridB: TVittixDBGrid;
+begin
+  LFile := AutoTempFile;
+  DS1 := AutoNewDataSet;
+  DS2 := AutoNewDataSet;
+  try
+    GridA := AutoMakeGrid(DS1, LFile, 1, True, Form1);
+    AutoOpen(DS1);
+    GridA.Columns[1].Width := 222;
+    GridA.Controller.SaveLayoutToFile(LFile);     // stamped appLayoutVersion = 1
+    Form1.Free;
+
+    GridB := AutoMakeGrid(DS2, LFile, 2, True, Form2);   // revision bumped
+    try
+      AutoOpen(DS2);
+      Assert.AreEqual(100, GridB.Columns[1].Width, 'stale layout ignored');
+      Assert.IsTrue(GridB.Controller.LayoutRestored, 'baseline can be saved');
+    finally
+      Form2.Free;                                 // overwrites with revision 2
+    end;
+    Assert.IsTrue(TFile.ReadAllText(LFile).Contains('"appLayoutVersion":2'));
+  finally
+    DS2.Free;
+    DS1.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_DynamicColumnsPersistOnClose;
+var
+  LFile: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+begin
+  LFile := AutoTempFile;
+  DS := AutoNewDataSet;
+  try
+    // No pre-created TColumn items: the VCL builds (and on close, drops) them.
+    Grid := AutoMakeGrid(DS, LFile, 1, False, Form);
+    try
+      // A closed dataset leaves at most the VCL's single nameless column.
+      Assert.IsTrue(Grid.Columns.Count <= 1);
+      AutoOpen(DS);
+      Assert.AreEqual(3, Grid.Columns.Count, 'dynamic columns built on open');
+      Assert.IsTrue(Grid.Controller.LayoutRestored);
+      Grid.Columns[1].Width := 333;
+      Grid.Controller.NotifyLayoutDirty;
+      DS.Close;
+      Assert.IsTrue(TFile.Exists(LFile), 'saved on close');
+      Assert.IsTrue(AutoStoredWidth(LFile, 'ID') > 0, 'ID column persisted');
+      Assert.IsTrue(AutoNear(AutoNormalized(Grid, 333), AutoStoredWidth(LFile, 'Name')),
+        'Name width from the pre-close snapshot: ' + IntToStr(AutoStoredWidth(LFile, 'Name')));
+      Assert.IsTrue(AutoStoredWidth(LFile, 'Score') > 0, 'Score column persisted');
+    finally
+      Form.Free;
+    end;
+  finally
+    DS.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_ManualLoadFromTargetKeepsBaselineInSync;
+var
+  LFile: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+  Before: string;
+begin
+  LFile := AutoTempFile;
+  DS := AutoNewDataSet;
+  try
+    Grid := AutoMakeGrid(DS, LFile, 1, True, Form);
+    try
+      AutoOpen(DS);
+      Grid.Columns[1].Width := 250;
+      Grid.Controller.SaveLayoutToFile(LFile);
+      Before := TFile.ReadAllText(LFile);
+      Grid.Columns[1].Width := 400;               // drift, never notified
+      Grid.Controller.LoadLayoutFromFile;         // manual reload from the target
+      Assert.IsTrue(AutoNear(250, Grid.Columns[1].Width));
+      DS.Close;                                   // nothing changed since the load
+      Assert.AreEqual(Before, TFile.ReadAllText(LFile), 'byte-diff skipped the write');
+    finally
+      Form.Free;
+    end;
+  finally
+    DS.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_ColumnChangeSavesAfterDebounce;
+var
+  LFile: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+  Waited: Integer;
+begin
+  LFile := AutoTempFile;
+  DS := AutoNewDataSet;
+  try
+    Grid := AutoMakeGrid(DS, LFile, 1, True, Form);
+    try
+      Grid.PersistTriggers := [vptOnColumnChange];
+      Grid.AutoSaveDebounceMs := 30;
+      AutoOpen(DS);
+      Assert.IsTrue(Grid.Controller.LayoutRestored);
+      Grid.Columns[1].Width := 321;
+      Grid.Controller.NotifyLayoutDirty;
+      Grid.Controller.NotifyLayoutDirty;          // burst: one save
+      Assert.IsFalse(TFile.Exists(LFile), 'debounced, not immediate');
+      Waited := 0;
+      while not TFile.Exists(LFile) and (Waited < 2000) do
+      begin
+        Sleep(10);
+        Inc(Waited, 10);
+        Application.ProcessMessages;
+      end;
+      Assert.IsTrue(TFile.Exists(LFile), 'debounce timer saved the layout');
+    finally
+      Form.Free;
+    end;
+  finally
+    DS.Free;
+    if TFile.Exists(LFile) then TFile.Delete(LFile);
+  end;
+end;
+
+procedure TVittixLayoutTests.AutoLayout_SaveErrorFiresEventAndDoesNotRaise;
+var
+  Dir: string;
+  DS: TClientDataSet;
+  Form: TForm;
+  Grid: TVittixDBGrid;
+begin
+  // A directory where the layout file should be: the atomic swap must fail.
+  Dir := TPath.Combine(TPath.GetTempPath, 'vx-err-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(Dir);
+  DS := AutoNewDataSet;
+  try
+    Grid := AutoMakeGrid(DS, Dir, 1, True, Form);
+    try
+      FReportedFile := '';
+      Grid.OnLayoutAutoSaveError := RecordAutoSaveError;
+      AutoOpen(DS);
+      Grid.Columns[1].Width := 123;
+      Grid.Controller.NotifyLayoutDirty;
+      DS.Close;                                   // must not raise
+      Assert.AreEqual(Dir, FReportedFile, 'error event received the target');
+    finally
+      Form.Free;
+    end;
+  finally
+    DS.Free;
+    if TDirectory.Exists(Dir) then TDirectory.Delete(Dir, True);
+  end;
+end;
+
+procedure TVittixLayoutTests.ColumnInfoSetters_NotifyCollectionOnChange;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  PopulateSampleColumns(FGrid);
+  FGrid.ColumnInfo.OnChange := CountInfoChange;
+  Info := FGrid.ColumnInfo.Add;
+  FInfoChanges := 0;
+  Info.FooterText := 'x';
+  Info.FooterText := 'x';                          // unchanged: no notification
+  Info.WordWrap := True;
+  Info.Pinned := True;
+  Info.TitleCaption := 'T';
+  Info.DisplayFormat := '0.00';
+  Info.SummaryExpression := '1';
+  Info.AggregationType := vatSum;
+  Info.ExportInclude := False;
+  Info.ExportCaption := 'C';
+  Info.HeaderBandPath := 'A/B';
+  Assert.AreEqual(10, FInfoChanges);
+end;
+
+procedure TVittixLayoutTests.LayoutState_WidthsAreNormalizedAndLegacyFilesLoadRaw;
+var
+  State: TVittixDBGridLayoutState;
+  Item: TVittixDBGridLayoutColumnState;
+begin
+  FGrid.Columns[1].Width := 200;
+  State := TVittixDBGridLayoutState.Create;
+  try
+    FController.CaptureLayout(State);
+    Assert.AreEqual(96, State.WidthPpi);
+    Assert.AreEqual(MulDiv(200, 96, FGrid.CurrentPPI), State.Columns[1].Width);
+
+    // A file written before normalization carries no widthPpi: raw pixels.
+    State.WidthPpi := 0;
+    Item := State.Columns[1];
+    Item.Width := 150;
+    State.Columns[1] := Item;
+    FController.ApplyLayout(State);
+    Assert.AreEqual(150, FGrid.Columns[1].Width);
+  finally
+    State.Free;
   end;
 end;
 

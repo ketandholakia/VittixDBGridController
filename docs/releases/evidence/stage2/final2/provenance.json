@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "954138c4aa202bf9078f261202afccf0692f8f17",
+  "branch": "codex/release-2.3",
+  "matrixInputsVerified": 148,
+  "discovered": 1555,
+  "executedAndPassed": 1553,
+  "ignored": 2,
+  "failed": 0,
+  "errors": 0,
+  "reportedLeaks": 0,
+  "actualFirebirdPerConfig": 23,
+  "environmentSkipped": 0,
+  "newCases": 110,
+  "providerBeforeSource": "git archive 2f09e9e source benchmarks/src benchmarks/VittixDBGridBenchmarks.dpr benchmarks/VittixDBGridBenchmarks.dproj benchmarks/VittixDBGridBenchmarks.res;isolated Release rebuild",
+  "providerAfterSource": "954138c4aa202bf9078f261202afccf0692f8f17",
+  "runtimeCommitCaveat": "Benchmark componentCommit is runtime Git HEAD of parent repository,not a compiled-input identifier;before-input hashes and git archive commit establish before provenance.",
+  "exportPerformanceApplicability": "26361 vs2f09 matched runs retained;only Provider.FireDAC changed in source between2f09 and954138c. Export formatting hot paths remain byte-identical;no extra final display timing claimed.",
+  "providerTimingLimits": "Existing aggregate timing labels validate array length,not an independent numeric oracle;canonical ProviderFireDAC tests provide independent correctness. Clear median0 reflects warmed no-op calls,not zero database round-trip latency. No peak-memory evidence.",
+  "spreadsheet": "Actual Calc26.8.3.1;18 final workbooks;0 value mismatches. Excel unavailable.",
+  "financialProduction": "NO-GO",
+  "stage3Started": false,
+  "nativeRunDirectory": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z"
+}

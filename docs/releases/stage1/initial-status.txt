@@ -1,0 +1,239 @@
+ M CHANGELOG.md
+ M README.md
+ M demos/features-demo/VITTIX_FULL_DEMO_README.md
+ M demos/features-demo/VittixDBGridForm.dfm
+ M demos/features-demo/VittixDBGridForm.pas
+ M demos/features-demo/VittixDBGridFullDemo.dproj
+ M docs/API.md
+ M docs/README.md
+ M docs/ROADMAP.md
+ M docs/audits/REVIEW_COMPLETION_TRACKER.md
+ M packages/D10_3/VittixDBGridControllerR.dpk
+ M packages/D10_3/VittixDBGridControllerR.dproj
+ M packages/VittixDBGridControllerR.dpk
+ M packages/VittixDBGridControllerR.dproj
+ M source/Vittix.DBGrid.ColumnInfo.pas
+ M source/Vittix.DBGrid.Controller.Persistence.pas
+ M source/Vittix.DBGrid.Controller.pas
+ M source/Vittix.DBGrid.Export.Dialog.pas
+ M source/Vittix.DBGrid.Export.Engine.pas
+ M source/Vittix.DBGrid.Filter.Row.pas
+ M source/Vittix.DBGrid.Layout.pas
+ M source/Vittix.DBGrid.Renderer.pas
+ M source/Vittix.DBGrid.pas
+ M tests/VittixDBGridTests.dpr
+ M tests/VittixDBGridTests.dproj
+ M tests/src/Vittix.Tests.ExportEngine.pas
+ M tests/src/Vittix.Tests.FilterRow.pas
+?? docs/RELEASE_PLAN_2_3.md
+?? docs/audits/REVIEW_COMPLETION_BATCH_16.md
+?? docs/audits/REVIEW_COMPLETION_BATCH_17.md
+?? docs/audits/REVIEW_COMPLETION_BATCH_18.md
+?? docs/audits/REVIEW_COMPLETION_BATCH_19.md
+?? docs/audits/evidence/review-completion/batch16/.gitattributes
+?? docs/audits/evidence/review-completion/batch16/README.md
+?? docs/audits/evidence/review-completion/batch16/before/source-manifest.json
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.ColumnInfo.pas
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Controller.Persistence.pas
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Controller.pas
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Filter.Row.pas
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Layout.pas
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.Renderer.pas
+?? docs/audits/evidence/review-completion/batch16/before/source/Vittix.DBGrid.pas
+?? docs/audits/evidence/review-completion/batch16/demo/manifest.json
+?? docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/demo/multiline-demo-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix-run.log
+?? docs/audits/evidence/review-completion/batch16/matrix/ExactAggregationProbe-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/ExactAggregationProbe-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridBenchmarks-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridBenchmarks-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerFD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridControllerR-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/VittixDBGridTests-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch16/matrix/firebird-Win32-Debug.txt
+?? docs/audits/evidence/review-completion/batch16/matrix/firebird-Win32-Release.txt
+?? docs/audits/evidence/review-completion/batch16/matrix/firebird-Win64-Debug.txt
+?? docs/audits/evidence/review-completion/batch16/matrix/firebird-Win64-Release.txt
+?? docs/audits/evidence/review-completion/batch16/matrix/manifest.json
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Debug.log
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Debug.xml
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Release.log
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win32-Release.xml
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Debug.log
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Debug.xml
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Release.log
+?? docs/audits/evidence/review-completion/batch16/matrix/tests-Win64-Release.xml
+?? docs/audits/evidence/review-completion/batch16/verification.json
+?? docs/audits/evidence/review-completion/batch17/.gitattributes
+?? docs/audits/evidence/review-completion/batch17/README.md
+?? docs/audits/evidence/review-completion/batch17/before/source-manifest.json
+?? docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.Controller.pas
+?? docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.Layout.pas
+?? docs/audits/evidence/review-completion/batch17/before/source/Vittix.DBGrid.pas
+?? docs/audits/evidence/review-completion/batch17/demo/manifest.json
+?? docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/demo/master-detail-demo-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/edge-before/Vittix.DBGrid.MasterDetail.pas
+?? docs/audits/evidence/review-completion/batch17/edge-before/manifest.json
+?? docs/audits/evidence/review-completion/batch17/edge-before/master-detail-edge-before.log
+?? docs/audits/evidence/review-completion/batch17/edge-before/master-detail-edge-before.xml
+?? docs/audits/evidence/review-completion/batch17/matrix-run.log
+?? docs/audits/evidence/review-completion/batch17/matrix/ExactAggregationProbe-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/ExactAggregationProbe-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridBenchmarks-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridBenchmarks-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerFD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridControllerR-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/VittixDBGridTests-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch17/matrix/firebird-Win32-Debug.txt
+?? docs/audits/evidence/review-completion/batch17/matrix/firebird-Win32-Release.txt
+?? docs/audits/evidence/review-completion/batch17/matrix/firebird-Win64-Debug.txt
+?? docs/audits/evidence/review-completion/batch17/matrix/firebird-Win64-Release.txt
+?? docs/audits/evidence/review-completion/batch17/matrix/manifest.json
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Debug.log
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Debug.xml
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Release.log
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win32-Release.xml
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Debug.log
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Debug.xml
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Release.log
+?? docs/audits/evidence/review-completion/batch17/matrix/tests-Win64-Release.xml
+?? docs/audits/evidence/review-completion/batch17/verification.json
+?? docs/audits/evidence/review-completion/batch18/.gitattributes
+?? docs/audits/evidence/review-completion/batch18/README.md
+?? docs/audits/evidence/review-completion/batch18/before/source-manifest.json
+?? docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.ColumnInfo.pas
+?? docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Controller.Persistence.pas
+?? docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Controller.pas
+?? docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.Layout.pas
+?? docs/audits/evidence/review-completion/batch18/before/source/Vittix.DBGrid.pas
+?? docs/audits/evidence/review-completion/batch18/color-before/Vittix.DBGrid.pas
+?? docs/audits/evidence/review-completion/batch18/color-before/column-bands-color-before.log
+?? docs/audits/evidence/review-completion/batch18/color-before/column-bands-color-before.xml
+?? docs/audits/evidence/review-completion/batch18/color-before/manifest.json
+?? docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/demo/column-bands-demo-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/demo/manifest.json
+?? docs/audits/evidence/review-completion/batch18/matrix-run.log
+?? docs/audits/evidence/review-completion/batch18/matrix/ExactAggregationProbe-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/ExactAggregationProbe-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridBenchmarks-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridBenchmarks-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerFD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridControllerR-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/VittixDBGridTests-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch18/matrix/firebird-Win32-Debug.txt
+?? docs/audits/evidence/review-completion/batch18/matrix/firebird-Win32-Release.txt
+?? docs/audits/evidence/review-completion/batch18/matrix/firebird-Win64-Debug.txt
+?? docs/audits/evidence/review-completion/batch18/matrix/firebird-Win64-Release.txt
+?? docs/audits/evidence/review-completion/batch18/matrix/manifest.json
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Debug.log
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Debug.xml
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Release.log
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win32-Release.xml
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Debug.log
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Debug.xml
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Release.log
+?? docs/audits/evidence/review-completion/batch18/matrix/tests-Win64-Release.xml
+?? docs/audits/evidence/review-completion/batch18/verification.json
+?? docs/audits/evidence/review-completion/batch19/README.md
+?? docs/audits/evidence/review-completion/batch19/before/source-manifest.json
+?? docs/audits/evidence/review-completion/batch19/before/source/Vittix.DBGrid.Export.Dialog.pas
+?? docs/audits/evidence/review-completion/batch19/before/source/Vittix.DBGrid.Export.Engine.pas
+?? docs/audits/evidence/review-completion/batch19/demo/Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/demo/Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/demo/Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/demo/Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/demo/manifest.json
+?? docs/audits/evidence/review-completion/batch19/matrix/ExactAggregationProbe-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/ExactAggregationProbe-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridBenchmarks-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridBenchmarks-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerFD-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridControllerR-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win32-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win32-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win64-Debug-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/VittixDBGridTests-Win64-Release-build.log
+?? docs/audits/evidence/review-completion/batch19/matrix/firebird-Win32-Debug.txt
+?? docs/audits/evidence/review-completion/batch19/matrix/firebird-Win32-Release.txt
+?? docs/audits/evidence/review-completion/batch19/matrix/firebird-Win64-Debug.txt
+?? docs/audits/evidence/review-completion/batch19/matrix/firebird-Win64-Release.txt
+?? docs/audits/evidence/review-completion/batch19/matrix/manifest.json
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Debug.log
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Debug.xml
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Release.log
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win32-Release.xml
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Debug.log
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Debug.xml
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Release.log
+?? docs/audits/evidence/review-completion/batch19/matrix/tests-Win64-Release.xml
+?? docs/audits/evidence/review-completion/batch19/validate_pdf.py
+?? docs/audits/evidence/review-completion/batch19/verification.json
+?? docs/design/COLUMN_BAND_HEADERS.md
+?? docs/design/GRID_PDF_PRINTING.md
+?? docs/design/MASTER_DETAIL_ROWS.md
+?? docs/design/MULTILINE_CELLS.md
+?? source/Vittix.DBGrid.Header.Bands.pas
+?? source/Vittix.DBGrid.MasterDetail.pas
+?? source/Vittix.DBGrid.Print.PDF.pas
+?? tests/src/Vittix.Tests.HeaderBands.pas
+?? tests/src/Vittix.Tests.MasterDetail.pas
+?? tests/src/Vittix.Tests.Multiline.pas
+?? tests/src/Vittix.Tests.PDFPrint.pas

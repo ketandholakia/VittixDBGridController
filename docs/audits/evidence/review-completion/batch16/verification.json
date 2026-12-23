@@ -1,0 +1,66 @@
+{
+  "checkpoint": "Completed batch 15 source before multiline cells; commit 7b50c5c",
+  "baseline": "New API; no old-source same-fixture failure count or historical speedup",
+  "multilineFixtureSHA256": "8074BF906C13ECE431C61CB5526447BB9AE0655248935F36CBBBB5562B70F89F",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulMatrixBuilds": 20,
+  "successfulDemoBuilds": 4,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1270,
+      "passed": 1268,
+      "ignored": 2,
+      "multilinePassed": 58,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1270,
+      "passed": 1268,
+      "ignored": 2,
+      "multilinePassed": 58,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1270,
+      "passed": 1268,
+      "ignored": 2,
+      "multilinePassed": 58,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1270,
+      "passed": 1268,
+      "ignored": 2,
+      "multilinePassed": 58,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "visuals": [
+    {
+      "platform": "Win32",
+      "fixturePassed": 58,
+      "sha256": "410B8DB9FE401A04E312821D109211DF6BBA486BE98F20C7E0F62C0753DE87FC"
+    },
+    {
+      "platform": "Win64",
+      "fixturePassed": 58,
+      "sha256": "410B8DB9FE401A04E312821D109211DF6BBA486BE98F20C7E0F62C0753DE87FC"
+    }
+  ]
+}

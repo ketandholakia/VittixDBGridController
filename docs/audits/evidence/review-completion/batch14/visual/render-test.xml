@@ -1,0 +1,93 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="77" errors="0" failures="0" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.205">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Success" success="True" time="0.205" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Success" success="True" time="0.204" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixSummaryExpressionTests" executed="True" result="Success" success="True" time="0.204" >
+                <results>
+                  <test-case name="ArithmeticLiterals.Precedence" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Parentheses" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Unary" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Subtract negative" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Zero" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Decimal add" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Decimal multiply" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Mixed scales" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Division" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Left associativity" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Double unary" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Negative difference" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Product carry" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Scale division" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Positive quotient" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Zero quotient" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="ArithmeticLiterals.Negative product" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Sum" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Average" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Minimum" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Maximum" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Count rows" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Count field" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Count text" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="AggregateGrammar.Count row expression" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Products" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Difference" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Ratio" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Large integers" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Native decimals" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="AggregateGrammar.Case and whitespace" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="NativeSourcesAndLegacyExactModes.CDS" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="NativeSourcesAndLegacyExactModes.FD" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="DivisionUsesExplicitHalfAwayRounding" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Bad token" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Exponent" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Grouping separator" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Unknown field" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Nested aggregate" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Unknown function" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Unaggregated field" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Missing close" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Trailing text" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Empty input" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Injection" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidProgramsDoNotPublishNumbers.Divide zero" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="DecimalDomainOverflowNeverWraps" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="EmptyAndAllNullSqlSemantics" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="FilterPredicateAndBookmarkArePreserved" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ExpressionsAndBuiltinsShareOneScan" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="DefinitionChangesInvalidateCachedResults" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="EditDoesNotPostAndClearsOldResults" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="CloseAndDestroyedSourceInvalidate" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="IncrementalFallbackDoesNotServeStaleExpression" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="IndependentColumnsKeepIndependentErrorStates" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ParserResourceLimits" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                  <test-case name="NonNumericFieldsAreUnsupported" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="NativeFloatFieldsAreExplicitlyUnsupported" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="DeepNativeDecimalArithmetic" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="ExplicitLocalScopesMatchExpressions.Filtered" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="ExplicitLocalScopesMatchExpressions.Entire" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="CustomNumericGettersAreNeverRead" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="RestoreFailureBalancesControlsAndInvalidates" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="DisplayFormatAndLiteralPrecision" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="MetadataAssignAndDfmRoundTrip" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="LayoutJsonRoundTrip" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="ExplicitSelectedScopeUsesCheckedRows" executed="True" result="Success" success="True" time="0.007" asserts="0" />
+                  <test-case name="GroupSubtotalExpressions" executed="True" result="Success" success="True" time="0.023" asserts="0" />
+                  <test-case name="BuiltinChoiceClearsExpression" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="ServerModeRejectsClientExpression" executed="True" result="Success" success="True" time="0.008" asserts="0" />
+                  <test-case name="ExplicitExportFooterUsesExpression" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="ScopedSourceValidationPrecedesCopy" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="AutomaticSelectionOverlayKeepsFormulaScope" executed="True" result="Success" success="True" time="0.039" asserts="0" />
+                  <test-case name="FooterCanClearAnExpression" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="NativeExpressionFooterRendering" executed="True" result="Success" success="True" time="0.039" asserts="0" />
+                  <test-case name="OutputScaleChangeInvalidatesCachedFormula" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="FormulaDoesNotHidePendingNativeMutation" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

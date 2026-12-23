@@ -29,7 +29,9 @@ uses
   Vcl.ExtCtrls,
   Vcl.ComCtrls,
   Vittix.DBGrid,
-  Vittix.DBGrid.Export.Engine;
+  Vittix.DBGrid.Export.Engine,
+  Vittix.DBGrid.Provider,
+  Vittix.DBGrid.Print.PDF;
 
 type
   TfrmExportDialog = class(TForm)
@@ -50,6 +52,8 @@ type
     rbXML: TRadioButton;
     rbJSON: TRadioButton;
     rbText: TRadioButton;
+    rbPDF: TRadioButton;
+    cbPDFLayout: TComboBox;
     grpDestination: TGroupBox;
     rbFile: TRadioButton;
     rbClipboard: TRadioButton;
@@ -92,6 +96,10 @@ type
     FExporting: Boolean;
     FCancelRequested: Boolean;
     chkIncludeFooter: TCheckBox; // Created dynamically in FormCreate (not in DFM)
+    cbDataScope: TComboBox;
+    procedure DataScopeChanged(Sender: TObject);
+    function GetDataScope: TVittixDataScope;
+    procedure SetDataScope(Value: TVittixDataScope);
     
     procedure LoadDefaults;
     procedure UpdateFileName;
@@ -130,6 +138,7 @@ type
     /// <summary>Persists the current format and destination choices.</summary>
     procedure SaveDialogState;
     property IncludeFooterChecked: Boolean read GetIncludeFooterChecked write SetIncludeFooterChecked;
+    property DataScope: TVittixDataScope read GetDataScope write SetDataScope;
     property TextFormatChecked: Boolean read GetTextFormatChecked write SetTextFormatChecked;
     function GetActivePageIndex: Integer;
     procedure SetActivePageIndex(Value: Integer);
@@ -181,6 +190,7 @@ begin
 end;
 
 procedure TfrmExportDialog.FormCreate(Sender: TObject);
+var ScopeLabel: TLabel;
 begin
   // chkIncludeFooter is not in the DFM — create it in code.
   // This must happen in FormCreate (not Execute) so controls exist before use.
@@ -192,6 +202,31 @@ begin
   chkIncludeFooter.Top := chkIncludeHeaders.Top + chkIncludeHeaders.Height + 6;
   chkIncludeFooter.Width := chkIncludeHeaders.Width;
 
+  grpScope.Height := Vittix.DBGrid.Styles.ScaleForPPI(133, Self);
+  ScopeLabel := TLabel.Create(Self);
+  ScopeLabel.Parent := grpScope;
+  ScopeLabel.Caption := 'Rows to export';
+  ScopeLabel.SetBounds(Vittix.DBGrid.Styles.ScaleForPPI(288, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(22, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(260, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(17, Self));
+  cbDataScope := TComboBox.Create(Self);
+  cbDataScope.Name := 'cbDataScope';
+  cbDataScope.Parent := grpScope;
+  cbDataScope.Style := csDropDownList;
+  cbDataScope.SetBounds(Vittix.DBGrid.Styles.ScaleForPPI(288, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(43, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(260, Self),
+    Vittix.DBGrid.Styles.ScaleForPPI(24, Self));
+  cbDataScope.Anchors := [akLeft, akTop, akRight];
+  cbDataScope.Items.Add('Loaded view (existing behavior)');
+  cbDataScope.Items.Add('Current page');
+  cbDataScope.Items.Add('Filtered dataset - all pages');
+  cbDataScope.Items.Add('Entire dataset - all pages');
+  cbDataScope.Items.Add('Selected rows');
+  cbDataScope.ItemIndex := 0;
+  cbDataScope.OnChange := DataScopeChanged;
+
   rbText := TRadioButton.Create(Self);
   rbText.Parent := grpFormat;
   rbText.Name := 'rbText';
@@ -199,7 +234,21 @@ begin
   rbText.Left := rbJSON.Left;
   rbText.Top := rbJSON.Top + rbJSON.Height + 6;
   rbText.Width := rbJSON.Width;
+  rbText.OnClick := rbFormatClick;
 
+  rbPDF := TRadioButton.Create(Self);
+  rbPDF.Parent := grpFormat; rbPDF.Name := 'rbPDF';
+  rbPDF.Caption := 'PDF (printable pages)';
+  rbPDF.SetBounds(rbJSON.Left, rbText.Top + rbText.Height + 6, rbJSON.Width, rbJSON.Height);
+  rbPDF.OnClick := rbFormatClick;
+  cbPDFLayout := TComboBox.Create(Self);
+  cbPDFLayout.Name := 'cbPDFLayout'; cbPDFLayout.Parent := grpFormat;
+  cbPDFLayout.Style := csDropDownList;
+  cbPDFLayout.SetBounds(rbJSON.Left, rbPDF.Top + rbPDF.Height + 6, rbJSON.Width,
+    Vittix.DBGrid.Styles.ScaleForPPI(24,Self));
+  cbPDFLayout.Items.Add('A4 - portrait'); cbPDFLayout.Items.Add('A4 - landscape');
+  cbPDFLayout.Items.Add('Letter - portrait'); cbPDFLayout.Items.Add('Letter - landscape');
+  cbPDFLayout.ItemIndex := 0; cbPDFLayout.Enabled := False;
   PageControl1.ActivePageIndex := 0;
   ProgressBar1.Visible := False;
   lblProgress.Visible := False;
@@ -216,6 +265,25 @@ begin
   // Load defaults now that all controls exist
   LoadDefaults;
   LoadDialogState;
+end;
+
+function TfrmExportDialog.GetDataScope: TVittixDataScope;
+begin
+  if (cbDataScope.ItemIndex < 0) or (cbDataScope.ItemIndex > Ord(High(TVittixDataScope))) then
+    Result := vdsDefault
+  else Result := TVittixDataScope(cbDataScope.ItemIndex);
+end;
+
+procedure TfrmExportDialog.SetDataScope(Value: TVittixDataScope);
+begin
+  if (Ord(Value) < 0) or (Ord(Value) > Ord(High(TVittixDataScope))) then Value := vdsDefault;
+  cbDataScope.ItemIndex := Ord(Value);
+  DataScopeChanged(nil);
+end;
+
+procedure TfrmExportDialog.DataScopeChanged(Sender: TObject);
+begin
+  chkFilteredOnly.Enabled := GetDataScope = vdsDefault;
 end;
 
 procedure TfrmExportDialog.LoadDefaults;
@@ -279,6 +347,7 @@ begin
     vefXML: Result := 'XML';
     vefJSON: Result := 'JSON';
     vefText: Result := 'Text';
+    vefPDF: Result := 'PDF';
   else
     Result := 'CSV';
   end;
@@ -309,7 +378,7 @@ procedure TfrmExportDialog.LoadDialogState;
 var
   Ini: TIniFile;
   FileName: string;
-  FormatIndex: Integer;
+  FormatIndex, ScopeIndex: Integer;
 begin
   FileName := GetStatePath;
   if (FileName = '') or not FileExists(FileName) then
@@ -317,6 +386,8 @@ begin
 
   Ini := TIniFile.Create(FileName);
   try
+    cbPDFLayout.ItemIndex := Ini.ReadInteger('Export','PDFLayout',0);
+    if (cbPDFLayout.ItemIndex<0) or (cbPDFLayout.ItemIndex>3) then cbPDFLayout.ItemIndex:=0;
     FormatIndex := Ini.ReadInteger('Export', 'Format', 0);
     Left := Ini.ReadInteger('Export', 'Left', Left);
     Top := Ini.ReadInteger('Export', 'Top', Top);
@@ -330,13 +401,17 @@ begin
       3: rbHTML.Checked := True;
       4: rbXML.Checked := True;
       5: rbJSON.Checked := True;
-      // vefText = 8 in TVittixExportFormat (6 is the unimplemented PDF slot)
+      // Persisted enum ordinals: PDF=6, Text=8.
+      6: rbPDF.Checked := True;
       8: rbText.Checked := True;
     end;
 
     rbFile.Checked := Ini.ReadBool('Export', 'DestinationFile', True);
     rbClipboard.Checked := not rbFile.Checked;
     chkVisibleOnly.Checked := Ini.ReadBool('Export', 'VisibleOnly', chkVisibleOnly.Checked);
+    ScopeIndex := Ini.ReadInteger('Export', 'DataScope', 0);
+    if (ScopeIndex < 0) or (ScopeIndex > Ord(High(TVittixDataScope))) then ScopeIndex := 0;
+    SetDataScope(TVittixDataScope(ScopeIndex));
     chkFilteredOnly.Checked := Ini.ReadBool('Export', 'FilteredOnly', chkFilteredOnly.Checked);
     chkIncludeHeaders.Checked := Ini.ReadBool('Export', 'IncludeHeaders', chkIncludeHeaders.Checked);
     chkIncludeFooter.Checked := Ini.ReadBool('Export', 'IncludeFooter', chkIncludeFooter.Checked);
@@ -345,6 +420,7 @@ begin
     edtCurrencyFormat.Text := Ini.ReadString('Export', 'CurrencyFormat', edtCurrencyFormat.Text);
     rbFormatClick(Self);
     LoadDestinationStateForFormat(Ini, GetSelectedFormat);
+    if GetSelectedFormat = vefPDF then rbFile.Checked := True;
     rbFileClick(Self);
   finally
     Ini.Free;
@@ -362,6 +438,7 @@ begin
 
   Ini := TIniFile.Create(FileName);
   try
+    Ini.WriteInteger('Export', 'PDFLayout', cbPDFLayout.ItemIndex);
     Ini.WriteInteger('Export', 'Format', Ord(GetSelectedFormat));
     Ini.WriteInteger('Export', 'Left', Left);
     Ini.WriteInteger('Export', 'Top', Top);
@@ -369,6 +446,7 @@ begin
     Ini.WriteInteger('Export', 'Height', Height);
     Ini.WriteInteger('Export', 'ActivePage', GetActivePageIndex);
     Ini.WriteBool('Export', 'VisibleOnly', chkVisibleOnly.Checked);
+    Ini.WriteInteger('Export', 'DataScope', Ord(GetDataScope));
     Ini.WriteBool('Export', 'FilteredOnly', chkFilteredOnly.Checked);
     Ini.WriteBool('Export', 'IncludeHeaders', chkIncludeHeaders.Checked);
     Ini.WriteBool('Export', 'IncludeFooter', chkIncludeFooter.Checked);
@@ -413,6 +491,7 @@ begin
     vefXML:       Result := '.xml';
     vefJSON:      Result := '.json';
     vefText:      Result := '.txt';
+    vefPDF:       Result := '.pdf';
   else
     Result := '.txt';
   end;
@@ -432,6 +511,8 @@ begin
     Result := vefXML
   else if rbJSON.Checked then
     Result := vefJSON
+  else if rbPDF.Checked then
+    Result := vefPDF
   else if rbText.Checked then
     Result := vefText
   else
@@ -440,6 +521,11 @@ end;
 
 procedure TfrmExportDialog.rbFormatClick(Sender: TObject);
 begin
+  grpFormatting.Enabled := GetSelectedFormat <> vefPDF;
+  cbPDFLayout.Enabled := GetSelectedFormat = vefPDF;
+  rbClipboard.Enabled := GetSelectedFormat <> vefPDF;
+  if GetSelectedFormat = vefPDF then rbFile.Checked := True;
+  rbFileClick(Self);
   UpdateFileName;
   
   // Update SaveDialog filter
@@ -458,6 +544,8 @@ begin
       SaveDialog1.Filter := 'JSON Files (*.json)|*.json|All Files (*.*)|*.*';
     vefText:
       SaveDialog1.Filter := 'Text Files (*.txt)|*.txt|All Files (*.*)|*.*';
+    vefPDF:
+      SaveDialog1.Filter := 'PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*';
   end;
 end;
 
@@ -500,11 +588,14 @@ var
   Exporter: TVittixDBGridExporter;
 begin
   Result := 'Preview not available for this format';
+  if GetSelectedFormat = vefPDF then
+    Exit('Save the PDF and open it in a PDF viewer to preview or print its pages.');
   if not Assigned(FGrid) or not Assigned(FGrid.DataSource) or not Assigned(FGrid.DataSource.DataSet) then
     Exit;
 
   Exporter := TVittixDBGridExporter.Create(FGrid);
   try
+    Exporter.Options.Scope := GetDataScope;
     Exporter.Options.ExportVisibleOnly := chkVisibleOnly.Checked;
     Exporter.Options.ExportFilteredOnly := chkFilteredOnly.Checked;
     Exporter.Options.IncludeHeaders := chkIncludeHeaders.Checked;
@@ -555,6 +646,9 @@ begin
   FExporter := TVittixDBGridExporter.Create(FGrid);
   try
     // Configure options
+    if cbPDFLayout.ItemIndex >= 2 then FExporter.PDFOptions.Paper := vppLetter;
+    if Odd(cbPDFLayout.ItemIndex) then FExporter.PDFOptions.Orientation := vpoLandscape;
+    FExporter.Options.Scope := GetDataScope;
     FExporter.Options.ExportVisibleOnly := chkVisibleOnly.Checked;
     FExporter.Options.ExportFilteredOnly := chkFilteredOnly.Checked;
     FExporter.Options.IncludeHeaders := chkIncludeHeaders.Checked;
@@ -660,7 +754,9 @@ begin
   begin
     ProgressBar1.Max := Total;
     ProgressBar1.Position := Current;
-    lblProgress.Caption := Format('Exporting... %d of %d records', [Current, Total]);
+    if GetSelectedFormat = vefPDF then
+      lblProgress.Caption := Format('Preparing PDF... %d of %d', [Current, Total])
+    else lblProgress.Caption := Format('Exporting... %d of %d records', [Current, Total]);
   end;
   // Surface a pending cancel straight into the engine so the row loop
   // stops at the next progress callback even without a pump dispatch.

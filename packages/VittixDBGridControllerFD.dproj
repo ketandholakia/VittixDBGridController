@@ -10,6 +10,9 @@
         <ProjectVersion>20.2</ProjectVersion>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectName Condition="'$(ProjectName)'==''">VittixDBGridControllerFD</ProjectName>
+        <DCC_BplOutput>..\build\$(Platform)\$(Config)</DCC_BplOutput>
+        <DCC_DcpOutput>..\build\$(Platform)\$(Config)</DCC_DcpOutput>
+        <DCC_DcuOutput>..\build\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
         <Base>true</Base>

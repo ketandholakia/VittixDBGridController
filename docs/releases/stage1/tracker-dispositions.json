@@ -1,0 +1,133 @@
+[
+  {
+    "trackerItem": "Legacy integral SUM/AVG overflow rejection, independent extrema and recovery",
+    "releaseIdentifiers": [
+      "REL-001",
+      "REL-018"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Legacy Currency SUM/AVG checked scaled arithmetic and recovery across all",
+    "releaseIdentifiers": [
+      "REL-001",
+      "REL-018",
+      "REL-022"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Legacy decimal quantization and approximate demotion correction across all",
+    "releaseIdentifiers": [
+      "REL-001",
+      "REL-019"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Legacy large-integer and decimal local/server numeric filter correctness",
+    "releaseIdentifiers": [
+      "REL-001",
+      "REL-020",
+      "REL-026"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Explicit trustworthy-source contract and supported backend/platform scope.",
+    "releaseIdentifiers": [
+      "REL-001",
+      "REL-027",
+      "REL-041"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Bookmark exceptions always balance controls, in every scanning path.",
+    "releaseIdentifiers": [
+      "REL-002"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Export to VittixReport — on hold by user direction (2026-12-02); excluded",
+    "releaseIdentifiers": [
+      "REL-035"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Final Win32/Win64 Debug/Release tests and runtime/FD/design package rebuilds.",
+    "releaseIdentifiers": [
+      "REL-012"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Independent regressions for every corrected wrong-result path.",
+    "releaseIdentifiers": [
+      "REL-013",
+      "REL-045"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Final actual Firebird 5 local/server identities, totals, errors and recovery.",
+    "releaseIdentifiers": [
+      "REL-014"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Repeatable 10K/100K/1M scalability evidence including memory/lifecycle.",
+    "releaseIdentifiers": [
+      "REL-006"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Enable and verify ReportMemoryLeaksOnShutdown in test applications, including",
+    "releaseIdentifiers": [
+      "REL-005"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "DPI 100/125/150/200 percent and native/light/dark visual verification.",
+    "releaseIdentifiers": [
+      "REL-007"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Delphi 10.3 and Delphi 12.2 compatibility verification.",
+    "releaseIdentifiers": [
+      "REL-004"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "IDE installation, editing, streaming, inheritance and teardown checks.",
+    "releaseIdentifiers": [
+      "REL-008"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Installer and documentation validation; real application integration.",
+    "releaseIdentifiers": [
+      "REL-009",
+      "REL-010",
+      "REL-011",
+      "REL-041"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  },
+  {
+    "trackerItem": "Final requirement-by-requirement audit with release blockers resolved.",
+    "releaseIdentifiers": [
+      "REL-040"
+    ],
+    "disposition": "Original gate remains open or explicitly deferred; authoritative work/acceptance is in linked ledger"
+  }
+]

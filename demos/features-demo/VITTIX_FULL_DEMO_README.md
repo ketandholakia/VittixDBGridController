@@ -6,6 +6,9 @@ The demo uses a `TClientDataSet` with 50 sample records and does not require an 
 
 ## What it shows
 
+- Wrapped Notes memo content with explicit paragraphs in three-line data rows
+- Lazy master-detail expansion: the status-strip button shows two sample order items per master
+- Nested Customer/Order column bands above ordinary sortable/filterable leaf titles
 - Multi-column sorting
 - Column filters with popup operators, recent values, distinct-value mode, `Not Between`, `Enter` commit, `Esc` cancel, and history clearing
 - Global search across all columns
@@ -16,6 +19,15 @@ The demo uses a `TClientDataSet` with 50 sample records and does not require an 
 - Memo editing, date/time editing, copy-cell/copy-row actions, alternating rows, and live status updates
 
 ## New in this update
+
+- Customer/Contact, Customer/Location and Order bands follow native column visibility/order/width changes
+- Band labels are inert; use the leaf-title row for sorting, filters and resizing/reordering
+
+- Show master-detail rows enables a read-only inline view; use +, Enter/Space and Left/Right to expand/collapse
+- The loader receives an exact parent key and fills independent sample child records; totals/exports remain master-only
+
+- Notes uses ColumnInfo.WordWrap with DataRowLines = 3; narrow the column to see word wrapping
+- Project source paths resolve relative to this checkout; DCUs use the ignored local build directory
 
 - The demo now uses the controller's JSON layout persistence instead of the older hand-rolled INI snapshot
 - Saved demo state lives in `features-demo-state` next to the executable, with a temp fallback if that folder cannot be created
@@ -44,8 +56,10 @@ The demo uses a `TClientDataSet` with 50 sample records and does not require an 
 5. Right-click footer cells to clear or copy aggregations.
 6. Use Save Layout and Load Layout to persist the current arrangement.
 7. Open Export Data to test the export formats, including text and clipboard.
-8. Use HTML Print Preview to save the current grid view and open it in the
-   system browser, then print from the browser.
+8. Use Print PDF to save a landscape PDF with repeated column/band headers and
+   matching scoped footer totals; open the saved PDF in a viewer to print it.
+   Export Data also offers A4/Letter and portrait/landscape PDF choices.
+   PDF text is rasterized; expanded child presentation rows are not printed.
 
 ## Shortcut summary
 

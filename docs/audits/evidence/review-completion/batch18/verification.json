@@ -1,0 +1,71 @@
+{
+  "checkpoint": "Completed batch 17 working-tree source before column bands; batches 16/17 uncommitted, historical HEAD 7b50c5c",
+  "baseline": "New API; no old-source same-fixture failure count or historical speedup",
+  "headerBandsFixtureSHA256": "80DAB8D5AFC46847AE026E4EA397F802CA83839B261094D43D9861B34BE8D080",
+  "filterRowFixtureSHA256": "845209F29A76501A8E30D25811A681756BFB373839F406E66ABFD53661CD10AA",
+  "finalSourceManifestMatchesCurrent": true,
+  "successfulMatrixBuilds": 20,
+  "successfulDemoBuilds": 4,
+  "configurations": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "discovered": 1399,
+      "passed": 1397,
+      "ignored": 2,
+      "headerBandsPassed": 59,
+      "filterRowPassed": 41,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "discovered": 1399,
+      "passed": 1397,
+      "ignored": 2,
+      "headerBandsPassed": 59,
+      "filterRowPassed": 41,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "discovered": 1399,
+      "passed": 1397,
+      "ignored": 2,
+      "headerBandsPassed": 59,
+      "filterRowPassed": 41,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "discovered": 1399,
+      "passed": 1397,
+      "ignored": 2,
+      "headerBandsPassed": 59,
+      "filterRowPassed": 41,
+      "firebirdExecuted": 23,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "visuals": [
+    {
+      "platform": "Win32",
+      "fixturePassed": 59,
+      "sha256": "94EFE7CEC4241C87E46413997358AE301FF9D6EC6199FD81709F84585A6610D8"
+    },
+    {
+      "platform": "Win64",
+      "fixturePassed": 59,
+      "sha256": "94EFE7CEC4241C87E46413997358AE301FF9D6EC6199FD81709F84585A6610D8"
+    }
+  ]
+}

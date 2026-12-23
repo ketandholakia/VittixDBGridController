@@ -6,6 +6,473 @@ releases only.
 
 ## [Unreleased]
 
+### Filter popup value list
+
+- The list offers values as the column displays them, so picking one matches on
+  columns with a `DisplayFormat` or `OnGetText`. Operators that parse their
+  operand (numeric and date comparisons, date equality) still list the stored
+  values, and the list follows the chosen operator.
+
+### Server mode and footer fixes
+
+- A provider bound to a different dataset than the grid's no longer raises
+  from the footer totals, and no longer takes over sorting in `vcmServer`;
+  both stay on the client. `IVittixBoundDataProvider` is a new optional
+  provider interface; `TVittixFireDACProvider` implements it.
+- `ClearFilters` removes the footer's filter set name.
+- A filter or search applied after a server sort stays on the server. It fell
+  back to the client with "the query contains ORDER BY".
+- Hiding a grid now hides its footer.
+- Features demo: Server and Auto modes show a grid bound to the SQLite query.
+
+### Internal: controller split
+
+- Move layout auto-save, scoped/server aggregation, server filter and sort
+  routing, saved filter sets and shared state out of
+  `Vittix.DBGrid.Controller.pas` into `Vittix.DBGrid.Controller.*` units.
+  The public API is unchanged. Projects that list source units explicitly
+  must add the five new units.
+
+### Release preparation: correctness and compatibility
+
+- Preserve stored native integral,Currency and BCD/FMTBCD digits in raw export
+  and clipboard paths;format native decimals before applying display masks.
+  JSON remains numeric;floating source fields retain approximate formatting.
+- Apply the owner-approved XLSX policy:high-precision native values exceeding
+  15 significant digits become text cells;ordinary values stay numeric. Text
+  cells preserve digits but lose ordinary numeric formula behavior.
+- Preserve pending dataset edits during export,filter/sort,selection totals/copy
+  and filter teardown;defer native filter restoration until explicit edit
+  completion. Copying follows the grid's current source binding.
+- Verify copied actual v2.2.0 consumer/DFM compatibility and retain rebuild/
+  migration guidance. Add110 regressions,including fixed-seed independent
+  incremental oracles. Precise display formatting has a measured performance
+  cost requiring review. Financial production remains NO-GO;see the
+  [Stage2 report](docs/releases/V2_3_0_RELEASE_STAGE_2_REPORT.md) and
+  [upgrade draft](docs/releases/V2_3_0_UPGRADE_DRAFT.md).
+
+
+### Grid-specific PDF printing
+
+- Implemented vefPDF and ExportToPDF with driver-independent native GDI raster
+  pages, lossless PDF image streams, repeated headers/bands, wrapped rows, page
+  numbering and matching scoped footer totals.
+- Added PDFOptions for A4/Letter, orientation, margins, font, DPI, title and page
+  limits. Numeric widths are reserved; content that cannot fit raises instead
+  of clipping. Exact numeric cell formatting avoids Double conversions.
+- Added file-only PDF export dialog choices and a landscape Print PDF demo action.
+  Generation stages output before publishing and supports cancellation/atomic
+  file replacement. Text is rasterized, not searchable/selectable; hierarchy
+  presentation/custom drawing is outside this stage.
+- See the [PDF printing contract](docs/design/GRID_PDF_PRINTING.md).
+
+### Column band headers
+
+- Added opt-in ColumnBandsVisible and per-field HeaderBandPath, with up to eight
+  nested levels, adjacent-prefix merging and frozen/scrolling clipping.
+- Kept leaf-title sorting/filtering, native resize/reorder, filter editors and
+  data-row sizing separate from inert band labels. Added geometry APIs and
+  DFM/optional layout persistence, plus Customer/Order bands in the feature demo.
+- Corrected filter editor geometry to retain native hidden-column slots.
+- See the [band-header contract](docs/design/COLUMN_BAND_HEADERS.md).
+
+### Master-detail expandable rows
+
+- Added opt-in MasterDetail settings, lazy OnLoadDetails callbacks and an inline
+  read-only projection with expandable masters, child headers and records.
+- Preserved exact integer/string key identity, bounded master/child snapshots,
+  original-bookmark navigation and master-only totals/export scopes. Invalid source
+  or loader contexts reject publication; edits are not implicitly posted.
+- Added DFM/optional layout persistence, retry/error feedback, grouping suspension,
+  native input/lifecycle coverage and a feature-demo toggle.
+- Corrected stale placeholder cells after invalidation and prevented restoring
+  positional bookmarks across source view changes during display callbacks.
+- See the [native master-detail contract](docs/design/MASTER_DETAIL_ROWS.md).
+
+### Multi-line cell rendering
+
+- Added opt-in ColumnInfo.WordWrap and Grid.DataRowLines (1..32), with clipped
+  Unicode word wrapping, explicit line breaks, memo content and existing display
+  formatting/alignment. Row heights follow visible fonts and DPI without scanning
+  dataset records; native titles, filter band and footer reservations remain.
+- Preserved custom drawing ownership, conditional/selection styling and native
+  editing. Added DFM/optional layout JSON persistence and updated the feature demo.
+- Kept filter editors visible and focused during layout changes by removing
+  unnecessary hide/show cycles. Corrected the demo's absolute source search paths.
+- See the [multi-line contract](docs/design/MULTILINE_CELLS.md).
+
+### Column filter row
+
+- Added opt-in FilterRowVisible with per-field draft editors below native titles,
+  Enter/Escape/Ctrl+Delete handling, inline errors and shared filter routing.
+- Preserved drafts through column layout changes; protected dataset edits, saved
+  OR groups, global search and conflicts with externally changed filters.
+- Persisted the presentation flag in DFM/optional layout JSON. See the
+  [filter-row contract](docs/design/COLUMN_FILTER_ROW.md).
+
+### User-defined summary expressions
+
+- Added ColumnInfo.SummaryExpression with bounded decimal arithmetic, native stored
+  field operands, SUM/AVG/MIN/MAX/COUNT and row/product/ratio formulas.
+- Integrated formulas into the existing client scan, explicit local/selected scopes,
+  grouped subtotal bands and scoped export footers; added diagnostics and DFM/JSON
+  persistence. Unsupported server routes reject rather than total a fetched subset.
+- Kept formula footer scope stable across native selection changes; expression text,
+  output-scale changes, edit-state recalculation and failed scans invalidate formula values.
+- See the [expression contract](docs/design/SUMMARY_EXPRESSIONS.md) for syntax,
+  decimal bounds, rounding, source admission and current limits.
+
+### Checkbox row selection
+
+- Added opt-in indicator checkboxes and Space/Ctrl+Space toggles using the native
+  SelectedRows store, with immediate selected-total refresh and edit-state guards.
+- Preserved checkbox selection colors, indicator/column geometry and native
+  selection gestures; added DFM and optional layout JSON mode persistence.
+- Validated filter/index/binding scope before selected operations, resetting stale
+  positional checks and rejecting unscoped page bookmarks. See the
+  [selection contract](docs/design/CHECKBOX_ROW_SELECTION.md) for paging and input limits.
+
+### Native grouped rows and subtotals
+
+- Added opt-in read-only native CDS/FDMemTable grouping with one to eight levels,
+  noncontiguous-key merging, expand/collapse and original-bookmark detail navigation.
+- Added per-group Count/Sum/Avg/Min/Max with native exact arithmetic, explicit
+  failure states and independent extrema that do not perform unrelated sums.
+- Added committed-write invalidation, coalesced refresh/error recovery, record
+  limits and DFM/optional layout JSON persistence. The normal dataset remains bound.
+- See the [grouping contract](docs/design/ROW_GROUPING.md) for source admission,
+  snapshot costs and the boundaries of this read-only presentation stage.
+
+### Typed conditional formatting
+
+- Added opt-in native typed comparisons, inclusive ranges, null predicates, ISO
+  date/time/timestamp rules and cross-field evaluation while preserving text defaults.
+- Added OnFormatCell after declarative rules, preserving selected/header styling.
+- Corrected DFM condition persistence, independent collection assignment and owned
+  condition lifetime; condition JSON loads atomically with validated operators.
+- See the [typed condition contract](docs/design/TYPED_CELL_CONDITIONS.md) for
+  supported native classes, exact/approximate numeric semantics and callback use.
+
+### Controller extraction and binding safety
+
+- Extracted native data-link dispatch, type-ahead search, persistence and renderer
+  state into four collaborators while retaining the controller facade and DFM API.
+- Preserved Unicode/input policy, application event senders/order, atomic layout
+  writes, lazy saved-set recovery and layout read-lock lifetime.
+- Guarded a pre-existing nil-dataset resize during datasource removal/footer
+  teardown, with matched lifecycle and serialized-artifact regressions.
+
+### Opt-in incremental aggregation
+
+- Added lazy native ClientDataSet/TFDMemTable committed mutation tracking, Count,
+  integer Sum/Avg, legacy Currency/BCD and bounded exact decimal updates. IncrementalAggregation defaults
+  to False; unsupported and uncertain cases retain full scans/provider routing.
+- Preserved application event chains, cancellation, validation failures and
+  wrapper/dataset lifetimes; bulk writes coalesce to one fallback scan.
+- Retained a forced full-scan oracle and added independent-result, mutation,
+  lifecycle and 100,000-row/500-edit scan-count regressions for both containers. See the
+  [incremental contract](docs/design/INCREMENTAL_AGGREGATION.md) for scope limits.
+
+### Data scopes and full-dataset operations
+
+- Added explicit current-page, filtered-dataset, entire-dataset and selected-row
+  scopes for aggregation and export, with compatibility defaults.
+- Added optional independent-cursor and scoped-aggregate provider capabilities;
+  FireDAC unfiltered totals ignore fetch paging, and page-loader exports acquire
+  the full source without changing the displayed page/bookmarks.
+- Matched explicit export footers to their operation scope in all seven formats;
+  explicit grid scopes honor the configured aggregation rather than selection SUM.
+- Retained current application parameters/macros across operations, rejected
+  generated filter-parameter collisions and stale SQL ownership, and protected
+  aggregate execution from intermediate filter/sort requery publication.
+- Added persisted export-scope selection, cancellation/retry coverage and selector
+  geometry checks at 100/125/150/200 percent scaling.
+
+### Strict exact server filtering
+
+- Added optional exact-filter provider preflight/apply capability; existing
+  interfaces and record layouts remain intact.
+- FireDAC admits bounded native integer/BCD relations/ranges and numeric NULL
+  predicates. Unsupported display/global semantics, application refinements and
+  provider/query errors invalidate totals without a client fallback in Server/Auto.
+- Preserved native four-place decimal MIN/MAX returned as Currency variants in
+  exact aggregate mapping; floating and high-scale narrowing remain rejected.
+
+### Server aggregate safety (review completion work)
+
+- Server footer AVG requests SUM/count, retaining the same checked native
+  integral/Currency/BCD representation as client totals. Monetary AVG rounding,
+  native overflow and decimal precision failures are verified on actual Firebird.
+- Match provider entries by field/operation and validate counts/mappings before
+  publishing the complete result array. Exceptions, declined scope and incomplete
+  or invalid results clear all previous totals and propagate without local fallback.
+- Snapshot provider/dataset activation and column mapping during fetch. A deferred
+  datasource replacement rebinds before retry, including changed field types.
+- FireDAC reads native counts into Int64 internally; the unchanged public legacy
+  Integer transport checks capacity explicitly. Exact results keep the wide path.
+  Query results publish only after mapping and resource cleanup complete.
+- Native signed/unsigned numeric conversion and Currency precision/capacity
+  boundaries have standalone Win32/Win64 checks. Backend count capacities remain
+  backend-specific; no billion-row backend execution is claimed.
+- SQLite decimal aggregate expressions that return floating values now explicitly
+  fail checked legacy monetary mapping. This replaces the former approximate
+  Currency conversion. Native count and temporal results remain independently usable.
+
+### Native numeric filter correctness (review completion work)
+
+- Stored native integral/BCD/FMTBCD relations and ranges now compare exact
+  operands/values in both numeric modes. Invalid native operands explicitly
+  fail; textual equality and persisted operator syntax remain unchanged.
+- Default controller RefreshFiltering reapplies active predicates. Failed native
+  filters clear previous totals and latch invalid publication until recovery.
+- SQL integer thresholds use typed Int64 parameters with fractional/out-of-range
+  rewrites and explicit BIGINT context (SIGNED for MySQL). Native Firebird decimal
+  comparisons require validated source precision/scale, preflight common exact
+  capacity and bind native FMTBCD with explicit metadata and CAST context.
+- Added an overload carrying separate numeric domain metadata; existing field,
+  parameter and result record layouts remain unchanged. Unknown/unsupported
+  decimal domains decline before a requery rather than silently rounding.
+- Explicit exact controller server routing is still separately gated; current
+  verified server changes operate through the existing provider route.
+
+### Legacy financial safety (review completion work)
+
+- Legacy integral and Currency SUM/AVG now raise `EIntOverflow` before
+  accumulation overflows, leaving cleared results and balanced controls.
+  MIN/MAX no longer perform irrelevant integer/Currency SUM arithmetic.
+- Legacy native BCD/FMTBCD aggregation requires an exact round trip through
+  Currency. Values outside its capacity raise `EIntOverflow`; loss of decimal
+  digits raises `EInvalidOp`. Sums use checked scaled arithmetic and never
+  silently demote exact decimals to Double. Use exact aggregation for wider or
+  higher-scale native decimal values. Successful safe legacy result types remain.
+- Legacy scan bookmark restoration now guarantees `EnableControls` even when
+  restoring or releasing the bookmark raises, including footer selection scans.
+- Grid messages now reach footer synchronization through a `WndProc` override.
+  The controller never captures or replaces the grid's `WindowProc`, so external
+  chained hooks can survive controller deactivation and destruction. The public
+  `InstallWindowProc` entry point remains as a compatibility no-op.
+- Footer selection totals share the checked legacy accumulator. Exact selection
+  totals bypass legacy arithmetic and enforce the same native-source trust rules
+  as dataset totals; Currency/custom sources cannot be presented as exact.
+  Native high-scale decimal and promoted integer selected totals stay available.
+  Selection counts count non-null values; exact nonnumeric selections show COUNT.
+- Numeric footer masks format integral, Currency and native BCD Variants through
+  native decimal formatting, preserving digits before applying the mask. This
+  corrects large integer/decimal display rounding caused by floating conversion,
+  including selection totals. Approximate floating results keep their float path.
+- These are intentional corrections to previously silent wrong results.
+  Floating-backed Currency source retention and remaining numeric filtering
+  defects are separate unresolved issues; this does not declare release readiness.
+
+### Exact numeric filtering - Phase 3 Checkpoint B8
+
+- Added independent opt-in controller `FilterNumericMode` and standalone engine
+  `NumericMode`. Legacy remains the default. Stored integral and native bounded
+  BCD/FMTBCD relational/range comparisons preserve exact operands and values;
+  textual equality, persisted expressions, date behavior and schemas are unchanged.
+- Added strict locale-aware decimal compilation, explicit unsupported-source and
+  server/auto rejection, latched callback errors and invalid aggregate publication.
+  Floating-backed Currency and numeric calculated/lookup relations are unsupported.
+- Corrected provider fixture lifetime, unsupported aggregate fallback/publication,
+  server activation invalidation, empty compiled groups and exact client reapply.
+- Verified accepted identities with integrated exact aggregates, isolated Firebird
+  financial boundaries, SQLite affinity and four Delphi 12 build/test configurations.
+  Measured 1K–100K legacy/exact filtering on both local dataset types; legacy
+  wrong-result cases remain tracked as release blockers. Win64 Firebird and Delphi
+  10.3 remain unverified. See the B8 implementation audit for evidence and limits.
+
+### Exact aggregation — Phase 3 Checkpoint B7
+
+- Added opt-in exact aggregation mode, exact result status/kind declarations,
+  controller/engine accessors and a focused exact TBcd/Int64 accumulator unit.
+- Legacy mode remains the default and existing `TVittixAggregation` layout,
+  enum ordinals and successful legacy result behavior remain unchanged.
+- Added exact AVG scale and half-even rounding support, exact footer status labels
+  and exact FMTBCD formatting. Server aggregation is bypassed in exact mode until
+  provider exact mapping is complete.
+- Added exact Integer/LargeInt, FMTBCD and mode-switch regressions. See
+  `docs/audits/PHASE_3_B7_EXACT_AGGREGATION_IMPLEMENTATION.md`.
+
+### Performance and investigation — Phase 3 Checkpoint B
+
+- Avoid unused filter display conversion for eligible built-in numeric/date/null
+  predicates. Preserve display-dependent equality/string behavior and custom
+  handlers. Exact numeric legacy conversion remains explicitly characterized,
+  with formatting elision counted separately from safe typed evaluations.
+- Rebuild stale field caches through free notifications, snapshot column identity
+  and field name, and recompile operands after relevant locale changes.
+- Honor the benchmark dataset selector in core scenarios; add accepted-identity
+  oracles, integer/float/Currency/LargeInt cases and opt-in compilation/dispatch
+  diagnostics. Preserve Phase 2 and Checkpoint A reference results.
+- Add a frozen test evaluator, differential/independent regressions, test-only
+  bounded decimal prototypes and real isolated Firebird numeric mapping probes.
+- Proposed exact aggregation architecture is at the owner approval gate. No
+  production aggregation, public record, AVG/overflow policy or result contract
+  changed. See `docs/audits/PHASE_3_CHECKPOINT_B.md` and the two design documents.
+
+### Performance — Phase 3 Checkpoint A
+
+- Skip identical ClientDataSet sorting only after validating activation generation,
+  successful application and the active index definition. Recover prior ordering
+  on failed toggles; clear indicators if recovery is unavailable.
+- Reuse a bounded CSV/TSV row builder, avoid redundant numeric parsing for formula
+  protection, cache XML tag names and avoid escape builders for unchanged XML/JSON
+  strings. Output formats, encodings, financial arithmetic and public APIs remain
+  compatible.
+- Added sort/export operation counters (disabled by default), lifecycle and failure
+  regressions, and reproducible byte/logical export comparisons. See
+  `docs/audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md` for measurements and limitations.
+
+### Added
+
+- **Opt-in performance diagnostics** (`source\Vittix.DBGrid.Diagnostics.pas`).
+  An internal, process-wide instrumentation unit: cumulative counters and
+  `TStopwatch` tick accumulators for aggregation, filtering, sorting,
+  grid painting/cell drawing, footer layout/paint, controller refreshes,
+  exports, distinct-value scans, FireDAC provider round trips and page
+  loads. Disabled by default; the off path costs one branch per
+  instrumented site (no allocations, no locks, no logging, no disk IO, no
+  history). `TVittixDiagScope` is a stack record with exception-safe,
+  idempotent timing. No published properties and no API changes; the
+  existing per-engine `FullScanCount` stays. Instrumentation overhead is
+  measured, not assumed (see the Phase 2 baseline audit).
+- **Standalone benchmark application** under `benchmarks\`
+  (`VittixDBGridBenchmarks`): deterministic synthetic accounting/ERP
+  datasets (1,000-100,000 rows, 10-40 columns, opt-in 1,000,000 stress
+  size), aggregation/filter/sort/render/export/provider/memory scenarios
+  with correctness checks, JSON + CSV output with environment metadata,
+  locale-independent numbers and a documented comparison procedure. It is
+  separate from the regression suite and never runs as part of a
+  functional build.
+
+### Tests
+
+- Phase 2C (see docs/audits/PHASE_2_PERFORMANCE_BASELINE.md): seven
+  diagnostics tests - opt-in gating (disabled counters stay zero), Reset
+  semantics, scope idempotence, stable metric names, and two deterministic
+  operation-count checks (aggregation scans/rows on 100 records; filter
+  evaluation/accepted counts). Suite: 557 found, 555 passed, 2 ignored.
+
+### Docs
+
+- `docs/audits/PHASE_2_PERFORMANCE_BASELINE.md`: the Phase 2 performance
+  baseline - hotspot inventory, instrumentation contract, measured
+  scenarios, scaling, memory, Firebird coverage, instrumentation overhead,
+  confirmed bottleneck ranking (PERF-001..) and the Phase 3 plan.
+- `benchmarks\README.md`: prerequisites, build/run, configuration,
+  Firebird setup, output formats, interpretation and comparison rules.
+
+### Fixed
+
+- **Server timestamp aggregates broke on the FireDAC SQLite backend.**
+  Aggregate expression columns carry no declared type there, so a
+  TIMESTAMP MIN/MAX arrives as the stored ISO text; assigning it straight
+  into the TDateTime accumulator (which converts through Double) raised
+  "Could not convert variant of type (UnicodeString) into type (Double)"
+  and broke the footer for filtered timestamp columns. The server
+  aggregate path now parses the ISO text invariantly and keeps typed
+  varDate values untouched.
+
+### Tests
+
+- Phase 1.1 verification (see docs/audits/PHASE_1_1_VERIFICATION_GATE.md):
+  chained WindowProc lifecycle contract test; financial precision suite
+  (exact Currency 4-decimal sums, negative Min/Max/Sum, LargeInt exact
+  beyond the Double limit, BCD overflow fallback, Currency AVG rounding,
+  Null semantics); server parity tests for BIGINT beyond 2^53, negative
+  DECIMAL Min/Max/SUM and TIMESTAMP aggregates; Firebird 5 integration
+  over an isolated temporary database (exact DECIMAL sums, negative
+  Min/Max parity, native TIME/TIMESTAMP parity) that skips with a
+  printed notice where no bitness-matching Firebird client exists.
+  Suite: 548 found, 546 passed, 2 ignored, 0 failed, 0 leaked on Win32
+  and Win64, Debug and Release.
+
+- Phase 2A baseline reconciliation (see
+  docs/audits/PHASE_1_1_VERIFICATION_GATE.md, corrected in place): the
+  Phase 1.1 LargeInt row had attached the server parity test's `+ 4096`
+  term to the client test's result (client: `2^53+1 + 1 =
+  9007199254740994`; server: `2^53+1 + 1 + 4096 = 9007199254745090` —
+  both tests were and remain correct); the free-notification audit claims
+  are corrected against the installed Delphi 12 RTL and two standalone
+  probes (`tests/probes/`): the base `TComponent.Notification` removes
+  the mutual entries in both death orders, so the Phase 1 destructor-side
+  deregistrations are defensive hardening (they guard against survivors
+  whose `Notification` override skips `inherited`, which would otherwise
+  hang the dying watcher in `RemoveFreeNotifications`), and the exporter
+  is created with a nil owner (the "same-owner no-op" premise was wrong).
+  The DUnitX version shipped with RAD Studio 12 has no genuine runtime
+  skipping, so environment-dependent Firebird skips stay notice-printed
+  and integration coverage is reported separately (matrix column added).
+  Two new regression tests pin the RTL notification semantics. Suite:
+  550 found, 548 passed, 2 ignored, 0 failed, 0 leaked on Win32
+  and Win64, Debug and Release.
+
+### Build
+
+- Generated output is isolated per platform and configuration under
+  `build\<platform>\<config>\` (exe/bpl/dcp, DCUs in a `dcu\`
+  subfolder) — switching between Win32 and Win64 no longer requires
+  manually deleting in-tree DCU files. CI and the test build script
+  point at the new locations; `/build/` is ignored.
+
+- **Export left the dataset unfiltered on empty datasets.** With
+  `ExportFilteredOnly = False` and an active filter, the export toggles
+  filtering off for the scan; on an empty dataset `GetBookmark` returns
+  nil and the cleanup early-exited on the missing bookmark, never
+  restoring `Filtered`. The filter restore is now decoupled from the
+  bookmark, the bookmark is released in a `finally`, and `GotoBookmark`
+  is skipped for inactive datasets.
+- **A failed export cleanup could leave dataset controls disabled.** If
+  the cleanup raised (e.g. a filter handler raising while the export
+  re-enabled filtering), `EnableControls` at the six export iteration
+  sites was skipped. The restore and the controls re-enable now run in
+  separate `finally` blocks at every site.
+- **Controller went deaf after its dataset was destroyed.** Destroying
+  the watched dataset detached the controller's data link from the
+  grid's data source, so a later `DataSource.DataSet := NewDataset`
+  rebuilt nothing (no sorting, filtering or footer aggregates) until the
+  data source object itself was replaced. The notification now clears
+  only the watched pointer; the data link stays registered.
+- **Partial engine initialization could leak engines.** A failure while
+  creating the sort/filter/aggregation engines or the footer now tears
+  the partial set down (`CreateEngines` is all-or-nothing) instead of
+  leaking the earlier instances into the next creation attempt.
+- **Aggregation scan stops when the dataset deactivates mid-scan** (a
+  dataset event handler closing the dataset during traversal) instead of
+  walking a dead cursor.
+- **Stale selection bookmarks no longer fail selection operations.** The
+  footer selection-aggregate walk and the clipboard row copy skip
+  `SelectedRows` entries whose bookmark is no longer valid (deleted
+  rows, reloaded paging page) instead of raising mid-walk.
+- **Server footer aggregates now match the client baseline for BCD and
+  date columns.** BCD/FMTBCD sums keep the exact Currency accumulator
+  (within the Currency range) instead of a float; date/time Min/Max stay
+  `varDate` values instead of float serials; SUM/AVG on dates and
+  aggregates of types the client ignores (boolean, blobs) stay Null
+  instead of meaningless float conversions.
+- **Dangling free notifications removed.** The exporter deregisters its
+  free notifications from the grid/dataset on destruction (they are
+  normally freed later), and the FireDAC pager bar deregisters from its
+  pager. Phase 2A re-verification against the Delphi 12 RTL: the base
+  `TComponent.Notification` already removes the mutual entries when either
+  side dies, so this deregistration is defense in depth — it also guards
+  against survivors whose `Notification` override skips `inherited`, which
+  would otherwise hang the dying watcher's destruction inside
+  `TComponent.RemoveFreeNotifications`. The grid auto-fit also releases
+  its bookmark in a `finally`.
+
+### Tests
+
+- 11 new DUnitX regression tests covering the fixes above (dataset state
+  restoration after export failures including a hostile `SetFiltered`
+  double, empty-dataset exports, dataset-destroyed recovery, pending
+  aggregation timer at controller destruction, aggregation callback
+  exceptions and disable-nesting preservation, server-vs-client BCD/date
+  aggregates on FireDAC/SQLite, exporter teardown notification
+  symmetry). Suite: 535 found, 533 passed, 2 ignored, 0 failed, 0
+  leaked on Win32 and Win64, Debug and Release; all three packages build
+  on both platforms.
+
 ## [2.2.0] - 2026-11-29
 
 ### Added
@@ -746,3 +1213,10 @@ releases only.
 - Footer summary cells not lining up with DBGrid columns at startup
 - Footer alignment drift caused by coordinate-space mismatch
 - ClientDataSet sorting support and related sorting behavior regressions
+
+Stage2 provider follow-up (`954138c`): direct SQL-changing operations reject
+pending query edits;provider destruction preserves the editor/current SQL view
+(including wrapper SQL) instead of cancelling it. Browse-state original-SQL
+restoration is retained. Twelve cases fail before on both targets and pass after;
+the final matrix includes110 new cases. Applications should finish edits before
+releasing a provider when original-SQL teardown restoration is required.

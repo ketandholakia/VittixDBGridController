@@ -1,0 +1,57 @@
+{
+  "beforeControllerLines": 3781,
+  "finalControllerLines": 3146,
+  "publicControllerDeclarationsMatch": true,
+  "eventTypesMatch": true,
+  "gridInterfaceUnchanged": true,
+  "modules": [
+    {
+      "unit": "Vittix.DBGrid.Controller.DataLink",
+      "lines": 72,
+      "imports": [
+        "System.SysUtils",
+        "Data.DB"
+      ]
+    },
+    {
+      "unit": "Vittix.DBGrid.Controller.Search",
+      "lines": 362,
+      "imports": [
+        "System.SysUtils",
+        "System.Diagnostics",
+        "Data.DB",
+        "Vcl.DBGrids",
+        "Vittix.DBGrid.ColumnInfo",
+        "System.Character"
+      ]
+    },
+    {
+      "unit": "Vittix.DBGrid.Controller.Persistence",
+      "lines": 359,
+      "imports": [
+        "System.Classes",
+        "System.SysUtils",
+        "Vcl.DBGrids",
+        "Vcl.Graphics",
+        "Vittix.DBGrid.ColumnInfo",
+        "Vittix.DBGrid.Layout",
+        "Vittix.DBGrid.FilterSets",
+        "System.IOUtils",
+        "System.TypInfo",
+        "Data.DB"
+      ]
+    },
+    {
+      "unit": "Vittix.DBGrid.Renderer",
+      "lines": 119,
+      "imports": [
+        "System.Types",
+        "Vcl.DBGrids",
+        "Vcl.Grids",
+        "Vcl.Graphics",
+        "Vittix.DBGrid.ColumnInfo",
+        "Data.DB"
+      ]
+    }
+  ]
+}

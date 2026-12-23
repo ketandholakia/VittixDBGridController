@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-02",
+  "type": "Stage1 static integrity/provenance checks; no execution/compile/benchmark/database run",
+  "preservedImplementationSHA": "aa8eec8998362d4f16aead042debbc1d081d1a0d",
+  "matrixInputsMatched": 140,
+  "demoInputsMatched": 47,
+  "actualRetainedMatrixRuns": [
+    {
+      "kind": "tests",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "C1F6D7E06D3E658EE9346253D62085C3F9846F279C35AD06639150B42D952F69",
+      "clientSHA256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Debug.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Debug.xml"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "CCDB840DCA691418C7B79FB8B780C9856505AD0F6A69EB7A586721FCA388E5B0",
+      "clientSHA256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Release.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win32-Release.xml"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "0DD6F9AD812DA3C021000A08CDE88540F7AFF0F86EE98ECBC8D4ECF5AF8BEA8F",
+      "clientSHA256": "0B8B81B733820008A0287498912C0A308CFCC35370DE8CC4D496538DF7AA93A6",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Debug.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Debug.xml"
+    },
+    {
+      "kind": "tests",
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "executed": 1443,
+      "ignored": 2,
+      "failures": 0,
+      "errors": 0,
+      "firebirdExecuted": 23,
+      "firebirdSkipped": 0,
+      "exeSHA256": "72ED540F8496478E086E96B0DB106828A22DA1BAFD75C2349E2CCFF94D80D58C",
+      "clientSHA256": "0B8B81B733820008A0287498912C0A308CFCC35370DE8CC4D496538DF7AA93A6",
+      "log": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Release.log",
+      "xml": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\b9a-verification\\matrix\\tests-Win64-Release.xml"
+    }
+  ],
+  "clients": [
+    {
+      "platform": "Win32",
+      "path": "C:/Program Files (x86)/Firebird/Firebird_5_0/fbclient.dll",
+      "sha256": "e9ba227123ec78c8599f27ac1ab6f4f39e90ad5ecf5b16f5a1eed3191b52fffe",
+      "PEMachine": "0x14c",
+      "matchesRetainedMatrix": true
+    },
+    {
+      "platform": "Win64",
+      "path": "build/b9a-verification/firebird-x64/fbclient.dll",
+      "sha256": "0b8b81b733820008a0287498912c0a308cfcc35370de8cc4d496538df7aa93a6",
+      "PEMachine": "0x8664",
+      "matchesRetainedMatrix": true
+    }
+  ],
+  "localTagsUnchanged": true,
+  "trackedResourceBytesUnchanged": true,
+  "ledgerEntries": 45,
+  "allOpenTrackerItemsMapped": 17,
+  "fullMatrixRerun": false,
+  "productionImplementationEdits": false,
+  "publicationScriptExecuted": false,
+  "remoteActions": false
+}

@@ -1,0 +1,47 @@
+{
+  "inputs": [
+    {
+      "path": "demos/features-demo/VittixDBGridFullDemo.dproj",
+      "sha256": "E5001311FC0A9F5B614835715B6D1201EAC13F918CBDBB10E31B793BA04094DD"
+    },
+    {
+      "path": "demos/features-demo/VittixDBGridFullDemo.dpr",
+      "sha256": "D2E993024B9B1E7CFFF2EF82D6C4CA724D168F51110EC9D1EFD3BD2AAF74ECC2"
+    },
+    {
+      "path": "demos/features-demo/VittixDBGridForm.pas",
+      "sha256": "3D2B3299B60178C07CF5B443656C801866C77328993B987E82ECF00942E5AEE1"
+    },
+    {
+      "path": "demos/features-demo/VittixDBGridForm.dfm",
+      "sha256": "34D95F8BD0773F444C2BB626675B67E83D4CD63C17D6B604275F73E9DDB65DEE"
+    }
+  ],
+  "builds": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "passed": true,
+      "logSHA256": "D826E90602761712654E8D777C4FF07869549EA9BC7FEB8679BC36EDE4F00C6F"
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "passed": true,
+      "logSHA256": "D826E90602761712654E8D777C4FF07869549EA9BC7FEB8679BC36EDE4F00C6F"
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "passed": true,
+      "logSHA256": "D826E90602761712654E8D777C4FF07869549EA9BC7FEB8679BC36EDE4F00C6F"
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "passed": true,
+      "logSHA256": "D826E90602761712654E8D777C4FF07869549EA9BC7FEB8679BC36EDE4F00C6F"
+    }
+  ],
+  "runtimeLaunched": false
+}

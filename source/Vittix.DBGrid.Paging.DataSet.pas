@@ -8,7 +8,8 @@ uses
   System.Generics.Collections,
   Data.DB,
   Datasnap.DBClient,
-  Vittix.DBGrid.Paging.GlobalScroll;
+  Vittix.DBGrid.Paging.GlobalScroll,
+  Vittix.DBGrid.Provider;
 
 type
   TVittixLoadPageEvent = procedure(Sender: TObject; APageIndex,
@@ -17,7 +18,7 @@ type
   /// <summary>A page-backed dataset for any source that can load one page
   /// into a TClientDataSet. Define FieldDefs, assign OnLoadPage, then bind
   /// this dataset to the grid. Only the current page is held in memory.</summary>
-  TVittixPagedDataSet = class(TClientDataSet, IVittixGlobalPageScroll)
+  TVittixPagedDataSet = class(TClientDataSet, IVittixGlobalPageScroll, IVittixDataScopeProvider)
   private
     FPageSize: Integer;
     FPageIndex: Integer;
@@ -67,6 +68,9 @@ type
     /// RecordCount, this stays page-local while VirtualScroll is active.
     /// Reading it does not move the dataset cursor.</summary>
     function LoadedRecordCount: Integer;
+    function OpenDataScope(ADataSet: TDataSet; AScope: TVittixDataScope;
+      const AContinue: TFunc<Boolean>; out AResult: TDataSet;
+      out AReason: string): Boolean;
     property PageIndex: Integer read FPageIndex;
     property PageLoaded: Boolean read FPageLoaded;
     property HasMore: Boolean read FHasMore;
@@ -101,7 +105,8 @@ type
 implementation
 
 uses
-  System.Variants;
+  System.Variants,
+  Vittix.DBGrid.Diagnostics;
 
 const
   // Page-scoped bookmarks (virtual mode only): a 16-byte tagged array with
@@ -240,6 +245,7 @@ var
   Scratch: TClientDataSet;
   WasActive: Boolean;
   Committed: Boolean;
+  DiagScope: TVittixDiagScope;
 begin
   if AIndex < 0 then
     raise EArgumentOutOfRangeException.Create('Page index must be nonnegative');
@@ -251,6 +257,9 @@ begin
     raise EInvalidOperation.Create('Post or cancel the edit before changing pages');
   if not Assigned(FOnLoadPage) then
     raise EInvalidOperation.Create('Assign OnLoadPage before opening a page');
+
+  TVittixDBGridDiagnostics.Inc(vdcPageLoadCalls);
+  DiagScope := TVittixDiagScope.Start(vdtPageLoadElapsed);
 
   // Load the page into an internal scratch dataset and adopt its packet
   // through a single atomic Data assignment. The former approach —
@@ -293,6 +302,7 @@ begin
     FreeAndNil(Scratch);
     EnableControls;
     FLoading := False;
+    DiagScope.Stop;
     if not WasActive and not Committed then
       Close;
   end;
@@ -389,6 +399,60 @@ begin
     Result := FTotalCount
   else
     Result := inherited GetRecordCount;
+end;
+
+function TVittixPagedDataSet.OpenDataScope(ADataSet: TDataSet;
+  AScope: TVittixDataScope; const AContinue: TFunc<Boolean>;
+  out AResult: TDataSet; out AReason: string): Boolean;
+var
+  Full, Page: TClientDataSet;
+  Index, I, Rows: Integer;
+begin
+  Result := False; AResult := nil; AReason := '';
+  if (ADataSet <> Self) or not Active or not Assigned(FOnLoadPage) or
+    not (AScope in [vdsFilteredDataset, vdsEntireDataset]) then
+  begin AReason := 'An active page loader is required for this scope'; Exit end;
+  if FLoading or (State in dsEditModes) then
+    raise EVittixDataScopeError.Create('Finish the edit/page load before a scoped operation');
+  Full := TClientDataSet.Create(nil);
+  Page := TClientDataSet.Create(nil);
+  FLoading := True;
+  try
+    Full.FieldDefs.Assign(FieldDefs);
+    for I := 0 to Full.FieldDefs.Count - 1 do
+    begin
+      if Full.FieldDefs[I].DataType = ftAutoInc then Full.FieldDefs[I].DataType := ftInteger;
+      Full.FieldDefs[I].Attributes := Full.FieldDefs[I].Attributes - [faReadonly];
+    end;
+    Full.CreateDataSet;
+    Page.FieldDefs.Assign(FieldDefs); Page.CreateDataSet;
+    Index := 0;
+    repeat
+      if Assigned(AContinue) and not AContinue() then raise EAbort.Create('Scope acquisition cancelled');
+      if Index > MaxInt div FPageSize then
+        raise EVittixDataScopeError.Create('Scope page offset exceeds Integer range');
+      Page.EmptyDataSet;
+      FOnLoadPage(Self, Index, FPageSize, Page);
+      Rows := Page.RecordCount;
+      if Rows > FPageSize then raise EVittixDataScopeError.Create('Page loader exceeded PageSize');
+      Page.First;
+      while not Page.Eof do
+      begin
+        Full.Append;
+        for I := 0 to Page.FieldCount - 1 do Full.Fields[I].Value := Page.Fields[I].Value;
+        Full.Post;
+        Page.Next;
+      end;
+      Inc(Index);
+    until Rows < FPageSize;
+    Full.First;
+    AResult := Full;
+    Full := nil;
+    Result := True;
+  finally
+    FLoading := False;
+    Page.Free; Full.Free;
+  end;
 end;
 
 function TVittixPagedDataSet.LoadedRecordCount: Integer;

@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\Win32\Debug\VittixDBGridTests.exe" total="69" errors="0" failures="2" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="1.513">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="1.513" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="1.512" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixMasterDetailTests" executed="True" result="Failure" success="False" time="1.512" >
+                <results>
+                  <test-case name="DefaultsAreOptIn" executed="True" result="Success" success="True" time="0.021" asserts="0" />
+                  <test-case name="LazyExpansionCopiesChildren.CDS" executed="True" result="Success" success="True" time="0.031" asserts="0" />
+                  <test-case name="LazyExpansionCopiesChildren.FD" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                  <test-case name="ExpansionDoesNotNavigateMaster" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                  <test-case name="CollapseReleasesAndReexpandReloads" executed="True" result="Success" success="True" time="0.022" asserts="0" />
+                  <test-case name="MultipleMastersExpandIndependently" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="EmptyDetailsHaveAnExplicitRow" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="ReloadReplacesOneMaster" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="LoaderFailureLeavesMasterCollapsedAndRetries" executed="True" result="Success" success="True" time="0.021" asserts="0" />
+                  <test-case name="MissingLoaderReportsError" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="InactiveDetailDatasetRejects" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="UnpostedDetailsAreNotPosted" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="PerMasterLimitRejectsBeforePublishing" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="CombinedLimitRetainsOtherExpansions" executed="True" result="Success" success="True" time="0.022" asserts="0" />
+                  <test-case name="MasterLimitBalancesControls" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="NullKeyRejects" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="DuplicateKeyRejects" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="MissingAndUnsupportedKeysReject" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                  <test-case name="StringKeysAreCaseSensitive" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="LargeIntegerKeysRemainExact" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="FloatingKeyArgumentIsRejected" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="ChildNavigationUsesParentBookmark.CDS" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="ChildNavigationUsesParentBookmark.FD" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.CDS edit" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.FD edit" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.CDS insert" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="EditingIsNeverPosted.FD insert" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="CommittedChangesDiscardExpansions.CDS" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="CommittedChangesDiscardExpansions.FD" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="FilterWithEqualCountCannotReuseChildren" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="SortDiscardsExpansionAndKeepsIdentity" executed="True" result="Success" success="True" time="0.020" asserts="0" />
+                  <test-case name="RebindingResetsKeysAndChildren" executed="True" result="Success" success="True" time="0.020" asserts="0" />
+                  <test-case name="SourceCloseAndFreeClearRows" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="LoaderCannotPublishAfterMasterEdit" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="LoaderCannotPublishAfterRebind" executed="True" result="Success" success="True" time="0.021" asserts="0" />
+                  <test-case name="LoaderCannotPublishAfterSourceFree" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="LoaderCannotPublishAfterMutation" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                  <test-case name="DisablingInsideLoaderIsSafe" executed="True" result="Success" success="True" time="0.018" asserts="0" />
+                  <test-case name="ReentrantExpansionRejectsWithoutCorruptingOuterLoad" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="RefreshDropsChildrenWithoutCallingLoader" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="DisplayFailureClearsRowsAndBalancesControls" executed="True" result="Success" success="True" time="0.020" asserts="0" />
+                  <test-case name="RestoreFailureBalancesControlsAndCanRetry" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="ClonedAndRangedMastersReject" executed="True" result="Success" success="True" time="0.020" asserts="0" />
+                  <test-case name="UnknownDatasetSubclassRejects" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="DfmRoundTripStoresOnlySettings" executed="True" result="Success" success="True" time="0.023" asserts="0" />
+                  <test-case name="JsonRoundTripAndLegacyDefaults" executed="True" result="Success" success="True" time="0.027" asserts="0" />
+                  <test-case name="DefaultJsonShapeIsUnchanged" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="InvalidLimitsReject.Zero" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidLimitsReject.Negative" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="InvalidLimitsReject.Too large" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="SettingsAssignmentCopiesAllLimits" executed="True" result="Success" success="True" time="0.019" asserts="0" />
+                  <test-case name="GroupingTemporarilySuspendsDetails" executed="True" result="Success" success="True" time="0.041" asserts="0" />
+                  <test-case name="FilterAndCheckboxBandsAreSuspended" executed="True" result="Success" success="True" time="0.031" asserts="0" />
+                  <test-case name="KeyboardTogglesAndArrowCommands" executed="True" result="Success" success="True" time="0.024" asserts="0" />
+                  <test-case name="MouseGutterToggleAndDoubleClick" executed="True" result="Success" success="True" time="0.065" asserts="0" />
+                  <test-case name="RootTypingDoesNotEditMaster" executed="True" result="Success" success="True" time="0.026" asserts="0" />
+                  <test-case name="ExpansionDoesNotChangeMasterTotalsOrScope" executed="True" result="Success" success="True" time="0.021" asserts="0" />
+                  <test-case name="LayoutChangesInvalidateSnapshot" executed="True" result="Success" success="True" time="0.020" asserts="0" />
+                  <test-case name="ParentAssignmentActivatesDeferredMode" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="NativeMasterDetailRendering" executed="True" result="Success" success="True" time="0.071" asserts="0" />
+                  <test-case name="GutterDoubleClickDoesNotToggleTwice" executed="True" result="Success" success="True" time="0.052" asserts="0" />
+                  <test-case name="ApplicationCanCancelKeyboardToggle" executed="True" result="Success" success="True" time="0.029" asserts="0" />
+                  <test-case name="DetailDisplayCannotImplicitlyPost" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="DetailDisplayMutationRejectsSnapshot" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="ClonedDetailRecordsReject" executed="True" result="Success" success="True" time="0.017" asserts="0" />
+                  <test-case name="ChildRowsNeverEnterSelectedScope" executed="True" result="Success" success="True" time="0.015" asserts="0" />
+                  <test-case name="InvalidatedCellsDoNotRetainOldMasterValues" executed="True" result="Failure" success="False" time="0.014" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [] but got [Master 1]  ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="FilterChangeDuringRefreshNeverRestoresOldViewBookmark" executed="True" result="Failure" success="False" time="0.017" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [3] but got [4] the callback-selected row in the new view stays current ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="EmptyMastersHaveNoExpansionRows" executed="True" result="Success" success="True" time="0.012" asserts="0" />
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

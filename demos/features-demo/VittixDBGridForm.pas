@@ -1,4 +1,4 @@
-unit VittixDBGridForm;
+﻿unit VittixDBGridForm;
 
 interface
 
@@ -30,7 +30,9 @@ uses
   Vittix.DBGrid.ColumnInfo, // This unit is already included by Vittix.DBGrid.Controller, but explicit is fine.
   Vittix.DBGrid.Export.Dialog, // Add this unit
   Vittix.DBGrid.Export.Engine,
+  Vittix.DBGrid.Print.PDF,
   Vittix.DBGrid.Editors,
+  Vittix.DBGrid.MasterDetail,
   Vittix.DBGrid.FilterSets.Dialog,
   FireDAC.Comp.Client,
   FireDAC.Comp.DataSet,
@@ -192,6 +194,15 @@ type
     procedure ClientDataSet1AfterScroll(DataSet: TDataSet);
 
   private
+    FDetailsButton: TButton;
+    // Server/Auto modes show this grid, bound to the SQLite query. The sample
+    // data grid keeps its own columns, bands and editors.
+    FServerGrid: TVittixDBGrid;
+    function ActiveGrid: TVittixDBGrid;
+    procedure CreateServerGrid;
+    procedure EnableClientOnlyControls(AEnabled: Boolean);
+    procedure ToggleDetails(Sender: TObject);
+    procedure LoadOrderDetails(Sender: TObject; const MasterKey: Variant; Details: TClientDataSet);
     function GetDemoStatePath: string;
     function GetGridController: TVittixDBGridController;
     procedure InitializeDataset;
@@ -260,6 +271,10 @@ begin
 
   // Per-column editors and saved filter sets
   ConfigureColumnEditors;
+  VittixGrid.OnLoadDetails := LoadOrderDetails;
+  FDetailsButton := TButton.Create(Self); FDetailsButton.Parent := pnlStatus;
+  FDetailsButton.Align := alRight; FDetailsButton.Width := 170;
+  FDetailsButton.Caption := 'Show master-detail rows'; FDetailsButton.OnClick := ToggleDetails;
   VittixGrid.Controller.FilterSetsFileName :=
     TPath.Combine(GetDemoStatePath, 'filtersets.json');
 
@@ -270,6 +285,9 @@ begin
   ShowMessage(
     'Welcome to Vittix DBGrid Feature Demo!' + sLineBreak + sLineBreak +
     'Features to try:' + sLineBreak +
+    '- Column bands group Customer and Order fields; leaf titles retain sorting, filters and column sizing' + sLineBreak +
+    '- Show master-detail rows opens lazy order items; click + or press Enter on a master to expand' + sLineBreak +
+    '- Notes shows wrapped memo content in three-line rows; narrow its column to try wrapping' + sLineBreak +
     '- Click column headers to sort, or Ctrl+Click for multi-column sorting' + sLineBreak +
     '- Type inside the grid for incremental search (Esc clears, Backspace undoes); the buffer shows in the status bar and footer' + sLineBreak +
     '- Ctrl+C copies the current cell; select rows (Ctrl+Click) and Ctrl+C copies them as TSV, Ctrl+Shift+C with headers - the footer shows selection aggregates' + sLineBreak +
@@ -442,7 +460,8 @@ begin
       if (I mod 5) <> 0 then
       begin
         ClientDataSet1.FieldByName('Notes').AsString :=
-          Format('Order notes for record %d. This is sample data for demonstration.', [I]);
+          Format('Order notes for record %d.' + sLineBreak +
+            'This paragraph wraps when the Notes column is narrowed.', [I]);
         ClientDataSet1.FieldByName('ShippingDate').AsDateTime :=
           Now + Random(30);
       end;
@@ -486,22 +505,28 @@ var
   SortText: string;
   I: Integer;
 begin
-  lblRecordCount.Caption := Format('Records: %d', [ClientDataSet1.RecordCount]);
+  // A query fetches rows on demand, so its RecordCount is not the total: the
+  // server grid's footer count is.
+  if ActiveGrid = VittixGrid then
+    lblRecordCount.Caption := Format('Records: %d', [ClientDataSet1.RecordCount])
+  else
+    lblRecordCount.Caption := 'Records: ' + ActiveGrid.Controller.FooterDisplayText('id');
 
-  if ClientDataSet1.Filtered then
+  if ((ActiveGrid = VittixGrid) and ClientDataSet1.Filtered) or
+     ActiveGrid.Controller.ServerFilterActive then
     lblFilterStatus.Caption := 'Filter: Active'
   else
     lblFilterStatus.Caption := 'Filter: None';
 
   SortText := '';
-  for I := 0 to VittixGrid.ColumnInfo.Count - 1 do
+  for I := 0 to ActiveGrid.ColumnInfo.Count - 1 do
   begin
-    if VittixGrid.ColumnInfo[I].SortOrder <> vsoNone then
+    if ActiveGrid.ColumnInfo[I].SortOrder <> vsoNone then
     begin
       if SortText <> '' then
         SortText := SortText + ', ';
-      SortText := SortText + VittixGrid.ColumnInfo[I].FieldName;
-      if VittixGrid.ColumnInfo[I].SortOrder = vsoDesc then
+      SortText := SortText + ActiveGrid.ColumnInfo[I].FieldName;
+      if ActiveGrid.ColumnInfo[I].SortOrder = vsoDesc then
         SortText := SortText + ' ↓'
       else
         SortText := SortText + ' ↑';
@@ -606,9 +631,9 @@ procedure TfrmVittixDemo.tmrSearchDelayTimer(Sender: TObject);
 begin
   tmrSearchDelay.Enabled := False;
 
-  if Assigned(VittixGrid.Controller) then
+  if Assigned(ActiveGrid.Controller) then
   begin
-    VittixGrid.Controller.SetGlobalFilter(edtGlobalSearch.Text);
+    ActiveGrid.Controller.SetGlobalFilter(edtGlobalSearch.Text);
     UpdateStatusBar;
   end;
 end;
@@ -618,10 +643,11 @@ var
   Controller: TVittixDBGridController;
 begin
   edtGlobalSearch.Clear;
-  Controller := GetGridController;
+  Controller := ActiveGrid.Controller;
   if Assigned(Controller) then
     Controller.ClearFilters;
-  chkShowFiltered.Checked := False;
+  if ActiveGrid = VittixGrid then
+    chkShowFiltered.Checked := False;
   UpdateStatusBar;
   ShowMessage('All filters cleared');
 end;
@@ -692,10 +718,10 @@ procedure TfrmVittixDemo.btnPrintPreviewClick(Sender: TObject);
 var
   Exporter: TVittixDBGridExporter;
 begin
-  SaveDialog1.DefaultExt := 'html';
-  SaveDialog1.FileName := 'grid_print_preview.html';
+  SaveDialog1.DefaultExt := 'pdf';
+  SaveDialog1.FileName := 'grid_print.pdf';
   SaveDialog1.InitialDir := GetDemoStatePath;
-  SaveDialog1.Filter := 'HTML Files (*.html)|*.html';
+  SaveDialog1.Filter := 'PDF Files (*.pdf)|*.pdf';
   if not SaveDialog1.Execute then
     Exit;
 
@@ -703,7 +729,10 @@ begin
   grpExport.Enabled := False;
   try
     Exporter.Options.IncludeFooter := VittixGrid.FooterVisible;
-    Exporter.OpenHTMLPrintPreview(SaveDialog1.FileName);
+    Exporter.PDFOptions.Orientation := vpoLandscape;
+    Exporter.PDFOptions.Title := 'Vittix grid report';
+    Exporter.ExportToPDF(SaveDialog1.FileName);
+    ShowMessage('PDF saved: ' + SaveDialog1.FileName);
   finally
     grpExport.Enabled := True;
     Exporter.Free;
@@ -719,7 +748,7 @@ begin
   StartTime := Now;
   FDConnection1.ExecSQL(
     'CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, ' +
-    'name TEXT, amount REAL, created TIMESTAMP, active INTEGER)');
+    'name VARCHAR(80), amount REAL, created TIMESTAMP, active INTEGER)');
   FDConnection1.ExecSQL('DELETE FROM orders');
   // One recursive-CTE INSERT: fast even for 100k rows, with NULL names
   // and amounts, unicode text and spread dates mixed in.
@@ -766,29 +795,115 @@ begin
   FDQuery1.Open;
 
   // A provider bound to the SQLite query enables the server modes.
-  VittixGrid.Controller.Provider := TVittixFireDACProvider.Create(FDQuery1);
+  CreateServerGrid;
 
-  // Move the grid onto the big table (the ClientDataSet demo data stays
-  // reachable through the Data Operations group only in Client mode).
   cmbFilterMode.OnChange := cmbFilterModeChange;
   lblServerInfo.Caption := 'data: SQLite :memory:, 100000 rows';
+end;
+
+function TfrmVittixDemo.ActiveGrid: TVittixDBGrid;
+begin
+  if Assigned(FServerGrid) and FServerGrid.Visible then
+    Result := FServerGrid
+  else
+    Result := VittixGrid;
+end;
+
+procedure TfrmVittixDemo.CreateServerGrid;
+var
+  Source: TDataSource;
+
+  procedure AddColumn(const AFieldName: string; AWidth: Integer);
+  var
+    Column: TColumn;
+  begin
+    Column := FServerGrid.Columns.Add;
+    Column.FieldName := AFieldName;
+    Column.Width := AWidth;
+  end;
+
+begin
+  Source := TDataSource.Create(Self);
+  Source.DataSet := FDQuery1;
+
+  FServerGrid := TVittixDBGrid.Create(Self);
+  FServerGrid.Visible := False;
+  FServerGrid.Parent := VittixGrid.Parent;
+  FServerGrid.Align := alClient;
+  FServerGrid.Options := VittixGrid.Options - [dgMultiSelect];
+  FServerGrid.ReadOnly := True;
+  FServerGrid.DataSource := Source;
+  // Declared columns keep their widths when a server filter or sort reopens
+  // the query; auto-generated ones are rebuilt.
+  AddColumn('id', 70);
+  AddColumn('name', 220);
+  AddColumn('amount', 130);
+  AddColumn('created', 110);
+  AddColumn('active', 60);
+  FServerGrid.OnTitleClick := VittixGridTitleClick;
+
+  // A provider bound to the query this grid shows enables the server modes.
+  FServerGrid.Controller.Provider := TVittixFireDACProvider.Create(FDQuery1);
+  FServerGrid.Controller.SetColumnAggregation(
+    FServerGrid.Controller.FindColumnByFieldName('id'), vatCount);
+  FServerGrid.Controller.SetColumnAggregation(
+    FServerGrid.Controller.FindColumnByFieldName('amount'), vatSum);
+end;
+
+procedure TfrmVittixDemo.EnableClientOnlyControls(AEnabled: Boolean);
+
+  procedure SetChildren(AParent: TWinControl);
+  var
+    I: Integer;
+  begin
+    for I := 0 to AParent.ControlCount - 1 do
+      AParent.Controls[I].Enabled := AEnabled;
+  end;
+
+begin
+  SetChildren(grpDataOperations);
+  SetChildren(grpDisplay);
+  SetChildren(grpExport);
+  btnSaveFilterSet.Enabled := AEnabled;
+  btnManageFilterSets.Enabled := AEnabled;
+  chkShowFiltered.Enabled := AEnabled;
+  btnSaveConfig.Enabled := AEnabled;
+  btnLoadConfig.Enabled := AEnabled;
+  btnPrintPreview.Enabled := AEnabled;
+  btnRefreshData.Enabled := AEnabled;
+  FDetailsButton.Enabled := AEnabled;
 end;
 
 procedure TfrmVittixDemo.cmbFilterModeChange(Sender: TObject);
 var
   StartTime: TDateTime;
   ElapsedMs: Double;
+  UseServer: Boolean;
 begin
   StartTime := Now;
+  UseServer := cmbFilterMode.ItemIndex in [1, 2];
   case cmbFilterMode.ItemIndex of
-    1: VittixGrid.FilterMode := vcmServer;
-    2: VittixGrid.FilterMode := vcmAuto;
-  else
-    VittixGrid.FilterMode := vcmClient;
+    1: FServerGrid.FilterMode := vcmServer;
+    2: FServerGrid.FilterMode := vcmAuto;
   end;
-  // Re-route the current filter/sort state through the chosen mode.
-  VittixGrid.Controller.RefreshFiltering;
-  VittixGrid.Controller.RefreshSorting;
+
+  // Show the new grid before hiding the old one so the area never blanks.
+  if UseServer then
+  begin
+    FServerGrid.Visible := True;
+    VittixGrid.Visible := False;
+  end
+  else
+  begin
+    VittixGrid.Visible := True;
+    FServerGrid.Visible := False;
+  end;
+  EnableClientOnlyControls(not UseServer);
+
+  // Re-route the current search, filter and sort state through the chosen mode.
+  ActiveGrid.Controller.SetGlobalFilter(edtGlobalSearch.Text);
+  ActiveGrid.Controller.RefreshSorting;
+  UpdateStatusBar;
   ElapsedMs := (Now - StartTime) * MSecsPerDay;
   UpdateServerInfo(Format('switched to %s in %.0f ms',
     [cmbFilterMode.Text, ElapsedMs]));
@@ -797,6 +912,40 @@ end;
 procedure TfrmVittixDemo.UpdateServerInfo(const AExtra: string);
 begin
   lblServerInfo.Caption := 'data: SQLite :memory:, 100000 rows, ' + AExtra;
+end;
+
+{ Master-detail: independent sample rows keyed by the exact master identity. }
+procedure TfrmVittixDemo.LoadOrderDetails(Sender: TObject; const MasterKey: Variant;
+  Details: TClientDataSet);
+var I: Integer;
+begin
+  Details.FieldDefs.Add('Line', ftInteger);
+  Details.FieldDefs.Add('Product', ftWideString, 100);
+  Details.FieldDefs.Add('Quantity', ftInteger);
+  Details.FieldDefs.Add('UnitPrice', ftCurrency);
+  Details.CreateDataSet;
+  for I := 1 to 2 do
+    Details.AppendRecord([I, Format('Order %s item %d', [VarToStr(MasterKey), I]), I, Currency(25.50)]);
+end;
+
+procedure TfrmVittixDemo.ToggleDetails(Sender: TObject);
+begin
+  if VittixGrid.MasterDetail.Enabled then
+  begin
+    VittixGrid.MasterDetail.Enabled := False;
+    FDetailsButton.Caption := 'Show master-detail rows'; Exit;
+  end;
+  if (VittixGrid.FilterMode <> vcmClient) or (VittixGrid.DataSource = nil) or
+    (VittixGrid.DataSource.DataSet <> ClientDataSet1) or VittixGrid.Grouping.Enabled then
+  begin ShowMessage('Use the native ClientDataSet in Client mode without grouping for this demo.'); Exit end;
+  try
+    VittixGrid.MasterDetail.KeyField := 'ID';
+    VittixGrid.MasterDetail.Enabled := True;
+    VittixGrid.RefreshMasterDetail;
+    FDetailsButton.Caption := 'Hide master-detail rows';
+  except on E: Exception do
+    begin VittixGrid.MasterDetail.Enabled := False; ShowMessage(E.Message) end;
+  end;
 end;
 
 { Per-column editors and saved filter sets }
@@ -838,7 +987,17 @@ procedure TfrmVittixDemo.ConfigureColumnEditors;
 var
   Info: TVittixDBGridColumnInfo;
   Column: TColumn;
+  procedure Band(const FieldName, Path: string);
+  var Item: TVittixDBGridColumnInfo;
+  begin Item := VittixGrid.ColumnInfo.FindByFieldName(FieldName);
+    if Item <> nil then Item.HeaderBandPath := Path;
+  end;
 begin
+  // Native multi-line cells: memo content wraps without scanning records.
+  VittixGrid.DataRowLines := 3;
+  Info := VittixGrid.ColumnInfo.FindByFieldName('Notes');
+  if Assigned(Info) then Info.WordWrap := True;
+
   // Pick list on Status: plain captions write to the string field.
   Info := VittixGrid.ColumnInfo.FindByFieldName('Status');
   if Assigned(Info) then
@@ -871,6 +1030,15 @@ begin
   Info := VittixGrid.ColumnInfo.FindByFieldName('StatusName');
   if Assigned(Info) then
     Info.EditorKind := veLookup;
+  Band('CompanyName', 'Customer/Contact'); Band('ContactName', 'Customer/Contact');
+  Band('Email', 'Customer/Contact'); Band('Phone', 'Customer/Contact');
+  Band('Country', 'Customer/Location'); Band('City', 'Customer/Location');
+  Band('OrderDate', 'Order/Dates'); Band('ShippingDate', 'Order/Dates');
+  Band('TotalAmount', 'Order/Amounts'); Band('Quantity', 'Order/Amounts');
+  Band('Discount', 'Order/Amounts'); Band('PaymentMethod', 'Order/Payment');
+  Band('Status', 'Order/Status'); Band('StatusName', 'Order/Status');
+  Band('Notes', 'Notes');
+  VittixGrid.ColumnBandsVisible := True;
 end;
 
 procedure TfrmVittixDemo.btnSaveFilterSetClick(Sender: TObject);
@@ -1068,7 +1236,12 @@ end;
 
 procedure TfrmVittixDemo.VittixGridTitleClick(Column: TColumn);
 begin
-  UpdateStatusBar;
+  // The grid raises this before it sorts, so read the sort state afterwards.
+  TThread.ForceQueue(nil,
+    procedure
+    begin
+      UpdateStatusBar;
+    end);
 end;
 
 procedure TfrmVittixDemo.VittixGridDblClick(Sender: TObject);

@@ -1,0 +1,24 @@
+Vittix.DBGrid benchmark
+  scenario=exactfilter rows=10000 cols=20 dataset=TFDMemTable warmup=2 iterations=5 seed=12345 diag=True visible=False provider=none
+  host: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz (12 logical CPUs), Windows 6.2 build 9200, Win32
+  compiler 36.0, Release build, commit fe19d9203830
+  rows=10000 cols=20 seed=12345  diagnostics=True
+
+
+case                                               min us  median us     max us     p95 us  correct
+integer_legacy                                      12455      12910      16192          -  OK
+integer_exact                                       12324      13243      14505          -  OK
+largeint_boundary_legacy                            16380      17442      18991          -  OK
+largeint_boundary_exact                             16099      16213      16951          -  OK
+decimal_legacy                                      15873      19871      40855          -  OK
+decimal_exact                                       15857      16815      18595          -  OK
+compound_and_legacy                                 22928      24534      25990          -  OK
+compound_and_exact                                  25358      31403      35567          -  OK
+compound_or_legacy                                  24752      27993      30948          -  OK
+compound_or_exact                                   24230      25732      39227          -  OK
+range_legacy                                        16406      19079      21232          -  OK
+range_exact                                         16372      17486      19036          -  OK
+repeat_5x_legacy                                    66390      71541      77876          -  OK
+repeat_5x_exact                                     86003     101058     115084          -  OK
+
+14 results written to J:\Users\Admin\Documents\github\VittixDBGridController\benchmarks\results\review-completion\batch5\fdmemtable-10000\bench-Win32-Release-20261201-154754402

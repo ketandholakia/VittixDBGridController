@@ -1,0 +1,183 @@
+{
+  "verifiedSourceCommit": "e1270210a9c4d92f3b20c825e3937ddd01c75368",
+  "suites": [
+    {
+      "platform": "Win32",
+      "configuration": "Debug",
+      "Found": 664,
+      "Ignored": 2,
+      "Passed": 662,
+      "Leaked": 0,
+      "Failed": 0,
+      "Errored": 0,
+      "FirebirdExecuted": 7,
+      "FirebirdEnvironmentSkipped": 0,
+      "ActualVerifiedCases": 662,
+      "ExecutableSHA256": "5BC44DF5291C78D4722BC7835D8DA70D052A7FAE612B89A854A2792C6C19E77F"
+    },
+    {
+      "platform": "Win32",
+      "configuration": "Release",
+      "Found": 664,
+      "Ignored": 2,
+      "Passed": 662,
+      "Leaked": 0,
+      "Failed": 0,
+      "Errored": 0,
+      "FirebirdExecuted": 7,
+      "FirebirdEnvironmentSkipped": 0,
+      "ActualVerifiedCases": 662,
+      "ExecutableSHA256": "C4A6748800BDDD353ABB136FA8A0999A7E6FE6DF95E16AF09A91E883B73ECA75"
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Debug",
+      "Found": 664,
+      "Ignored": 2,
+      "Passed": 662,
+      "Leaked": 0,
+      "Failed": 0,
+      "Errored": 0,
+      "FirebirdExecuted": 0,
+      "FirebirdEnvironmentSkipped": 7,
+      "ActualVerifiedCases": 655,
+      "ExecutableSHA256": "3CCF86B203DA98D49BA6821E2071B5FA204C85FE6C6F110D310A1A01A2CDC012"
+    },
+    {
+      "platform": "Win64",
+      "configuration": "Release",
+      "Found": 664,
+      "Ignored": 2,
+      "Passed": 662,
+      "Leaked": 0,
+      "Failed": 0,
+      "Errored": 0,
+      "FirebirdExecuted": 0,
+      "FirebirdEnvironmentSkipped": 7,
+      "ActualVerifiedCases": 655,
+      "ExecutableSHA256": "C08F42FB8F9A27CAAF5A5299EDD1CE2767CB6246371D47B57112CD21A7F91FB2"
+    }
+  ],
+  "builds": [
+    {
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win32",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win32",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win64",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "tests/VittixDBGridTests.dproj",
+      "platform": "Win64",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win32",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win32",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win32",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win32",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win32",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win32",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "benchmarks/VittixDBGridBenchmarks.dproj",
+      "platform": "Win32",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "tests/probes/ExactAggregationProbe.dproj",
+      "platform": "Win32",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win64",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win64",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win64",
+      "config": "Debug",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerR.dproj",
+      "platform": "Win64",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerFD.dproj",
+      "platform": "Win64",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "packages/VittixDBGridControllerD.dproj",
+      "platform": "Win64",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "benchmarks/VittixDBGridBenchmarks.dproj",
+      "platform": "Win64",
+      "config": "Release",
+      "passed": true
+    },
+    {
+      "project": "tests/probes/ExactAggregationProbe.dproj",
+      "platform": "Win64",
+      "config": "Release",
+      "passed": true
+    }
+  ]
+}

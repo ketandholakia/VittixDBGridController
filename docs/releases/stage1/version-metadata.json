@@ -1,0 +1,168 @@
+{
+  "projects": [
+    {
+      "path": "benchmarks/VittixDBGridBenchmarks.dproj",
+      "versions": []
+    },
+    {
+      "path": "demos/features-demo/VittixDBGridFullDemo.dproj",
+      "versions": [
+        "1.0.4.0"
+      ]
+    },
+    {
+      "path": "demos/paged-demo/VittixPagedDemo.dproj",
+      "versions": []
+    },
+    {
+      "path": "demos/paged-demo/VittixPagedDemoSelfTest.dproj",
+      "versions": []
+    },
+    {
+      "path": "docs/audits/evidence/review-completion/batch11/before/VittixDBGridTests.dproj",
+      "versions": []
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerD.dproj",
+      "versions": [
+        "1.1.0.0"
+      ]
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerFD.dproj",
+      "versions": [
+        "1.1.0.0"
+      ]
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerR.dproj",
+      "versions": [
+        "1.1.0.0"
+      ]
+    },
+    {
+      "path": "packages/VittixDBGridControllerD.dproj",
+      "versions": [
+        "1.1.0.0"
+      ]
+    },
+    {
+      "path": "packages/VittixDBGridControllerFD.dproj",
+      "versions": [
+        "1.1.0.0"
+      ]
+    },
+    {
+      "path": "packages/VittixDBGridControllerR.dproj",
+      "versions": [
+        "1.1.0.0"
+      ]
+    },
+    {
+      "path": "tests/VittixDBGridTests.dproj",
+      "versions": []
+    },
+    {
+      "path": "tests/probes/ExactAggregationProbe.dproj",
+      "versions": []
+    },
+    {
+      "path": "tests/probes/b9/B9FinancialProbe.dproj",
+      "versions": []
+    }
+  ],
+  "trackedResources": [
+    {
+      "path": "benchmarks/VittixDBGridBenchmarks.res",
+      "sha256": "c706487a1f05ef6136309b59958a3f1c1b6758b7f845e437aff0d02983d543c3",
+      "fixedFileInfo": {
+        "fileVersion": "0.0.0.0",
+        "productVersion": "0.0.0.0"
+      }
+    },
+    {
+      "path": "demos/features-demo/VittixDBGridFullDemo.res",
+      "sha256": "9add3714c68b34aa5045127d9841fa80285cd76a60c4a1f47a450954c6857551",
+      "fixedFileInfo": {
+        "fileVersion": "1.0.4.0",
+        "productVersion": "1.0.4.0"
+      }
+    },
+    {
+      "path": "demos/paged-demo/VittixPagedDemo.res",
+      "sha256": "09240938963606cd80ba7826059167fb3dce844d613aa93a2121f5cce163dcb6",
+      "fixedFileInfo": null
+    },
+    {
+      "path": "demos/paged-demo/VittixPagedDemoSelfTest.res",
+      "sha256": "09240938963606cd80ba7826059167fb3dce844d613aa93a2121f5cce163dcb6",
+      "fixedFileInfo": null
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerD.res",
+      "sha256": "17661529ee5a1b13f026095bc389e427ada0b6264d6885c11bf74d9d1682b251",
+      "fixedFileInfo": {
+        "fileVersion": "1.1.0.0",
+        "productVersion": "1.1.0.0"
+      }
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerFD.res",
+      "sha256": "8da25f38c346fb6d22e72f1b0b578079e5e689272035594c53c93113f629c10d",
+      "fixedFileInfo": {
+        "fileVersion": "1.1.0.0",
+        "productVersion": "1.1.0.0"
+      }
+    },
+    {
+      "path": "packages/D10_3/VittixDBGridControllerR.res",
+      "sha256": "1d51e3db675c6508bb809853d40dc02323affadf24f474ede12e6a33cf6f18ed",
+      "fixedFileInfo": {
+        "fileVersion": "1.1.0.0",
+        "productVersion": "1.1.0.0"
+      }
+    },
+    {
+      "path": "packages/VittixDBGridControllerD.res",
+      "sha256": "17661529ee5a1b13f026095bc389e427ada0b6264d6885c11bf74d9d1682b251",
+      "fixedFileInfo": {
+        "fileVersion": "1.1.0.0",
+        "productVersion": "1.1.0.0"
+      }
+    },
+    {
+      "path": "packages/VittixDBGridControllerFD.res",
+      "sha256": "8da25f38c346fb6d22e72f1b0b578079e5e689272035594c53c93113f629c10d",
+      "fixedFileInfo": {
+        "fileVersion": "1.1.0.0",
+        "productVersion": "1.1.0.0"
+      }
+    },
+    {
+      "path": "packages/VittixDBGridControllerR.res",
+      "sha256": "1d51e3db675c6508bb809853d40dc02323affadf24f474ede12e6a33cf6f18ed",
+      "fixedFileInfo": {
+        "fileVersion": "1.1.0.0",
+        "productVersion": "1.1.0.0"
+      }
+    },
+    {
+      "path": "source/VittixDBGrid.res",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fixedFileInfo": null
+    },
+    {
+      "path": "tests/VittixDBGridTests.res",
+      "sha256": "c706487a1f05ef6136309b59958a3f1c1b6758b7f845e437aff0d02983d543c3",
+      "fixedFileInfo": {
+        "fileVersion": "0.0.0.0",
+        "productVersion": "0.0.0.0"
+      }
+    }
+  ],
+  "scriptDefaults": {
+    "installer/build-installer.ps1": "2.1.0",
+    "installer/VittixDBGridController.iss": "2.2.0"
+  },
+  "proposal": "One authoritative release version input, projected into project/installer/notes metadata and verified before payload creation; not implemented in Stage 1"
+}

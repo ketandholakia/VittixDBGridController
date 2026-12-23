@@ -1,0 +1,22 @@
+[
+  {
+    "name": "LegacyNativeServerAggregateSafetyAndRecovery.Integral overflow",
+    "message": "Method raised [EVariantTypeCastError] was expecting [EIntOverflow]. Could not convert variant of type (FMTBcdVariantType) into type (Int64)"
+  },
+  {
+    "name": "LegacyNativeServerAggregateSafetyAndRecovery.Money average",
+    "message": "Expected [1.0002] but got [1.0001] Legacy native money average uses the client Currency rounding contract"
+  },
+  {
+    "name": "LegacyNativeServerAggregateSafetyAndRecovery.Decimal precision",
+    "message": "Method did not throw any exceptions."
+  },
+  {
+    "name": "LegacyNativeServerAggregateSafetyAndRecovery.Positive Currency capacity",
+    "message": "Method did not throw any exceptions."
+  },
+  {
+    "name": "LegacyNativeServerAggregateSafetyAndRecovery.Negative Currency capacity",
+    "message": "Method did not throw any exceptions."
+  }
+]

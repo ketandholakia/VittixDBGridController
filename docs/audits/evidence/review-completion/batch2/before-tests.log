@@ -1,0 +1,113 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.........................F.....F.F.F.F...F.F.F.F...............................................................F...........................................................................F.....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.F.....F.F......................................................................................................................................................................................................................................................I........I........................................................................................................................................................................................................................................................................................................................................................................................
+
+Tests Found   : 731
+Tests Ignored : 2
+Tests Passed  : 698
+Tests Leaked  : 0
+Tests Failed  : 31
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.BCDSumOverflowRejectsApproximateFallback
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyIntegralOverflowRejectsAndRecovers.PositiveSum
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyIntegralOverflowRejectsAndRecovers.NegativeSum
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyIntegralOverflowRejectsAndRecovers.PositiveAverage
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyIntegralOverflowRejectsAndRecovers.NegativeAverage
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyCurrencyOverflowRejectsAndRecovers.PositiveSum
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyCurrencyOverflowRejectsAndRecovers.NegativeSum
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyCurrencyOverflowRejectsAndRecovers.PositiveAverage
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.AggregationEngine.TVittixAggregationEngineTests.LegacyCurrencyOverflowRejectsAndRecovers.NegativeAverage
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.ClipboardCopy.TVittixClipboardCopyTests.FooterRestoreFailureBalancesControls
+  Message: Condition is True when False expected.
+
+  Vittix.Tests.Controller.Regression.TVittixControllerRegressionTests.ChainedWindowProcAfterControllerDetachKeepsChainAlive
+  Message: Condition is False when True expected. [Controller activation must not replace the grid WindowProc]
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.RestoreFailureBalancesControlsAndInvalidates.Legacy CDS
+  Message: Condition is True when False expected.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.RestoreFailureBalancesControlsAndInvalidates.Legacy FD
+  Message: Condition is True when False expected.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.CDS sum precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.FD sum precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.CDS avg precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.FD avg precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.CDS min precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.FD min precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.CDS max precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.FD max precision
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.CDS sum capacity
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.LegacyDecimalRejectsLossAndRecovers.FD sum capacity
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.CDS legacy integer
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.FD legacy integer
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.CDS legacy currency
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.FD legacy currency
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.CDS legacy decimal
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.FD legacy decimal
+  Message: Method did not throw any exceptions.
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.CDS exact currency
+  Message: Expected [Sum: Unsupported] but got [Sum: 1000000000000000] 
+
+  Vittix.Tests.FinancialSafety.TVittixFinancialSafetyTests.SelectionArithmeticRespectsNumericMode.FD exact currency
+  Message: Expected [Sum: Unsupported] but got [Sum: 1000000000000000] 
+
+

@@ -48,6 +48,9 @@ type
 
 implementation
 
+uses
+  Vittix.DBGrid.Diagnostics;
+
 constructor TVittixFireDACPager.Create(AQuery: TFDQuery; APageSize: Integer);
 begin
   inherited Create(nil);
@@ -102,6 +105,7 @@ function TVittixFireDACPager.OpenPage(AIndex: Integer): Boolean;
 var
   OldSkip, OldMax: Integer;
   OldActive: Boolean;
+  DiagScope: TVittixDiagScope;
 begin
   if not Assigned(FQuery) then
     raise EInvalidOperation.Create('Paging query has been destroyed');
@@ -111,6 +115,9 @@ begin
     raise EArgumentOutOfRangeException.Create('Page offset exceeds Integer range');
   if FQuery.State in dsEditModes then
     raise EInvalidOperation.Create('Post or cancel the edit before changing pages');
+
+  TVittixDBGridDiagnostics.Inc(vdcPageLoadCalls);
+  DiagScope := TVittixDiagScope.Start(vdtPageLoadElapsed);
 
   OldSkip := FQuery.FetchOptions.RecsSkip;
   OldMax := FQuery.FetchOptions.RecsMax;
@@ -144,6 +151,7 @@ begin
     Result := True;
   finally
     FQuery.EnableControls;
+    DiagScope.Stop;
   end;
 end;
 

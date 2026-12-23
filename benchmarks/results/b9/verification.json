@@ -1,0 +1,106 @@
+{
+  "productionBaseline": "cf5ede9018d2eddeea597538021a491f4c63d173",
+  "probeSourceCommit": "9045697543ff6a87b2a906b3e7a9699e17930363",
+  "artifacts": [
+    {
+      "kind": "probes",
+      "platform": "Win32",
+      "configuration": "Debug",
+      "exeSHA256": "3F6C26A97D501494386C792A5AD74CB6CE57B96B41EA35B145390EAFEC0E2E5C",
+      "firebird": "EXECUTED",
+      "unexpectedFailures": 0
+    },
+    {
+      "kind": "probes",
+      "platform": "Win32",
+      "configuration": "Release",
+      "exeSHA256": "CB978050935369D4E4BF41F28CC5BDD8F945F4FC1108CDA38AC028C61C370534",
+      "firebird": "EXECUTED",
+      "unexpectedFailures": 0
+    },
+    {
+      "kind": "baseline",
+      "platform": "Win32",
+      "configuration": "Release",
+      "firebirdExecuted": 7,
+      "firebirdEnvironmentSkipped": 0
+    },
+    {
+      "kind": "probes",
+      "platform": "Win64",
+      "configuration": "Debug",
+      "exeSHA256": "687F4ABE755F3B06F13A68608DF789B0D1467077C9DBDAD2712DC51DABE81752",
+      "firebird": "ENVIRONMENT SKIP",
+      "unexpectedFailures": 0
+    },
+    {
+      "kind": "probes",
+      "platform": "Win64",
+      "configuration": "Release",
+      "exeSHA256": "986C9BAB257C6E7A80E92447EE767CB98CFF1AF2C80430C772E2AB75FE103AC9",
+      "firebird": "ENVIRONMENT SKIP",
+      "unexpectedFailures": 0
+    },
+    {
+      "kind": "baseline",
+      "platform": "Win64",
+      "configuration": "Release",
+      "firebirdExecuted": 0,
+      "firebirdEnvironmentSkipped": 7
+    }
+  ],
+  "probeSourceSHA256": [
+    {
+      "file": ".gitignore",
+      "sha256": "DE6BAABC99C9C6AFA5D4A3FF8F2020348A1EFC8E32D2D389C8C6BF42FDEB1927"
+    },
+    {
+      "file": "B9.Evidence.pas",
+      "sha256": "FFFE29BC805BD2C23D7829ECBB06B0633E273E5BD87FADF2F6530BB2CA5B359F"
+    },
+    {
+      "file": "B9.FastMath.pas",
+      "sha256": "19903C4837AEE49ED0217EFC40FA585C336B81EB017BBECBE68FC45C50DAB7CF"
+    },
+    {
+      "file": "B9.LedgerProbe.pas",
+      "sha256": "43B7F8600439DA0D2732B2B98365558F063586FBAEBD02B79290A373CA4C4112"
+    },
+    {
+      "file": "B9.PerformanceProbe.pas",
+      "sha256": "018C41C20F50B0698ABFFE2F3BFAEC2EA3BED31437F3362CFD242C5466B85881"
+    },
+    {
+      "file": "B9.ProfileProbe.pas",
+      "sha256": "B2ED2D079358E8798090340E659634F91DB52383DDFB64D9A08F89A2481C4EDC"
+    },
+    {
+      "file": "B9.ServerProbe.pas",
+      "sha256": "9A6C4905E1E0399EEC9489DD9E142390669EEE97804D965E465991FAC70EAF63"
+    },
+    {
+      "file": "B9.SourceProbe.pas",
+      "sha256": "6DB8B304468ACAD371167EA18810255DAB5601E1E155B16CA8718D06C573DB1A"
+    },
+    {
+      "file": "B9FinancialProbe.dpr",
+      "sha256": "06456EE1DF55E4739EA91F4FFBC61CB97B0D11CEAEEC45BEEBA8B7F978A36E82"
+    },
+    {
+      "file": "B9FinancialProbe.dproj",
+      "sha256": "FA477FFCE5A7265790470A5D4544CE97A5C91351B2A00763674AD1E6D2B1F230"
+    },
+    {
+      "file": "Prepare-Prototype.cjs",
+      "sha256": "FE1EC0A9C1A68D399E52E5029A005C40F3E1D530BD48F2A2B0A2921DAC8449F0"
+    },
+    {
+      "file": "README.md",
+      "sha256": "FA6EB38F4974165EAE2BD42A5B73E009A9C2FFD7018ABEF5DFC8FFFCA5CE26E7"
+    },
+    {
+      "file": "Run-Investigation.ps1",
+      "sha256": "3F0E64F10E2DEAA5D18DA1AA596853E2577BCC9EBAFDBF033CF996C96DBC268E"
+    }
+  ]
+}

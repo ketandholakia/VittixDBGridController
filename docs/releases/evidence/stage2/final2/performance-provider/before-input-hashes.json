@@ -1,0 +1,234 @@
+[
+  {
+    "path": "source/Vittix.DBGrid.Aggregation.Engine.pas",
+    "sha256": "1106144a8ae6184d486adf5ce2000db60c84496f2d108cdefb5d00879425a7a0"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Clipboard.pas",
+    "sha256": "385efaf7c7f80466a65d3e35b86584315731a2974caa30000cd05771e25f2029"
+  },
+  {
+    "path": "source/Vittix.DBGrid.ColumnChooser.pas",
+    "sha256": "c25d33ef1b87516d659f09682563fef9ec88e496494fcf5d15a5a5dd4ebda621"
+  },
+  {
+    "path": "source/Vittix.DBGrid.ColumnInfo.pas",
+    "sha256": "1dab2644bebd6aff86bbc4e9d77e5c903cdd3ba2aa9f60a89aa0618d994d0316"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Conditions.pas",
+    "sha256": "dbd29de482864ce4d63afebaf79c9e0f4952e4cf94dcca0d586428204352e57e"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.DataLink.pas",
+    "sha256": "73daa3d9a89876d4d14c199ac5d8090fb6363bb44a901982a3fd337aab4e3999"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.pas",
+    "sha256": "5cfabb851c6d6aa7c7b075dd200f60b50f32c39b937ba01c1f0dda5f2e12b26d"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.Persistence.pas",
+    "sha256": "a61ed8f788ca2438c4ebacb717cf2947961b6151637c2fe3fab7c6d1d93b2518"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.Search.pas",
+    "sha256": "c57537afd4ddcf3fa4dd5ddc80b31c51f646d6bc4a9dc82a5b43093ef638bd7a"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Defines.inc",
+    "sha256": "99e46c95fc6baba0230e1b900b163f7411f6243ff7e6552b89a8ee0082707e24"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Diagnostics.pas",
+    "sha256": "5c2ea66217d79bcbf1bb8a02553818ff088506cae25febaab5f4b589d976b930"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Editor.pas",
+    "sha256": "c282b80f67ff5b99e6c33618e32bb75670fa7fe24a1e45f988547be25b6221e1"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Editors.pas",
+    "sha256": "48ae1ae360f294559f5fa1c6e8761197fd5ba308afb92fb07e6ca8889fa48e17"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Exact.Aggregation.pas",
+    "sha256": "cffac4938e2193931de37ea501c363a0e23598beb2b52369960043ba9e01628d"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Dialog.dfm",
+    "sha256": "c42552d06e1518824d0a7ec73df58472c222e0c8cc48acf9dae64c2258416376"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Dialog.pas",
+    "sha256": "40722414f3d8a0f0676191231248d2fae530ac544b2d511c85b9a8d029a0714c"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Engine.pas",
+    "sha256": "903a0f744f82a159d06530b29b80ba66cdf5c5175ae7af241c23ff7bdb0d5a0c"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Engine.pas",
+    "sha256": "b57db1a45ee13e62bed37d237ed68a94a1b463bf8fae5985c9ba3067e6c9bd20"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Popup.pas",
+    "sha256": "610e08472d5cbb8f04da61f713dfe1f83cfec10d5380070c31adad067e65bbc3"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Row.pas",
+    "sha256": "17fd82c0ff18ff84bda5b1d961c26c134fac0d018926b838d86e004d1b20aca9"
+  },
+  {
+    "path": "source/Vittix.DBGrid.FilterSets.Dialog.pas",
+    "sha256": "7139e0930c1c8047353ac0f5b30f4aa598d4c5fe1fa975d6c0b07e3826487797"
+  },
+  {
+    "path": "source/Vittix.DBGrid.FilterSets.pas",
+    "sha256": "dabbd151dc8dbf32431bfda57ca1edf75ca6f7d440950b0044d254fd7effb366"
+  },
+  {
+    "path": "source/Vittix.DBGrid.FooterPanel.pas",
+    "sha256": "64aa137b380520ad8e926feec6ad1219af00ee9a973204f8532e3a390faf45d2"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Grouping.pas",
+    "sha256": "ab5c76893aae8230a7f14dd57658ea60ca64659ffe71bb86d8a6c2f3a70f0116"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Header.Bands.pas",
+    "sha256": "a99d198a03f7fd1f4aa26b33dbfbba58ed3a78e3dec63b6d8477cf1d0b74131a"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Layout.pas",
+    "sha256": "b4cf1c7426eb384fa32d8d13190fed5f68621fe7bde7fa9fa6e7e451a81c5225"
+  },
+  {
+    "path": "source/Vittix.DBGrid.MasterDetail.pas",
+    "sha256": "64b65794474443a1e4a8dfb98030e8412c2e83d1f1fdf414a97124c8ff1f4f00"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Mutations.pas",
+    "sha256": "c65bebd2c2bcca26e1fe060d55ff54715a2c2ac60ee72080468c6d154564fca9"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.Controls.Base.pas",
+    "sha256": "b66b3cd848a4ec4842293ed8e603bc4b1ce7c3dd8ec280bb264575f9c380a7a7"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.Controls.pas",
+    "sha256": "0f1c2b194b4fc321e6aa356d998ef6fbd9fe7078a6f9e19c0f1c6f6dccd4c529"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.DataSet.Controls.pas",
+    "sha256": "d063cbcbdbb919d73f15c790a331234ebd3f1987c8fbf4c79a0f0522af53b365"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.DataSet.pas",
+    "sha256": "80063bfc0a7bb8ce778dddd62010687490662f7f37f0d943c6c2c118067b4083"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.FireDAC.pas",
+    "sha256": "26c310deb1126115d4c0ffb751ffa8db6daad6f84c9019b15ff5e3047219dee4"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.GlobalScroll.pas",
+    "sha256": "8338f23906b9a0924a11789a013ff0639d1a7a3cc619e8a74f6b7abd2382e9e3"
+  },
+  {
+    "path": "source/Vittix.DBGrid.pas",
+    "sha256": "8708a7f90f01c41743de3732acf881a005940bf32c9da5f9311ace585c4717f0"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Print.PDF.pas",
+    "sha256": "31f4ec3613815736acd0f7d715ca7599c662d5c4d52041d2b9a3b594b5f94407"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Provider.FireDAC.pas",
+    "sha256": "69b8219091377afabdfef29e7e692fcad9e4d467f55324f224c63f5788cd7ad3"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Provider.pas",
+    "sha256": "c9dd1d3d2c1197329ff52cb4360f1eff6ab24d154a4a363ad7800216769350f1"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Reg.pas",
+    "sha256": "fd55b00fda41f255d5bab64d078db87e0cc102415ebf779c8d2f4826c4553f80"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Renderer.pas",
+    "sha256": "26d8f38dd6d3dc61fc0d3c258604bc09a8373668684b91ad1b612633320d163b"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Selection.pas",
+    "sha256": "e15eabf648211deb098ec6c22f6a44eb8df33af7b0e08a9ae7d229838ce49932"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Sort.Engine.pas",
+    "sha256": "cdb42cee3b9ef0f0ca452fa709c1a200912d056ecf6d18783acb829eb50feeaf"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Styles.pas",
+    "sha256": "1fa568b88589a7b0aa5dd30063e5dd4580ea2722c552ac3933acd040fc5dc9af"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Summary.Expressions.pas",
+    "sha256": "366101a99de973c369d34054eb94572c92b378f9249555d01c252c2b59bf4966"
+  },
+  {
+    "path": "source/VittixDBGrid.res",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Dataset.pas",
+    "sha256": "976ac291e1ff4ecad645dc61454038640a563a2c492d47eb585335504218594c"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Env.pas",
+    "sha256": "28ddcf70066000e20d893526416755e72cf1ec786939eb13d02e582b4923fd61"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Fixtures.pas",
+    "sha256": "ea92388ce5babb9ef527bb1acddffbc77a92c77d418965dc2a296f36cd8e82db"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Options.pas",
+    "sha256": "78186b5890d487f5e0285ae3cbe9f71546a5725849390559d2daa10e9a6e3e67"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Report.pas",
+    "sha256": "675e35995da7b707ba08d9699f32ced21f88739fe87fffa1bc34a5398623ca0e"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Runner.pas",
+    "sha256": "acebb4eb89c88cb6ff706271f61438d734b6848b9fc5383986559ebd306aa54d"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Core.pas",
+    "sha256": "3dbc435507ff0648d1dcbd45cf4ca2aceae583c8a681a10b784de02894e492b2"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.ExactFilter.pas",
+    "sha256": "08122ca23260edd37690c08dc751ad77748193fa2a7b8f487600fb9c156dbce0"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Export.pas",
+    "sha256": "b5136573b194512b6e0ccd067d5c3e3724eacdb51d3ed8bb96200f1ca9794374"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Memory.pas",
+    "sha256": "baf1550616fb119c889e8108f348f5d49839ab2b59c5b8b906c55a85852c1253"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Provider.pas",
+    "sha256": "5d2ffca104753186ae8426ad1fa3e1bfff304921d15c4f503e9d7e32bbc6f767"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Scenarios.Render.pas",
+    "sha256": "7d260b68740d5ba566cb19d8b7fdaffd49351a124f2e1ff32ef04245f3f8773e"
+  },
+  {
+    "path": "benchmarks/src/Vittix.Benchmarks.Stats.pas",
+    "sha256": "7d348198742b7626119aabcfb6485eb7fe4cf2037e5a328562b8becf5df81a42"
+  }
+]

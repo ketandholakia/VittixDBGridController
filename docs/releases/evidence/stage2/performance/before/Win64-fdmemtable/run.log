@@ -1,0 +1,22 @@
+Vittix.DBGrid benchmark
+  scenario=export rows=10000 cols=20 dataset=TFDMemTable warmup=1 iterations=5 seed=12345 diag=True visible=False provider=none
+  host: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz (12 logical CPUs), Windows 6.2 build 9200, Win64
+  compiler 36.0, Release build, commit 26361fa66dad
+  rows=10000 cols=20 seed=12345  diagnostics=True
+
+
+case                                               min us  median us     max us     p95 us  correct
+export_csv                                         157982     158561     170335          -  OK
+export_tsv                                         154931     157000     157864          -  OK
+export_text                                        138869     140650     141179          -  OK
+export_html                                        221228     223361     228645          -  OK
+export_xml                                         343078     345124     348728          -  OK
+export_json                                        276582     284231     295316          -  OK
+export_xlsx                                        458459     465375     468446          -  OK
+export_csv_filtered                                 31142      31388      33166          -  OK
+export_selection_copy_100rows                        1584       1623       1655          -  OK
+export_csv_file_atomic                             205383     205387     205387          -  OK
+export_clipboard                                        0          0          0          -  NOT MEASURED
+export_tostring_tsv                                158535     159776     160704          -  OK
+
+12 results written to J:\Users\Admin\Documents\github\VittixDBGridController\build\release-stage2-2026-12-02T15-32-34-158Z\performance-before\Win64-fdmemtable\bench-Win64-Release-20261202-213039182

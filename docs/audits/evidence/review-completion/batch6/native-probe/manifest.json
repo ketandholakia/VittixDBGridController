@@ -1,0 +1,17 @@
+{
+  "sourceSHA256": "2BD32642887FE6F285D64E8028B6BA719147433CE3A5CE71F435F9BD48BB9B26",
+  "testedSourceManifestSHA256": "DA1A5BC17FB9307D7330156697BFB6BEE39618CCA4E74C3A14591AC41DB4CDB4",
+  "entries": [
+    {
+      "platform": "Win32",
+      "checks": 22,
+      "executableSHA256": "96E2BCFB9A33909427A2E32C1FF8CBDEEC4A3FA78E26A986EC3D3B7320012604"
+    },
+    {
+      "platform": "Win64",
+      "checks": 22,
+      "executableSHA256": "B99F44835C49C3B42ECB0D88E5856176A969D8A520C338FD770C51659CD894BA"
+    }
+  ],
+  "limitation": "Synthetic native conversion/count boundary checks; no billion-row backend query executed"
+}

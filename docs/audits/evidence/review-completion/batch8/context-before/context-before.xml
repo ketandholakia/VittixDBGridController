@@ -1,0 +1,108 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\scopes-before-context\build\Win32\Debug\VittixDBGridTests.exe" total="41" errors="0" failures="4" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-01" time="1.600">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="1.600" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="1.600" asserts="0" >
+          <results>
+              <test-suite type="Namespace" name="DataScopes" executed="true" result="Failure" success="False" time="1.600" asserts="0" >
+                <results>
+                    <test-suite type="Fixture" name="TVittixDataScopeTests" executed="True" result="Failure" success="False" time="1.033" >
+                      <results>
+                        <test-case name="PageFilteredEntireAndSelectedTotals.Legacy" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="PageFilteredEntireAndSelectedTotals.Exact" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.CSV" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.TSV" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.XLSX" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.HTML" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.XML" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.JSON" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="EveryFormatUsesScopeFieldsAndFooter.Text" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="EntireScopeRetainsApplicationSQLAndParameter" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ClientFilterIsReplayedAcrossAllPages" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="SelectedExportHasExactlySelectedRowsAndEmptyMeansEmpty" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="UnknownProviderCannotMasqueradeAsFullDataset" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="FailedServerTotalsClearAndRecoverWithoutPageScan" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="CancellationPreservesLivePageAndExporter" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="ScopedFooterRejectsTruncation" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="EditIsNotImplicitlyPosted" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="OrderedBaseQueryUsesIndependentFullCursor" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="LocalApplicationRefinementRequiresCurrentPage" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="DialogScopeChoicePersists" executed="True" result="Success" success="True" time="0.059" asserts="0" />
+                        <test-case name="ExplicitScopeDisablesLegacySelectionOverride" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="NativeMemoryContainersHaveCompleteLocalScopes" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                        <test-case name="CancelledFullExportPreservesExistingFile" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="AutoIncrementSelectionKeepsStoredIDs" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="SelectedNativeInt64RetainsAllDigits" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                        <test-case name="CurrentApplicationParametersGovernFullScopes" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [600] but got [180300] ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="GeneratedFilterParametersCannotOverwriteApplicationParameters.Legacy" executed="True" result="Failure" success="False" time="0.002" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Expected [SELECT id, name FROM scope_rows WHERE id >= :VX0] but got [SELECT * FROM (
+SELECT id, name FROM scope_rows WHERE id >= :VX0
+) VITTIX_SUB
+WHERE "id" >= CAST(:vx0 AS BIGINT)]  ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="GeneratedFilterParametersCannotOverwriteApplicationParameters.Exact" executed="True" result="Failure" success="False" time="0.002" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Method did not throw any exceptions. ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ReplacingBaseSQLRequiresProviderReset" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                          <failure>
+                            <message>
+                              <![CDATA[ Method did not throw any exceptions. ]]>
+                            </message>
+                            <stack-trace>
+                              <![CDATA[  ]]>
+                            </stack-trace>
+                          </failure>
+                        </test-case>
+                        <test-case name="ScopeSelectorFitsAtSupportedScales.100 percent" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                        <test-case name="ScopeSelectorFitsAtSupportedScales.125 percent" executed="True" result="Success" success="True" time="0.029" asserts="0" />
+                        <test-case name="ScopeSelectorFitsAtSupportedScales.150 percent" executed="True" result="Success" success="True" time="0.028" asserts="0" />
+                        <test-case name="ScopeSelectorFitsAtSupportedScales.200 percent" executed="True" result="Success" success="True" time="0.026" asserts="0" />
+                      </results>
+                    </test-suite>
+                    <test-suite type="Fixture" name="TVittixFirebirdScopeTests" executed="True" result="Success" success="True" time="0.548" >
+                      <results>
+                        <test-case name="ExactTotalsAndExportShareTheBaseQueryAndTransaction.Native decimal" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                        <test-case name="ExactTotalsAndExportShareTheBaseQueryAndTransaction.Active transaction" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                        <test-case name="FullScopeNeverReexecutesAnActiveWrite" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                      </results>
+                    </test-suite>
+                    <test-suite type="Fixture" name="TVittixPagedScopeTests" executed="True" result="Success" success="True" time="0.019" >
+                      <results>
+                        <test-case name="AllPagesAndScopeTotalsPreservePageAndBookmark" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="FailedAcquisitionNeverPublishesPartialOutput" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="CancellationDoesNotLoadOrMoveTheLivePage" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                        <test-case name="FilteredScopeReplaysFilterOutsideLoadedPage" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                        <test-case name="EntireScopeDoesNotTrustStaleTotalCount" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                      </results>
+                    </test-suite>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

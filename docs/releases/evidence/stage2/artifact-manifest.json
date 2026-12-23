@@ -1,0 +1,3591 @@
+{
+  "correctionCommit": "2f09e9e45a696c8ea80c9cf0c45e4f0e8ff8b45c",
+  "nativeRunDirectory": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "24598108ba96fcc27d15aa4e92ed9fd9672c0d400f261961f6466d285b73f84f",
+      "bytes": 47
+    },
+    {
+      "path": "compatibility/LegacyConsumerProbe.dpr",
+      "sha256": "9bd99fecbe8601b8a16520474c2d7be226a778b255a3e5102845faff1192e90f",
+      "bytes": 1850
+    },
+    {
+      "path": "compatibility/LegacyConsumerProbe.dproj",
+      "sha256": "5544b14744981fa7750fcac4b52ea1229770e1f9606c4e7cf88e4ac4bf1257a5",
+      "bytes": 2397
+    },
+    {
+      "path": "compatibility/rewritten-Win32.dfm",
+      "sha256": "88366b9b790b7ab25bc2a93be900fc5a2c5f2b1b8c4e3cd9551ae3a5c1768b21",
+      "bytes": 16525
+    },
+    {
+      "path": "compatibility/rewritten-Win64.dfm",
+      "sha256": "88366b9b790b7ab25bc2a93be900fc5a2c5f2b1b8c4e3cd9551ae3a5c1768b21",
+      "bytes": 16525
+    },
+    {
+      "path": "compatibility/VittixDBGridForm.dfm",
+      "sha256": "34d95f8bd0773f444c2bb626675b67e83d4cd63c17d6b604275f73e9ddb65dee",
+      "bytes": 14657
+    },
+    {
+      "path": "compatibility/VittixDBGridForm.pas",
+      "sha256": "98b586b0580a08c21467d86b082b94d94a1553f2c9f95daa40435e4ef9b3ddde",
+      "bytes": 34152
+    },
+    {
+      "path": "compatibility/VittixDBGridFullDemo.dpr",
+      "sha256": "d2e993024b9b1e7cfff2ef82d6c4ca724d168f51110ec9d1efd3bd2aaf74ecc2",
+      "bytes": 354
+    },
+    {
+      "path": "final/matrix/ExactAggregationProbe-Win32-Release-build.log",
+      "sha256": "a2d5345b12bb669d2c01b3ef2f603176bf8a193aeaad938c2d0468adece21cf0",
+      "bytes": 2737
+    },
+    {
+      "path": "final/matrix/ExactAggregationProbe-Win64-Release-build.log",
+      "sha256": "a2d5345b12bb669d2c01b3ef2f603176bf8a193aeaad938c2d0468adece21cf0",
+      "bytes": 2737
+    },
+    {
+      "path": "final/matrix/firebird-Win32-Debug.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "final/matrix/firebird-Win32-Release.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "final/matrix/firebird-Win64-Debug.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "final/matrix/firebird-Win64-Release.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "final/matrix/manifest.json",
+      "sha256": "9536959d3d7f5b09751bffe1f15ced6c1abac8f80f46d4d921cd1fae6cf2b84a",
+      "bytes": 33921
+    },
+    {
+      "path": "final/matrix/tests-Win32-Debug.log",
+      "sha256": "d2571115919a36104c7c4d838139c609372bbbce31998b77aef0354a45e88794",
+      "bytes": 3624
+    },
+    {
+      "path": "final/matrix/tests-Win32-Debug.xml",
+      "sha256": "f35a2c54e5fecfe2562334886d9744a102cb4820014e88d5411cca2cf632cf97",
+      "bytes": 262626
+    },
+    {
+      "path": "final/matrix/tests-Win32-Release.log",
+      "sha256": "d2571115919a36104c7c4d838139c609372bbbce31998b77aef0354a45e88794",
+      "bytes": 3624
+    },
+    {
+      "path": "final/matrix/tests-Win32-Release.xml",
+      "sha256": "421957feaeac71e060225034b75747c3982d162439f507c6fc3783c2b0bd5411",
+      "bytes": 262628
+    },
+    {
+      "path": "final/matrix/tests-Win64-Debug.log",
+      "sha256": "d2571115919a36104c7c4d838139c609372bbbce31998b77aef0354a45e88794",
+      "bytes": 3624
+    },
+    {
+      "path": "final/matrix/tests-Win64-Debug.xml",
+      "sha256": "3d7873bba32ded1dbdc0551eaa2ae2736de66a43aebd87b299e8349f3a30b356",
+      "bytes": 262627
+    },
+    {
+      "path": "final/matrix/tests-Win64-Release.log",
+      "sha256": "d2571115919a36104c7c4d838139c609372bbbce31998b77aef0354a45e88794",
+      "bytes": 3624
+    },
+    {
+      "path": "final/matrix/tests-Win64-Release.xml",
+      "sha256": "d220454c49e4617ff3b76c8a50faa804b8fe315c9729d5b9319824d83521fec2",
+      "bytes": 262629
+    },
+    {
+      "path": "final/matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+      "sha256": "d3ab7211de4569152ebff400402a3c49dc4f56165318b8dc67bd2052c5f54e50",
+      "bytes": 11224
+    },
+    {
+      "path": "final/matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+      "sha256": "d3ab7211de4569152ebff400402a3c49dc4f56165318b8dc67bd2052c5f54e50",
+      "bytes": 11224
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerD-Win32-Release-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerD-Win64-Release-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+      "sha256": "cf2a67118531770b76a974af9114e548142be9272a17b414fe006ff0a32f7ebd",
+      "bytes": 6106
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+      "sha256": "cf2a67118531770b76a974af9114e548142be9272a17b414fe006ff0a32f7ebd",
+      "bytes": 6106
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+      "sha256": "cf2a67118531770b76a974af9114e548142be9272a17b414fe006ff0a32f7ebd",
+      "bytes": 6106
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+      "sha256": "cf2a67118531770b76a974af9114e548142be9272a17b414fe006ff0a32f7ebd",
+      "bytes": 6106
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerR-Win32-Release-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridControllerR-Win64-Release-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "final/matrix/VittixDBGridTests-Win32-Debug-build.log",
+      "sha256": "da642c7fb404870bfc09170c0b3056cbc76e761323a4da9e5cebc140602e9af5",
+      "bytes": 22586
+    },
+    {
+      "path": "final/matrix/VittixDBGridTests-Win32-Release-build.log",
+      "sha256": "da642c7fb404870bfc09170c0b3056cbc76e761323a4da9e5cebc140602e9af5",
+      "bytes": 22586
+    },
+    {
+      "path": "final/matrix/VittixDBGridTests-Win64-Debug-build.log",
+      "sha256": "da642c7fb404870bfc09170c0b3056cbc76e761323a4da9e5cebc140602e9af5",
+      "bytes": 22586
+    },
+    {
+      "path": "final/matrix/VittixDBGridTests-Win64-Release-build.log",
+      "sha256": "da642c7fb404870bfc09170c0b3056cbc76e761323a4da9e5cebc140602e9af5",
+      "bytes": 22586
+    },
+    {
+      "path": "performance/after/Win32-clientdataset/bench-Win32-Release-20261202-220248236.csv",
+      "sha256": "4fd2298a9b9880d025a46e590df4812a8608873aeb0e8b1def8ef719734d712d",
+      "bytes": 3407
+    },
+    {
+      "path": "performance/after/Win32-clientdataset/bench-Win32-Release-20261202-220248236.json",
+      "sha256": "511a436370a3ab576df48150aba1b690d36fb3e6d7c73e7ac45304fcd586cc1c",
+      "bytes": 7000
+    },
+    {
+      "path": "performance/after/Win32-clientdataset-run.log",
+      "sha256": "8fd0ed19f2597024668c4bebaf9c1ade178106623357ced28fd51c71b1328801",
+      "bytes": 1829
+    },
+    {
+      "path": "performance/after/Win32-fdmemtable/bench-Win32-Release-20261202-220303993.csv",
+      "sha256": "c6b837dbdb4ad7ace31838f701661f648fc6d12a48d51d07425bd50899c0de9c",
+      "bytes": 3371
+    },
+    {
+      "path": "performance/after/Win32-fdmemtable/bench-Win32-Release-20261202-220303993.json",
+      "sha256": "1adcad21521d918f17339d92167ecae50d4373a520fcdf6a85638c1ed94e6f6d",
+      "bytes": 6958
+    },
+    {
+      "path": "performance/after/Win32-fdmemtable-run.log",
+      "sha256": "6718c48363119344c987ab89d7225aa0e1c313a0cbff12eda3154c3f40459ee4",
+      "bytes": 1823
+    },
+    {
+      "path": "performance/after/Win64-clientdataset/bench-Win64-Release-20261202-220321866.csv",
+      "sha256": "288c07d671e76a9bf3fbbc61555b66ee8a5d0cd0f5dfd9d82785419919207a09",
+      "bytes": 3407
+    },
+    {
+      "path": "performance/after/Win64-clientdataset/bench-Win64-Release-20261202-220321866.json",
+      "sha256": "a781558f5731f8fae39650d85942540d6c54bfff03c4f473ad206a4cae91476f",
+      "bytes": 7003
+    },
+    {
+      "path": "performance/after/Win64-clientdataset-run.log",
+      "sha256": "1315978636f2211619e6c341c9a1ac9b6a3b9a6d36647efbdc928129da1e4929",
+      "bytes": 1829
+    },
+    {
+      "path": "performance/after/Win64-fdmemtable/bench-Win64-Release-20261202-220338364.csv",
+      "sha256": "b8c348b36b61c8fd2fa2ec8aa85a570d13a1deafd828522490ddff64127e9185",
+      "bytes": 3373
+    },
+    {
+      "path": "performance/after/Win64-fdmemtable/bench-Win64-Release-20261202-220338364.json",
+      "sha256": "f702aa81003b259e9243cc5c123ceb0e35b8e3e56f980cf17c0cf7da9f4a5111",
+      "bytes": 6963
+    },
+    {
+      "path": "performance/after/Win64-fdmemtable-run.log",
+      "sha256": "ee1b80170833f41ca8d87dcac8cbd3c498569ffe8f2bfddad732aeeacb20d5c8",
+      "bytes": 1823
+    },
+    {
+      "path": "performance/before/Win32-clientdataset/bench-Win32-Release-20261202-212957257.csv",
+      "sha256": "a7f1bbd899225292a27701f420956c8e0a42131af58162e67104dab75b8934a4",
+      "bytes": 3406
+    },
+    {
+      "path": "performance/before/Win32-clientdataset/bench-Win32-Release-20261202-212957257.json",
+      "sha256": "78e3ebc2d0465c3547658ef8c068ad4c8b1ed319d0e5c57e2f50430c9a8bbe6e",
+      "bytes": 7000
+    },
+    {
+      "path": "performance/before/Win32-clientdataset/run.log",
+      "sha256": "ed5d6cd88cdf21ce55b1ae4548f9168bfd2bbe1f01a148a5836302d3fd2fb098",
+      "bytes": 1830
+    },
+    {
+      "path": "performance/before/Win32-fdmemtable/bench-Win32-Release-20261202-213009220.csv",
+      "sha256": "c4ac6a98d011b3776374f783b20a2673477a3b019d611c70478f63ebe6d666fa",
+      "bytes": 3373
+    },
+    {
+      "path": "performance/before/Win32-fdmemtable/bench-Win32-Release-20261202-213009220.json",
+      "sha256": "eb18f46de013119fe0e882189c139c05211978cd656781740f4c084fadb10077",
+      "bytes": 6961
+    },
+    {
+      "path": "performance/before/Win32-fdmemtable/run.log",
+      "sha256": "24b4352701412d58853fd548370ec86a8a9b7bcd8c177a6cd003660fd9dc4ec6",
+      "bytes": 1824
+    },
+    {
+      "path": "performance/before/Win64-clientdataset/bench-Win64-Release-20261202-213026415.csv",
+      "sha256": "a5bb8d5c0468284a47d906a90691590e98fb0fd6c1becd80cc88108e2dac15d7",
+      "bytes": 3407
+    },
+    {
+      "path": "performance/before/Win64-clientdataset/bench-Win64-Release-20261202-213026415.json",
+      "sha256": "c9679379ff0a069cd991e4d1733d93fbebed260aa4155d564b9678554ab3d6ec",
+      "bytes": 7004
+    },
+    {
+      "path": "performance/before/Win64-clientdataset/run.log",
+      "sha256": "23ad3edf61882b71832a04ff12bdf0f83121d1bb1f4688dbeb5d801eeb8f9b2a",
+      "bytes": 1830
+    },
+    {
+      "path": "performance/before/Win64-fdmemtable/bench-Win64-Release-20261202-213039182.csv",
+      "sha256": "57e7975f65040693400be77f76ca59c7bf672d1dcb4f26ed3bd60deb44b089f2",
+      "bytes": 3373
+    },
+    {
+      "path": "performance/before/Win64-fdmemtable/bench-Win64-Release-20261202-213039182.json",
+      "sha256": "f5c032edd2bdf02b9a9d748d8c844bfc50be12855a5e624d40a8b1f1ad0428ae",
+      "bytes": 6964
+    },
+    {
+      "path": "performance/before/Win64-fdmemtable/run.log",
+      "sha256": "52d964db939349e6ee6f6dccdda79df2a40263967d6240059eb22b30fe59ab88",
+      "bytes": 1824
+    },
+    {
+      "path": "performance/comparison.csv",
+      "sha256": "6dd13d3a7fa9b474cbf8dbde36747686757f336df6e6486978dfbc54e531fb89",
+      "bytes": 11131
+    },
+    {
+      "path": "performance/comparison.json",
+      "sha256": "d0fb185ade54ccded0b6027a1ccc4f34a1a40ab40f97c33fa8fae63de8a53a69",
+      "bytes": 25870
+    },
+    {
+      "path": "precision-gate/.gitattributes",
+      "sha256": "24598108ba96fcc27d15aa4e92ed9fd9672c0d400f261961f6466d285b73f84f",
+      "bytes": 47
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/after/x64/cds-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/after/x64/cds-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision-gate/after/x64/cds-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/after/x64/cds-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/after/x64/comparison.csv",
+      "sha256": "50bf4c16a82ea31bd59af75004e954b9d32213bc92c738e9652d75ba5ac18e14",
+      "bytes": 98315
+    },
+    {
+      "path": "precision-gate/after/x64/comparison.json",
+      "sha256": "797ef20b2d2d4b8a3269fa10ac09bfe773b02f80df57ced396d49396eef61b8b",
+      "bytes": 345165
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/after/x64/fdmem-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/clipboard.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/locale.csv",
+      "sha256": "4638c68575cafd77dce7fe8583b913ff3af43a91f3110a56dac3be321220318a",
+      "bytes": 445
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/raw.csv",
+      "sha256": "972ac9bc42cd91eca40688a350335b65733ca4b7ab227009d96c7fe1aefc8320",
+      "bytes": 466
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/raw.html",
+      "sha256": "2bdc8f0573178a427364ea0438dd1a254c90e90105cb37758fe8092a9aa5668f",
+      "bytes": 1764
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/raw.json",
+      "sha256": "68d9e85516d5992f3687d4b09a7f563e8f6e7e520d70374ca2950676d79eba0e",
+      "bytes": 925
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/raw.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/raw.txt",
+      "sha256": "c0d386898b8a6a73e9bd8640ef96bcb1bd4410eb717e0c39cc9a069465ece57f",
+      "bytes": 971
+    },
+    {
+      "path": "precision-gate/after/x64/firebird-query-decimal38/raw.xml",
+      "sha256": "62b83a755589f6ae39bb0113e324c3ea71d847559bbd4dbd266cf18b5d7b4612",
+      "bytes": 1553
+    },
+    {
+      "path": "precision-gate/after/x64/source-witness.json",
+      "sha256": "2a7a8331a3054ace78b0193ad49f6246ad4e6906f341b37ce9e3616c4083f1ec",
+      "bytes": 18948
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/after/x86/cds-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/after/x86/cds-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision-gate/after/x86/cds-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/after/x86/cds-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/after/x86/comparison.csv",
+      "sha256": "50bf4c16a82ea31bd59af75004e954b9d32213bc92c738e9652d75ba5ac18e14",
+      "bytes": 98315
+    },
+    {
+      "path": "precision-gate/after/x86/comparison.json",
+      "sha256": "994db7c5d6b9a67be249c09f1a82504d8a6b3ecf672c7efe96dab0313e8dbf69",
+      "bytes": 345165
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/after/x86/fdmem-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/clipboard.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/locale.csv",
+      "sha256": "4638c68575cafd77dce7fe8583b913ff3af43a91f3110a56dac3be321220318a",
+      "bytes": 445
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/raw.csv",
+      "sha256": "972ac9bc42cd91eca40688a350335b65733ca4b7ab227009d96c7fe1aefc8320",
+      "bytes": 466
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/raw.html",
+      "sha256": "2bdc8f0573178a427364ea0438dd1a254c90e90105cb37758fe8092a9aa5668f",
+      "bytes": 1764
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/raw.json",
+      "sha256": "68d9e85516d5992f3687d4b09a7f563e8f6e7e520d70374ca2950676d79eba0e",
+      "bytes": 925
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/raw.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/raw.txt",
+      "sha256": "c0d386898b8a6a73e9bd8640ef96bcb1bd4410eb717e0c39cc9a069465ece57f",
+      "bytes": 971
+    },
+    {
+      "path": "precision-gate/after/x86/firebird-query-decimal38/raw.xml",
+      "sha256": "62b83a755589f6ae39bb0113e324c3ea71d847559bbd4dbd266cf18b5d7b4612",
+      "bytes": 1553
+    },
+    {
+      "path": "precision-gate/after/x86/source-witness.json",
+      "sha256": "d98f91baf021b6cb6a1edfbb7f54b10594ef1942d093648c7a260c2977987a40",
+      "bytes": 18897
+    },
+    {
+      "path": "precision-gate/baseline/matrix/ExactAggregationProbe-Win32-Release-build.log",
+      "sha256": "85b7151e02ea3fb699392246002c2a2d2f3011804b6e2f12c160288417a429cf",
+      "bytes": 2737
+    },
+    {
+      "path": "precision-gate/baseline/matrix/ExactAggregationProbe-Win64-Release-build.log",
+      "sha256": "85b7151e02ea3fb699392246002c2a2d2f3011804b6e2f12c160288417a429cf",
+      "bytes": 2737
+    },
+    {
+      "path": "precision-gate/baseline/matrix/firebird-Win32-Debug.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "precision-gate/baseline/matrix/firebird-Win32-Release.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "precision-gate/baseline/matrix/firebird-Win64-Debug.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "precision-gate/baseline/matrix/firebird-Win64-Release.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "precision-gate/baseline/matrix/manifest.json",
+      "sha256": "f050d365944823d578818d647525bce2eda4d17a8d32c83963a8c462a0e6d990",
+      "bytes": 32665
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win32-Debug.log",
+      "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c",
+      "bytes": 3428
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win32-Debug.xml",
+      "sha256": "9541dc781f3aa09731a3f37da2b645a03052f7973ed1fd3c776ee76a9fa594d6",
+      "bytes": 244876
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win32-Release.log",
+      "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c",
+      "bytes": 3428
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win32-Release.xml",
+      "sha256": "433e7a22da3328f1e698446d120831a88762a541b20e69b21be332687fc70f47",
+      "bytes": 244877
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win64-Debug.log",
+      "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c",
+      "bytes": 3428
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win64-Debug.xml",
+      "sha256": "085eb12c1bdba1e19bc206d32b5a35f82cb96bd71209fcc80a357a29d0e16df3",
+      "bytes": 244879
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win64-Release.log",
+      "sha256": "dd11e25febb4aefe518952d660717f66209f8dd252d9c6cd711856256c86bf9c",
+      "bytes": 3428
+    },
+    {
+      "path": "precision-gate/baseline/matrix/tests-Win64-Release.xml",
+      "sha256": "a007268ec867ca5e5b75f6c9e333436a7b24a87d671cf544807cea9c0c20add8",
+      "bytes": 244879
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+      "sha256": "1020d58c39dc64744a6f6b4682f056977dc2c814c35c9f5b58ea6d48e059edb3",
+      "bytes": 11224
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+      "sha256": "1020d58c39dc64744a6f6b4682f056977dc2c814c35c9f5b58ea6d48e059edb3",
+      "bytes": 11224
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+      "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerD-Win32-Release-build.log",
+      "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+      "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerD-Win64-Release-build.log",
+      "sha256": "8edd98d92bdbb33f5be05861f185683a6a47081ef23b77158281f69425fc2924",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+      "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58",
+      "bytes": 6106
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+      "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58",
+      "bytes": 6106
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+      "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58",
+      "bytes": 6106
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+      "sha256": "05bf5862dd48571953baf250c35c38a2077f97ba556ef072e26358f1a5f4bb58",
+      "bytes": 6106
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+      "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerR-Win32-Release-build.log",
+      "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+      "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridControllerR-Win64-Release-build.log",
+      "sha256": "b60d181d438d6d580aabfdec95dc9653a70cf5467b9b0eb4398674795c1969bc",
+      "bytes": 5812
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridTests-Win32-Debug-build.log",
+      "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e",
+      "bytes": 21868
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridTests-Win32-Release-build.log",
+      "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e",
+      "bytes": 21868
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridTests-Win64-Debug-build.log",
+      "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e",
+      "bytes": 21868
+    },
+    {
+      "path": "precision-gate/baseline/matrix/VittixDBGridTests-Win64-Release-build.log",
+      "sha256": "c38b5131dc241e0388a7e77c6620a4d85ccd95f71d70af167b69042b6844809e",
+      "bytes": 21868
+    },
+    {
+      "path": "precision-gate/baseline-run.log",
+      "sha256": "024c7b71b2a690f02d4a0981c576b56954da25b547f940727c1d00480557aebd",
+      "bytes": 572
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/cds-bcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/cds-currency/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/clipboard.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/copy-cell.tsv",
+      "sha256": "15f787fecf0b39ceda5af18944783ecb355fcd5397f30119b819f7913f980110",
+      "bytes": 22
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/locale.csv",
+      "sha256": "e4130044ecce9fdabebfc34b7b1208610130791a4cbf6446933407fc88bd3860",
+      "bytes": 357
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/raw.csv",
+      "sha256": "1a525e820b876b2744cd0b68a561665f385d8e5754eba9d40beaab36866537c4",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/raw.html",
+      "sha256": "1b86ed8e4a22712490f4724a8865289b5b89aef1fb18f7ccf4cb939849455ce1",
+      "bytes": 1624
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/raw.json",
+      "sha256": "cc207afb4dfd05c6b1eb2909b5e9a3d7234764910996fe1580819c20667a0885",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/raw.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/raw.txt",
+      "sha256": "1f1249b2e6cb9f58bbc83d1bf61c5b25c55130872c60c591c7e898ec66fe3f93",
+      "bytes": 603
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/raw.xml",
+      "sha256": "0f1913b8770fac8e5f5fc00b0c63c356a98708b634119cbdf2f4623c8111fd23",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/cds-fmtbcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "959ec54ff6cda1aca547e3d52ddda4023a4c115f4454fe93db9419f90260cbf2",
+      "bytes": 2952
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/cds-int64/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "1b2d6cb3cb0b86146788ce97255a7b976e792999575ddd76c5ce682130afcf30",
+      "bytes": 1833
+    },
+    {
+      "path": "precision-gate/before/x64/comparison.csv",
+      "sha256": "7b3f1435dd9f6cbc69a07d291dfd2899f71eb853ae1654b025f68f1eec7c87b2",
+      "bytes": 98254
+    },
+    {
+      "path": "precision-gate/before/x64/comparison.json",
+      "sha256": "19ffc4a32828b0e59ddda9d472c1cc2771fb13a77aa7fbf75aa97f5e9b847f37",
+      "bytes": 344478
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-bcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-currency/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/clipboard.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/copy-cell.tsv",
+      "sha256": "15f787fecf0b39ceda5af18944783ecb355fcd5397f30119b819f7913f980110",
+      "bytes": 22
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/locale.csv",
+      "sha256": "e4130044ecce9fdabebfc34b7b1208610130791a4cbf6446933407fc88bd3860",
+      "bytes": 357
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/raw.csv",
+      "sha256": "1a525e820b876b2744cd0b68a561665f385d8e5754eba9d40beaab36866537c4",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/raw.html",
+      "sha256": "1b86ed8e4a22712490f4724a8865289b5b89aef1fb18f7ccf4cb939849455ce1",
+      "bytes": 1624
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/raw.json",
+      "sha256": "cc207afb4dfd05c6b1eb2909b5e9a3d7234764910996fe1580819c20667a0885",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/raw.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/raw.txt",
+      "sha256": "1f1249b2e6cb9f58bbc83d1bf61c5b25c55130872c60c591c7e898ec66fe3f93",
+      "bytes": 603
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/raw.xml",
+      "sha256": "0f1913b8770fac8e5f5fc00b0c63c356a98708b634119cbdf2f4623c8111fd23",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-fmtbcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "959ec54ff6cda1aca547e3d52ddda4023a4c115f4454fe93db9419f90260cbf2",
+      "bytes": 2952
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/fdmem-int64/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "1b2d6cb3cb0b86146788ce97255a7b976e792999575ddd76c5ce682130afcf30",
+      "bytes": 1833
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/clipboard.tsv",
+      "sha256": "0856a12508a5e9ca54e09b2e5c74181b7500ba6dc3e450311d8ac7e371d48d99",
+      "bytes": 426
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/copy-cell.tsv",
+      "sha256": "15f787fecf0b39ceda5af18944783ecb355fcd5397f30119b819f7913f980110",
+      "bytes": 22
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/locale.csv",
+      "sha256": "24dd9251faeeb330c2d6db6dafc5a0de53c50cb9b7e4520ded65eb66242615cd",
+      "bytes": 410
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/raw.csv",
+      "sha256": "861848a5d9e0c12372c511f53b681a71bd029dd33d6acf75c5a6e92eb87075b1",
+      "bytes": 426
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/raw.html",
+      "sha256": "e39858269f681568823170867465d66dee839dd05cb99dcf71c6fbe1fab6178d",
+      "bytes": 1729
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/raw.json",
+      "sha256": "c04d9722244846f038210ebac7c8194a0a56c41b296d020620cd4e3b8d39b5c8",
+      "bytes": 885
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/raw.tsv",
+      "sha256": "0856a12508a5e9ca54e09b2e5c74181b7500ba6dc3e450311d8ac7e371d48d99",
+      "bytes": 426
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/raw.txt",
+      "sha256": "85e3755bf3245527b186992079c41db9b60f1ca08c09b2162fb653087ff5a526",
+      "bytes": 663
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/raw.xml",
+      "sha256": "e9273779bad99b8346219d1044a0c81ca4a86ad68d131a19132ef36234cc4a23",
+      "bytes": 1513
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x64/firebird-query-decimal38/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "39aa127b44bb460a0e21cfd4d4b49e103a39d265a7399cd017ff08eb29f0d63e",
+      "bytes": 3247
+    },
+    {
+      "path": "precision-gate/before/x64/source-witness.json",
+      "sha256": "2a7a8331a3054ace78b0193ad49f6246ad4e6906f341b37ce9e3616c4083f1ec",
+      "bytes": 18948
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/cds-bcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/cds-currency/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/clipboard.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/copy-cell.tsv",
+      "sha256": "15f787fecf0b39ceda5af18944783ecb355fcd5397f30119b819f7913f980110",
+      "bytes": 22
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/locale.csv",
+      "sha256": "9c1bc29368f4d9c400afe55eb84151f30762c7b770353dc4b833f20e8a6d73a5",
+      "bytes": 357
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/raw.csv",
+      "sha256": "1a525e820b876b2744cd0b68a561665f385d8e5754eba9d40beaab36866537c4",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/raw.html",
+      "sha256": "208cc202868f55bccb967bcc222d6191deb53791c1ddee856275b3a89c5fccf4",
+      "bytes": 1624
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/raw.json",
+      "sha256": "cc207afb4dfd05c6b1eb2909b5e9a3d7234764910996fe1580819c20667a0885",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/raw.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/raw.txt",
+      "sha256": "a06248218429af79ad4982293329c53e0466de33311c23b448e1a4561404b053",
+      "bytes": 603
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/raw.xml",
+      "sha256": "0f1913b8770fac8e5f5fc00b0c63c356a98708b634119cbdf2f4623c8111fd23",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/cds-fmtbcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "959ec54ff6cda1aca547e3d52ddda4023a4c115f4454fe93db9419f90260cbf2",
+      "bytes": 2952
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/cds-int64/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "1b2d6cb3cb0b86146788ce97255a7b976e792999575ddd76c5ce682130afcf30",
+      "bytes": 1833
+    },
+    {
+      "path": "precision-gate/before/x86/comparison.csv",
+      "sha256": "22afeed0dc99c6746a3fd8c250749e9fc3185df74b8f0b588fc1fc5c8ee0d933",
+      "bytes": 98236
+    },
+    {
+      "path": "precision-gate/before/x86/comparison.json",
+      "sha256": "697c7dde5d4969863a2b99cafd5c1123ae0246760a81ce5c40d95514a3e80dd9",
+      "bytes": 344460
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-bcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-currency/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "625abfd8d1591bf34c3a190ef2084a333e27c4fef46aa55d56ed5c2148ba2ed2",
+      "bytes": 1228
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/clipboard.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/copy-cell.tsv",
+      "sha256": "15f787fecf0b39ceda5af18944783ecb355fcd5397f30119b819f7913f980110",
+      "bytes": 22
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/locale.csv",
+      "sha256": "9c1bc29368f4d9c400afe55eb84151f30762c7b770353dc4b833f20e8a6d73a5",
+      "bytes": 357
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/raw.csv",
+      "sha256": "1a525e820b876b2744cd0b68a561665f385d8e5754eba9d40beaab36866537c4",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/raw.html",
+      "sha256": "208cc202868f55bccb967bcc222d6191deb53791c1ddee856275b3a89c5fccf4",
+      "bytes": 1624
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/raw.json",
+      "sha256": "cc207afb4dfd05c6b1eb2909b5e9a3d7234764910996fe1580819c20667a0885",
+      "bytes": 786
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/raw.tsv",
+      "sha256": "46895451104ad61beb01dfb85a563f5e68bc380fb3e5c22be8ed07fc2166debc",
+      "bytes": 373
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/raw.txt",
+      "sha256": "a06248218429af79ad4982293329c53e0466de33311c23b448e1a4561404b053",
+      "bytes": 603
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/raw.xml",
+      "sha256": "0f1913b8770fac8e5f5fc00b0c63c356a98708b634119cbdf2f4623c8111fd23",
+      "bytes": 1356
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-fmtbcd/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "959ec54ff6cda1aca547e3d52ddda4023a4c115f4454fe93db9419f90260cbf2",
+      "bytes": 2952
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/fdmem-int64/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "1b2d6cb3cb0b86146788ce97255a7b976e792999575ddd76c5ce682130afcf30",
+      "bytes": 1833
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/clipboard.tsv",
+      "sha256": "0856a12508a5e9ca54e09b2e5c74181b7500ba6dc3e450311d8ac7e371d48d99",
+      "bytes": 426
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/copy-cell.tsv",
+      "sha256": "15f787fecf0b39ceda5af18944783ecb355fcd5397f30119b819f7913f980110",
+      "bytes": 22
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/locale.csv",
+      "sha256": "1d6d5f3719fceb2ba7bb7ef6458a13ba6888ae6f886168c3c99ad00f0cff5090",
+      "bytes": 410
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/raw.csv",
+      "sha256": "861848a5d9e0c12372c511f53b681a71bd029dd33d6acf75c5a6e92eb87075b1",
+      "bytes": 426
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/raw.html",
+      "sha256": "096b7e3efcc14539f90cf7941ae7609d7176a21f9767a051fed6c5d76b96987f",
+      "bytes": 1729
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/raw.json",
+      "sha256": "c04d9722244846f038210ebac7c8194a0a56c41b296d020620cd4e3b8d39b5c8",
+      "bytes": 885
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/raw.tsv",
+      "sha256": "0856a12508a5e9ca54e09b2e5c74181b7500ba6dc3e450311d8ac7e371d48d99",
+      "bytes": 426
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/raw.txt",
+      "sha256": "1f24fc78e958921e44da8da3118a4f8ebbd9dd331f1658b9d06282d40eeff331",
+      "bytes": 663
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/raw.xml",
+      "sha256": "e9273779bad99b8346219d1044a0c81ca4a86ad68d131a19132ef36234cc4a23",
+      "bytes": 1513
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/xlsx-xml/[Content_Types].xml",
+      "sha256": "d93ae11b5d906561eea7bd0b60018cf6573b8c681ac75d83c3cc79a68a9ca91e",
+      "bytes": 679
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/xlsx-xml/xl/styles.xml",
+      "sha256": "4a1d0bbd256c9b299f3faa345898e89efc5bb213562e5db115866b8ec8ef2419",
+      "bytes": 1293
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/xlsx-xml/xl/workbook.xml",
+      "sha256": "a5188c712d65649d341f1d462a61c29e5f86de6b059541d0cf5071cd6f72e7c5",
+      "bytes": 283
+    },
+    {
+      "path": "precision-gate/before/x86/firebird-query-decimal38/xlsx-xml/xl/worksheets/sheet1.xml",
+      "sha256": "39aa127b44bb460a0e21cfd4d4b49e103a39d265a7399cd017ff08eb29f0d63e",
+      "bytes": 3247
+    },
+    {
+      "path": "precision-gate/before/x86/source-witness.json",
+      "sha256": "d98f91baf021b6cb6a1edfbb7f54b10594ef1942d093648c7a260c2977987a40",
+      "bytes": 18897
+    },
+    {
+      "path": "precision-gate/build-x64.log",
+      "sha256": "6752b0c11190541c1e4a71b2aa39c4740e9a366868686e94ba30cf0423f22d85",
+      "bytes": 10025
+    },
+    {
+      "path": "precision-gate/build-x86.log",
+      "sha256": "6752b0c11190541c1e4a71b2aa39c4740e9a366868686e94ba30cf0423f22d85",
+      "bytes": 10025
+    },
+    {
+      "path": "precision-gate/capture-x64.log",
+      "sha256": "a597021b11e97cf624602f99dea427bae3473daad7b0946ce71c84da1cfb93e3",
+      "bytes": 275
+    },
+    {
+      "path": "precision-gate/capture-x86.log",
+      "sha256": "a597021b11e97cf624602f99dea427bae3473daad7b0946ce71c84da1cfb93e3",
+      "bytes": 275
+    },
+    {
+      "path": "precision-gate/evaluate-x64.log",
+      "sha256": "5eb147ede062033d0033bf2deaa611463b135af902d2a27f852259ae1648014d",
+      "bytes": 303
+    },
+    {
+      "path": "precision-gate/evaluate-x86.log",
+      "sha256": "578457094e522f3cc3afb620369280d2c22d79f05b8862b778b9f4f4d8383d8f",
+      "bytes": 303
+    },
+    {
+      "path": "precision-gate/evaluation-roundtrip.log",
+      "sha256": "43587f490b3d4bbbbbcfbcec67b0af34af600769d13da67cb318c1ce93c12356",
+      "bytes": 79
+    },
+    {
+      "path": "precision-gate/initial-state.json",
+      "sha256": "27eca48a55e83d85de95904c9887e48a3e3e6937dd6db073caebf90e7668ee14",
+      "bytes": 475
+    },
+    {
+      "path": "precision-gate/libreoffice-roundtrip.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "precision-gate/libreoffice-roundtrip.log",
+      "sha256": "ca88a1d209a9ea7d236d6039d6fde31e4bf85fe09181834ebc82d385596dcd20",
+      "bytes": 6372
+    },
+    {
+      "path": "precision-gate/libreoffice-version.log",
+      "sha256": "5ec2648e58cf795df5abaec33dec0dd262e10485a679fe7e2fecf2e8660bf5a1",
+      "bytes": 65
+    },
+    {
+      "path": "precision-gate/lifecycle-expanded-before32.csv",
+      "sha256": "e669bb30e2aef547960d2ed8221e20709ac4412c02230ba31fc3f17174f5efe6",
+      "bytes": 1542
+    },
+    {
+      "path": "precision-gate/lifecycle-expanded-before64.csv",
+      "sha256": "e669bb30e2aef547960d2ed8221e20709ac4412c02230ba31fc3f17174f5efe6",
+      "bytes": 1542
+    },
+    {
+      "path": "precision-gate/pdf-smoke.json",
+      "sha256": "6c0c637b70621fadd2f8ee4f80a0fb1131d315200496da4f434132a225a64689",
+      "bytes": 1583
+    },
+    {
+      "path": "precision-gate/provenance.json",
+      "sha256": "74ec0d0bdd89f22e772b9bb507f087f22c36ea658a420a23adce1efbbb9e7bb1",
+      "bytes": 2388
+    },
+    {
+      "path": "precision-gate/regression-provenance.json",
+      "sha256": "63ed419af67d467540489fe62051700c18a534befa495f3837775a20b6a9093f",
+      "bytes": 492
+    },
+    {
+      "path": "precision-gate/regressions-expanded-before-build32.log",
+      "sha256": "4a84b165a24e7e5cb32b8170a0463628964c8ae8882792011aa5a30b40d90a5d",
+      "bytes": 22150
+    },
+    {
+      "path": "precision-gate/regressions-expanded-before-build64.log",
+      "sha256": "4a84b165a24e7e5cb32b8170a0463628964c8ae8882792011aa5a30b40d90a5d",
+      "bytes": 22150
+    },
+    {
+      "path": "precision-gate/regressions-expanded-before32.log",
+      "sha256": "bc725aa6e8ee4a08b5c767042ca537886778e316b8e2f17ff6db18148916c781",
+      "bytes": 14861
+    },
+    {
+      "path": "precision-gate/regressions-expanded-before32.xml",
+      "sha256": "be134df7349358fc9a030d9b1ad013156ab763d4c7c60d7a46c5e471159ba012",
+      "bytes": 34740
+    },
+    {
+      "path": "precision-gate/regressions-expanded-before64.log",
+      "sha256": "ac3644dfc3be2274a82e90774e27176d5c4cf3f0a3e53a2143a4658940804c6a",
+      "bytes": 14861
+    },
+    {
+      "path": "precision-gate/regressions-expanded-before64.xml",
+      "sha256": "d72b3e22c6b70609eaf9285e95350858c31f5f221850e88ba57949c0dae154d5",
+      "bytes": 34740
+    },
+    {
+      "path": "precision-gate/roundtrip/comparison.json",
+      "sha256": "85e58dbaa86c9199fbe38d29396126b1985ab5ab837f38241e01ee150ab0e086",
+      "bytes": 55506
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "fb712c2203baa57fe1237a991db0ac0608f80dc439ecef8537a9241df9939c1c",
+      "bytes": 980
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "9bfaf5ceb013a9a113f3956ed0acc19dbc4a0319771723e7659bb733e2ea1f01",
+      "bytes": 5874
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-int64/xl/sharedStrings.xml",
+      "sha256": "00a06423bd87e836ac0dd9f9b7a6665923fc2daa92a4a1f25f3107003266f692",
+      "bytes": 652
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/cds-int64/xl/worksheets/sheet1.xml",
+      "sha256": "6251ff1cc58ff9a061eed75f5199ef9750676c7524ef5040948bfd29701f2a4a",
+      "bytes": 4273
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "fb712c2203baa57fe1237a991db0ac0608f80dc439ecef8537a9241df9939c1c",
+      "bytes": 980
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "9bfaf5ceb013a9a113f3956ed0acc19dbc4a0319771723e7659bb733e2ea1f01",
+      "bytes": 5874
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-int64/xl/sharedStrings.xml",
+      "sha256": "00a06423bd87e836ac0dd9f9b7a6665923fc2daa92a4a1f25f3107003266f692",
+      "bytes": 652
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/fdmem-int64/xl/worksheets/sheet1.xml",
+      "sha256": "6251ff1cc58ff9a061eed75f5199ef9750676c7524ef5040948bfd29701f2a4a",
+      "bytes": 4273
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/firebird-query-decimal38/xl/sharedStrings.xml",
+      "sha256": "0ce737079ea50de92e42eb8661b1ce17a4bb977e985e4380e560de30fa9330a6",
+      "bytes": 1062
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/firebird-query-decimal38/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/firebird-query-decimal38/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x64/firebird-query-decimal38/xl/worksheets/sheet1.xml",
+      "sha256": "3e9de41197485d017d38f70d8e457ee162609d77cb3591dc3cce98bc3a17b52e",
+      "bytes": 6297
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "fb712c2203baa57fe1237a991db0ac0608f80dc439ecef8537a9241df9939c1c",
+      "bytes": 980
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "9bfaf5ceb013a9a113f3956ed0acc19dbc4a0319771723e7659bb733e2ea1f01",
+      "bytes": 5874
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-int64/xl/sharedStrings.xml",
+      "sha256": "00a06423bd87e836ac0dd9f9b7a6665923fc2daa92a4a1f25f3107003266f692",
+      "bytes": 652
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/cds-int64/xl/worksheets/sheet1.xml",
+      "sha256": "6251ff1cc58ff9a061eed75f5199ef9750676c7524ef5040948bfd29701f2a4a",
+      "bytes": 4273
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "fb712c2203baa57fe1237a991db0ac0608f80dc439ecef8537a9241df9939c1c",
+      "bytes": 980
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "9bfaf5ceb013a9a113f3956ed0acc19dbc4a0319771723e7659bb733e2ea1f01",
+      "bytes": 5874
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-int64/xl/sharedStrings.xml",
+      "sha256": "00a06423bd87e836ac0dd9f9b7a6665923fc2daa92a4a1f25f3107003266f692",
+      "bytes": 652
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/fdmem-int64/xl/worksheets/sheet1.xml",
+      "sha256": "6251ff1cc58ff9a061eed75f5199ef9750676c7524ef5040948bfd29701f2a4a",
+      "bytes": 4273
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/firebird-query-decimal38/xl/sharedStrings.xml",
+      "sha256": "0ce737079ea50de92e42eb8661b1ce17a4bb977e985e4380e560de30fa9330a6",
+      "bytes": 1062
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/firebird-query-decimal38/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/firebird-query-decimal38/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip/x86/firebird-query-decimal38/xl/worksheets/sheet1.xml",
+      "sha256": "3e9de41197485d017d38f70d8e457ee162609d77cb3591dc3cce98bc3a17b52e",
+      "bytes": 6297
+    },
+    {
+      "path": "precision-gate/roundtrip-after/comparison.json",
+      "sha256": "2d34b2abb970113b5354b4fc502496cfd58bd64574d5e742bcae4451935ac34c",
+      "bytes": 55563
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/cds-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/fdmem-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/firebird-query-decimal38/xl/sharedStrings.xml",
+      "sha256": "44e714dde0326d8d50d0a36b5d8acbeff0bedfd59c5de181d2e6e7ff8818cc9d",
+      "bytes": 1762
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/firebird-query-decimal38/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/firebird-query-decimal38/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x64/firebird-query-decimal38/xl/worksheets/sheet1.xml",
+      "sha256": "2c9337dc2e2ca6afae21276bd2ff61e51cb4b12e6142427670c85e7470ec45cb",
+      "bytes": 6103
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/cds-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/fdmem-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/firebird-query-decimal38/xl/sharedStrings.xml",
+      "sha256": "44e714dde0326d8d50d0a36b5d8acbeff0bedfd59c5de181d2e6e7ff8818cc9d",
+      "bytes": 1762
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/firebird-query-decimal38/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/firebird-query-decimal38/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "precision-gate/roundtrip-after/x86/firebird-query-decimal38/xl/worksheets/sheet1.xml",
+      "sha256": "2c9337dc2e2ca6afae21276bd2ff61e51cb4b12e6142427670c85e7470ec45cb",
+      "bytes": 6103
+    },
+    {
+      "path": "precision-gate/spreadsheet-application-availability.json",
+      "sha256": "9d7c6efb9186bb8471d67c57a3cc529434b87785c784872247713d19e0f77c14",
+      "bytes": 139
+    },
+    {
+      "path": "verification/before-shared-final-Win32-build.log",
+      "sha256": "4a84b165a24e7e5cb32b8170a0463628964c8ae8882792011aa5a30b40d90a5d",
+      "bytes": 22150
+    },
+    {
+      "path": "verification/before-shared-final-Win32-lifecycle.csv",
+      "sha256": "e669bb30e2aef547960d2ed8221e20709ac4412c02230ba31fc3f17174f5efe6",
+      "bytes": 1542
+    },
+    {
+      "path": "verification/before-shared-final-Win32.log",
+      "sha256": "bc725aa6e8ee4a08b5c767042ca537886778e316b8e2f17ff6db18148916c781",
+      "bytes": 14861
+    },
+    {
+      "path": "verification/before-shared-final-Win32.xml",
+      "sha256": "e639a9ea22731407cf48feaf9f83fefa36e3d7020d61bc8271dd07e8c6b57d1b",
+      "bytes": 34740
+    },
+    {
+      "path": "verification/before-shared-final-Win64-build.log",
+      "sha256": "4a84b165a24e7e5cb32b8170a0463628964c8ae8882792011aa5a30b40d90a5d",
+      "bytes": 22150
+    },
+    {
+      "path": "verification/before-shared-final-Win64-lifecycle.csv",
+      "sha256": "e669bb30e2aef547960d2ed8221e20709ac4412c02230ba31fc3f17174f5efe6",
+      "bytes": 1542
+    },
+    {
+      "path": "verification/before-shared-final-Win64.log",
+      "sha256": "ac3644dfc3be2274a82e90774e27176d5c4cf3f0a3e53a2143a4658940804c6a",
+      "bytes": 14861
+    },
+    {
+      "path": "verification/before-shared-final-Win64.xml",
+      "sha256": "eae4d90b07163dbd7a38a39088ed950de28084ce756e6918227afb41486c5962",
+      "bytes": 34740
+    },
+    {
+      "path": "verification/compat-Win32-build-final.log",
+      "sha256": "c84e5606c0212854635beeb79fdbdcb55a1958b6dec96f7bc903f12c142c72ea",
+      "bytes": 11338
+    },
+    {
+      "path": "verification/compat-Win32-build.log",
+      "sha256": "c84e5606c0212854635beeb79fdbdcb55a1958b6dec96f7bc903f12c142c72ea",
+      "bytes": 11338
+    },
+    {
+      "path": "verification/compat-Win32-run.log",
+      "sha256": "f0feeefebbc3639d427764adb4f7fb2dbd150c3de5a0d2e2c6c05ce4c471ab7c",
+      "bytes": 88
+    },
+    {
+      "path": "verification/compat-Win64-build-final.log",
+      "sha256": "c84e5606c0212854635beeb79fdbdcb55a1958b6dec96f7bc903f12c142c72ea",
+      "bytes": 11338
+    },
+    {
+      "path": "verification/compat-Win64-build.log",
+      "sha256": "c84e5606c0212854635beeb79fdbdcb55a1958b6dec96f7bc903f12c142c72ea",
+      "bytes": 11338
+    },
+    {
+      "path": "verification/compat-Win64-run.log",
+      "sha256": "f0feeefebbc3639d427764adb4f7fb2dbd150c3de5a0d2e2c6c05ce4c471ab7c",
+      "bytes": 88
+    },
+    {
+      "path": "verification/deferred-extra2-32.log",
+      "sha256": "ee6be27026fb5f512971b1938b86a914af851c0a70cf5c5f8033798a374d63b9",
+      "bytes": 692
+    },
+    {
+      "path": "verification/deferred-extra2-32.xml",
+      "sha256": "c9f03304675be69c1896b6bf67b274be5493f6e33740762797501b2f668ffd69",
+      "bytes": 14223
+    },
+    {
+      "path": "verification/demo-builds.json",
+      "sha256": "0b73061be572baed83930f9c413c59497e9867ffeb45326cc80324fbaf7d6860",
+      "bytes": 1313
+    },
+    {
+      "path": "verification/demo-Win32-Debug-build.log",
+      "sha256": "bf1b4805d08ce231c0d48f8639f2340b5b5725f0d31695386b5d42519eacac57",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/demo-Win32-Release-build.log",
+      "sha256": "bf1b4805d08ce231c0d48f8639f2340b5b5725f0d31695386b5d42519eacac57",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/demo-Win64-Debug-build.log",
+      "sha256": "bf1b4805d08ce231c0d48f8639f2340b5b5725f0d31695386b5d42519eacac57",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/demo-Win64-Release-build.log",
+      "sha256": "bf1b4805d08ce231c0d48f8639f2340b5b5725f0d31695386b5d42519eacac57",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/final-provenance.json",
+      "sha256": "6f89cdedd08b48ff031f5be35deff890d3541e6f904e2635e8232a4289f9f516",
+      "bytes": 1290
+    },
+    {
+      "path": "verification/final-run.log",
+      "sha256": "20a894b756df896c28e0efa648fe58edd27103b7861ca398365495beb4da1ab5",
+      "bytes": 572
+    },
+    {
+      "path": "verification/libreoffice-after.log",
+      "sha256": "f6dc6904609952fb1930f45b14228f3f8112e05340dc0ce050a388d2e1182621",
+      "bytes": 6588
+    },
+    {
+      "path": "verification/pdf-after-smoke.json",
+      "sha256": "a35b4f25ad6ff120bc0cf9218162e488895feac5f7c891c392b642e651972dd2",
+      "bytes": 1447
+    },
+    {
+      "path": "verification/precision-after-Win32-build.log",
+      "sha256": "179f316aa68696a3bcd980379bcadb0124cdf4c6a6007d0e1a9f8199b8a18a62",
+      "bytes": 9305
+    },
+    {
+      "path": "verification/precision-after-Win32.log",
+      "sha256": "a597021b11e97cf624602f99dea427bae3473daad7b0946ce71c84da1cfb93e3",
+      "bytes": 275
+    },
+    {
+      "path": "verification/precision-after-Win64-build.log",
+      "sha256": "179f316aa68696a3bcd980379bcadb0124cdf4c6a6007d0e1a9f8199b8a18a62",
+      "bytes": 9305
+    },
+    {
+      "path": "verification/precision-after-Win64.log",
+      "sha256": "a597021b11e97cf624602f99dea427bae3473daad7b0946ce71c84da1cfb93e3",
+      "bytes": 275
+    },
+    {
+      "path": "verification/randomized20-32.log",
+      "sha256": "96dbf5effe2cfed4782b2d24a3c245715f887f0489bccb36a9f5430fe255cdee",
+      "bytes": 576
+    },
+    {
+      "path": "verification/randomized20-32.xml",
+      "sha256": "4f127ec1f8314116986e0260b4fcd347a97ef79e162f83ea35e2272302c62942",
+      "bytes": 4231
+    },
+    {
+      "path": "verification/randomized20-build.log",
+      "sha256": "da642c7fb404870bfc09170c0b3056cbc76e761323a4da9e5cebc140602e9af5",
+      "bytes": 22586
+    },
+    {
+      "path": "verification/regressions-after32-v2.log",
+      "sha256": "e830941b521965b40e7d214bd5d636e3e19814a02b179190f1775b9d305c439c",
+      "bytes": 652
+    },
+    {
+      "path": "verification/regressions-after32-v2.xml",
+      "sha256": "4332067fefa98f67748e8622a04090fad163aef08d64dacfc346ea543554e304",
+      "bytes": 9815
+    },
+    {
+      "path": "verification/scan-audit-index.txt",
+      "sha256": "c6b6194d3b094659bdee07a72103b17bc620a6d634aeec0708c5c604caaa335d",
+      "bytes": 16553
+    },
+    {
+      "path": "verification/test-counts.json",
+      "sha256": "1cbd7fc396b55d97f4711f02734f3595227538ee86ea7cea033c59b25012c80d",
+      "bytes": 1887
+    },
+    {
+      "path": "verification/xlsx-policy32.log",
+      "sha256": "ed8ec3a0ac701d772adafb6e5295d77c7582ac5195a9fd9c6f39f4b85f87d50f",
+      "bytes": 536
+    },
+    {
+      "path": "verification/xlsx-policy32.xml",
+      "sha256": "3ae2b306f187f4541379312f9f401be4c924b48d874bf33b0b42cb988f54c8bd",
+      "bytes": 1138
+    }
+  ]
+}

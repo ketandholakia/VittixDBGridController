@@ -4,6 +4,25 @@ program VittixDBGridTests;
 {$STRONGLINKTYPES ON}
 
 uses
+  Vittix.Tests.HeaderBands in 'src\Vittix.Tests.HeaderBands.pas',
+  Vittix.Tests.PDFPrint in 'src\Vittix.Tests.PDFPrint.pas',
+  Vittix.Tests.ReleaseStage2 in 'src\Vittix.Tests.ReleaseStage2.pas',
+  Vittix.Tests.ReleaseStage3 in 'src\Vittix.Tests.ReleaseStage3.pas',
+  Vittix.Tests.ReleaseStage2.DeferredFilter in 'src\Vittix.Tests.ReleaseStage2.DeferredFilter.pas',
+  Vittix.Tests.ReleaseStage2.Randomized in 'src\Vittix.Tests.ReleaseStage2.Randomized.pas',
+  Vittix.Tests.MasterDetail in 'src\Vittix.Tests.MasterDetail.pas',
+  Vittix.Tests.Multiline in 'src\Vittix.Tests.Multiline.pas',
+  Vittix.Tests.FilterRow in 'src\Vittix.Tests.FilterRow.pas',
+  Vittix.Tests.SummaryExpressions in 'src\Vittix.Tests.SummaryExpressions.pas',
+  Vittix.Tests.CheckboxSelection in 'src\Vittix.Tests.CheckboxSelection.pas',
+  Vittix.Tests.Grouping in 'src\Vittix.Tests.Grouping.pas',
+  Vittix.Tests.CellConditions.Compatibility in 'src\Vittix.Tests.CellConditions.Compatibility.pas',
+  Vittix.Tests.CellConditions in 'src\Vittix.Tests.CellConditions.pas',
+  Vittix.Tests.ControllerContracts in 'src\Vittix.Tests.ControllerContracts.pas',
+  Vittix.Tests.IncrementalAggregation in 'src\Vittix.Tests.IncrementalAggregation.pas',
+  Vittix.Tests.DataScopes in 'src\Vittix.Tests.DataScopes.pas',
+  Vittix.Tests.FinancialSafety in 'src\Vittix.Tests.FinancialSafety.pas',
+  Vittix.Tests.ExactFilter in 'src\Vittix.Tests.ExactFilter.pas',
   System.SysUtils,
   Vcl.Forms,
   FireDAC.Stan.Def,
@@ -17,6 +36,7 @@ uses
   Vittix.Tests.TestData in 'src\Vittix.Tests.TestData.pas',
   Vittix.Tests.ColumnInfo in 'src\Vittix.Tests.ColumnInfo.pas',
   Vittix.Tests.SortEngine in 'src\Vittix.Tests.SortEngine.pas',
+  Vittix.Tests.FilterFastPaths in 'src\Vittix.Tests.FilterFastPaths.pas',
   Vittix.Tests.FilterEngine in 'src\Vittix.Tests.FilterEngine.pas',
   Vittix.Tests.FilterOperators in 'src\Vittix.Tests.FilterOperators.pas',
   Vittix.Tests.FilterSets in 'src\Vittix.Tests.FilterSets.pas',
@@ -34,7 +54,8 @@ uses
   Vittix.Tests.Header in 'src\Vittix.Tests.Header.pas',
   Vittix.Tests.FooterGeometry in 'src\Vittix.Tests.FooterGeometry.pas',
   Vittix.Tests.Layout in 'src\Vittix.Tests.Layout.pas',
-  Vittix.Tests.Controller.Regression in 'src\Vittix.Tests.Controller.Regression.pas';
+  Vittix.Tests.Controller.Regression in 'src\Vittix.Tests.Controller.Regression.pas',
+  Vittix.Tests.Diagnostics in 'src\Vittix.Tests.Diagnostics.pas';
 
 var
   Runner: ITestRunner;

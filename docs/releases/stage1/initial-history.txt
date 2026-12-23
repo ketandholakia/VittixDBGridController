@@ -1,0 +1,58 @@
+7b50c5ce2ee3ab91c6cf76c6e027d86c47732171 2026-12-02T10:01:25+05:30 Complete source review batches 1 through 15
+fe19d92038302ba33162167b298fb17c5bf5d1f3 2026-12-01T14:14:41+05:30 test: scope whitespace checks to byte-preserved audit captures
+53f896a18189b12dc361c50bab180b02970bddba 2026-12-01T14:14:18+05:30 test: preserve captured B9-A evidence bytes across checkouts
+8155bb0987ac3d9942abed242766efd6a18b9e2d 2026-12-01T14:13:50+05:30 docs: close B9-A safety defects and retain financial release no-go
+a170dd4d281d4ff9553fd0d371f879cb5eec1f7e 2026-12-01T14:13:49+05:30 test: record B9-A fail-before evidence, Firebird matrix and matched timings
+cfd827d40786a332fccea2f8fdc81530b9d14c8e 2026-12-01T13:40:08+05:30 test: preserve generated resources during the B9-A verification matrix
+d1b1ed326bca0a20550a5f0de738990f439f3813 2026-12-01T13:37:55+05:30 fix: enforce B9-A exact publication, provider counts and source safety
+b4b69363e4bd139f6bab42f52325099575c56d82 2026-12-01T12:46:08+05:30 docs: present B9 financial correctness owner decision gate
+753710f10591fd5bd58d7e176e10b3737891548c 2026-12-01T12:35:16+05:30 perf: preserve measured B9 comparison and source evidence
+9045697543ff6a87b2a906b3e7a9699e17930363 2026-12-01T12:01:50+05:30 test: isolate decimal reader overhead while preserving source validation
+20f71a2075ded97805af3524d2b1d6fb7149b180 2026-12-01T11:50:22+05:30 test: investigate B9 financial safety and exact comparison feasibility
+cf5ede9018d2eddeea597538021a491f4c63d173 2026-12-01T11:08:13+05:30 docs: close B8 with verified financial and performance evidence
+e1270210a9c4d92f3b20c825e3937ddd01c75368 2026-12-01T11:03:03+05:30 test: verify Firebird exact filter financial boundaries
+095a231c03ae723760afabe7e14e3da97787fdf3 2026-12-01T11:00:47+05:30 test: record executed Firebird integrations separately from notices
+ae7dedcef65c348dec1d7a7826b33967c4435859 2026-12-01T10:57:44+05:30 fix: invalidate totals after server filter activation
+d9087def8c3717d61ed14c1245e74e8863a51262 2026-12-01T10:56:07+05:30 perf: measure legacy and exact filter identity correctness
+ae2ff769856ee6f171b9a7f82190e1c067328bd6 2026-12-01T10:55:50+05:30 feat: add opt-in exact numeric relational filtering
+e252c5a308eedc9dd4db1cdb6b347921ee5a4466 2026-12-01T10:37:05+05:30 fix: reconcile provider lifetime and unsupported exact results
+8853dd2f3ea9c762797f11db99bc64ec42942f91 2026-12-01T09:51:46+05:30 test: complete final Firebird type assertions
+3b28294ccb5172c87cdb86357b2f0d3f48112235 2026-12-01T09:48:50+05:30 test: complete B7 remaining verification sprint
+f21e00d22aa68eeda2aee8bc922b430d89aa6e1a 2026-12-01T07:56:13+05:30 docs: add final B7 closure evidence
+4f3586baf0cd340dae5968aa29c2221c60610ee0 2026-12-01T07:54:56+05:30 test: add final exact boundary evidence
+41127f34c061a5e5d086f6e4d33678a4b511715b 2026-12-01T07:42:01+05:30 docs: remove trailing audit whitespace
+ae898bcc7d0e1dc993e08e2337217dc33552ead5 2026-12-01T07:41:32+05:30 docs: complete B7 implementation audit
+667e1446ecdf09361f4bd1cbc372c480764642e6 2026-12-01T07:41:20+05:30 test: verify exact arithmetic and provider parity
+859ecfe29f3093bff2de4626a18284cbb95eac65 2026-12-01T07:41:13+05:30 feat: implement opt-in exact aggregation
+32db503c8082a7a34e3a8462909d9ae96344ef0b 2026-12-01T06:01:43+05:30 docs: record checkpoint B verification and paired performance evidence
+7c9aef88cc2fce0d39acd08af726ddb7bd2d80bc 2026-12-01T06:01:18+05:30 docs: propose bounded exact aggregation architecture for B7 review
+3c850785b46ae7b06ad2c89af231bd86482150c2 2026-12-01T05:43:57+05:30 perf: validate only evaluated filter bindings and rebuild after inactive resets
+0fe0426b5d2422589a5ebf701c03d4e83920f2e3 2026-12-01T05:32:50+05:30 fix: invalidate persistent filter bindings after field renaming
+cba92cabb63094b11c9fd341afba70dd22ff7452 2026-12-01T05:20:21+05:30 test: validate checked subtraction and isolate decimal probe project identity
+9a0f3b3626bb7e0cd456628083aadd6b2cfae46d 2026-12-01T05:18:42+05:30 test: record exact identity oracles for legacy numeric filter boundaries
+6421af4cd65bffb0435612f958cdffa1507aab89 2026-12-01T05:11:19+05:30 test: classify approximate Firebird fields separately from exact mapping checks
+abed55926ad7b3d2b82bf1707aa41e4664e60bc3 2026-12-01T05:09:38+05:30 test: investigate bounded exact decimal arithmetic and Firebird numeric mappings
+418b2eab474b18e5a0406c44cef8575ba63b644c 2026-12-01T05:09:38+05:30 perf: avoid unused filter display conversion with safe fallback and cache invalidation
+0e4a579716643413e2dd3e8b0955097949377fcb 2026-12-01T04:52:04+05:30 docs: define filter semantic contract and correct benchmark dataset fixtures
+6cdb18a6c27118f6877aa317dffb887cd3ad9ebc 2026-12-01T04:40:01+05:30 docs: record checkpoint A verification and paired performance results
+3262ab8d4d941a6017292f664c060ab001b018e6 2026-12-01T04:32:26+05:30 test: inject stream write failures consistently on Win64
+f7b7b93a9af618e2c5b403196a9f552073231e41 2026-12-01T04:30:55+05:30 test: cover unavailable sort recovery and subsequent retry
+0ddc404c4dc26059d049cd06f103bae6e9476083 2026-12-01T04:30:33+05:30 fix: clear sort indicators when failure recovery is unavailable
+7ba353f6e03e89d32cfd67d677e0f6d4355f4b4d 2026-12-01T04:29:03+05:30 perf: reduce export parsing and row assembly allocations
+497af2b75bb61977b2e3a82ea4189c7b889ba073 2026-12-01T04:28:31+05:30 perf: avoid redundant ClientDataSet sort index builds
+ad34adea39c1391520c3014aea36060d9f0241e5 2026-11-30T21:56:00+05:30 docs: correct sort/filter interaction note in the baseline
+7a6c07705a48d457791384cec362b8340d5fa68b 2026-11-30T21:55:22+05:30 docs: record phase 2 performance baseline
+a9893bd7f2958ea9479b9fe843d1a64f187f1b4f 2026-11-30T21:55:08+05:30 test: add standalone performance benchmark application
+7019402c2c699d018d5fe70018fd3afa658410f3 2026-11-30T21:24:07+05:30 feat: add opt-in performance diagnostics
+8eaaae73ddf5e0fa2db8de0637f3573b260b7d1d 2026-11-30T20:16:04+05:30 docs: reconcile phase 1 verification findings
+aa04d962e518d383fc00bca68d644bc354c52f8e 2026-11-30T17:57:28+05:30 docs: record phase 1.1 verification gate
+f5eb05ea6d3b7e99c1ab199c7df6932b12b2f747 2026-11-30T17:54:58+05:30 build: isolate generated output per platform and configuration
+17db9cbbc56727b42e935d404d96fdaa3d8a8669 2026-11-30T17:38:13+05:30 fix: parse FireDAC SQLite aggregate datetime text; add precision suite
+2ecb583e28a16023c63b2066c508dc244bcf81aa 2026-11-30T17:09:21+05:30 test: verify the supported chained WindowProc lifecycle contract
+817ae1e48f3015d8f0a1b36104761b6259aef234 2026-11-30T05:37:43+05:30 docs: record phase 1 stability audit
+f3a16c12265edf62c5d2920070ef9bc4cf02f40c 2026-11-30T05:28:06+05:30 fix: deregister free notifications on exporter and pager bar teardown
+5a430784a7203b915b27576d49d3b31c260b0c2e 2026-11-30T05:24:09+05:30 fix: correct verified server aggregation type mapping
+b99b99a2d7abaa45a575a2bac6abc09c37e3df95 2026-11-30T05:19:56+05:30 fix: harden refresh and callback reentrancy
+2e8b196f3430016b502bf762590c59710a1cb61f 2026-11-30T05:16:52+05:30 fix: harden controller notification lifecycle
+64480cc1d827bb42a9f9a6734ba20b876606340c 2026-11-30T05:06:59+05:30 fix: guard dataset bookmark restoration in selection walks
+4874bef2c7267089305391bc6fabfec096fb00ca 2026-11-30T05:06:50+05:30 fix: restore dataset state after export failures

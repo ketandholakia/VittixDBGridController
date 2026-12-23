@@ -1,0 +1,34 @@
+[
+  {
+    "file": "precision-final2\\Win32\\cds-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "images": [
+      1
+    ]
+  },
+  {
+    "file": "precision-final2\\Win32\\fdmem-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "images": [
+      1
+    ]
+  },
+  {
+    "file": "precision-final2\\Win64\\cds-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "images": [
+      1
+    ]
+  },
+  {
+    "file": "precision-final2\\Win64\\fdmem-fmtbcd\\raw.pdf",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "images": [
+      1
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+Vittix.DBGrid benchmark
+  scenario=export rows=10000 cols=20 dataset=TClientDataSet warmup=1 iterations=5 seed=12345 diag=True visible=False provider=none
+  host: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz (12 logical CPUs), Windows 6.2 build 9200, Win32
+  compiler 36.0, Release build, commit 26361fa66dad
+  rows=10000 cols=20 seed=12345  diagnostics=True
+
+
+case                                               min us  median us     max us     p95 us  correct
+export_csv                                         144867     146896     170311          -  OK
+export_tsv                                         145490     146648     159167          -  OK
+export_text                                        106131     107216     108897          -  OK
+export_html                                        194358     194892     195254          -  OK
+export_xml                                         338435     342684     350083          -  OK
+export_json                                        264961     267756     310027          -  OK
+export_xlsx                                        483525     490395     493175          -  OK
+export_csv_filtered                                 29220      29307      32055          -  OK
+export_selection_copy_100rows                        1379       1390       1490          -  OK
+export_csv_file_atomic                             191807     194220     194220          -  OK
+export_clipboard                                        0          0          0          -  NOT MEASURED
+export_tostring_tsv                                144068     148744     151454          -  OK
+
+12 results written to J:\Users\Admin\Documents\github\VittixDBGridController\build\release-stage2-2026-12-02T15-32-34-158Z\performance-before\Win32-clientdataset\bench-Win32-Release-20261202-212957257

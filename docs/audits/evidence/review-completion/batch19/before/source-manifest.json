@@ -1,0 +1,174 @@
+[
+  {
+    "path": "source/Vittix.DBGrid.Aggregation.Engine.pas",
+    "sha256": "8FD64338B4B14AE1F7D7CA9E17566C485F673345C41972FFCCBE19A795718BE9"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Clipboard.pas",
+    "sha256": "172871D7DC67F852E8616EDB5507D7A32E8A12AF6504411875BA9834B0FFF661"
+  },
+  {
+    "path": "source/Vittix.DBGrid.ColumnChooser.pas",
+    "sha256": "3EA6D6AB2EB5E5291AA47499D6B96D2A220C6EA9825182D86C940BC1196B1907"
+  },
+  {
+    "path": "source/Vittix.DBGrid.ColumnInfo.pas",
+    "sha256": "80C602B31853CC21C26FC52DCDD30522A883AECAA0756F99D551DC24D24A7422"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Conditions.pas",
+    "sha256": "82A399B81BB63616F4DC35A5D249B3E7D17E88BC6A9EB6921A8AB958AF0611A1"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.DataLink.pas",
+    "sha256": "55A0CD8712E101E0513B4FB6341991A56C90047985ADCDD63F3D874E74DA99C4"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.pas",
+    "sha256": "BBC8C410FE8B3F645A8E525787EA58195792CF16CFD3D457557DC9E6428AE027"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.Persistence.pas",
+    "sha256": "7E7D6694109B29DB4282911AC429E91145ED4077425ABF4409068C380CFB93CE"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Controller.Search.pas",
+    "sha256": "3C9F2EDF8079B1B734B12550CAACDC38A912CCC67824FEA465831432CB5E1092"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Defines.inc",
+    "sha256": "E7B8F5B762020B185DA963B0116EA2959366AC69CEBF12241172FC3764B23342"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Diagnostics.pas",
+    "sha256": "4A3D5297F2AB171D71AC51FEC15E4B297AEBD82F8A1D910FC760A7F3476A7BBD"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Editor.pas",
+    "sha256": "80868B10E34918847D76254559C2B74D7C72C2337AFE6095FA4F122004D0E0B6"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Editors.pas",
+    "sha256": "7A8E335F149B431537B2A48D91CCB07094DFAA05093F8FEF0B3C500D8C7A8AB8"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Exact.Aggregation.pas",
+    "sha256": "EF0050FF43868FD860367984C16A6B2DBB34FCDEAF6F4E0F86A2D625DC1315E7"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Dialog.dfm",
+    "sha256": "6C853F360E73071B1BBDB44190116FE2D84221B4136A48EF4A9F5824BD8EBB94"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Dialog.pas",
+    "sha256": "A00151C9DEDB764ADB76D190AFA5816139BA0C17A813F12EC176E001C0D2C177"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Export.Engine.pas",
+    "sha256": "86B8EC63AF41C4E076E8A85D0503E36B638A08FC50DC3EC5B5BAC35545D870EA"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Engine.pas",
+    "sha256": "CAF8D9DA787F44244E6899386AB2217E73B24E74B595E48AB713FD30559171AC"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Popup.pas",
+    "sha256": "9E320FFB54D5FA0C1DCF6CB790B3545C7A6B70A84EAE64CD1258F64369D4ADFF"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Filter.Row.pas",
+    "sha256": "7274C2A02E116FC7E63A3E0D36A9C42066ED28430DBC09ADE1A664A2D0DD8D17"
+  },
+  {
+    "path": "source/Vittix.DBGrid.FilterSets.Dialog.pas",
+    "sha256": "C4F33646E798544D6E1060342EA6A66F75DC97CB0A2F4A5E3F664238528E83AC"
+  },
+  {
+    "path": "source/Vittix.DBGrid.FilterSets.pas",
+    "sha256": "27543405105F00AA6E27B14FC6F7D76D1F2C600712279F63F787F2CBF01E5A56"
+  },
+  {
+    "path": "source/Vittix.DBGrid.FooterPanel.pas",
+    "sha256": "3035281979AEBEA0793F04FF20E80618AFF36633A5B51726FA055CA4D56E066D"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Grouping.pas",
+    "sha256": "96D7E369D069A8A0C33A5A59104EB5DE21AFE7811C63D7F72B491F6B40FA0D6E"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Header.Bands.pas",
+    "sha256": "B7AD8234EBB99E0B267F07F0238AD88B329D099C8026DAF913E908F69C76E854"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Layout.pas",
+    "sha256": "A0B62F58DC7BCD836455DED2F0D2B656FC6AF3B343B1AA35C3BC0E53D43B917D"
+  },
+  {
+    "path": "source/Vittix.DBGrid.MasterDetail.pas",
+    "sha256": "9D35E13404C443074C4CC95E2A3EFF44467F8E772969CF8BD16F934D0D05BF69"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Mutations.pas",
+    "sha256": "2C2AAC51A91E6BDF35CD3838B43896BBB2792261F3FE72F66B82AC05FE14A652"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.Controls.Base.pas",
+    "sha256": "177F96F6526B6E6C90C75124122FBF035C1A5DCCDB9AD223F95D3240EF4EBE1C"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.Controls.pas",
+    "sha256": "0F1C2B194B4FC321E6AA356D998EF6FBD9FE7078A6F9E19C0F1C6F6DCCD4C529"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.DataSet.Controls.pas",
+    "sha256": "593CE1AC9EBD3B938405E9F9D238DC24DAF71BEE519A763791A28C887E462338"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.DataSet.pas",
+    "sha256": "E42A92D531AF97923194A4A9786FA77031A111F1B6AA6ABD3CBA477ACE354A9F"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.FireDAC.pas",
+    "sha256": "9339F57AE7890DF43FBF9F47D07E059C3C4087E212BA9C735E57CC349B4C0728"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Paging.GlobalScroll.pas",
+    "sha256": "891692A6C6DD1906E040A45622698C8B96931F1A40374D2A1784930C0E9153B8"
+  },
+  {
+    "path": "source/Vittix.DBGrid.pas",
+    "sha256": "555C1A64813BFC9B559C5A42CAEFBF4F0393187177690598131069063115B025"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Provider.FireDAC.pas",
+    "sha256": "958AF0CC9A8147AAF7E71F1C7ADABF90DE1B7EF1F09E852FE461A71C5978B106"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Provider.pas",
+    "sha256": "31E99BA5FD7BA226959BF8D503710859D997CC2921FFA0B1FEA0FC77C5261BE4"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Reg.pas",
+    "sha256": "57B8DBD1C322EB29FB84898126751DF57EC32FC7871DDC42BF71C9AB552B68C5"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Renderer.pas",
+    "sha256": "86243BB5DF28C8A2361FE6C3A36E9857316DEFDB45686926123E1AD3CDFBC993"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Selection.pas",
+    "sha256": "94EFA53452EA3D0449B4BF29BB87C768D52557BF4DB8EC124ED39D9727748B7A"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Sort.Engine.pas",
+    "sha256": "5E639CF426E282D6DD3C276EA7F7A21A3D9154210B4F213AB7B82A2D3C7B506D"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Styles.pas",
+    "sha256": "2480F84778B33A1D02D42077FF47BC6C7E8CCDF4B1A20B5BB7481DBEBD23E9B5"
+  },
+  {
+    "path": "source/Vittix.DBGrid.Summary.Expressions.pas",
+    "sha256": "CF3ABEF89616EB15F242DD8B58BF91593A92C8A0FFD8052270934E46EF2E20BE"
+  }
+]

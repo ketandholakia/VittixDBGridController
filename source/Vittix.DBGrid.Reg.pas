@@ -80,7 +80,9 @@ begin
      'HeaderMenu']);
   RegisterPropertiesInCategory('Persistence', TVittixDBGrid,
     ['LayoutStorageFileName', 'ChooserStateFileName',
-     'FilterHistoryFileName', 'FilterSetsFileName', 'PersistenceRootPath']);
+     'FilterHistoryFileName', 'FilterSetsFileName', 'PersistenceRootPath',
+     'AutoSaveLayout', 'PersistTriggers', 'LayoutSchemaVersion',
+     'AutoSaveDebounceMs']);
 
   RegisterPropertiesInCategory(sLayoutCategoryName, TVittixDBGridColumnInfo,
     ['Pinned', 'TitleCaption']);

@@ -1,0 +1,393 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\incremental-integer-checkpoint\build\Win32\Debug\VittixDBGridTests.exe" total="44" errors="0" failures="37" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="36.893">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="36.893" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="36.893" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixTypedIncrementalTests" executed="True" result="Failure" success="False" time="36.893" >
+                <results>
+                  <test-case name="TypedCommittedSequence.CDS Currency Sum" executed="True" result="Failure" success="False" time="0.015" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS Currency Avg" executed="True" result="Failure" success="False" time="0.002" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS BCD Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS BCD Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS Exact BCD Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS Exact BCD Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS FMTBCD Sum" executed="True" result="Failure" success="False" time="0.002" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS FMTBCD Avg" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS Exact FMTBCD Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.CDS Exact FMTBCD Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Integer Sum" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Integer Avg" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Exact Integer Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Exact Integer Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Currency Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Currency Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD BCD Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD BCD Avg" executed="True" result="Failure" success="False" time="0.002" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Exact BCD Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Exact BCD Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD FMTBCD Sum" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD FMTBCD Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Exact FMTBCD Sum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="TypedCommittedSequence.FD Exact FMTBCD Avg" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [typed initial cache] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NullableCountAndBulkReseed.CDS Legacy" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="NullableCountAndBulkReseed.CDS Exact" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="NullableCountAndBulkReseed.FD Legacy" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [2] but got [4] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NullableCountAndBulkReseed.FD Exact" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [3] but got [5] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="DecimalHeaderChangeFallsBackAndReseeds.CDS" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="DecimalHeaderChangeFallsBackAndReseeds.FD" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="DecimalZeroAndSingleSurvivorMatchOracle.CDS" executed="True" result="Failure" success="False" time="0.005" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="DecimalZeroAndSingleSurvivorMatchOracle.FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="NativeCurrencyRetainsExactUnsupportedStatus.CDS" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                  <test-case name="NativeCurrencyRetainsExactUnsupportedStatus.FD" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="DecimalMagnitudeCarryUsesOracleFallback.CDS" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="DecimalMagnitudeCarryUsesOracleFallback.FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="MemTableFilterRangeUndoAndReopen" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [12] but got [13] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="MemTableSourceCanBeDestroyedBeforeTheGrid" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="MemTableIndexViewsRequireFullScans.Filtered" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="MemTableIndexViewsRequireFullScans.Distinct" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="MemTableFailedNativePostDoesNotApplyADelta" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Object is Nil when Not Nil expected. native MemTable mutation journal ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="HundredThousandMemTableRowsDoNotRescanForEachPost" executed="True" result="Failure" success="False" time="36.715" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [5] but got [505] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExactDecimalAverageScaleChangesReseed.CDS" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="ExactDecimalAverageScaleChangesReseed.FD" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Condition is False when True expected. [] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

@@ -1,0 +1,21 @@
+platform,case,rows,scope,samples,beforeMedianUs,afterMedianUs,ratio,beforeCounters,afterCounters,beforeHarnessCorrectness,afterHarnessCorrectness
+Win32,provider_connection_setup_sqlite,10000,connect/disconnect; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,400,395,0.9875,,,OK,OK
+Win32,provider_open_sqlite,10000,SELECT * ORDER BY ID; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,24211,24111,0.9958696460286647,ProviderQueryCalls=0,ProviderQueryCalls=0,OK,OK
+Win32,provider_filter_status_sqlite,10000,WHERE STATUS = Paid; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,7495,7363,0.9823882588392262,ProviderQueryCalls=6,ProviderQueryCalls=6,OK (visible 2000),OK (visible 2000)
+Win32,provider_sort_net_sqlite,10000,ORDER BY NET (filtered); dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,11403,11289,0.9900026308866088,ProviderQueryCalls=6,ProviderQueryCalls=6,OK,OK
+Win32,provider_filter_sort_sqlite,10000,WHERE STATUS=Paid ORDER BY NET; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,22491,22418,0.9967542572584589,ProviderQueryCalls=12,ProviderQueryCalls=12,OK,OK
+Win32,provider_aggregate_sqlite,10000,"SUM(NET), COUNT(ID), MAX(RATE); dialect=SQLite; fetchModeOrd=2 rowsetSize=50",5,3296,3371,1.022754854368932,ProviderAggregateCalls=6;ProviderQueryCalls=0,ProviderAggregateCalls=6;ProviderQueryCalls=0,OK (count ),OK (count )
+Win32,provider_clear_sqlite,10000,ClearFilter + ClearSort; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,0,0,,ProviderQueryCalls=2,ProviderQueryCalls=2,OK,OK
+Win32,provider_page_first_sqlite,10000,OpenPage(0) pageSize=100; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,422,410,0.9715639810426541,PageLoadCalls=4,PageLoadCalls=4,OK,OK
+Win32,provider_page_middle_sqlite,10000,OpenPage(50) pageSize=100; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,486,495,1.0185185185185186,PageLoadCalls=4,PageLoadCalls=4,OK,OK
+Win32,provider_page_last_sqlite,10000,OpenPage(99) pageSize=100; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,569,582,1.0228471001757469,PageLoadCalls=4,PageLoadCalls=4,OK,OK
+Win64,provider_connection_setup_sqlite,10000,connect/disconnect; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,488,486,0.9959016393442623,,,OK,OK
+Win64,provider_open_sqlite,10000,SELECT * ORDER BY ID; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,21934,22628,1.031640375672472,ProviderQueryCalls=0,ProviderQueryCalls=0,OK,OK
+Win64,provider_filter_status_sqlite,10000,WHERE STATUS = Paid; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,6587,6276,0.952785790192804,ProviderQueryCalls=6,ProviderQueryCalls=6,OK (visible 2000),OK (visible 2000)
+Win64,provider_sort_net_sqlite,10000,ORDER BY NET (filtered); dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,8443,8800,1.0422835485017174,ProviderQueryCalls=6,ProviderQueryCalls=6,OK,OK
+Win64,provider_filter_sort_sqlite,10000,WHERE STATUS=Paid ORDER BY NET; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,17364,17703,1.0195231513476157,ProviderQueryCalls=12,ProviderQueryCalls=12,OK,OK
+Win64,provider_aggregate_sqlite,10000,"SUM(NET), COUNT(ID), MAX(RATE); dialect=SQLite; fetchModeOrd=2 rowsetSize=50",5,2123,2116,0.9967027790861988,ProviderAggregateCalls=6;ProviderQueryCalls=0,ProviderAggregateCalls=6;ProviderQueryCalls=0,OK (count ),OK (count )
+Win64,provider_clear_sqlite,10000,ClearFilter + ClearSort; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,5,0,0,,ProviderQueryCalls=2,ProviderQueryCalls=2,OK,OK
+Win64,provider_page_first_sqlite,10000,OpenPage(0) pageSize=100; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,437,421,0.9633867276887872,PageLoadCalls=4,PageLoadCalls=4,OK,OK
+Win64,provider_page_middle_sqlite,10000,OpenPage(50) pageSize=100; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,464,468,1.0086206896551724,PageLoadCalls=4,PageLoadCalls=4,OK,OK
+Win64,provider_page_last_sqlite,10000,OpenPage(99) pageSize=100; dialect=SQLite; fetchModeOrd=2 rowsetSize=50,3,509,513,1.0078585461689586,PageLoadCalls=4,PageLoadCalls=4,OK,OK

@@ -1,0 +1,209 @@
+{
+  "checkpoint": "Scope implementation immediately before application-context corrections; not the original HEAD or batch 7",
+  "reconstruction": "Use final sources/tests, replacing only Controller and Provider.FireDAC with the two captured checkpoint files",
+  "sharedScopeTestUnit": "tests/src/Vittix.Tests.DataScopes.pas",
+  "sharedScopeTestSHA256": "F6F57ADE2E03D4987C09B6D720FAB6A02AFEBDC2135FA5A3E7D98F939BCDF102",
+  "unchangedOtherSourceFilesVerified": true,
+  "sourceFiles": [
+    {
+      "path": "source/Vittix.DBGrid.Aggregation.Engine.pas",
+      "sha256": "8A97ECCCB682AB28A013978E25B42F0DD3A601ED074F8E8408BB125702255AA3",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Clipboard.pas",
+      "sha256": "172871D7DC67F852E8616EDB5507D7A32E8A12AF6504411875BA9834B0FFF661",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.ColumnChooser.pas",
+      "sha256": "3EA6D6AB2EB5E5291AA47499D6B96D2A220C6EA9825182D86C940BC1196B1907",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.ColumnInfo.pas",
+      "sha256": "EBF1BDE24C639A1B14179697C47AE176160622C362394C216160D6955FE1D785",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Controller.pas",
+      "sha256": "9A2BE5B70BC181E110AA4D10E6DE5393F796F1348B15A0D8DD15FF86C33052FE",
+      "matchesFinal": false
+    },
+    {
+      "path": "source/Vittix.DBGrid.Defines.inc",
+      "sha256": "E7B8F5B762020B185DA963B0116EA2959366AC69CEBF12241172FC3764B23342",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Diagnostics.pas",
+      "sha256": "4A3D5297F2AB171D71AC51FEC15E4B297AEBD82F8A1D910FC760A7F3476A7BBD",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Editor.pas",
+      "sha256": "80868B10E34918847D76254559C2B74D7C72C2337AFE6095FA4F122004D0E0B6",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Editors.pas",
+      "sha256": "7A8E335F149B431537B2A48D91CCB07094DFAA05093F8FEF0B3C500D8C7A8AB8",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Exact.Aggregation.pas",
+      "sha256": "71E529E7C6F6A20AE441AB952590DD0A6982EF9F89DFB0D371212E7953B07AFF",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Export.Dialog.dfm",
+      "sha256": "6C853F360E73071B1BBDB44190116FE2D84221B4136A48EF4A9F5824BD8EBB94",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Export.Dialog.pas",
+      "sha256": "A00151C9DEDB764ADB76D190AFA5816139BA0C17A813F12EC176E001C0D2C177",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Export.Engine.pas",
+      "sha256": "9A1DF541E9A08196E0E84FCCC762853B311AC998B420E52541CB080A77D62C2E",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Filter.Engine.pas",
+      "sha256": "36BF3EA2A576830E2186011053DB7EBFB73B4AA5755E7A73489C8CE4A7DF10EE",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Filter.Popup.pas",
+      "sha256": "9E320FFB54D5FA0C1DCF6CB790B3545C7A6B70A84EAE64CD1258F64369D4ADFF",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.FilterSets.Dialog.pas",
+      "sha256": "C4F33646E798544D6E1060342EA6A66F75DC97CB0A2F4A5E3F664238528E83AC",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.FilterSets.pas",
+      "sha256": "27543405105F00AA6E27B14FC6F7D76D1F2C600712279F63F787F2CBF01E5A56",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.FooterPanel.pas",
+      "sha256": "F27D70C28635120B67D8F1A9ECC35DA48294F8D39CA403ED13214AE248BE66D4",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Layout.pas",
+      "sha256": "1F6528B501F885624500144CFA99687191EABEFFB27D17577BADD2B9F7421D25",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.Controls.Base.pas",
+      "sha256": "177F96F6526B6E6C90C75124122FBF035C1A5DCCDB9AD223F95D3240EF4EBE1C",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.Controls.pas",
+      "sha256": "0F1C2B194B4FC321E6AA356D998EF6FBD9FE7078A6F9E19C0F1C6F6DCCD4C529",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.DataSet.Controls.pas",
+      "sha256": "593CE1AC9EBD3B938405E9F9D238DC24DAF71BEE519A763791A28C887E462338",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.DataSet.pas",
+      "sha256": "E42A92D531AF97923194A4A9786FA77031A111F1B6AA6ABD3CBA477ACE354A9F",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.FireDAC.pas",
+      "sha256": "9339F57AE7890DF43FBF9F47D07E059C3C4087E212BA9C735E57CC349B4C0728",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Paging.GlobalScroll.pas",
+      "sha256": "891692A6C6DD1906E040A45622698C8B96931F1A40374D2A1784930C0E9153B8",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.pas",
+      "sha256": "6F341E731F6D3A04F2F6766C96F19000F91C3C9DAA365B50FE4AD9D71CF6D5FB",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Provider.FireDAC.pas",
+      "sha256": "507D0EE2163C04A6A52D01CF7661D297934B1DBCD949A35B115009E79BF482BE",
+      "matchesFinal": false
+    },
+    {
+      "path": "source/Vittix.DBGrid.Provider.pas",
+      "sha256": "31E99BA5FD7BA226959BF8D503710859D997CC2921FFA0B1FEA0FC77C5261BE4",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Reg.pas",
+      "sha256": "57B8DBD1C322EB29FB84898126751DF57EC32FC7871DDC42BF71C9AB552B68C5",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Sort.Engine.pas",
+      "sha256": "5E639CF426E282D6DD3C276EA7F7A21A3D9154210B4F213AB7B82A2D3C7B506D",
+      "matchesFinal": true
+    },
+    {
+      "path": "source/Vittix.DBGrid.Styles.pas",
+      "sha256": "2480F84778B33A1D02D42077FF47BC6C7E8CCDF4B1A20B5BB7481DBEBD23E9B5",
+      "matchesFinal": true
+    }
+  ],
+  "beforeExecuted": 41,
+  "beforePassed": 37,
+  "beforeFailures": [
+    {
+      "key": "TVittixDataScopeTests/CurrentApplicationParametersGovernFullScopes",
+      "xmlKey": "VittixDBGridTests.exe/Vittix/DataScopes/TVittixDataScopeTests/CurrentApplicationParametersGovernFullScopes",
+      "name": "CurrentApplicationParametersGovernFullScopes",
+      "result": "Failure",
+      "message": " Expected [600] but got [180300] "
+    },
+    {
+      "key": "TVittixDataScopeTests/GeneratedFilterParametersCannotOverwriteApplicationParameters.Legacy",
+      "xmlKey": "VittixDBGridTests.exe/Vittix/DataScopes/TVittixDataScopeTests/GeneratedFilterParametersCannotOverwriteApplicationParameters.Legacy",
+      "name": "GeneratedFilterParametersCannotOverwriteApplicationParameters.Legacy",
+      "result": "Failure",
+      "message": " Expected [SELECT id, name FROM scope_rows WHERE id >= :VX0] but got [SELECT * FROM (\nSELECT id, name FROM scope_rows WHERE id >= :VX0\n) VITTIX_SUB\nWHERE \"id\" >= CAST(:vx0 AS BIGINT)]  "
+    },
+    {
+      "key": "TVittixDataScopeTests/GeneratedFilterParametersCannotOverwriteApplicationParameters.Exact",
+      "xmlKey": "VittixDBGridTests.exe/Vittix/DataScopes/TVittixDataScopeTests/GeneratedFilterParametersCannotOverwriteApplicationParameters.Exact",
+      "name": "GeneratedFilterParametersCannotOverwriteApplicationParameters.Exact",
+      "result": "Failure",
+      "message": " Method did not throw any exceptions. "
+    },
+    {
+      "key": "TVittixDataScopeTests/ReplacingBaseSQLRequiresProviderReset",
+      "xmlKey": "VittixDBGridTests.exe/Vittix/DataScopes/TVittixDataScopeTests/ReplacingBaseSQLRequiresProviderReset",
+      "name": "ReplacingBaseSQLRequiresProviderReset",
+      "result": "Failure",
+      "message": " Method did not throw any exceptions. "
+    }
+  ],
+  "beforeErrors": 0,
+  "allContextRegressionsPassEveryFinalConfiguration": true,
+  "historicalBaselineEvidence": "../batch7/comparison.json",
+  "historicalSharedUnitsUnchanged": true,
+  "historicalUnsuccessfulCasesPassEveryFinalConfiguration": 95,
+  "afterDiscovered": 822,
+  "afterPassed": 820,
+  "ignored": 2,
+  "configurations": 4,
+  "scopeCasesEach": 41,
+  "actualFirebirdCasesEach": 23,
+  "cleanRebuilds": 20,
+  "verification": "All final source hashes verified. Before/after test processes serialized. Selector geometry/text measurements are not native visual/style certification."
+}

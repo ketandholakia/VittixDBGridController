@@ -9,6 +9,10 @@ uses
   System.IniFiles,
   System.Zip,
   Data.DB,
+  FireDAC.Comp.Client,
+  FireDAC.Comp.DataSet,
+  FireDAC.Phys.SQLite,
+  FireDAC.DApt,
   Datasnap.DBClient,
   Vcl.Forms,
   Vcl.Clipbrd,
@@ -36,6 +40,7 @@ type
     FLastProgressCurrent: Integer;
     FLastProgressTotal: Integer;
     FNestedRejected: Boolean;
+    FSimulateRestoreFailure: Boolean;
     procedure AttemptNestedExport(Sender: TObject; Current, Total: Integer;
       var Cancel: Boolean);
     procedure FailDuringExport(Sender: TObject; Current, Total: Integer;
@@ -44,16 +49,32 @@ type
       var Cancel: Boolean);
     procedure RecordProgress(Sender: TObject; Current, Total: Integer;
       var Cancel: Boolean);
+    // Accepts every record, but raises once the export's restore pass
+    // re-enables filtering (FilterFlipped back True). Lets the tests
+    // inject a failure exactly into the EndExportIteration restore.
+    procedure FilterRaisingOnRestore(DataSet: TDataSet; var Accept: Boolean);
     function ExtractSheetXml(Stream: TMemoryStream): string;
   public
     [Test]
     procedure ExportDisablesGridAndRejectsReentry;
     [Test]
     procedure ExportRestoresGridAfterProgressException;
+    [Test]
+    procedure ExportFromEmptyDatasetWithAppFilterRestoresFiltered;
+    [Test]
+    procedure ExportFilterRestoreFailureStillReEnablesControls;
+    [Test]
+    procedure ExporterFreedBeforeGridDeregistersNotifications;
     [Setup]
     procedure Setup;
     [TearDown]
     procedure TearDown;
+    [Test]
+    procedure CsvParsesOnlyLeadingSigns;
+    [Test]
+    procedure LargeCsvRowPreservesBytes;
+    [Test]
+    procedure StreamFailureRestoresDatasetAndExporter;
     [Test]
     procedure CsvEscapesDelimiterQuotesAndLineBreaks;
     [Test]
@@ -133,7 +154,7 @@ type
     [Test]
     procedure ExportDialogRemembersDestinationPerFormat;
     [Test]
-    procedure ExportDialogDoesNotOfferPdf;
+    procedure ExportDialogOffersPdf;
   end;
 
   [TestFixture]
@@ -187,6 +208,10 @@ type
     procedure PositionPreserved_AfterJsonExport;
     [Test]
     procedure PositionPreserved_AfterTextExport;
+    [Test]
+    procedure EmptyDataset_FilterActive_ExportAll_RestoresFiltered;
+    [Test]
+    procedure EmptyDataset_FilterActive_ExportAll_PositionStaysValid;
     function ExtractSheetXml(Stream: TMemoryStream): string;
   end;
 
@@ -233,6 +258,24 @@ type
     function ExtractSheetXml(Stream: TMemoryStream): string;
   end;
 
+  [TestFixture]
+  // FireDAC coverage for the export filter/position restore contract.
+  TVittixExportFireDACRestoreTests = class
+  private
+    FConnection: TFDConnection;
+    FQuery: TFDQuery;
+    FOwnerForm: TForm;
+    FGrid: TVittixDBGrid;
+    FExporter: TVittixDBGridExporter;
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure SuccessfulExportRestoresFilteredAndPosition;
+  end;
+
 implementation
 
 uses
@@ -241,7 +284,31 @@ uses
   Winapi.Windows,
   Winapi.Psapi,
   Vittix.Tests.TestData,
-  Vittix.DBGrid.Clipboard;
+  Vittix.DBGrid.Clipboard,
+  Vittix.DBGrid.Diagnostics;
+
+type
+  TFailingExportStream = class(TStream)
+  public
+    function Read(var Buffer; Count: Longint): Longint; override;
+    function Write(const Buffer; Count: Longint): Longint; override;
+    function Seek(const Offset: Int64; Origin: TSeekOrigin): Int64; override;
+  end;
+
+function TFailingExportStream.Read(var Buffer; Count: Longint): Longint;
+begin
+  Result := 0;
+end;
+
+function TFailingExportStream.Seek(const Offset: Int64; Origin: TSeekOrigin): Int64;
+begin
+  Result := 0;
+end;
+
+function TFailingExportStream.Write(const Buffer; Count: Longint): Longint;
+begin
+  raise EWriteError.Create('injected destination failure');
+end;
 
 function CurrentWorkingSetBytes: SIZE_T;
 var
@@ -361,6 +428,130 @@ begin
   Assert.IsTrue(FGrid.Enabled);
   FExporter.OnProgress := nil;
   Assert.IsTrue(FExporter.ExportToString(vefCSV) <> '');
+end;
+
+procedure TVittixExportEngineTests.FilterRaisingOnRestore(
+  DataSet: TDataSet; var Accept: Boolean);
+begin
+  Accept := True;
+  if FSimulateRestoreFailure and DataSet.Filtered then
+    raise EAbort.Create('restore filter failed');
+end;
+
+procedure TVittixExportEngineTests.ExportFromEmptyDatasetWithAppFilterRestoresFiltered;
+begin
+  // GetBookmark returns nil on an empty dataset; the filter toggled off by
+  // ExportFilteredOnly=False must still be restored (P1-003).
+  FSimulateRestoreFailure := False;
+  FDataSet.EmptyDataSet;
+  FDataSet.OnFilterRecord := FilterRaisingOnRestore;
+  FDataSet.Filtered := True;
+  Assert.IsTrue(FDataSet.Filtered, 'Precondition: filter active');
+
+  FExporter.Options.ExportFilteredOnly := False;
+  Assert.IsTrue(FExporter.ExportToString(vefCSV) <> '');
+
+  Assert.IsTrue(FDataSet.Filtered,
+    'Filtered must be restored even when the dataset was empty');
+  Assert.IsFalse(FDataSet.ControlsDisabled, 'Controls must be re-enabled');
+  FDataSet.Filtered := False;
+  FDataSet.OnFilterRecord := nil;
+end;
+
+type
+  // SetFiltered is public virtual on TDataSet. Stock datasets evaluate
+  // filters lazily, so this double is the deterministic way to make the
+  // export's filter-restore assignment raise from inside EndExportIteration.
+  THostileRestoreDataSet = class(TClientDataSet)
+  public
+    FailNextFilteredTrue: Boolean;
+    procedure SetFiltered(Value: Boolean); override;
+  end;
+
+procedure THostileRestoreDataSet.SetFiltered(Value: Boolean);
+begin
+  if Value and FailNextFilteredTrue then
+  begin
+    FailNextFilteredTrue := False;
+    raise EAbort.Create('restore filter failed');
+  end;
+  inherited;
+end;
+
+procedure TVittixExportEngineTests.ExportFilterRestoreFailureStillReEnablesControls;
+var
+  DS: THostileRestoreDataSet;
+  Grid: TVittixDBGrid;
+  Form: TForm;
+  Exporter: TVittixDBGridExporter;
+  I: Integer;
+begin
+  // If re-enabling filtering raises during the export cleanup, the dataset
+  // controls must still be re-enabled and the bookmark freed.
+  DS := THostileRestoreDataSet.Create(nil);
+  try
+    DS.FieldDefs.Add('ID', ftInteger);
+    DS.FieldDefs.Add('Name', ftString, 50);
+    DS.CreateDataSet;
+    DS.Open;
+    for I := 1 to 120 do
+      DS.AppendRecord([I, Format('Row %d', [I])]);
+    DS.First;
+    DS.Filtered := False;
+    DS.Filtered := True;
+    DS.FailNextFilteredTrue := True;
+
+    Grid := CreateHeadlessGrid(DS, Form);
+    try
+      Exporter := TVittixDBGridExporter.Create(Grid);
+      try
+        Exporter.Options.ExportFilteredOnly := False;
+        Assert.WillRaise(procedure begin Exporter.ExportToString(vefCSV); end, EAbort);
+        Assert.IsFalse(DS.ControlsDisabled,
+          'Controls must be re-enabled even when the filter restore raises');
+        Assert.IsTrue(Grid.Enabled,
+          'Grid must be re-enabled even when the filter restore raises');
+        Assert.IsTrue(DS.Active, 'Dataset must remain usable');
+        // The one-shot raise was consumed; the next export must succeed.
+        Assert.IsTrue(Exporter.ExportToString(vefCSV) <> '');
+      finally
+        Exporter.Free;
+      end;
+    finally
+      Form.Free;
+    end;
+  finally
+    DS.Free;
+  end;
+end;
+
+procedure TVittixExportEngineTests.ExporterFreedBeforeGridDeregistersNotifications;
+var
+  LocalDataSet: TClientDataSet;
+  LocalForm: TForm;
+  LocalGrid: TVittixDBGrid;
+  LocalExporter: TVittixDBGridExporter;
+begin
+  // The exporter registers free notifications on the grid and dataset; its
+  // own destruction must deregister them so the grid's later destruction
+  // does not broadcast opRemove into freed exporter memory.
+  LocalDataSet := CreateSampleDataSet;
+  try
+    LocalGrid := CreateHeadlessGrid(LocalDataSet, LocalForm);
+    try
+      LocalExporter := TVittixDBGridExporter.Create(LocalGrid);
+      Assert.IsTrue(LocalExporter.ExportToString(vefCSV) <> '');
+      LocalExporter.Free;
+      LocalExporter := nil;
+      // Reaching the end without an access violation is the assertion:
+      // freeing the form broadcasts opRemove to every free notificator
+      // that is still registered.
+    finally
+      LocalForm.Free;
+    end;
+  finally
+    LocalDataSet.Free;
+  end;
 end;
 
 procedure TVittixExportEngineTests.Setup;
@@ -1166,8 +1357,9 @@ begin
 
           // Int64 magnitudes beyond 2^53 must keep their exact digits
           // (a Double round trip would round to ...992).
-          Assert.IsTrue(SheetXml.Contains('<c r="D2" t="n"><v>9007199254740993</v></c>'),
-            'large integers keep exact precision');
+          Assert.IsTrue(SheetXml.Contains('<c r="D2" t="inlineStr">') and
+            SheetXml.Contains('<is><t xml:space="preserve">9007199254740993</t></is>'),
+            'large integers preserve digits as owner-approved text cells');
         finally
           Stream.Free;
         end;
@@ -1561,7 +1753,7 @@ begin
   end;
 end;
 
-procedure TVittixExportEngineTests.ExportDialogDoesNotOfferPdf;
+procedure TVittixExportEngineTests.ExportDialogOffersPdf;
 var
   Dlg: TfrmExportDialog;
 
@@ -1573,13 +1765,17 @@ var
   end;
 
 begin
-  // vefPDF is not implemented: the dialog must not list it anywhere.
+  // PDF has a dedicated file-only entry point.
   Dlg := TfrmExportDialog.Create(nil);
   try
-    Assert.IsNull(Dlg.FindComponent('rbPDF'), 'no PDF radio button exists');
+    Assert.IsNotNull(Dlg.FindComponent('rbPDF'));
+    Dlg.rbPDF.Checked := True; Dlg.rbFormatClick(Dlg);
+    Assert.IsTrue(Dlg.SaveDialog1.Filter.Contains('*.pdf'));
+    Assert.IsTrue(Dlg.rbFile.Checked); Assert.IsFalse(Dlg.rbClipboard.Enabled);
+    Assert.IsTrue(Dlg.cbPDFLayout.Enabled); Assert.AreEqual(4,Dlg.cbPDFLayout.Items.Count);
 
     // Every selectable format resolves to an implemented file filter;
-    // none of them may surface a PDF entry point.
+    // their filters remain format-specific.
     Dlg.rbCSV.Checked := True;
     CheckFilter('CSV');
     Dlg.rbTSV.Checked := True;
@@ -1811,6 +2007,48 @@ begin
     'Filter text should be unchanged');
   Assert.IsTrue(Info.HasFilter,
     'HasFilter flag should be unchanged');
+end;
+
+procedure TVittixExportFilteredOnlyTests.EmptyDataset_FilterActive_ExportAll_RestoresFiltered;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  // GetBookmark returns nil on an empty dataset; the old EndExportIteration
+  // early-exited on the missing bookmark and never re-enabled filtering.
+  Info := FGrid.ColumnInfo.FindByFieldName('Name');
+  Info.FilterText := 'Alpha';
+  Info.HasFilter := True;
+  FFilterEngine.Active := True;
+  Assert.IsTrue(FDataSet.Filtered, 'Precondition: engine filter active');
+  FDataSet.EmptyDataSet;
+  Assert.AreEqual(0, FDataSet.RecordCount, 'Precondition: dataset empty');
+
+  FExporter.Options.ExportFilteredOnly := False;
+  Assert.IsTrue(FExporter.ExportToString(vefCSV) <> '');
+
+  Assert.IsTrue(FDataSet.Filtered,
+    'Filtered must be restored after exporting an empty dataset');
+  Assert.IsTrue(FGrid.Controller.FilterEngine.Active,
+    'Filter engine hook must survive the export');
+end;
+
+procedure TVittixExportFilteredOnlyTests.EmptyDataset_FilterActive_ExportAll_PositionStaysValid;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  Info := FGrid.ColumnInfo.FindByFieldName('Name');
+  Info.FilterText := 'Alpha';
+  Info.HasFilter := True;
+  FFilterEngine.Active := True;
+  FDataSet.EmptyDataSet;
+
+  FExporter.Options.ExportFilteredOnly := True;
+  Assert.IsTrue(FExporter.ExportToString(vefCSV) <> '');
+
+  // The dataset must remain fully usable after the export.
+  Assert.IsTrue(FDataSet.Active);
+  FDataSet.First;
+  Assert.IsTrue(FDataSet.Eof, 'Empty dataset stays at EOF');
 end;
 
 procedure TVittixExportFilteredOnlyTests.Csv_ExportFilteredOnlyTrue_WithActiveFilter;
@@ -2515,10 +2753,123 @@ begin
     finally
       LargeForm.Free;
     end;
-  finally
-    LargeDataSet.Free;
+    finally
+      LargeDataSet.Free;
     if TFile.Exists(TargetFile) then
       TFile.Delete(TargetFile);
+  end;
+end;
+
+{ TVittixExportFireDACRestoreTests }
+
+procedure TVittixExportFireDACRestoreTests.Setup;
+begin
+  FConnection := TFDConnection.Create(nil);
+  FConnection.DriverName := 'SQLite';
+  FConnection.Params.Values['Database'] := ':memory:';
+  FConnection.Connected := True;
+  FConnection.ExecSQL('CREATE TABLE rows (id INTEGER PRIMARY KEY, name TEXT)');
+  FConnection.ExecSQL(
+    'INSERT INTO rows (id, name) WITH RECURSIVE cnt(x) AS ' +
+    '(SELECT 1 UNION ALL SELECT x + 1 FROM cnt WHERE x < 150) ' +
+    'SELECT x, ''row '' || x FROM cnt');
+
+  FQuery := TFDQuery.Create(nil);
+  FQuery.Connection := FConnection;
+  FQuery.SQL.Text := 'SELECT id, name FROM rows';
+  FQuery.Open;
+
+  FGrid := CreateHeadlessGrid(FQuery, FOwnerForm);
+  FExporter := TVittixDBGridExporter.Create(FGrid);
+end;
+
+procedure TVittixExportFireDACRestoreTests.TearDown;
+begin
+  FExporter.Free;
+  FOwnerForm.Free;
+  FQuery.Free;
+  FConnection.Free;
+end;
+
+procedure TVittixExportFireDACRestoreTests.SuccessfulExportRestoresFilteredAndPosition;
+var
+  StartRecNo: Integer;
+begin
+  FQuery.Filtered := True;
+  FQuery.Next;
+  FQuery.Next;
+  StartRecNo := FQuery.RecNo;
+
+  FExporter.Options.ExportFilteredOnly := False;
+  Assert.IsTrue(FExporter.ExportToString(vefCSV) <> '');
+  Assert.IsTrue(FQuery.Filtered, 'Filtered must be restored');
+  Assert.AreEqual(StartRecNo, FQuery.RecNo, 'Position must be restored');
+  Assert.IsFalse(FQuery.ControlsDisabled, 'Controls must be re-enabled');
+  FQuery.Filtered := False;
+end;
+
+procedure TVittixExportEngineTests.LargeCsvRowPreservesBytes;
+var
+  Value, Expected: string;
+begin
+  FDataSet.EmptyDataSet;
+  Value := StringOfChar('x', 100000) + ',"' + sLineBreak + 'tail';
+  FDataSet.Append;
+  FDataSet.FieldByName('Notes').AsString := Value;
+  FDataSet.Post;
+  FGrid.Columns.Clear;
+  FGrid.Columns.Add.FieldName := 'Notes';
+  FExporter.Options.IncludeHeaders := False;
+  Expected := '"' + StringReplace(Value, '"', '""', [rfReplaceAll]) + '"' + sLineBreak;
+  Assert.AreEqual(Expected, FExporter.ExportToString(vefCSV));
+end;
+
+procedure TVittixExportEngineTests.StreamFailureRestoresDatasetAndExporter;
+var
+  Stream: TFailingExportStream;
+  Format: TVittixExportFormat;
+  SavedID: Integer;
+begin
+  FDataSet.Last;
+  SavedID := FDataSet.FieldByName('ID').AsInteger;
+  for Format in [vefCSV, vefTSV, vefHTML, vefXML, vefJSON] do
+  begin
+    Stream := TFailingExportStream.Create;
+    try
+      Assert.WillRaise(procedure begin
+        FExporter.ExportToStream(Stream, Format);
+      end, EWriteError);
+      Assert.AreEqual(SavedID, FDataSet.FieldByName('ID').AsInteger);
+      Assert.IsFalse(FDataSet.ControlsDisabled);
+      Assert.IsTrue(FExporter.ExportToString(Format) <> '');
+    finally
+      Stream.Free;
+    end;
+  end;
+end;
+
+procedure TVittixExportEngineTests.CsvParsesOnlyLeadingSigns;
+var
+  Text: string;
+begin
+  FGrid.Columns.Clear;
+  FGrid.Columns.Add.FieldName := 'Name';
+  FDataSet.EmptyDataSet;
+  for Text in ['ordinary', '123.45', '', '=formula', '@command', '-12.50', '+123', '-formula'] do
+  begin
+    FDataSet.Append;
+    FDataSet.FieldByName('Name').AsString := Text;
+    FDataSet.Post;
+  end;
+  TVittixDBGridDiagnostics.Enabled := True;
+  try
+    TVittixDBGridDiagnostics.Reset;
+    Text := FExporter.ExportToString(vefCSV);
+    Assert.AreEqual(Int64(3), TVittixDBGridDiagnostics.Counter[vdcExportCSVNumericParses]);
+    Assert.IsTrue(Text.Contains('-12.50'));
+    Assert.IsTrue(Text.Contains('''-formula'));
+  finally
+    TVittixDBGridDiagnostics.Enabled := False;
   end;
 end;
 

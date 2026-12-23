@@ -1,0 +1,1 @@
+{"platform": "Win64", "sourceRowsVerified": 100, "mismatchCount": 255, "mismatchesByFormat": {"raw.csv": 32, "raw.tsv": 32, "raw.xml": 32, "raw.json": 32, "raw.xlsx": 32, "raw.html": 20, "raw.txt": 20, "locale.csv": 20, "clipboard.tsv": 32, "copy-cell.tsv": 3}, "actualFirebirdServerVersion": "5.0.4"}

@@ -1,0 +1,26 @@
+**********************************************************************
+*        DUnitX - (c) 2015-2020 Vincent Parrett & Contributors       *
+*                                                                    *
+*        License - http://www.apache.org/licenses/LICENSE-2.0        *
+**********************************************************************
+
+DUnitX - [VittixDBGridTests.exe] - Starting Tests.
+
+.............................................................................F.F..............................................................
+
+Tests Found   : 71
+Tests Ignored : 0
+Tests Passed  : 69
+Tests Leaked  : 0
+Tests Failed  : 2
+Tests Errored : 0
+
+Failing Tests
+
+  Vittix.Tests.CellConditions.TVittixCellConditionTests.DatesBeforeDelphiEpochCompareCorrectly.CDS
+  Message: Expected [255] but got [16777215]
+
+  Vittix.Tests.CellConditions.TVittixCellConditionTests.DatesBeforeDelphiEpochCompareCorrectly.FD
+  Message: Expected [255] but got [16777215]
+
+

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="12.14" customWidth="1"/><col min="2" max="2" width="99.29" customWidth="1"/></cols><sheetData><row r="1">
+<c r="A1" t="inlineStr">
+<is><t xml:space="preserve">CaseId</t></is>
+</c>
+<c r="B1" t="inlineStr">
+<is><t xml:space="preserve">N</t></is>
+</c>
+</row>
+<row r="2">
+<c r="A2" t="inlineStr">
+<is><t xml:space="preserve">C000</t></is>
+</c>
+<c r="B2" t="n"><v>9.00719925474099E15</v></c>
+</row>
+<row r="3">
+<c r="A3" t="inlineStr">
+<is><t xml:space="preserve">C001</t></is>
+</c>
+<c r="B3" t="n"><v>9.00719925474099E15</v></c>
+</row>
+<row r="4">
+<c r="A4" t="inlineStr">
+<is><t xml:space="preserve">C002</t></is>
+</c>
+<c r="B4" t="n"><v>9.00719925474099E15</v></c>
+</row>
+<row r="5">
+<c r="A5" t="inlineStr">
+<is><t xml:space="preserve">C003</t></is>
+</c>
+<c r="B5" t="n"><v>-9.00719925474099E15</v></c>
+</row>
+<row r="6">
+<c r="A6" t="inlineStr">
+<is><t xml:space="preserve">C004</t></is>
+</c>
+<c r="B6" t="n"><v>-9.00719925474099E15</v></c>
+</row>
+<row r="7">
+<c r="A7" t="inlineStr">
+<is><t xml:space="preserve">C005</t></is>
+</c>
+<c r="B7" t="n"><v>-9.00719925474099E15</v></c>
+</row>
+<row r="8">
+<c r="A8" t="inlineStr">
+<is><t xml:space="preserve">C006</t></is>
+</c>
+<c r="B8" t="n"><v>9.22337203685478E18</v></c>
+</row>
+<row r="9">
+<c r="A9" t="inlineStr">
+<is><t xml:space="preserve">C007</t></is>
+</c>
+<c r="B9" t="n"><v>-9.22337203685478E18</v></c>
+</row>
+<row r="10">
+<c r="A10" t="inlineStr">
+<is><t xml:space="preserve">C008</t></is>
+</c>
+<c r="B10" t="n"><v>1E-8</v></c>
+</row>
+<row r="11">
+<c r="A11" t="inlineStr">
+<is><t xml:space="preserve">C009</t></is>
+</c>
+<c r="B11" t="n"><v>1234567890.12346</v></c>
+</row>
+<row r="12">
+<c r="A12" t="inlineStr">
+<is><t xml:space="preserve">C010</t></is>
+</c>
+<c r="B12" t="n"><v>-1234567890.12346</v></c>
+</row>
+<row r="13">
+<c r="A13" t="inlineStr">
+<is><t xml:space="preserve">C011</t></is>
+</c>
+<c r="B13" t="n"><v>1234.5678</v></c>
+</row>
+<row r="14">
+<c r="A14" t="inlineStr">
+<is><t xml:space="preserve">C012</t></is>
+</c>
+<c r="B14" t="n"><v>123.123456</v></c>
+</row>
+<row r="15">
+<c r="A15" t="inlineStr">
+<is><t xml:space="preserve">C013</t></is>
+</c>
+<c r="B15" t="n"><v>123.12345678</v></c>
+</row>
+<row r="16">
+<c r="A16" t="inlineStr">
+<is><t xml:space="preserve">C014</t></is>
+</c>
+<c r="B16" t="n"><v>0</v></c>
+</row>
+<row r="17">
+<c r="A17" t="inlineStr">
+<is><t xml:space="preserve">C015</t></is>
+</c>
+<c r="B17" t="n"><v>1.23</v></c>
+</row>
+<row r="18">
+<c r="A18" t="inlineStr">
+<is><t xml:space="preserve">C016</t></is>
+</c>
+<c r="B18" t="n"><v>-1E-8</v></c>
+</row>
+<row r="19">
+<c r="A19" t="inlineStr">
+<is><t xml:space="preserve">C017</t></is>
+</c>
+<c r="B19"/>
+</row>
+</sheetData></worksheet>

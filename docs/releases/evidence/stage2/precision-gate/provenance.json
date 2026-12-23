@@ -1,0 +1,35 @@
+{
+  "startingSHA": "26361fa66dad952c4862934a4677b6ed6f85fb5a",
+  "branch": "codex/release-2.3",
+  "sourceChanges": 0,
+  "phase": "REL-045 independent fail-before reproduction; XLSX owner policy pending",
+  "probeSHA256": "8f61856ed96f86394baa93826975b4da75e3f8f7d2088ad72c0ffcb859897d1b",
+  "oracleSHA256": "7096247247ca124bca0d0f8d80e9ffc31a048dc34db09a3ef4db28218cc1e218",
+  "localRunDirectory": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z",
+  "baselineCanonicalScript": "tests/Verify-FinancialSafety.ps1 with only repo/log output routing adjusted in a local copy; source/tests unchanged during baseline",
+  "attempts": [
+    {
+      "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z/precision-before/Win32",
+      "result": "Partial:direct clipboard capture contention; not a precision result"
+    },
+    {
+      "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z/precision-before-attempt2/Win32",
+      "result": "Partial:CDS precision38 assignment out of range before export; not an exporter precision failure"
+    },
+    {
+      "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z/precision-before-attempt3/Win32",
+      "result": "Completed native capture; independent evaluator exits1 on237 mismatches"
+    },
+    {
+      "path": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage2-2026-12-02T15-32-34-158Z/precision-before-complete/Win64",
+      "result": "Completed native capture; independent evaluator exits1 on255 mismatches"
+    }
+  ],
+  "uncommittedGeneratedBinaries": "Native executables, XLSX and PDF retained only in ignored local run directory; extracted XML/text/checksums committed as evidence",
+  "spreadsheetApplicationRoundTrip": "Excel.Application not registered; no application round-trip claimed",
+  "microsoftPrecisionSources": [
+    "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
+    "https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/excel/floating-point-arithmetic-inaccurate-result"
+  ],
+  "source38Verification": "Actual Firebird5.0.4 DECIMAL(38,8), native TFMTBCD source compared to literal before each capture"
+}

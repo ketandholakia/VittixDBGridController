@@ -1,0 +1,3 @@
+# Preserve captured bytes so artifact SHA256 values survive checkout.
+* -text -whitespace
+.gitattributes text eol=lf

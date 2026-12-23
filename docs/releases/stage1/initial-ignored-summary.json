@@ -1,0 +1,43 @@
+{
+  "count": 3744,
+  "topLevel": [
+    ".agents",
+    ".commandcode",
+    ".zwork",
+    "build",
+    "demos",
+    "docs",
+    "installer",
+    "source",
+    "tests"
+  ],
+  "fullListing": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\release-stage1-2026-12-02T13-22-18-913Z\\status-ignored.txt",
+  "listingSHA256": "599840d87b824a719d14f1bf0e79ca204485f361f336720519ee90fe82728a74",
+  "examples": [
+    "!! .agents/bcdprobe.exe",
+    "!! .agents/dataprobe.exe",
+    "!! .agents/dateprobe.exe",
+    "!! .agents/rtl-notify-hang.exe",
+    "!! .agents/rtl-notify-probe.exe",
+    "!! build/ExactAggregationProbe-generated.res",
+    "!! build/Win32/Debug/VittixDBGridBenchmarks.exe",
+    "!! build/Win32/Debug/VittixDBGridControllerD.bpl",
+    "!! build/Win32/Debug/VittixDBGridControllerD.dcp",
+    "!! build/Win32/Debug/VittixDBGridControllerFD.bpl",
+    "!! build/Win32/Debug/VittixDBGridControllerFD.dcp",
+    "!! build/Win32/Debug/VittixDBGridControllerR.bpl",
+    "!! build/Win32/Debug/VittixDBGridControllerR.dcp",
+    "!! build/Win32/Debug/VittixDBGridTests.exe",
+    "!! build/Win32/Debug/b9/B9FinancialProbe.exe",
+    "!! build/Win32/Debug/b9/dcu/B9.Evidence.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.FastMath.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.FilterPrototype.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.LedgerProbe.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.PerformanceProbe.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.ProfileProbe.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.ServerProbe.dcu",
+    "!! build/Win32/Debug/b9/dcu/B9.SourceProbe.dcu",
+    "!! build/Win32/Debug/b9/dcu/Vittix.Benchmarks.Options.dcu",
+    "!! build/Win32/Debug/b9/dcu/Vittix.Benchmarks.Runner.dcu"
+  ]
+}

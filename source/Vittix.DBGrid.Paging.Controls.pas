@@ -19,11 +19,21 @@ type
       Operation: TOperation); override;
     procedure Navigate(AAction: TVittixPageAction); override;
   public
+    destructor Destroy; override;
     procedure UpdatePageState; override;
     property Pager: TVittixFireDACPager read FPager write SetPager;
   end;
 
 implementation
+
+destructor TVittixFireDACPagerBar.Destroy;
+begin
+  // Symmetric deregistration: the caller-owned pager must not keep a free
+  // notification pointing at this already-freed bar.
+  if Assigned(FPager) then
+    FPager.RemoveFreeNotification(Self);
+  inherited;
+end;
 
 procedure TVittixFireDACPagerBar.Notification(AComponent: TComponent;
   Operation: TOperation);

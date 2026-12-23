@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\conditions-before\build\Win32\Debug\VittixDBGridTests.exe" total="6" errors="0" failures="5" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.033">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="0.033" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="0.033" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixConditionCompatibilityTests" executed="True" result="Failure" success="False" time="0.033" >
+                <results>
+                  <test-case name="PaintedCell.Cross field" executed="True" result="Failure" success="False" time="0.015" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [255] but got [16777215] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="PaintedCell.Null predicate" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [255] but got [16777215] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="PaintedCell.ISO date range" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [255] but got [16777215] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="PaintedCell.Fraction below Int64 maximum" executed="True" result="Failure" success="False" time="0.003" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [255] but got [16777215] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="PaintedCell.Legacy text" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="LegacyConditionsSurviveDfm" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [1] but got [0] ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

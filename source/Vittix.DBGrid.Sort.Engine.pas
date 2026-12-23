@@ -37,11 +37,16 @@ type
     FOriginalIndexFieldNames: string;
     FOriginalIndexCaptured: Boolean;
     FTempIndexCreated: Boolean;
+    FAppliedValid: Boolean;
     FOnFieldValidation: TFieldValidationEvent;
     // False while a server provider owns sorting: ApplySorting becomes a
     // no-op (the sort state on the columns is still maintained) and the
     // controller routes the ORDER BY instead.
     FClientApplyEnabled: Boolean;
+    FGenerationSource: TDataSource;
+    FAppliedGeneration: Int64;
+    FOriginalGeneration: Int64;
+    procedure SetClientApplyEnabled(Value: Boolean);
 
     function DataSetSupportsIndexFieldNames: Boolean;
     function BuildIndexFieldNames: string;
@@ -63,23 +68,79 @@ type
     /// <summary>When False (server sort active) ApplySorting does nothing
     /// and the controller generates the ORDER BY; the column sort state is
     /// still maintained by ToggleSort. Default True.</summary>
-    property ClientApplyEnabled: Boolean read FClientApplyEnabled write FClientApplyEnabled;
+    property ClientApplyEnabled: Boolean read FClientApplyEnabled write SetClientApplyEnabled;
   end;
 
 implementation
 
+uses
+  Vittix.DBGrid.Diagnostics;
+
 type
   // IndexName is protected on TCustomClientDataSet (public only on
   // TClientDataSet). Cracking lets the engine switch indexes directly on
-  // any ClientDataSet descendant (TClientDataSet, TFDMemTable, ...)
+  // any ClientDataSet descendant (TFDMemTable uses the RTTI path)
   // instead of going through RTTI.
   TVittixCDSAccess = class(TCustomClientDataSet);
+
+  TVittixSortActivationLink = class(TDataLink)
+  protected
+    procedure ActiveChanged; override;
+  end;
+
+  // One unnamed, non-streamed observer per dataset, owned by that dataset.
+  // It outlives engine teardown during activation notifications: removing a
+  // datasource during TDataSet.DataEvent would invalidate its source loop.
+  TVittixSortActivationSource = class(TDataSource)
+  private
+    FLink: TDataLink;
+    FGeneration: Int64;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+constructor TVittixSortActivationSource.Create(AOwner: TComponent);
+begin
+  inherited;
+  AutoEdit := False;
+  FLink := TVittixSortActivationLink.Create;
+  FLink.DataSource := Self;
+  DataSet := AOwner as TDataSet;
+end;
+
+destructor TVittixSortActivationSource.Destroy;
+begin
+  FLink.Free;
+  inherited;
+end;
+
+procedure TVittixSortActivationLink.ActiveChanged;
+begin
+  inherited;
+  Inc(TVittixSortActivationSource(DataSource).FGeneration);
+  // ClientDataSet runtime indexes are absent from saved data packets.
+  // Do not leave their transient name configured for the next Open.
+  if Assigned(DataSet) and not DataSet.Active and
+     (DataSet is TCustomClientDataSet) and
+     (TVittixCDSAccess(DataSet).IndexName = TEMP_CLIENT_DATASET_INDEX) then
+    TVittixCDSAccess(DataSet).IndexName := '';
+end;
+
+procedure TVittixDBGridSortEngine.SetClientApplyEnabled(Value: Boolean);
+begin
+  if FClientApplyEnabled <> Value then
+    FAppliedValid := False;
+  FClientApplyEnabled := Value;
+end;
 
 { TVittixDBGridSortEngine }
 
 constructor TVittixDBGridSortEngine.Create(
   ADataSet: TDataSet;
   AColumns: TVittixDBGridColumns);
+var
+  I: Integer;
 begin
   inherited Create;
   FDataSet := ADataSet;
@@ -87,6 +148,18 @@ begin
   FOriginalIndexCaptured := False;
   FTempIndexCreated := False;
   FClientApplyEnabled := True;
+  if FDataSet is TCustomClientDataSet then
+  begin
+    for I := 0 to FDataSet.ComponentCount - 1 do
+      if FDataSet.Components[I] is TVittixSortActivationSource then
+      begin
+        FGenerationSource := TDataSource(FDataSet.Components[I]);
+        Break;
+      end;
+    if not Assigned(FGenerationSource) then
+      FGenerationSource := TVittixSortActivationSource.Create(FDataSet);
+    FOriginalGeneration := -1;
+  end;
 end;
 
 function TVittixDBGridSortEngine.DataSetSupportsIndexFieldNames: Boolean;
@@ -191,47 +264,65 @@ procedure TVittixDBGridSortEngine.ApplySorting;
 var
   IndexFields: string;
   I: Integer;
+  DiagScope: TVittixDiagScope;
 begin
   // Server sort owns the ORDER BY while disabled; the column state is
   // kept so the UI arrows stay correct and a fallback can re-apply.
   if not FClientApplyEnabled then Exit;
   if not Assigned(FDataSet) or not FDataSet.Active then Exit;
+  if FDataSet.State in dsEditModes then
+    raise EInvalidOp.Create('Post or cancel the dataset edit before sorting');
 
-  CaptureOriginalIndexState;
-
+  TVittixDBGridDiagnostics.Inc(vdcSortCalls);
+  DiagScope := TVittixDiagScope.Start(vdtSortElapsed);
   try
     if FDataSet is TCustomClientDataSet then
-    begin
-      ApplyClientDataSetSorting;
-      Exit;
-    end;
+      if FOriginalGeneration <> TVittixSortActivationSource(FGenerationSource).FGeneration then
+      begin
+        FOriginalIndexCaptured := False;
+        FAppliedValid := False;
+        FTempIndexCreated := False;
+        FOriginalGeneration := TVittixSortActivationSource(FGenerationSource).FGeneration;
+      end;
+    CaptureOriginalIndexState;
 
-    if not DataSetSupportsIndexFieldNames then
-    begin
-      // A request to actually sort must fail loudly: silently doing nothing
-      // made the grid appear sorted while the data stayed unsorted. Clearing
-      // (no sort configured) stays a harmless no-op here.
-      for I := 0 to FColumns.Count - 1 do
-        if FColumns[I].SortOrder <> vsoNone then
-          raise EVittixSortError.CreateFmt(
-            '%s does not support index-based sorting (no IndexFieldNames ' +
-            'property). Use a dataset that publishes IndexFieldNames, such ' +
-            'as TClientDataSet or a FireDAC dataset.', [FDataSet.ClassName]);
-      Exit;
-    end;
-
-    IndexFields := BuildIndexFieldNames;
-
-    FDataSet.DisableControls;
     try
-      // Use RTTI to set the property safely
-      SetPropValue(FDataSet, 'IndexFieldNames', IndexFields);
-    finally
-      FDataSet.EnableControls;
+      if FDataSet is TCustomClientDataSet then
+      begin
+        ApplyClientDataSetSorting;
+        Exit;
+      end;
+
+      if not DataSetSupportsIndexFieldNames then
+      begin
+        // A request to actually sort must fail loudly: silently doing nothing
+        // made the grid appear sorted while the data stayed unsorted. Clearing
+        // (no sort configured) stays a harmless no-op here.
+        for I := 0 to FColumns.Count - 1 do
+          if FColumns[I].SortOrder <> vsoNone then
+            raise EVittixSortError.CreateFmt(
+              '%s does not support index-based sorting (no IndexFieldNames ' +
+              'property). Use a dataset that publishes IndexFieldNames, such ' +
+              'as TClientDataSet or a FireDAC dataset.', [FDataSet.ClassName]);
+        Exit;
+      end;
+
+      IndexFields := BuildIndexFieldNames;
+
+      FDataSet.DisableControls;
+      try
+        // Use RTTI to set the property safely
+        SetPropValue(FDataSet, 'IndexFieldNames', IndexFields);
+      finally
+        FDataSet.EnableControls;
+      end;
+    except
+      FAppliedValid := False;
+      RestoreOriginalIndexState;
+      raise;
     end;
-  except
-    RestoreOriginalIndexState;
-    raise;
+  finally
+    DiagScope.Stop;
   end;
 end;
 
@@ -243,7 +334,12 @@ begin
   if Assigned(FDataSet) then
   begin
     if FDataSet is TCustomClientDataSet then
+    begin
       FOriginalIndexName := TVittixCDSAccess(FDataSet).IndexName;
+      // The reserved transient index is never application-owned state.
+      if SameText(FOriginalIndexName, TEMP_CLIENT_DATASET_INDEX) then
+        FOriginalIndexName := '';
+    end;
 
     if DataSetSupportsIndexFieldNames then
       FOriginalIndexFieldNames := GetPropValue(FDataSet, 'IndexFieldNames', True);
@@ -296,6 +392,7 @@ var
   ClientDataSet: TCustomClientDataSet;
   Info: TVittixDBGridColumnInfo;
   I: Integer;
+  EffectiveIndex: TIndexDef;
 begin
   ClientDataSet := TCustomClientDataSet(FDataSet);
   Sorted := TList<TVittixDBGridColumnInfo>.Create;
@@ -341,6 +438,33 @@ begin
         DescFields.Add(Info.FieldName);
     end;
 
+    // Inspect the effective index, including its definition. An external
+    // IndexName/IndexFieldNames switch or replacement of our named index
+    // must not be mistaken for a successfully applied request.
+    if FAppliedValid and FTempIndexCreated and
+       (FAppliedGeneration = TVittixSortActivationSource(FGenerationSource).FGeneration) and
+       (TVittixCDSAccess(ClientDataSet).IndexName = TEMP_CLIENT_DATASET_INDEX) and
+       (ClientDataSet.IndexFieldNames = '') then
+    begin
+      TVittixCDSAccess(ClientDataSet).IndexDefs.Update;
+      EffectiveIndex := nil;
+      I := TVittixCDSAccess(ClientDataSet).IndexDefs.IndexOf(TEMP_CLIENT_DATASET_INDEX);
+      if I >= 0 then
+        EffectiveIndex := TVittixCDSAccess(ClientDataSet).IndexDefs[I];
+      if Assigned(EffectiveIndex) and
+         SameText(EffectiveIndex.Fields, Fields.DelimitedText) and
+         (((EffectiveIndex.Options = []) and
+           SameText(EffectiveIndex.DescFields, DescFields.DelimitedText)) or
+          ((EffectiveIndex.Options = [ixDescending]) and
+           SameText(Fields.DelimitedText, DescFields.DelimitedText))) and
+         (EffectiveIndex.CaseInsFields = '') then
+      begin
+        TVittixDBGridDiagnostics.Inc(vdcSortSkipped);
+        Exit;
+      end;
+    end;
+
+    FAppliedValid := False;
     ClientDataSet.DisableControls;
     try
       TVittixCDSAccess(ClientDataSet).IndexName := '';
@@ -354,6 +478,7 @@ begin
       if Fields.Count = 0 then
         Exit;
 
+      TVittixDBGridDiagnostics.Inc(vdcSortIndexBuilds);
       ClientDataSet.AddIndex(
         TEMP_CLIENT_DATASET_INDEX,
         Fields.DelimitedText,
@@ -362,6 +487,8 @@ begin
       );
       TVittixCDSAccess(ClientDataSet).IndexName := TEMP_CLIENT_DATASET_INDEX;
       FTempIndexCreated := True;
+      FAppliedValid := True;
+      FAppliedGeneration := TVittixSortActivationSource(FGenerationSource).FGeneration;
     finally
       ClientDataSet.EnableControls;
     end;
@@ -394,6 +521,7 @@ begin
     RestoreOriginalIndexState;
 
   FTempIndexCreated := False;
+  FAppliedValid := False;
 end;
 
 procedure TVittixDBGridSortEngine.ToggleSort(
@@ -454,6 +582,19 @@ begin
     begin
       FColumns[I].SortOrder := SavedOrders[I];
       FColumns[I].SortIndex := SavedIndexes[I];
+    end;
+    // Restore the prior effective order as well as its indicators. Keep
+    // the original exception if recovery itself is unavailable.
+    try
+      ApplySorting;
+    except
+      // If even the previous order cannot be recovered, do not advertise
+      // it as effective. The original failing request still propagates.
+      for I := 0 to FColumns.Count - 1 do
+      begin
+        FColumns[I].SortOrder := vsoNone;
+        FColumns[I].SortIndex := -1;
+      end;
     end;
     raise;
   end;

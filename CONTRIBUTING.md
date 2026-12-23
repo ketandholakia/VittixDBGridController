@@ -14,7 +14,7 @@ VittixDBGridController follows these principles:
 - ✅ **Controller-based architecture** — `TVittixDBGrid` subclasses `TDBGrid` and delegates all engine work (sorting, filtering, aggregation, persistence) to a `TVittixDBGridController` and its logic-only engines
 - ✅ **Clean separation of concerns**
   - Grid (`Vittix.DBGrid.pas`) — visual control, forwards input/draw events to the controller
-  - Controller (`Vittix.DBGrid.Controller.pas`) — lifecycle, hooking, engine ownership
+  - Controller (`Vittix.DBGrid.Controller.pas`) — public API, lifecycle, hooking, engine ownership; `Vittix.DBGrid.Controller.*.pas` hold its collaborators
   - Engines — sort, filter, aggregation (pure logic, no UI)
   - UI helpers — footer panel, editors, column chooser, filter popup
   - Persistence — JSON layout/state storage
@@ -43,6 +43,14 @@ Please respect the existing structure:
 source/           All runtime units (flat, unit-named by area)
 ├─ Vittix.DBGrid.pas                  The grid control
 ├─ Vittix.DBGrid.Controller.pas       Controller + engine lifecycle
+├─ Vittix.DBGrid.Controller.State.pas   Live state shared by the controller units
+├─ Vittix.DBGrid.Controller.Routing.pas Server/client filter and sort routing
+├─ Vittix.DBGrid.Controller.Aggregation.pasData scopes and server footer totals
+├─ Vittix.DBGrid.Controller.FilterSets.pasSaved filter sets
+├─ Vittix.DBGrid.Controller.AutoPersist.pasAutomatic layout load/save
+├─ Vittix.DBGrid.Controller.Persistence.pasLayout serialization and files
+├─ Vittix.DBGrid.Controller.Search.pas  Type-ahead search
+├─ Vittix.DBGrid.Controller.DataLink.pasDataset notifications
 ├─ Vittix.DBGrid.ColumnInfo.pas       Column metadata (single source of truth)
 ├─ Vittix.DBGrid.Sort.Engine.pas      Sorting engine
 ├─ Vittix.DBGrid.Filter.Engine.pas    Filtering engine (logic only)

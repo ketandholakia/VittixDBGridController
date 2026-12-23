@@ -23,6 +23,8 @@ type
     FDataSet: TClientDataSet;
     FOwnerForm: TForm;
     FGrid: TVittixDBGrid;
+    FFailSelectionRestore: Boolean;
+    procedure SelectionBeforeScroll(Data: TDataSet);
     procedure SelectRow(ID: Integer);
     function CopyText(AIncludeHeaders: Boolean): string;
   public
@@ -64,6 +66,8 @@ type
     procedure FooterSelectionAggregateLeavesDatasetAggregationUntouched;
     [Test]
     procedure FooterNoSelectionAggregateWithoutMultiSelect;
+    [Test]
+    procedure FooterRestoreFailureBalancesControls;
   end;
 
 implementation
@@ -73,6 +77,40 @@ uses
   Vittix.DBGrid.Clipboard;
 
 { TVittixClipboardCopyTests }
+
+procedure TVittixClipboardCopyTests.SelectionBeforeScroll(Data: TDataSet);
+begin
+  if FFailSelectionRestore and (Data.FieldByName('ID').AsInteger = 2) then
+  begin
+    FFailSelectionRestore := False;
+    raise EInvalidOp.Create('Selection bookmark restore failed');
+  end;
+end;
+
+procedure TVittixClipboardCopyTests.FooterRestoreFailureBalancesControls;
+var
+  Footer: TVittixDBGridFooterPanel;
+  AmountCol: TColumn;
+begin
+  FGrid.Options := FGrid.Options + [dgMultiSelect];
+  SelectRow(1);
+  SelectRow(2);
+  FDataSet.Locate('ID', 3, []);
+  AmountCol := FGrid.Controller.FindColumnByFieldName('Amount');
+  Footer := TVittixDBGridFooterPanel.Create(nil);
+  try
+    Footer.Attach(FGrid, FGrid.Controller.AggregationEngine);
+    FDataSet.BeforeScroll := SelectionBeforeScroll;
+    FFailSelectionRestore := True;
+    Assert.WillRaise(procedure begin Footer.GetSelectionAggregateText(AmountCol) end, EInvalidOp);
+    Assert.IsFalse(FDataSet.ControlsDisabled);
+    FDataSet.BeforeScroll := nil;
+    Assert.AreEqual('Sum: 300.50', Footer.GetSelectionAggregateText(AmountCol));
+  finally
+    FDataSet.BeforeScroll := nil;
+    Footer.Free;
+  end;
+end;
 
 procedure TVittixClipboardCopyTests.Setup;
 begin

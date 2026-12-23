@@ -1,0 +1,10 @@
+PASS tests Win32 Debug: executed=988, ignored=2, Firebird=23 actual/0 skipped
+PASS tests Win32 Release: executed=988, ignored=2, Firebird=23 actual/0 skipped
+PASS tests Win64 Debug: executed=988, ignored=2, Firebird=23 actual/0 skipped
+PASS tests Win64 Release: executed=988, ignored=2, Firebird=23 actual/0 skipped
+PASS packages R/FD/D Win32 Debug
+PASS packages R/FD/D Win32 Release
+PASS benchmark/arithmetic probe builds Win32 Release
+PASS packages R/FD/D Win64 Debug
+PASS packages R/FD/D Win64 Release
+PASS benchmark/arithmetic probe builds Win64 Release

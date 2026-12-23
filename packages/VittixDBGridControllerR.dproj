@@ -10,6 +10,9 @@
         <ProjectVersion>20.2</ProjectVersion>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectName Condition="'$(ProjectName)'==''">VittixDBGridControllerR</ProjectName>
+        <DCC_BplOutput>..\build\$(Platform)\$(Config)</DCC_BplOutput>
+        <DCC_DcpOutput>..\build\$(Platform)\$(Config)</DCC_DcpOutput>
+        <DCC_DcuOutput>..\build\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
         <Base>true</Base>
@@ -110,11 +113,32 @@
         <DCCReference Include="dsnap.dcp"/>
         <DCCReference Include="..\source\Vittix.DBGrid.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Clipboard.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.DataLink.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.State.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.AutoPersist.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.Aggregation.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.Routing.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.FilterSets.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.Search.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Controller.Persistence.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Renderer.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Controller.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Summary.Expressions.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Filter.Row.pas"/>
+
+        <DCCReference Include="..\source\Vittix.DBGrid.Header.Bands.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Print.PDF.pas"/>
+
+        <DCCReference Include="..\source\Vittix.DBGrid.MasterDetail.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Selection.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Grouping.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Conditions.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.ColumnInfo.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Sort.Engine.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Filter.Engine.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Mutations.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Aggregation.Engine.pas"/>
+        <DCCReference Include="..\source\Vittix.DBGrid.Exact.Aggregation.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.FooterPanel.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.ColumnChooser.pas"/>
         <DCCReference Include="..\source\Vittix.DBGrid.Editors.pas"/>

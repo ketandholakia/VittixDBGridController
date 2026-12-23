@@ -1,0 +1,70 @@
+[
+  {
+    "file": "tests-Win32-Debug.xml",
+    "attributes": {
+      "name": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\Win32\\Debug\\VittixDBGridTests.exe",
+      "total": "1541",
+      "errors": "0",
+      "failures": "0",
+      "ignored": "2",
+      "inconclusive": "0",
+      "not-run": "2",
+      "skipped": "0",
+      "invalid": "0",
+      "date": "2026-12-02",
+      "time": "42.234"
+    },
+    "newStage2Cases": 98
+  },
+  {
+    "file": "tests-Win32-Release.xml",
+    "attributes": {
+      "name": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\Win32\\Release\\VittixDBGridTests.exe",
+      "total": "1541",
+      "errors": "0",
+      "failures": "0",
+      "ignored": "2",
+      "inconclusive": "0",
+      "not-run": "2",
+      "skipped": "0",
+      "invalid": "0",
+      "date": "2026-12-02",
+      "time": "44.109"
+    },
+    "newStage2Cases": 98
+  },
+  {
+    "file": "tests-Win64-Debug.xml",
+    "attributes": {
+      "name": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\Win64\\Debug\\VittixDBGridTests.exe",
+      "total": "1541",
+      "errors": "0",
+      "failures": "0",
+      "ignored": "2",
+      "inconclusive": "0",
+      "not-run": "2",
+      "skipped": "0",
+      "invalid": "0",
+      "date": "2026-12-02",
+      "time": "49.719"
+    },
+    "newStage2Cases": 98
+  },
+  {
+    "file": "tests-Win64-Release.xml",
+    "attributes": {
+      "name": "J:\\Users\\Admin\\Documents\\github\\VittixDBGridController\\build\\Win64\\Release\\VittixDBGridTests.exe",
+      "total": "1541",
+      "errors": "0",
+      "failures": "0",
+      "ignored": "2",
+      "inconclusive": "0",
+      "not-run": "2",
+      "skipped": "0",
+      "invalid": "0",
+      "date": "2026-12-02",
+      "time": "55.539"
+    },
+    "newStage2Cases": 98
+  }
+]

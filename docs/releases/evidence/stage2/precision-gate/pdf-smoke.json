@@ -1,0 +1,54 @@
+[
+  {
+    "platform": "Win32",
+    "sourceSuite": "cds-fmtbcd",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "title": "Grid report",
+    "nativeImage": [
+      1754,
+      1240
+    ],
+    "searchableText": "",
+    "sampleScope": "first5 verified exact native integer-valued BCD rows; no footer; existing raster contract"
+  },
+  {
+    "platform": "Win32",
+    "sourceSuite": "fdmem-fmtbcd",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "title": "Grid report",
+    "nativeImage": [
+      1754,
+      1240
+    ],
+    "searchableText": "",
+    "sampleScope": "first5 verified exact native integer-valued BCD rows; no footer; existing raster contract"
+  },
+  {
+    "platform": "Win64",
+    "sourceSuite": "cds-fmtbcd",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "title": "Grid report",
+    "nativeImage": [
+      1754,
+      1240
+    ],
+    "searchableText": "",
+    "sampleScope": "first5 verified exact native integer-valued BCD rows; no footer; existing raster contract"
+  },
+  {
+    "platform": "Win64",
+    "sourceSuite": "fdmem-fmtbcd",
+    "sha256": "96d41ae3b650aaca616eb587928004aebf1312f5fce9f19661fa9f06083d9e5c",
+    "pages": 1,
+    "title": "Grid report",
+    "nativeImage": [
+      1754,
+      1240
+    ],
+    "searchableText": "",
+    "sampleScope": "first5 verified exact native integer-valued BCD rows; no footer; existing raster contract"
+  }
+]

@@ -1,0 +1,695 @@
+[
+  {
+    "path": "docs/audits/PHASE_1_1_VERIFICATION_GATE.md",
+    "sha256": "30aec73bbac6c6159fadf8778510ee012b4e899e50c241d7d8eff9e136a0fe2e",
+    "headings": [
+      "# Phase 1.1 â€” Verification Gate",
+      "## 1. Task 1 â€” Independent review of the Phase 1 diff",
+      "### Fail/pass demonstration",
+      "## 2. Task 2 â€” WindowProc chain verification",
+      "### Distinction: replacement vs chained",
+      "### Verified limitation (empirical evidence)",
+      "## 3. Task 3 â€” Financial precision verification",
+      "### Client engine (new tests, `Vittix.Tests.AggregationEngine.pas`)",
+      "### Currency-accumulator precision answer",
+      "### Server-side parity (SQLite fixture, `Vittix.Tests.ProviderFireDAC.pas`)",
+      "### Firebird 5 integration (executed, not simulated)",
+      "## 4. Task 4 â€” Notification ownership verification (against the RTL source)",
+      "### Revalidation of `f3a16c1` (exporter / pager-bar deregistration) â€”",
+      "### Original Phase 1.1 verdict (superseded above)",
+      "### Audit-claim corrections (documentation only; implementation unchanged)",
+      "## 5. Task 5 â€” Build output isolation",
+      "## 6. Task 6 â€” Verification matrix",
+      "### The two ignored tests (pre-existing, untouched)",
+      "## 7. Task 7 â€” Manual design-time verification checklist",
+      "## 8. Task 8 â€” Documentation, changelog, release readiness",
+      "## 9. Remaining limitations"
+    ],
+    "identifiers": [
+      "P1-001",
+      "P1-014",
+      "P1-002",
+      "P1-007",
+      "P1-009",
+      "P1-008",
+      "P1-013"
+    ],
+    "currentSections": [
+      "preserved. This is a documented limitation deferred to the typed/incremental",
+      "unchanged: not installed here, compile-supported but unverified, as",
+      "integration executed on Win32. Remaining items before tagging 2.2.1 are",
+      "## 9. Remaining limitations",
+      "- Delphi 10.3 remains compile-supported but unverified (no toolchain).",
+      "  documented intentional behaviors, redesign deferred to roadmap 3.1."
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_1_CORE_STABILITY_AUDIT.md",
+    "sha256": "a0d1826d82db0610b5f37bcae8f0fae2b942c09873d2d9cafe60fb25e33c8972",
+    "headings": [
+      "# Phase 1 — Core Stability and Lifecycle Safety Audit",
+      "## 1. Baseline",
+      "## 2. Source units reviewed",
+      "## 3. Findings",
+      "### P1-001 / P1-003 — Export filter restoration depended on bookmark availability (High)",
+      "### P1-002 — A failed cleanup skipped `EnableControls` (High)",
+      "### P1-004 / P1-005 — Stale selection bookmarks failed the copy / footer walks (Medium)",
+      "### P1-006 — Auto-fit bookmark release not exception-safe (Low)",
+      "### P1-007 — Dataset death left the controller permanently deaf (High)",
+      "### P1-008 — `CreateEngines` partial-initialization leak (Medium)",
+      "### P1-009 — Aggregation scan against a dataset deactivated mid-scan (Medium)",
+      "### P1-010 / P1-011 / P1-012 — Server aggregation type mapping diverged from the client baseline (High/High/Low)",
+      "### P1-013 / P1-014 — Dangling free notifications after destruction (Medium)",
+      "## 4. Rejected preliminary findings",
+      "## 5. Implemented changes (commits)",
+      "## 6. New regression tests",
+      "## 7. Build and test results",
+      "## 8. Compatibility assessment",
+      "## 9. Known limitations",
+      "## 10. Deferred issues",
+      "## 11. Remaining risks",
+      "## 12. Final status"
+    ],
+    "identifiers": [
+      "P1-001",
+      "P1-002",
+      "P1-003",
+      "P1-004",
+      "P1-005",
+      "P1-006",
+      "P1-007",
+      "P1-008",
+      "P1-009",
+      "P1-010",
+      "P1-011",
+      "P1-012",
+      "P1-013",
+      "P1-014"
+    ],
+    "currentSections": [
+      "| Bare `except end` swallows are hazards | **NOT A DEFECT (scoped)** | The remaining swallows are best-effort teardown/restore paths with documented intent: provider query restore in `TVittixFireDACProvider` teardown, incremental-search bookmark restore (`Controller.pas:1709`), export position fallback. State-machine swallows (the destructive kind) were already eliminated by the October 2026 review (items 5-11). |",
+      "## 10. Deferred issues",
+      "## 11. Remaining risks"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_2_PERFORMANCE_BASELINE.md",
+    "sha256": "92d1d774f146ab138bfff32aec6ca14234c7a8c3e3f9e2411cefb03a75efc506",
+    "headings": [
+      "# Phase 2 — Performance Baseline",
+      "## 1. Starting state and Phase 2A reconciliation",
+      "## 2. Functional baseline (A4)",
+      "## 3. Environment",
+      "## 4. Benchmark methodology (2M)",
+      "## 5. Synthetic datasets (2E)",
+      "## 6. Instrumentation architecture (2C)",
+      "## 7. Hotspot inventory (2B)",
+      "## 8. Measured results — aggregation (2F)",
+      "## 9. Measured results — filtering (2G)",
+      "## 10. Measured results — sorting (2H)",
+      "## 11. Measured results — grid rendering and scrolling (2I)",
+      "## 12. Measured results — export (2J), FireDAC/Firebird (2K), memory (2L)",
+      "### Export (large dataset: 50,000 × 30, all columns exported, memory stream)",
+      "### FireDAC provider (20,000 rows; SQLite file DB / Firebird 5 isolated temp DB)",
+      "### Memory and lifecycle (medium dataset 10,000 × 20, 15 columns for cycles)",
+      "## 13. Instrumentation overhead (2N)",
+      "## 14. Bottleneck ranking (2Q)",
+      "## 15. Performance regression strategy (2P)",
+      "## 16. Deferred findings and remaining limitations",
+      "## 17. Recommended Phase 3 priorities",
+      "## 18. Build, suite and benchmark verification (this phase)",
+      "### 19. Win32 vs Win64 (release, large dataset, diagnostics ON)",
+      "## 20. What changed in the product (Phase 2 summary)"
+    ],
+    "identifiers": [
+      "PERF-001",
+      "PERF-003",
+      "PERF-002",
+      "PERF-004",
+      "PERF-006",
+      "PERF-007",
+      "PERF-008",
+      "PERF-005"
+    ],
+    "currentSections": [
+      "bottlenecks; the remaining limitations are listed in §14 (notably: 32-bit",
+      "Firebird coverage executed, 64-bit Firebird NOT MEASURED on this machine;",
+      "DPI variations NOT MEASURED; the distinct-value popup scan measured by proxy",
+      "  `NOT MEASURED` row is a documented state, not a failure.",
+      "`agg_bcd_sum` are reported NOT MEASURED for those sizes (visible in the",
+      "| H12 | Lookup editor snapshot | `Editors.TVittixDBGridLookupEditor.CreateEditor` | opening a lookup cell editor | O(R_l · C_l) with two `FieldByName` per row | variant/string per row; O(R_l²) array growth | main | not exercised by the benchmark (interactive modal) |",
+      "microseconds (lower is better). `n/m` = NOT MEASURED for that size (see §5).",
+      "| render_dpi_scaling | NOT MEASURED | | | | | |",
+      "| export_clipboard | NOT MEASURED | | raw clipboard write excluded |",
+      "  benchmark's Firebird cases would report NOT MEASURED there (§14).",
+      "| memory_leak_check | NOT MEASURED | DUnitX leak accounting covers the functional suite (0 leaked on every run); a stable working set alone is not proof |",
+      "| PERF-001 | **Aggregation full scan per recalculation** | ≈1.0-1.25 µs/row — 48.6 ms at 50k, 124 ms at 100k for one column; 462 ms for 20 columns at 100k; 7 scans per 7 recalcs (350k rows visited); fires after every record change (100 ms debounce), sort, filter and editor commit | No incremental path; every recalculation walks the whole view with `Next` and typed field reads; bookmark + DisableControls per scan | Incremental Count/Sum/Min/Max deltas on committed mutations (roadmap 3.1 design), full-scan fallback on filter/sort/layout change | Estimate: full-scan cost removed for record edits; 20-column footer refresh from 462 ms to delta cost (<1 ms typical) | High — needs the committed-mutation adapter; correctness risk is why it was deferred |",
+      "**Suspected but not measured:** the modal filter popup's distinct-value",
+      "## 16. Deferred findings and remaining limitations",
+      "- **Firebird on Win64** is NOT MEASURED (no 64-bit `fbclient.dll` on this",
+      "- **DPI variations** (125/150/200%) are NOT MEASURED — they need separate",
+      "- **Clipboard export** is NOT MEASURED (process-global clipboard contention",
+      "| Firebird 5 coverage | Win32 executed (isolated temp DB); Win64 NOT MEASURED (no 64-bit client) |"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_B7_EXACT_AGGREGATION_IMPLEMENTATION.md",
+    "sha256": "7ae67d50a2cf961e00dc83f7d9cfb97754754e5afb28b7288c1c1c75342d56a9",
+    "headings": [
+      "# Phase 3 B7 Exact Aggregation Implementation",
+      "## Verdict",
+      "## Implemented decisions",
+      "## Arithmetic status",
+      "## Footer and legacy behavior",
+      "## Provider and backend status",
+      "## Verification",
+      "## Remaining decisions",
+      "## Acceptance matrix",
+      "## Legacy financial defect ledger",
+      "## Production benchmark evidence",
+      "## Final canonical test matrix",
+      "## AVG evidence",
+      "## Remaining-verification Firebird evidence",
+      "## Remaining-sprint backend and footer evidence",
+      "## Package and tool matrix"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "## Remaining decisions",
+      "pipelines remain NOT VERIFIED until synthetic Firebird 5 databases are added",
+      "| Firebird INT128/DECIMAL(38,8) | NOT VERIFIED |",
+      "footer-refresh and Firebird-server exact benchmark cases are NOT MEASURED.",
+      "## Remaining-verification Firebird evidence",
+      "AVG, all-null and empty inputs, and provider recovery. Unsupported/deferred",
+      "## Remaining-sprint backend and footer evidence"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md",
+    "sha256": "ba20edc9e7d531f5a8ebf605ea8dba8886c8fe7cb51fda3aabb12d2f6d17a902",
+    "headings": [
+      "# Phase 3 Checkpoint B8 — exact numeric filtering",
+      "## Provenance and reconciliation",
+      "## Delivered contract",
+      "## Failure and lifecycle behavior",
+      "## Provider and financial regression evidence",
+      "## Final build/test matrix",
+      "## Production performance",
+      "## Financial defect ledger and migration proposal"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "Firebird environment limitation. Delphi 10.3 remains unverified.",
+      "**NO-GO for Checkpoint C**: separate owner authorization is required, and legacy",
+      "financial release blockers remain open. B8 stops here.",
+      "diagnostic overhead and p95 distributions are not measured in this B8 matrix.",
+      "| Floating-backed Currency loss | Reject unverified filter source; native BCD money supported | Dataset source limitation remains | Source/legacy RELEASE BLOCKER |",
+      "Full Firebird INT128 extrema/DECFLOAT breadth and Delphi 10.3 remain unverified."
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_B8_RECONCILIATION.md",
+    "sha256": "e859067fdef856eaf5111b42f886cdadf242c8a28bfb5954f32769499550010d",
+    "headings": [
+      "# B8.0 focused B7 reconciliation"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "All five B7 legacy financial release blockers remain open in legacy mode:"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_B9A_FINANCIAL_SAFETY_IMPLEMENTATION.md",
+    "sha256": "eaeff38b67a5269f9531250053f06f011c9e2fcad588a7e7874ffd57ab506585",
+    "headings": [
+      "# B9-A financial safety implementation report",
+      "## Corrections",
+      "## Source trust and observable exact-mode changes",
+      "## Fail-before / pass-after proof",
+      "## Complete build and integration matrix",
+      "## Compatibility and performance preservation",
+      "## Reproduction, limits and stop gate"
+    ],
+    "identifiers": [
+      "FIN-018",
+      "FIN-019",
+      "FIN-008",
+      "FIN-013",
+      "FIN-020",
+      "FIN-021",
+      "FIN-005",
+      "FIN-001",
+      "FIN-006"
+    ],
+    "currentSections": [
+      "**B9-A is implemented and verified. Financial production release remains NO-GO.**",
+      "defects remain open. Exact server/auto filtering still rejects as before. The",
+      "production release remains **NO-GO**; subsequent checkpoints require a new owner"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_B9_FINANCIAL_CORRECTNESS_GATE.md",
+    "sha256": "dc90db14d72a7670794c013c790fe63c1166b83c2875454aff96faeed928525f",
+    "headings": [
+      "# B9 financial correctness investigation — owner decision gate",
+      "## Findings requiring attention before new aggregation architecture",
+      "## Complete remaining financial ledger",
+      "## Adjudication of non-defect and unverified entries",
+      "### FIN-009 — exact server filtering",
+      "### FIN-010 — derived numeric fields",
+      "### FIN-011 — SQLite affinity",
+      "### FIN-012 — display equality",
+      "### FIN-013 — custom stored accessors",
+      "### FIN-014 — Firebird AVG",
+      "### FIN-015 — unverified breadth",
+      "### FIN-016 — parameter coercion and comparison capacity",
+      "### FIN-017 — empty aggregates",
+      "### FIN-020 — provider failure scope remains unverified",
+      "## Server feasibility and parameter evidence",
+      "## Performance investigation",
+      "## Final integrated correctness matrix required before C",
+      "## Verification and artifacts",
+      "## Owner decisions and recommended implementation sequence"
+    ],
+    "identifiers": [
+      "FIN-018",
+      "FIN-019",
+      "FIN-008",
+      "FIN-001",
+      "FIN-002",
+      "FIN-003",
+      "FIN-004",
+      "FIN-005",
+      "FIN-006",
+      "FIN-007",
+      "FIN-009",
+      "FIN-010",
+      "FIN-011",
+      "FIN-012",
+      "FIN-013",
+      "FIN-014",
+      "FIN-015",
+      "FIN-016",
+      "FIN-017",
+      "FIN-020",
+      "FIN-021"
+    ],
+    "currentSections": [
+      "**NO-GO** under the unresolved contracts below. Unsupported features are separately",
+      "## Complete remaining financial ledger",
+      "feature; I = intentional compatibility; V/E = unverified/environmental scope.",
+      "| FIN-015 | V/E | Wider type/platform breadth | B9-A actual Firebird regression matrix now verifies Win64 Debug/Release as well as Win32; Delphi 10.3 and unrestricted INT128/DECFLOAT remain unverified | No extension of B9 candidate binding-matrix or broader backend claims |",
+      "| FIN-018 | D | Exact stale/partial publication after scan/provider failure | CLOSED B9-A: invalid before scan, atomic completed publication, balanced cleanup, missing/current provider-column handling and recovery verified | This defect closed; financial release/C remain NO-GO |",
+      "| FIN-019 | D | Exact provider decimal AVG/count mapping | CLOSED B9-A: actual non-null/null counts restored in supported branches; normalized AVG and widened integer SUM verified on Firebird | This defect closed; financial release/C remain NO-GO |",
+      "## Adjudication of non-defect and unverified entries",
+      "### FIN-015 — unverified breadth",
+      "Severity is unverified/environmental scope. No correction to observed arithmetic",
+      "### FIN-020 — provider failure scope remains unverified",
+      "Classification is an unverified failure contract, potentially high severity, not",
+      "| Failed scans/providers | FIN-018/019 expose remaining publication/mapping gaps | No stale/partial valid publication, state rollback, usable controls/bookmarks/events |",
+      "not new B9 package claims. Delphi 10.3 is unverified.",
+      "| D8 | Checkpoint C | NO-GO; requires a new gate after correctness contracts close |"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_CHECKPOINT_B.md",
+    "sha256": "295db883f9ff88238425a4d6dbebae886f1b05ba2fbfc3520cb6560035f2d7b4",
+    "headings": [
+      "# Phase 3 — Checkpoint B verification and B7 design gate",
+      "## B7 implementation gate",
+      "## 1. Repository, baseline and provenance",
+      "## 2. Confirmed filter cost and semantic contract",
+      "## 3. Cache lifetime and invalidation",
+      "## 4. Regression and differential evidence",
+      "## 5. Performance and diagnostics",
+      "## 6. Memory and preservation of Checkpoint A",
+      "## 7. Exact aggregation investigation and feasible prototype",
+      "## 8. Firebird mapping evidence and backend limits",
+      "## 9. Final build/test matrix and compatibility",
+      "## 10. B7 owner decisions and remaining limitations"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "under a different date format; adding an invariant parser is deferred rather than",
+      "The harness memory_leak_check says NOT MEASURED. Its last cases retain inherited",
+      "## 10. B7 owner decisions and remaining limitations"
+    ]
+  },
+  {
+    "path": "docs/audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md",
+    "sha256": "20279de41bf64a8c11d17b507c4a6f8d9d4a20aed72de20dd857dc3ffe789765",
+    "headings": [
+      "# Phase 3 performance optimization — Checkpoint A",
+      "## B8 completion addendum",
+      "## B7 implementation note",
+      "## Provenance and acceptance",
+      "## Baseline and build matrix",
+      "## PERF-002: cause, state model and correction",
+      "## PERF-004: cause and bounded corrections",
+      "## Measurements",
+      "### Sorting (microseconds)",
+      "### Export (milliseconds)",
+      "### Drift reconciliation",
+      "### Counters and memory",
+      "## Compatibility and remaining limits",
+      "## Checkpoint B follow-up"
+    ],
+    "identifiers": [
+      "PERF-002",
+      "PERF-006",
+      "PERF-004"
+    ],
+    "currentSections": [
+      "unverified. Recommendation: **GO for owner review of Checkpoint A**, then",
+      "reduction or PERF-006 coalescing is claimed. This is a remaining PERF-002 extension",
+      "## Compatibility and remaining limits"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_1.md",
+    "sha256": "86b22f05d26abd945527cdbc58cc9a61c78b0ae5f8d4522952bd25b322b95104",
+    "headings": [
+      "# Review completion batch 1",
+      "## Implemented behavior",
+      "## Executed verification",
+      "## Outstanding scope"
+    ],
+    "identifiers": [
+      "FIN-001"
+    ],
+    "currentSections": [
+      "Incremental aggregation, operation scopes, grouping and the remaining feature,"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_10.md",
+    "sha256": "1c1f19c82fafff42c1c613263275501ba5020a38d5d85fcda181996568e327ed",
+    "headings": [
+      "# Review completion batch 10: controller extraction",
+      "## Resulting structure",
+      "## Lifecycle correction found during characterization",
+      "## Verification",
+      "## Next review stage"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "manifest. An actual Delphi 10.3 compiler was not exercised.",
+      "Typed conditional-formatting coverage is next, followed by the remaining"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_11.md",
+    "sha256": "da245890c163a871ce9a6f7673e0bd0eac67c91106221c9f264946f045ad078f",
+    "headings": [
+      "# Review completion batch 11: typed conditional formatting",
+      "## Result",
+      "## Matched evidence",
+      "## Verification"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "An actual Delphi 10.3 compiler was not exercised.",
+      "Remaining professional features and final release verification are still open."
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_12.md",
+    "sha256": "161e0f1ef95145a984e9812683235cd62d9e693319b4b9d94215e4b07ebda424",
+    "headings": [
+      "# Review completion batch 12: native grouping and subtotal bands",
+      "## Result",
+      "## Verification",
+      "## Remaining scope"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "and release remain open.",
+      "was not exercised.",
+      "## Remaining scope"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_13.md",
+    "sha256": "5e7c65d0a4fe67c112169b8f0cce21f65ef40a11db23acff5815eae7d9971536",
+    "headings": [
+      "# Review completion batch 13: checkbox row selection",
+      "## Result",
+      "## Bookmark scope protection",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "regressions remain green. An actual Delphi 10.3 compiler was not exercised.",
+      "## Remaining work",
+      "final release verification remain open. The next review feature is user-defined"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_14.md",
+    "sha256": "4eb826613f2cd120e2b97833b393902de6351e8530faa2408cbd9f16c4cd5db0",
+    "headings": [
+      "# Review completion batch 14: user-defined summary expressions",
+      "## Result",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "source review and release remain open.",
+      "Delphi 10.3 compiler was not exercised.",
+      "## Remaining work",
+      "and release certification remain open. The next review feature is a column filter"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_15.md",
+    "sha256": "fd77319278016527680fb64239638d635cf90fa4f8428444d96ad20c04726e5e",
+    "headings": [
+      "# Review completion batch 15: column filter row",
+      "## Result",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "native column titles. The complete source review and release remain open.",
+      "## Remaining work",
+      "scalability and final release verification remain open. Rebuild dependent"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_16.md",
+    "sha256": "5089e34fbd497f4ee0555c15c5a61966d8c9a2bc12f5e92fa6a3152b225bcb4c",
+    "headings": [
+      "# Review completion batch 16: multi-line cell rendering",
+      "## Result",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "## Remaining work",
+      "scalability and final release certification remain open. Rebuild dependent"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_17.md",
+    "sha256": "e8f773c541526740d8c4d8121e580c83052cbd1f2379b92ad45874c0ebbdd81e",
+    "headings": [
+      "# Review completion batch 17: master-detail expandable rows",
+      "## Result",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "loader defers destruction until the operation returns. Original master totals,",
+      "## Remaining work"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_18.md",
+    "sha256": "77cba85b7722e63d4c5c0978236a6536267d5316a1ba40a4f9f859d58d9bb53b",
+    "headings": [
+      "# Review completion batch 18: column band headers",
+      "## Result",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "native leaf titles. The complete source review and release remain open.",
+      "was not exercised.",
+      "## Remaining work"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_19.md",
+    "sha256": "dc9340dc66d1200c0e419f213402ae5197d1b10c0bf0a4239cc6bc0e7c977579",
+    "headings": [
+      "# Review completion batch 19: grid-specific PDF printing",
+      "## Result",
+      "## Verification",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "review and release certification remain open.",
+      "are numbered. Numeric widths are reserved before distributing remaining width.",
+      "resource bytes. Interactive demo runtime was not exercised. Input hashes match",
+      "## Remaining work",
+      "certification remain separate. Actual Delphi 10.3 compilation was not exercised.",
+      "remain open; this incremental feature does not complete the full source review."
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_2.md",
+    "sha256": "31dc6e1d96a11b4ad30f9046db839a52d0f63bac69daa4dedc597fe32af35717",
+    "headings": [
+      "# Review completion batch 2: selection arithmetic"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "footer formatting remain open. A standalone compiler probe confirms that the"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_3.md",
+    "sha256": "3883c44b98a4066948b10e04e91f2e37675b383ae2cfec41a975a23db67f1708",
+    "headings": [
+      "# Review completion batch 3: native numeric footer formatting"
+    ],
+    "identifiers": [],
+    "currentSections": []
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_4.md",
+    "sha256": "dd8302bd5e29d057561ac0946f41d166a81eb8cb930ff4894abd3447208ca7b6",
+    "headings": [
+      "# Review completion batch 4: native client numeric filtering"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "2026-12-01, Asia/Calcutta. Continues the full review; release remains NO-GO."
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_5.md",
+    "sha256": "fed4b01079e458ede777ef6fa2e76ddc1a55837c47e83992b5b0919919020545",
+    "headings": [
+      "# Review completion batch 5: native SQL thresholds and controller recovery",
+      "## Numeric SQL behavior",
+      "## Controller publication",
+      "## Executed evidence",
+      "## Remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "2026-12-01, Asia/Calcutta. Financial release and the full review remain open.",
+      "## Remaining work",
+      "operation scopes, unfiltered totals and all remaining architecture/features/"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_6.md",
+    "sha256": "306cf61d49ffdff9ccf734b130eda1247f01a8ab598012d85d0227f73fba6cb8",
+    "headings": [
+      "# Review completion batch 6: server aggregate safety and recovery",
+      "## Implementation",
+      "## Verification",
+      "## Remaining scope"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "2026-12-01, Asia/Calcutta. Full review and financial release remain open.",
+      "## Remaining scope",
+      "Delphi 10.3, final visual/IDE/installer and broader release checks remain unverified."
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_7.md",
+    "sha256": "ec401f146b5403d9fd9076ab743363cf5c5c3a9f3be007d74b88d4adf03cc9f0",
+    "headings": [
+      "# Review completion batch 7: bounded exact server filtering",
+      "## Implementation",
+      "## Verification",
+      "## Remaining scope"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "2026-12-01, Asia/Calcutta. The full review and production release remain open.",
+      "## Remaining scope",
+      "incremental aggregation, controller extraction, remaining professional features",
+      "and final performance/visual/IDE/installer/compatibility checks remain open."
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_8.md",
+    "sha256": "dcd638933a7ae3a2f28a6791c925f34091f6154d0258b929899984cc3fb6e36d",
+    "headings": [
+      "# Review completion batch 8: explicit data scopes",
+      "## Resulting behavior",
+      "## Verification",
+      "## Limits and remaining work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "remain open.",
+      "certification. Broader visual release checks remain open.",
+      "## Limits and remaining work",
+      "Incremental aggregation, controller responsibility extraction, remaining",
+      "performance/visual/IDE/installer/Delphi compatibility checks remain open. No"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_BATCH_9.md",
+    "sha256": "9e1b21a25fc54215411f454e172aa0df97c1793f4e65cedc5a76529f4c079424",
+    "headings": [
+      "# Review completion batch 9: native incremental aggregation",
+      "## Resulting behavior",
+      "## Final verification",
+      "## Matched checkpoint comparison",
+      "## Scope and next work"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "The full review and production release remain open.",
+      "remaining native value without a per-row cache. Exact Currency retains its",
+      "Next review stage: controller extraction, followed by the remaining professional"
+    ]
+  },
+  {
+    "path": "docs/audits/REVIEW_COMPLETION_TRACKER.md",
+    "sha256": "a675d31f84c45abbd742ed85a8e318104c667ab68c9951f6048fe672266d5482",
+    "headings": [
+      "# Source review completion tracker",
+      "## Stability and financial correctness",
+      "## Scalability and architecture",
+      "## Professional features from the review",
+      "## Verification and production readiness",
+      "## Current implementation batch",
+      "## Grid-specific PDF printing completed (2026-12-02)"
+    ],
+    "identifiers": [],
+    "currentSections": [
+      "      exact server capability and explicit operation scopes implemented; remaining",
+      "to server mapping, then continue the full remaining scope above.",
+      "measurements remain open.",
+      "architecture and the remaining features and release checks above.",
+      "operations, incremental scalability, architecture, remaining professional features",
+      "a full-scan oracle, followed by controller extraction, remaining professional",
+      "Current next stage: controller extraction, remaining professional features and",
+      "Current next stage: typed conditional formatting, remaining professional features",
+      "remaining professional features and final release checks. The full review remains",
+      "arbitrary provider views, wider scalability and full release checks remain open.",
+      "final release verification remain open.",
+      "release verification remain open.",
+      "final release verification remain open.",
+      "and final release verification remain open.",
+      "release verification remain open.",
+      "final release verification remain open.",
+      "and final production/release verification remain open."
+    ]
+  }
+]

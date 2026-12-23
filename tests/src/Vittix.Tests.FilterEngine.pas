@@ -13,7 +13,9 @@ uses
   DUnitX.TestFramework,
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.Filter.Popup,
-  Vittix.DBGrid.Filter.Engine;
+  Vittix.DBGrid.Filter.Engine,
+  Vittix.DBGrid.Exact.Aggregation,
+  Vittix.DBGrid.Aggregation.Engine;
 
 type
   [TestFixture]
@@ -125,16 +127,57 @@ type
     [Test]
     procedure FilterPopupDistinctValuesIncludeBlankEntry;
     [Test]
+    procedure FilterPopupListedValueMatchesFormattedColumn;
+    [Test]
+    procedure FilterPopupValueListFollowsOperatorParsing;
+    [Test]
     procedure FilterPopupBlankDistinctSelectionPersistsCleanToken;
     [Test]
     procedure FilterPopupBlankDistinctSelectionReloadsAsDisplayLabel;
+    [Test]
+    procedure ExactLargeIntRelationalFilterBeyondDoublePrecision;
+    [Test]
+    procedure ExactFractionalOperandAgainstIntegerPreservesComparison;
+    [Test]
+    procedure ExactInvalidOperandRaisesBeforeFiltering;
+    [Test]
+    procedure LegacyAndExactNumericEqualityRemainCompatible;
+    [Test]
+    procedure ExactFilterAndAggregationUseSameAcceptedRecords;
   end;
 
 implementation
 
 uses
   System.Diagnostics,
+  System.Classes,
+  Vcl.StdCtrls,
+  Vittix.DBGrid,
   Vittix.Tests.TestData;
+
+// The popup's value box is the only editable combo; the operator box is a list.
+function PopupCombo(APopup: TVittixDBGridFilterPopup;
+  AStyle: TComboBoxStyle): TComboBox;
+var
+  I: Integer;
+begin
+  for I := 0 to APopup.ComponentCount - 1 do
+    if (APopup.Components[I] is TComboBox) and
+       (TComboBox(APopup.Components[I]).Style = AStyle) then
+      Exit(TComboBox(APopup.Components[I]));
+  Result := nil;
+end;
+
+procedure SelectOperator(APopup: TVittixDBGridFilterPopup; const APrefix: string);
+var
+  Combo: TComboBox;
+begin
+  Combo := PopupCombo(APopup, csDropDownList);
+  Combo.ItemIndex := VittixFilterOperatorIndexByPrefix(APrefix);
+  // Setting ItemIndex in code does not raise OnChange.
+  if Assigned(Combo.OnChange) then
+    Combo.OnChange(Combo);
+end;
 
 procedure TVittixFilterEngineTests.ClearFilterPreservesReplacementHandler;
 var
@@ -1418,6 +1461,306 @@ begin
     OwnerForm.Free;
     if FileExists(TempFile) then
       DeleteFile(TempFile);
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactLargeIntRelationalFilterBeyondDoublePrecision;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+  Accepted: string;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('ID', ftInteger);
+    DS.FieldDefs.Add('V', ftLargeint);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('ID').AsInteger := 1;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740992); DS.Post;
+    DS.Append; DS.FieldByName('ID').AsInteger := 2;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740993); DS.Post;
+    DS.Append; DS.FieldByName('ID').AsInteger := 3;
+    DS.FieldByName('V').AsLargeInt := Int64(9007199254740994); DS.Post;
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>9007199254740992';
+    Engine.ApplyFilter;
+
+    Accepted := '';
+    DS.First;
+    while not DS.Eof do
+    begin
+      if Engine.AcceptCurrentRecord then
+        Accepted := Accepted + DS.FieldByName('ID').AsString + ',';
+      DS.Next;
+    end;
+    Assert.AreEqual('2,3,', Accepted);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactFractionalOperandAgainstIntegerPreservesComparison;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+  Accepted: string;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('ID', ftInteger);
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('ID').AsInteger := 1;
+    DS.FieldByName('V').AsInteger := 10; DS.Post;
+    DS.Append; DS.FieldByName('ID').AsInteger := 2;
+    DS.FieldByName('V').AsInteger := 11; DS.Post;
+
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>10.5';
+    Engine.ApplyFilter;
+
+    Accepted := '';
+    DS.First;
+    while not DS.Eof do
+    begin
+      if Engine.AcceptCurrentRecord then
+        Accepted := Accepted + DS.FieldByName('ID').AsString + ',';
+      DS.Next;
+    end;
+    Assert.AreEqual('2,', Accepted);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactInvalidOperandRaisesBeforeFiltering;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('V').AsInteger := 10; DS.Post;
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>not-a-number';
+    Assert.WillRaise(procedure begin Engine.ApplyFilter; end, EVittixExactFilterError);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.LegacyAndExactNumericEqualityRemainCompatible;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Info: TVittixDBGridColumnInfo;
+  Accepted: Integer;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  Engine := nil;
+  try
+    DS.FieldDefs.Add('V', ftInteger);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('V').AsInteger := 10; DS.Post;
+    DS.Append; DS.FieldByName('V').AsInteger := 11; DS.Post;
+    Cols := CreateMatchingColumns(DS);
+    Engine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    Engine.NumericMode := vfnExact;
+    Engine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '=10';
+    Engine.ApplyFilter;
+    Accepted := 0;
+    DS.First;
+    while not DS.Eof do
+    begin
+      if Engine.AcceptCurrentRecord then Inc(Accepted);
+      DS.Next;
+    end;
+    Assert.AreEqual(1, Accepted);
+  finally
+    Engine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.ExactFilterAndAggregationUseSameAcceptedRecords;
+var
+  DS: TClientDataSet;
+  Cols: TVittixDBGridColumns;
+  FilterEngine: TVittixDBGridFilterEngine;
+  AggEngine: TVittixDBGridAggregationEngine;
+  Info: TVittixDBGridColumnInfo;
+  Result: TVittixExactAggregateResult;
+begin
+  DS := TClientDataSet.Create(nil);
+  Cols := nil;
+  FilterEngine := nil;
+  AggEngine := nil;
+  try
+    DS.FieldDefs.Add('V', ftLargeint);
+    DS.CreateDataSet;
+    DS.Append; DS.FieldByName('V').AsLargeInt := Int64(1); DS.Post;
+    DS.Append; DS.FieldByName('V').AsLargeInt := Int64(2); DS.Post;
+    DS.Append; DS.FieldByName('V').AsLargeInt := Int64(3); DS.Post;
+    Cols := CreateMatchingColumns(DS);
+    FilterEngine := TVittixDBGridFilterEngine.Create(DS, Cols);
+    FilterEngine.NumericMode := vfnExact;
+    FilterEngine.Active := True;
+    Info := Cols.FindByFieldName('V');
+    Info.HasFilter := True;
+    Info.FilterText := '>1';
+    FilterEngine.ApplyFilter;
+
+    AggEngine := TVittixDBGridAggregationEngine.Create(DS, Cols);
+    AggEngine.NumericMode := vanExact;
+    AggEngine.OnAcceptRecord :=
+      function: Boolean
+      begin
+        Result := FilterEngine.AcceptCurrentRecord;
+      end;
+    Info.AggregationType := vatSum;
+    AggEngine.Recalculate;
+    Result := AggEngine.GetExactAggregation(Info);
+    Assert.AreEqual(Ord(veasValid), Ord(Result.Status));
+    Assert.AreEqual(Ord(veakInt64), Ord(Result.Kind));
+    Assert.AreEqual<Int64>(5, Int64(Result.Value));
+  finally
+    AggEngine.Free;
+    FilterEngine.Free;
+    Cols.Free;
+    DS.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.FilterPopupListedValueMatchesFormattedColumn;
+var
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+  Info: TVittixDBGridColumnInfo;
+  Popup: TVittixDBGridFilterPopup;
+  Field: TNumericField;
+  Shown: string;
+begin
+  Field := FDataSet.FieldByName('Amount') as TNumericField;
+  Field.DisplayFormat := '#,##0.00';
+  Shown := FormatFloat('#,##0.00', 100.5);
+  Grid := CreateHeadlessGrid(FDataSet, OwnerForm);
+  try
+    Grid.FilterHistoryFileName :=
+      TPath.Combine(TPath.GetTempPath, TPath.GetRandomFileName);
+    Info := FColumns.FindByFieldName('Amount');
+    Popup := TVittixDBGridFilterPopup.CreatePopup(Grid, Info);
+    try
+      SelectOperator(Popup, '=');
+      Assert.IsTrue(PopupCombo(Popup, csDropDown).Items.IndexOf(Shown) >= 0,
+        'the list must offer the text the engine compares: ' + Shown);
+    finally
+      Popup.Free;
+    end;
+
+    Info.FilterText := '=' + Shown;
+    Info.HasFilter := True;
+    FEngine.Active := True;
+    Assert.AreEqual(1, CountVisibleRecords(FDataSet));
+  finally
+    OwnerForm.Free;
+  end;
+end;
+
+procedure TVittixFilterEngineTests.FilterPopupValueListFollowsOperatorParsing;
+var
+  OwnerForm: TForm;
+  Grid: TVittixDBGrid;
+  Popup: TVittixDBGridFilterPopup;
+  Values: TComboBox;
+  Amount: TNumericField;
+  Created: TDateTimeField;
+  Raw, Shown: string;
+
+  procedure Check(const AFieldName, APrefix, AExpected, AUnexpected: string);
+  begin
+    Popup := TVittixDBGridFilterPopup.CreatePopup(Grid,
+      FColumns.FindByFieldName(AFieldName));
+    try
+      Popup.FilterText := 'typed';
+      SelectOperator(Popup, APrefix);
+      Values := PopupCombo(Popup, csDropDown);
+      Assert.IsTrue(Values.Items.IndexOf(AExpected) >= 0,
+        AFieldName + ' ' + APrefix + ' must list ' + AExpected);
+      Assert.AreEqual(-1, Values.Items.IndexOf(AUnexpected),
+        AFieldName + ' ' + APrefix + ' must not list ' + AUnexpected);
+      Assert.AreEqual('typed', Popup.FilterText,
+        'changing the operator keeps the typed value');
+    finally
+      Popup.Free;
+    end;
+  end;
+
+begin
+  Amount := FDataSet.FieldByName('Amount') as TNumericField;
+  Amount.DisplayFormat := '#,##0.00';
+  Created := FDataSet.FieldByName('Created') as TDateTimeField;
+  Created.DisplayFormat := 'yyyy"y"';
+  Grid := CreateHeadlessGrid(FDataSet, OwnerForm);
+  try
+    Grid.FilterHistoryFileName :=
+      TPath.Combine(TPath.GetTempPath, TPath.GetRandomFileName);
+
+    // Relational operators parse the operand, so they get the stored value.
+    FDataSet.First;
+    Raw := Amount.AsString;
+    Shown := Amount.DisplayText;
+    Check('Amount', '>', Raw, Shown);
+    Check('Amount', '', Shown, Raw);
+
+    // Date equality is typed too; text operators match the shown text.
+    Raw := Created.AsString;
+    Shown := Created.DisplayText;
+    Check('Created', '=', Raw, Shown);
+    Check('Created', '', Shown, Raw);
+  finally
+    OwnerForm.Free;
   end;
 end;
 

@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="J:\Users\Admin\Documents\github\VittixDBGridController\build\controller-before\build\Win32\Debug\VittixDBGridTests.exe" total="11" errors="0" failures="1" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-02" time="0.228">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="VittixDBGridTests.exe" executed="true" result="Failure" success="False" time="0.228" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="Vittix" executed="true" result="Failure" success="False" time="0.228" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TVittixControllerContractTests" executed="True" result="Failure" success="False" time="0.228" >
+                <results>
+                  <test-case name="TwoGridSearchAndEventsStayIndependent" executed="True" result="Success" success="True" time="0.014" asserts="0" />
+                  <test-case name="BindingChangesUseCurrentDataset" executed="True" result="Failure" success="False" time="0.004" asserts="0" >
+                    <failure>
+                      <message>
+                        <![CDATA[ Expected [] but got [EAccessViolation: Access violation at address 006B75A4 in module 'VittixDBGridTests.exe' (offset 1C75A4). Read of address 00000060] window-message exceptions must not be swallowed ]]>
+                      </message>
+                      <stack-trace>
+                        <![CDATA[  ]]>
+                      </stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case name="SavedSetRepositoriesStayIndependent" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                  <test-case name="CorruptSavedSetCanRetry" executed="True" result="Success" success="True" time="0.006" asserts="0" />
+                  <test-case name="LayoutExceptionReleasesGuard" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="LoadFileKeepsLockDuringEvent" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="PublishedDfmRoundTripsWithoutInternalObjects" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="RendererCachesDoNotCrossGrids" executed="True" result="Success" success="True" time="0.013" asserts="0" />
+                  <test-case name="NilLayoutOperationsAreNoOps" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="PublicDataLinkConstructorRemainsUsable" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="SecondaryControllerCapturesPublishedGridSettings" executed="True" result="Success" success="True" time="0.002" asserts="0" />
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>

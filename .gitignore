@@ -88,3 +88,6 @@ IDENTITY.md
 SOUL.md
 TOOLS.md
 USER.md
+
+# --- Isolated build output (per platform/config, see the .dproj files) ---
+/build/

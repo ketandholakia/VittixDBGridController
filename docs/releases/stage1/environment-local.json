@@ -1,0 +1,26 @@
+[
+  {
+    "path": "C:\\Program Files (x86)\\Embarcadero\\Studio\\23.0\\bin\\bds.exe",
+    "fileVersion": "29.0.55362.2017",
+    "productVersion": "29.0",
+    "sha256": "7023F3C2F828AD0D710FAE16981724A16CFEA2737533E27911849AA2F09B6F33"
+  },
+  {
+    "path": "C:\\Program Files (x86)\\Embarcadero\\Studio\\23.0\\bin\\dcc32.exe",
+    "fileVersion": "29.0.55362.2017",
+    "productVersion": "29.0.55362.2017",
+    "sha256": "BD301B7A6B56EB3D34C714545ABF7D2044D17C6B7641C7FBDF4BDCECB90D2378"
+  },
+  {
+    "path": "C:\\Program Files (x86)\\Embarcadero\\Studio\\23.0\\bin64\\dcc64.exe",
+    "fileVersion": "29.0.55362.2017",
+    "productVersion": "29.0.55362.2017",
+    "sha256": "69AE66304E62B37EA7C2DB59A563BE2E416F5D6ADF77FB5D42EDFE5FA02FB7F9"
+  },
+  {
+    "path": "C:\\Program Files (x86)\\Firebird\\Firebird_5_0\\fbclient.dll",
+    "fileVersion": "WI-V5.0.4.1812",
+    "productVersion": "5.0.4.1812",
+    "sha256": "E9BA227123EC78C8599F27AC1AB6F4F39E90AD5ECF5B16F5A1EED3191B52FFFE"
+  }
+]

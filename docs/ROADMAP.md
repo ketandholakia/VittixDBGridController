@@ -1,5 +1,14 @@
 # VittixDBGridController — Fix & Improvement Roadmap
 
+## Review completion work authorized 2026-12-01
+
+The user requested completion of the full source review and authorized continuing
+past B9-A. See [the completion tracker](audits/REVIEW_COMPLETION_TRACKER.md) for
+the full outstanding scope. Historical approval/stop statements below describe
+their original checkpoints. Financial production readiness remains unproven.
+The current batch implements checked legacy aggregation with regression and
+build verification; later filtering, scalability, features and release work remain.
+
 This roadmap is based on a full code audit (August 2026). Items are grouped into
 milestones ordered by effort-to-impact ratio. Each item lists the concrete files
 and locations involved so it can be picked up as a self-contained task.
@@ -7,6 +16,70 @@ and locations involved so it can be picked up as a self-contained task.
 Legend: **[B]** bug fix · **[R]** refactor · **[P]** performance · **[F]** feature · **[D]** docs/hygiene
 
 ---
+
+## Phase 3 B9-A financial safety - IMPLEMENTED, FINANCIAL RELEASE NO-GO
+
+- Owner accepted B9 at `b4b6936` and approved only B9-A financial safety.
+  See [the implementation report](audits/PHASE_3_B9A_FINANCIAL_SAFETY_IMPLEMENTATION.md)
+  for independent before/after regressions, actual Firebird integration and the
+  complete Win32/Win64 Debug/Release test/package matrix.
+- FIN-018 failed-scan/provider publication and FIN-019 decimal AVG/count mapping
+  are corrected. Exact numeric source admission rejects unproven Currency,
+  custom and derived getters; native validated BCD remains available. Explicit
+  decimal AVG scale is honored (FIN-021). Legacy defaults and public contracts,
+  DFM/layout formats and existing filter fast paths are preserved.
+- Exact provider exceptions invalidate publication and propagate for retry;
+  they cannot substitute a local aggregate for a failed server scope. No exact
+  server-filter capability or B9 performance prototype is integrated.
+- B9-B, B9-C, B9-D and Checkpoint C are **not started**. Legacy financial
+  defects remain open. Financial production release remains **NO-GO**.
+
+## Phase 3 B9 investigation - ACCEPTED at b4b6936; subsequent B9-A above
+
+- Investigation and test-only feasibility are complete; only the subsequent
+  B9-A safety implementation is approved. See `audits/PHASE_3_B9_FINANCIAL_CORRECTNESS_GATE.md` and the
+  exact-server, performance and legacy-migration design proposals.
+- FIN-001 through FIN-007 legacy/source risks remain open. Newly reproduced
+  exact-mode blockers include stale valid results after a failed scan (FIN-018),
+  incorrect FireDAC decimal AVG/count mapping (FIN-019), and an exact Currency
+  source-trust gap (FIN-008). Passing existing tests does not close these defects.
+- Guarded Firebird binding/rewrite feasibility is established for measured domains;
+  bare typed parameters can still coerce incorrectly. Production exact-server
+  rejection remains in place pending approved capability and capacity checks.
+- Measured test-only integral and validated-reader candidates improve filtering
+  without removing validation. All 768 exact-candidate identity checks in the
+  896-row performance matrix pass; no production optimization is integrated.
+- B9-A authorizes exact safety fixes and conservative source admission. Further
+  owner decisions are required for checked legacy arithmetic/default migration,
+  local optimizations and server capability/API.
+  Financial release and Checkpoint C remain NO-GO under unresolved contracts;
+  unsupported features are classified separately from confirmed wrong results.
+
+## Phase 3 B8 exact numeric filtering - CONDITIONAL PASS
+
+- Independent opt-in exact filtering is implemented for stored integral and
+  validated native BCD/FMTBCD relations/ranges. Defaults and display equality stay
+  unchanged. Server/auto, floating-backed Currency and numeric derived fields
+  reject explicitly; unsupported sources are not relabeled exact.
+- Exact identities and integrated financial aggregates are verified locally and
+  on isolated Win32 Firebird 5. Win64 Firebird remains environment-blocked and
+  Delphi 10.3 unverified. Four functional configurations and all package builds pass.
+- Paired 1K/10K/50K/100K production filtering benchmarks measure the additional
+  cost; legacy numeric defects remain release blockers. Future default migration
+  and checked legacy-overflow behavior require separate compatibility approval.
+- See `audits/PHASE_3_B8_EXACT_NUMERIC_FILTER_IMPLEMENTATION.md`. Checkpoint C is
+  **NO-GO without a new owner gate**. No incremental aggregation, mutation tracking,
+  aggregate caching, provider coalescing or pagination optimization was started.
+
+## Phase 3 B7 exact aggregation — CONDITIONAL PASS
+
+- Exact mode is available additively on the aggregation engine/controller.
+- Complete exact Firebird/SQLite/unknown-provider policy implementation before
+  promoting provider exact classification.
+- Implement exact numeric filter semantics only in a separately approved
+  checkpoint; this implementation does not change filters.
+- Complete production benchmark and expanded midpoint/overflow evidence before
+  recommending a future Checkpoint C.
 
 ## Milestone 1 — Correctness fixes (small effort, high impact) — ✅ COMPLETED 2026-08-16
 
@@ -668,3 +741,265 @@ Post/Delete/Insert/Cancel, null transitions, filter entry/exit, sort/layout
 changes, close/reopen, failed validation and duplicate notifications. Add
 scan-count instrumentation to prove updates avoid scans without weakening
 those correctness checks. This design adds no event hooks or runtime code.
+
+---
+
+# Phase 1 — Core stability and lifecycle safety (2026-11-30)
+
+A structured stability audit (dataset exception safety, component
+notification/ownership lifecycle, WindowProc hook safety, export state
+restoration, exception-safe initialization, re-entrancy, aggregation
+correctness, and a general safety sweep) was executed against the 2.2.0
+baseline. 14 confirmed findings were fixed with 11 new regression tests;
+the previously identified aggregation `Recalculate` cleanup pattern and
+WindowProc lifecycle concerns were re-verified and found already sound.
+
+Full findings ledger with root causes, rejected claims and build matrix:
+`docs/audits/PHASE_1_CORE_STABILITY_AUDIT.md`. Headline fixes: export
+cleanup restores `Filtered`/controls on failure and on empty datasets;
+destroying the watched dataset no longer leaves the controller deaf to a
+replacement; engine creation is all-or-nothing; server aggregates keep
+exact BCD sums and date-typed Min/Max; exporter/pager-bar free
+notifications are deregistered on teardown. Suite grew from 524 to 535
+tests, all green on Win32/Win64 Debug and Release.
+
+---
+
+# Phase 1.1 — Verification gate (2026-11-30)
+
+The Phase 1 stability changes were independently verified: the full diff
+was re-reviewed with fail/pass demonstrations against the baseline code,
+the WindowProc chaining contract is now regression-tested (the documented
+limitation — a chained third-party hook must detach before the controller
+deactivates — is confirmed empirically), notification semantics were
+revalidated against the Delphi 12 RTL source with two audit-claim
+corrections, and a financial precision suite was added including real
+Firebird 5 integration over an isolated temp database. The verification
+surfaced and fixed one new defect: server-side TIMESTAMP aggregates on
+the FireDAC SQLite backend raised a variant conversion error (aggregate
+expression columns carry no declared type there — the stored ISO text now
+parses invariantly).
+
+Generated output is now isolated per platform/configuration under
+`build\<platform>\<config>\`, so switching Win32/Win64 no longer requires
+deleting in-tree DCUs; the CI workflow and test build script point at the
+new locations and the full Delphi 12 matrix (packages + tests, Win32/Win64
+× Debug/Release) builds back-to-back and passes. Details and the release
+readiness assessment for 2.2.1: `docs/audits/PHASE_1_1_VERIFICATION_GATE.md`.
+
+---
+
+# Phase 2 — Performance instrumentation and benchmarking (2026-11-30)
+
+A reproducible performance baseline was established without changing
+component behavior: Phase 1 verification findings were reconciled first
+(LargeInt oracle, free-notification semantics against the Delphi 12 RTL,
+integration-skip reporting), then opt-in diagnostics and a standalone
+benchmark application were added.
+
+- **Diagnostics** (Vittix.DBGrid.Diagnostics.pas): opt-in counters and
+  elapsed timers across aggregation, filtering, sorting, painting, footer
+  sync, controller refresh, export, distinct-value scans, FireDAC provider
+  round trips and page loads. Disabled by default; overhead measured, not
+  assumed.
+- **Benchmarks** (enchmarks\VittixDBGridBenchmarks): deterministic
+  synthetic datasets (1,000-100,000 rows, opt-in 1,000,000), scenarios for
+  aggregation/filter/sort/render/export/provider/memory, JSON + CSV output
+  with environment metadata and correctness verdicts. Separate from the
+  functional suite.
+- **Baseline**: docs/audits/PHASE_2_PERFORMANCE_BASELINE.md - hotspot
+  inventory, measured results, scaling curves, memory/lifecycle numbers,
+  Firebird coverage, instrumentation overhead, ranked confirmed
+  bottlenecks (PERF-001..) and the Phase 3 priorities.
+
+Phase 3 (incremental aggregation, cached filter contexts, export row
+buffering, provider round-trip coalescing) must re-run
+benchmarks\VittixDBGridBenchmarks with identical options before and after
+each change and compare against the stored reference run; no optimization is
+accepted on inspection alone.
+
+# Phase 3 — Checkpoint A (2026-12-01)
+
+Checkpoint A implements PERF-002 for maintained ClientDataSet indexes and
+PERF-004 for CSV/TSV assembly/parsing and XML/JSON allocation reduction. The
+[checkpoint audit](audits/PHASE_3_PERFORMANCE_OPTIMIZATION.md) records paired
+measurements, rejected approaches, correctness checks and scope limitations.
+
+Provider sorting and other dataset types keep their existing conservative paths.
+There is no provider filter/sort coalescing or pagination change in this checkpoint.
+
+**Historical A gate (satisfied by the owner authorization recorded below):** Typed filtering and the exact
+aggregation design/approval gate remain pending. Typed and incremental aggregation
+design documents belong to Checkpoints B/C; no aggregation implementation is
+authorized by Checkpoint A. Later checkpoints retain the full-scan correctness
+fallback and the existing roadmap 3.1 lifecycle requirements.
+
+# Phase 3 — Checkpoint B / B7 gate (2026-12-01)
+
+Checkpoint A was accepted with CONDITIONAL PASS. Authorized B1–B6 implement
+filter representation fast paths and investigate exact aggregation. See
+[the B audit](audits/PHASE_3_CHECKPOINT_B.md),
+[filter semantics](design/FILTER_FAST_PATH_DESIGN.md), and
+[the typed aggregation proposal](design/TYPED_AGGREGATION_DESIGN.md).
+
+Typed filter operand compilation already existed; the confirmed work was unused
+display conversion, conservative dispatch and safe cache invalidation. Legacy
+LargeInt/decimal comparison defects remain explicit approval decisions.
+
+**Stop at B7 for owner approval.** Production decimal aggregation, public result
+contracts, overflow/AVG changes and Checkpoint C are not implemented. The proposal
+compares checked scaled integers and bounded TBcd, records real Firebird 5.0.4
+field/result mappings, and identifies public-record and backend AVG incompatibilities.
+Future incremental work still requires a reliable committed-mutation adapter;
+RecordChanged or Field.NewValue alone cannot establish that a post succeeded.
+
+# Review completion: native incremental aggregation (2026-12-02)
+
+The owner-authorized continuation implements the native CDS/TFDMemTable committed
+mutation journal, Count/integer Sum/Avg, legacy Currency/BCD and bounded exact
+decimal deltas. IncrementalAggregation is opt-in; Recalculate remains a full scan.
+The [contract](design/INCREMENTAL_AGGREGATION.md) defines uniform decimal headers,
+magnitude admission, event lifetime, source/view restrictions and conservative
+fallbacks. Native query totals continue through their existing provider route.
+
+This completes the Count/Sum stage and adds Avg within the documented native
+scope. Shared external writers, incremental Min/Max/approximate arithmetic and
+broader million-row/latency/heap measurements are outside this implementation.
+Next review work is controller extraction, remaining professional features and
+final release checks. The full review remains open.
+
+# Review completion: controller collaborators (2026-12-02)
+
+Search sessions, layout/saved-set storage, native notification dispatch and
+paint-style/cache state now live outside the controller. The facade retains
+published/source/DFM contracts and shared engine/provider lifecycle ordering.
+See the [architecture contract](design/CONTROLLER_COLLABORATORS.md). An existing
+inactive-link resize crash found by the compatibility tests is also guarded.
+
+Next review work: typed conditional formatting, then the remaining professional
+features and final release checks. The full review remains incomplete.
+
+# Review completion: typed cell conditions (2026-12-02)
+
+Opt-in typed native comparisons, inclusive ranges, null/date/time rules and
+cross-field conditions now complement legacy text matching. OnFormatCell adds
+application formatting after the first matching rule. Selection/header styling,
+native numeric digits and timestamp fractions are preserved; DFM condition
+persistence and independent collection copying are corrected. See the
+[typed condition contract](design/TYPED_CELL_CONDITIONS.md).
+
+Next review work: multi-level row grouping and group subtotal rows, remaining
+professional features and final release checks. The full review remains open.
+
+# Review completion: native grouping (2026-12-02)
+
+A separate read-only band model now projects admitted native CDS/FDMemTable views
+inside the grid: up to eight grouping levels, merged keys, expand/collapse,
+bookmark navigation and checked Count/Sum/Avg/Min/Max subtotal bands. The source
+dataset stays bound. Definitions persist through DFM and optional schema-v2 JSON.
+See the [grouping contract](design/ROW_GROUPING.md) for snapshot costs, native
+tracking admission and editing/export/painting limitations. This is the first
+native grouping implementation; arbitrary provider views and grouped editing
+remain outside it.
+
+Next review feature: checkbox row selection. The full review and final release
+verification remain open.
+
+# Review completion: checkbox selection (2026-12-02)
+
+The ordinary grid now has opt-in indicator checkboxes and keyboard toggles backed
+by SelectedRows, sharing selected totals/exports. Checkbox actions guard edits,
+validate bookmark scope and retain readable selection colors. Definitions persist
+through DFM and an optional layout key. See the
+[selection contract](design/CHECKBOX_ROW_SELECTION.md). Native selection gestures
+still apply; cross-page key checklists and grouped selection remain separate.
+
+Next review feature: user-defined summary expressions. The complete review and
+final release verification remain open.
+
+# Review completion: summary expressions (2026-12-02)
+
+ColumnInfo now accepts bounded native decimal formulas with row arithmetic and
+SUM/AVG/MIN/MAX/COUNT, including weighted ratios. They share the existing client
+scan and integrate with explicit local/selected scopes, group subtotal bands,
+scoped export footers and DFM/optional column JSON. Diagnostics and publication
+guards prevent stale or invalid numeric output. See the
+[expression contract](design/SUMMARY_EXPRESSIONS.md). SQL pushdown, scripting and
+incremental formula deltas remain outside this stage.
+
+Next review feature: column filter row. The complete review and final release
+verification remain open.
+
+# Review completion: column filter row (2026-12-02)
+
+Opt-in FilterRowVisible adds per-field draft editors below ordinary native titles,
+with explicit apply/cancel/clear, inline errors, shared exact filtering, source edit
+protection and saved OR/global-search guards. Geometry follows scrolling/frozen/RTL
+columns; mode persists in DFM/optional layout JSON. See the
+[contract](design/COLUMN_FILTER_ROW.md) and [batch 15](audits/REVIEW_COMPLETION_BATCH_15.md).
+
+Final matrix: 1212 discovered / 1210 passed / 2 existing ignores in each of four
+configurations; 40 new cases, 23 actual Firebird cases each and 20 successful
+rebuilds. Next review feature: multi-line cell rendering. Full review and release
+certification remain open.
+
+# Review completion: multi-line cells (2026-12-02)
+
+Per-column WordWrap and uniform DataRowLines add wrapped Unicode/memo/display
+text with explicit newlines, clipped cells, existing colors/custom drawing and
+font/DPI-aware sizing. No record scan is required to determine heights. DFM and
+optional layout JSON persist the settings; the feature demo shows wrapped Notes.
+Filter-editor focus/showing now survives layout updates. See the
+[contract](design/MULTILINE_CELLS.md) and [batch 16](audits/REVIEW_COMPLETION_BATCH_16.md).
+
+Final matrix: 1270 discovered / 1268 passed / 2 existing ignores in four
+configurations; 58 new cases, 23 actual Firebird cases each and 20 successful
+rebuilds, plus four feature-demo builds. Next: master-detail expandable rows.
+Full review and release certification remain open.
+
+# Review completion: master-detail rows (2026-12-02)
+
+Opt-in MasterDetail settings and OnLoadDetails add lazily expanded native master
+records with independent child headers/rows, bounded snapshot ownership, exact
+keys, validated bookmark navigation and error/retry. Source/context changes clear
+expansions; children stay outside master totals and export scopes. DFM/optional
+layout JSON store configuration, and the feature demo has a toggle. See the
+[contract](design/MASTER_DETAIL_ROWS.md) and [batch 17](audits/REVIEW_COMPLETION_BATCH_17.md).
+
+Final matrix: 1339 discovered / 1337 passed / 2 existing ignores in four
+configurations; 69 cases, 23 actual Firebird cases each and 20 successful matrix
+rebuilds plus four feature-demo builds. Next: column band headers. Full review and
+release certification remain open.
+
+# Review completion: column band headers (2026-12-02)
+
+Opt-in ColumnBandsVisible and bounded HeaderBandPath metadata add nested merged
+labels above ordinary leaf titles. Frozen/scrolling fragments, visibility/order,
+DPI/fonts, filter editors and data heights are coordinated without source scans.
+Leaf sorting/filtering/resize/reorder remains native, while band labels are inert.
+DFM/optional layout JSON and the feature demo are updated. See the
+[contract](design/COLUMN_BAND_HEADERS.md) and [batch 18](audits/REVIEW_COMPLETION_BATCH_18.md).
+
+Final matrix: 1399 discovered / 1397 passed / 2 existing ignores in four
+configurations; 59 band tests, 41 filter-row tests, 23 actual Firebird cases each
+and 20 successful matrix rebuilds plus four demo builds. Next: grid-specific PDF
+printing. Full review and release certification remain open.
+
+
+# Review completion: grid-specific PDF printing (2026-12-02)
+
+Implemented vefPDF/ExportToPDF and PDFOptions with native driver-independent
+raster PDF pages, repeated headers/bands, wrapped text, reserved numeric widths,
+page numbering and matching scoped master-record totals. The export dialog has
+A4/Letter portrait/landscape choices; the feature demo saves landscape PDFs.
+Cancellation/validation precede publication and files use atomic replacement.
+Text is rasterized, not searchable/selectable; hierarchy presentation/custom
+painting and rows taller than a page are outside this stage. This supersedes the
+historical hide-the-PDF-stub decision. See the
+[contract](design/GRID_PDF_PRINTING.md) and [batch 19](audits/REVIEW_COMPLETION_BATCH_19.md).
+
+Final matrix: 1445 discovered / 1443 passed / 2 existing ignores in all four
+configurations, 46 PDF cases, 23 actual Firebird cases per suite, twenty standard
+rebuilds and four isolated demo rebuilds. Independent strict parsing and rendered
+inspection cover A4 portrait and Letter landscape PDFs from Win32/Win64.
+Next: Export to VittixReport. Full review and release certification remain open.

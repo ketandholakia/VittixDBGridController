@@ -18,11 +18,27 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Opt-in column filter row with Enter-to-apply drafts and inline errors
+  ([guide](docs/design/COLUMN_FILTER_ROW.md))
 - Optional server-side filtering/sorting (SQL WHERE/ORDER BY via FireDAC; pluggable providers)
 - Opt-in FireDAC query paging and VCL navigation bar for large datasets ([API guide](docs/API.md#firedac-query-paging))
 - Page-backed dataset with optional automatic page-boundary navigation and a VCL bar for other data sources ([API guide](docs/API.md#page-backed-datasets-from-other-sources))
 - Aggregation engine (SUM, COUNT, AVG, MIN, MAX)
 - Footer panel with live calculations and selection aggregates
+- User-defined decimal summary expressions such as SUM(Qty*Price), including
+  grouped/scoped footers ([guide](docs/design/SUMMARY_EXPRESSIONS.md))
+- Typed conditional formatting: numeric/date comparisons, ranges, null checks and
+  application callbacks ([guide](docs/design/TYPED_CELL_CONDITIONS.md))
+- Opt-in native read-only row grouping with nested headers, expand/collapse and
+  typed subtotals ([guide](docs/design/ROW_GROUPING.md))
+- Opt-in checkbox row selection sharing native selection totals and exports
+  ([guide](docs/design/CHECKBOX_ROW_SELECTION.md))
+- Per-column word wrapping and configurable multi-line data rows, including memo
+  content ([guide](docs/design/MULTILINE_CELLS.md))
+- Lazy master-detail expansion with stable parent keys and independent read-only
+  child rows ([guide](docs/design/MASTER_DETAIL_ROWS.md))
+- Nested column band headers above native leaf titles, with scrolling/frozen
+  geometry and persistence ([guide](docs/design/COLUMN_BAND_HEADERS.md))
 - Runtime column chooser
 - Column freezing (fixed left columns) with layout persistence
 - Header sort arrows, multi-sort index, filter funnels, hover filter button and a
@@ -31,16 +47,34 @@
 - Per-column popup editors: pick list, searchable lookup, masked numeric with validation
 - Incremental search (type-ahead locate) with a footer hint
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
-- Export to CSV, TSV, XLSX, HTML, XML, JSON, Text and clipboard
+- Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (490 tests)
+- DUnitX regression suite (1445 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
-Aggregation performs a full dataset scan per recalculation. Per-column
+Client aggregation performs a full dataset scan per recalculation. Per-column
 filters are compiled once and evaluated per row, so large client-side views
 stay fast; incremental aggregation for very large datasets is on the
 [roadmap](docs/ROADMAP.md) (item 3.1).
+
+Current review completion work adds checked legacy integral/Currency/BCD
+aggregation: overflow or decimal precision loss raises instead of publishing a
+wrapped or approximate total. For wider native decimal values, use
+`Grid.Controller.AggregationNumericMode := vanExact` (declared in
+`Vittix.DBGrid.Exact.Aggregation`). Exact arithmetic requires supported native
+stored sources; floating-backed Currency/custom numeric getters are unsupported.
+Server footer AVG now uses native SUM/count and the client representation policy.
+Failed authoritative provider totals clear all results and raise; they cannot
+substitute a limited local scan. Native decimal values must retain their legacy
+Currency representation or use exact aggregation. Approximate SQLite decimal
+SUM/MIN/MAX is rejected; native COUNT/date results remain available. Raw provider
+FetchAggregates values retain backend SQL semantics; use the classified exact
+provider capability for direct financial calculations.
+
+Financial production release remains **NO-GO** while exact server routing,
+source/scope contracts and remaining release checks are open. Current verification and
+the complete remaining scope are in the [completion tracker](docs/audits/REVIEW_COMPLETION_TRACKER.md).
 
 ---
 
@@ -199,14 +233,17 @@ dialog) writes the visible/selected columns of the bound dataset:
 | `vefHTML` | Styled, print-friendly table with display formatting |
 | `vefXML` / `vefJSON` | Typed values (numbers, `true`/`false`, `null`); JSON parses cleanly |
 | `vefText` | Fixed-width text |
+| `vefPDF` | Driver-independent raster PDF pages with repeated headers/bands, wrapping and scoped totals |
 | `vefClipboard` | Any text format to the clipboard |
 
-> `vefPDF` is not implemented (it needs a reporting engine); the export
-> dialog never offers it.
+PDF printing: `Exporter.ExportToPDF('C:\Reports\grid.pdf')`. Configure
+`Exporter.PDFOptions` for title, A4/Letter, portrait/landscape, font, DPI and
+margins. The export dialog offers PDF; the feature demo has **Print PDF...**.
+PDF text is rasterized, so it is not searchable/selectable. See the
+[scope, formatting and layout contract](docs/design/GRID_PDF_PRINTING.md).
 
 For a browser-based print preview, call
-`Exporter.OpenHTMLPrintPreview('C:\Reports\grid.html')`, or use **HTML Print
-Preview...** in the feature demo. The method saves the full HTML file at the
+`Exporter.OpenHTMLPrintPreview('C:\Reports\grid.html')`. The method saves the full HTML file at the
 chosen path and opens it with the system browser; print from the browser.
 
 Options (`Export`): `ExportVisibleOnly`, `ExportFilteredOnly`, `IncludeHeaders`,
@@ -334,7 +371,48 @@ popup):
 Comparisons run numerically when both sides parse as numbers, otherwise as
 case-insensitive text. The popup persists the chosen operator per column.
 
+Stored native integer/BCD/FMTBCD relations and ranges preserve exact values and
+operands in both numeric modes, including integers beyond 2^53. Invalid native
+numeric operands raise explicitly. The default enum remains `vfnLegacy`;
+`Grid.Controller.FilterNumericMode := vfnExact` additionally enforces strict
+source/unknown-field rejection. Server/auto requires an explicit exact-filter
+provider capability: FireDAC supports native integer/BCD relations, ranges and
+numeric NULL predicates within verified backend domains. Unsupported display or
+global-search semantics and application dataset refinements require client
+routing; strict server errors invalidate totals and never invoke a fallback. Equality keeps its
+display-text semantics. Floating/Currency and custom/derived legacy fields are
+outside the native exact source contract.
+See the [exact filtering contract](docs/design/EXACT_NUMERIC_FILTER_CORRECTION.md)
+for operand syntax, source requirements, rejection/recovery and provider limits.
+
 ---
+
+## Optional incremental totals
+
+`Grid.IncrementalAggregation := True` enables committed Count/Sum/Avg updates
+for admitted native TClientDataSet and TFDMemTable views. Integer totals, legacy
+Currency/BCD and admitted exact decimal totals retain their full-scan contracts.
+The default is False; unsupported fields, views and uncertain changes keep their
+existing fallback. FireDAC memory support registers through its optional runtime
+package or the `Vittix.DBGrid.Provider.FireDAC` unit.
+
+See the [incremental contract](docs/design/INCREMENTAL_AGGREGATION.md), including
+decimal admission, the single-writer requirement and forced full-scan verification.
+
+## Data scopes for totals and exports
+
+Use `Grid.AggregationScope` and `Exporter.Options.Scope` to select the current
+page, all filtered rows, the entire base dataset, or selected rows. Full-scope
+exports support FireDAC fetch paging and TVittixPagedDataSet loaders without
+moving the live page. An empty selected scope exports zero rows.
+
+Admitted server totals cover unfiltered queries too. Explicit export footers use
+the exported scope, while application WHERE clauses, current query parameters,
+macros and transactions remain in force. The export dialog exposes the choices
+under **Rows to export**. Compatibility defaults remain available.
+
+See the [scope contract and examples](docs/design/DATA_SCOPES.md), including
+supported sources, application refinements and memory/isolation limits.
 
 ## Server-Side Filtering (v2.0, opt-in)
 
@@ -426,6 +504,34 @@ per-column `pinned`, `titleCaption`, `displayFormat`, `exportInclude` and
 are pushed onto the grid column and the backing field by `ApplyLayout`,
 and `ExportInclude`/`ExportCaption` control the export engine. Unknown
 fields from future versions are ignored on load.
+
+### Automatic runtime layout persistence
+
+With `AutoSaveLayout := True` the grid restores its saved layout when the
+dataset opens and saves it again when the dataset closes and when the grid is
+destroyed, without any layout calls in application code. It needs a resolvable
+layout file: set `LayoutStorageFileName` or `PersistenceRootPath`. With neither,
+nothing is read or written. Auto-save is inactive at design time.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `AutoSaveLayout` | `False` | Master switch for automatic load and save. |
+| `PersistTriggers` | `[vptOnDataOpen, vptOnDataClose, vptOnDestroy]` | Which events load or save: `vptOnDataOpen` loads on open, `vptOnDataClose` and `vptOnDestroy` save, and `vptOnColumnChange` also saves shortly after a column change. The type lives in `Vittix.DBGrid.Controller.Persistence`; add that unit to your `uses` clause. |
+| `AutoSaveDebounceMs` | `500` | Quiet time after the last column change before a `vptOnColumnChange` save. `0` saves immediately. |
+| `LayoutSchemaVersion` | `1` | Your layout revision, stored in the file. A saved layout with a different version is discarded and the designed layout is kept, so raise it when you change columns incompatibly. |
+| `OnLayoutAutoSaveError` | none | `procedure(Sender: TObject; const FileName: string; E: Exception) of object`. Called when an automatic save fails (disk full, read-only target). The exception is swallowed afterwards, because auto-save runs on close and destruction and never raises there. |
+
+Auto-save is conservative. It never writes a capture that has no columns, and
+it never overwrites a layout file it could not read.
+
+`Grid.Controller.ApplyBaselineLayout` re-applies the layout captured just before
+the saved layout was loaded, which is the grid as designed. It does nothing when
+no baseline exists. Use it to implement a "reset to default layout" command.
+
+Column widths are stored normalized to 96 PPI (`widthPpi` in the JSON file) and
+scaled to the grid's current PPI on load, so a layout saved on one display
+scaling restores at the same visual width on another. Files without `widthPpi`
+(written by older versions) load as raw pixels.
 
 ### Chooser, filter, and footer behavior
 

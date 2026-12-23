@@ -1,0 +1,1620 @@
+{
+  "sourceCommit": "954138c4aa202bf9078f261202afccf0692f8f17",
+  "files": [
+    {
+      "path": "compatibility/final2-rewritten-Win32.dfm",
+      "sha256": "e6f0b0cd46a0177de3bd79ec158ac8bda7ef30877c571a37ef4f673eaf226f47",
+      "bytes": 16525
+    },
+    {
+      "path": "compatibility/final2-rewritten-Win64.dfm",
+      "sha256": "e6f0b0cd46a0177de3bd79ec158ac8bda7ef30877c571a37ef4f673eaf226f47",
+      "bytes": 16525
+    },
+    {
+      "path": "matrix/ExactAggregationProbe-Win32-Release-build.log",
+      "sha256": "a2d5345b12bb669d2c01b3ef2f603176bf8a193aeaad938c2d0468adece21cf0",
+      "bytes": 2737
+    },
+    {
+      "path": "matrix/ExactAggregationProbe-Win64-Release-build.log",
+      "sha256": "a2d5345b12bb669d2c01b3ef2f603176bf8a193aeaad938c2d0468adece21cf0",
+      "bytes": 2737
+    },
+    {
+      "path": "matrix/firebird-Win32-Debug.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "matrix/firebird-Win32-Release.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "matrix/firebird-Win64-Debug.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "matrix/firebird-Win64-Release.txt",
+      "sha256": "813a414f38dc5db0771389adf021be0ce470b29de2e50babc725e62c261d5e1d",
+      "bytes": 253
+    },
+    {
+      "path": "matrix/manifest.json",
+      "sha256": "4b11e80689a4ae38fae746bb5b8e2e1019af9137cc50e382ba644d6e7055a9f1",
+      "bytes": 33949
+    },
+    {
+      "path": "matrix/tests-Win32-Debug.log",
+      "sha256": "4b3d66941fa471f930df791f828f27dad383e67b8904f6f34e76621ddd609ae1",
+      "bytes": 3648
+    },
+    {
+      "path": "matrix/tests-Win32-Debug.xml",
+      "sha256": "300809b809892c325f46f78ff9b9af4335a9257d5daa0d4fdfd5208acb323a88",
+      "bytes": 264791
+    },
+    {
+      "path": "matrix/tests-Win32-Release.log",
+      "sha256": "4b3d66941fa471f930df791f828f27dad383e67b8904f6f34e76621ddd609ae1",
+      "bytes": 3648
+    },
+    {
+      "path": "matrix/tests-Win32-Release.xml",
+      "sha256": "689796f6445702f934fdd0ec675116b9557341816555bcd82031d267916f001d",
+      "bytes": 264793
+    },
+    {
+      "path": "matrix/tests-Win64-Debug.log",
+      "sha256": "4b3d66941fa471f930df791f828f27dad383e67b8904f6f34e76621ddd609ae1",
+      "bytes": 3648
+    },
+    {
+      "path": "matrix/tests-Win64-Debug.xml",
+      "sha256": "e446e0ae344d861e270bc4e6dc1a337bfac4cb9e91e2e90ab14c5a0c62ace51d",
+      "bytes": 264793
+    },
+    {
+      "path": "matrix/tests-Win64-Release.log",
+      "sha256": "4b3d66941fa471f930df791f828f27dad383e67b8904f6f34e76621ddd609ae1",
+      "bytes": 3648
+    },
+    {
+      "path": "matrix/tests-Win64-Release.xml",
+      "sha256": "b72d2cfd50ce897f15bb69619a5a83e682b73235ee46164e4a9e9202b23a1f78",
+      "bytes": 264795
+    },
+    {
+      "path": "matrix/VittixDBGridBenchmarks-Win32-Release-build.log",
+      "sha256": "7484bab7ba2829ad28491b32515506c4e22b5fff8c605430bdd6b0a47feef6e9",
+      "bytes": 11224
+    },
+    {
+      "path": "matrix/VittixDBGridBenchmarks-Win64-Release-build.log",
+      "sha256": "7484bab7ba2829ad28491b32515506c4e22b5fff8c605430bdd6b0a47feef6e9",
+      "bytes": 11224
+    },
+    {
+      "path": "matrix/VittixDBGridControllerD-Win32-Debug-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerD-Win32-Release-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerD-Win64-Debug-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerD-Win64-Release-build.log",
+      "sha256": "5a76f3427338ede801b44b9b517a71861af21a04fb3aea8a2b1582deb278e456",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerFD-Win32-Debug-build.log",
+      "sha256": "21770d36bb65695cffb395a719915f437b4c8b6c62547ee39b381c85653fc58b",
+      "bytes": 6106
+    },
+    {
+      "path": "matrix/VittixDBGridControllerFD-Win32-Release-build.log",
+      "sha256": "21770d36bb65695cffb395a719915f437b4c8b6c62547ee39b381c85653fc58b",
+      "bytes": 6106
+    },
+    {
+      "path": "matrix/VittixDBGridControllerFD-Win64-Debug-build.log",
+      "sha256": "21770d36bb65695cffb395a719915f437b4c8b6c62547ee39b381c85653fc58b",
+      "bytes": 6106
+    },
+    {
+      "path": "matrix/VittixDBGridControllerFD-Win64-Release-build.log",
+      "sha256": "21770d36bb65695cffb395a719915f437b4c8b6c62547ee39b381c85653fc58b",
+      "bytes": 6106
+    },
+    {
+      "path": "matrix/VittixDBGridControllerR-Win32-Debug-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerR-Win32-Release-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerR-Win64-Debug-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridControllerR-Win64-Release-build.log",
+      "sha256": "69b89772d4288dd5538c948a09e9a1e369c2dbc2b1dd2f0cba0efa55365e4412",
+      "bytes": 5812
+    },
+    {
+      "path": "matrix/VittixDBGridTests-Win32-Debug-build.log",
+      "sha256": "d68e8ec50bc2e589bfc6e67da9b958966056ab47da94712d0be989d667cc5886",
+      "bytes": 22586
+    },
+    {
+      "path": "matrix/VittixDBGridTests-Win32-Release-build.log",
+      "sha256": "d68e8ec50bc2e589bfc6e67da9b958966056ab47da94712d0be989d667cc5886",
+      "bytes": 22586
+    },
+    {
+      "path": "matrix/VittixDBGridTests-Win64-Debug-build.log",
+      "sha256": "d68e8ec50bc2e589bfc6e67da9b958966056ab47da94712d0be989d667cc5886",
+      "bytes": 22586
+    },
+    {
+      "path": "matrix/VittixDBGridTests-Win64-Release-build.log",
+      "sha256": "d68e8ec50bc2e589bfc6e67da9b958966056ab47da94712d0be989d667cc5886",
+      "bytes": 22586
+    },
+    {
+      "path": "performance-provider/after/Win32/bench-Win32-Release-20261202-222111215.csv",
+      "sha256": "ddb4bb06a62b517875a15e8cf487f268f8c34d2628939d41d554a3e0409d101b",
+      "bytes": 2633
+    },
+    {
+      "path": "performance-provider/after/Win32/bench-Win32-Release-20261202-222111215.json",
+      "sha256": "61ace84ed211a103c9b21bb913ac399f4004f7132324be70bd1069ef56f0cb5d",
+      "bytes": 5725
+    },
+    {
+      "path": "performance-provider/after/Win64/bench-Win64-Release-20261202-222112769.csv",
+      "sha256": "aa869d3344ad72a658cc63fd4e7855cb8f172b4926f0767af63b1483241ac02d",
+      "bytes": 2630
+    },
+    {
+      "path": "performance-provider/after/Win64/bench-Win64-Release-20261202-222112769.json",
+      "sha256": "63f82c4938c4d51c880bdbfc018235f41fd7b0e0f9ccf6ae39df0311b67ef1cb",
+      "bytes": 5725
+    },
+    {
+      "path": "performance-provider/before/Win32/bench-Win32-Release-20261202-222110490.csv",
+      "sha256": "679f7b2be9f61bfea4a2c7e6a719e1d2920158dab55c8b8c177a6fab0977e2bc",
+      "bytes": 2633
+    },
+    {
+      "path": "performance-provider/before/Win32/bench-Win32-Release-20261202-222110490.json",
+      "sha256": "557dab8d98131f0a06711217261daeeba4c8a086bc82671c6156997afb7c120c",
+      "bytes": 5721
+    },
+    {
+      "path": "performance-provider/before/Win64/bench-Win64-Release-20261202-222112165.csv",
+      "sha256": "d1aa4b70d824c0562913f716aaf47f2d4161444f9dcce88927dc1f00574940e2",
+      "bytes": 2629
+    },
+    {
+      "path": "performance-provider/before/Win64/bench-Win64-Release-20261202-222112165.json",
+      "sha256": "02aacb7ca1103723f8f037a24bb048dcd2399b879d436589fff664b0b9dbae6b",
+      "bytes": 5720
+    },
+    {
+      "path": "performance-provider/before-input-hashes.json",
+      "sha256": "ac91c487d4d6b12db3ec7a142a3eda598c11b975681f9e82b1d4797641950763",
+      "bytes": 8658
+    },
+    {
+      "path": "performance-provider/comparison.csv",
+      "sha256": "600ccbd1bfa828c2d5a817af5948fb5f2e1d13817b8fbd69f7ddeeca3b007e25",
+      "bytes": 3928
+    },
+    {
+      "path": "performance-provider/comparison.json",
+      "sha256": "a44511ec32a944481c31a411d95727e21e041d8b49c3eef9d428c304bc413a0a",
+      "bytes": 9328
+    },
+    {
+      "path": "precision/x64/cds-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/cds-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x64/cds-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision/x64/cds-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/cds-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision/x64/cds-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x64/cds-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/cds-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision/x64/cds-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x64/cds-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/cds-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x64/cds-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision/x64/cds-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/cds-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision/x64/cds-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x64/cds-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/cds-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision/x64/cds-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision/x64/cds-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision/x64/cds-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/cds-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x64/cds-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/cds-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/cds-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision/x64/cds-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision/x64/cds-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/cds-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision/x64/cds-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision/x64/comparison.csv",
+      "sha256": "50bf4c16a82ea31bd59af75004e954b9d32213bc92c738e9652d75ba5ac18e14",
+      "bytes": 98315
+    },
+    {
+      "path": "precision/x64/comparison.json",
+      "sha256": "7f0cb91c4a4c39b21acd560622cdc341d9615cacb356c14cc2f0bdec411b6622",
+      "bytes": 345165
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision/x64/fdmem-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x64/fdmem-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/fdmem-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x64/fdmem-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision/x64/fdmem-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/fdmem-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision/x64/fdmem-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x64/fdmem-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x64/fdmem-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision/x64/fdmem-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision/x64/fdmem-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision/x64/fdmem-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/fdmem-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x64/fdmem-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/fdmem-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/fdmem-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision/x64/fdmem-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision/x64/fdmem-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x64/fdmem-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision/x64/fdmem-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/clipboard.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/locale.csv",
+      "sha256": "4638c68575cafd77dce7fe8583b913ff3af43a91f3110a56dac3be321220318a",
+      "bytes": 445
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/raw.csv",
+      "sha256": "972ac9bc42cd91eca40688a350335b65733ca4b7ab227009d96c7fe1aefc8320",
+      "bytes": 466
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/raw.html",
+      "sha256": "2bdc8f0573178a427364ea0438dd1a254c90e90105cb37758fe8092a9aa5668f",
+      "bytes": 1764
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/raw.json",
+      "sha256": "68d9e85516d5992f3687d4b09a7f563e8f6e7e520d70374ca2950676d79eba0e",
+      "bytes": 925
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/raw.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/raw.txt",
+      "sha256": "c0d386898b8a6a73e9bd8640ef96bcb1bd4410eb717e0c39cc9a069465ece57f",
+      "bytes": 971
+    },
+    {
+      "path": "precision/x64/firebird-query-decimal38/raw.xml",
+      "sha256": "62b83a755589f6ae39bb0113e324c3ea71d847559bbd4dbd266cf18b5d7b4612",
+      "bytes": 1553
+    },
+    {
+      "path": "precision/x64/source-witness.json",
+      "sha256": "2a7a8331a3054ace78b0193ad49f6246ad4e6906f341b37ce9e3616c4083f1ec",
+      "bytes": 18948
+    },
+    {
+      "path": "precision/x86/cds-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/cds-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x86/cds-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision/x86/cds-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/cds-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision/x86/cds-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x86/cds-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/cds-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision/x86/cds-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x86/cds-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/cds-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x86/cds-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision/x86/cds-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/cds-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision/x86/cds-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x86/cds-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/cds-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision/x86/cds-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision/x86/cds-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision/x86/cds-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/cds-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x86/cds-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/cds-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/cds-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision/x86/cds-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision/x86/cds-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/cds-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision/x86/cds-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision/x86/comparison.csv",
+      "sha256": "50bf4c16a82ea31bd59af75004e954b9d32213bc92c738e9652d75ba5ac18e14",
+      "bytes": 98315
+    },
+    {
+      "path": "precision/x86/comparison.json",
+      "sha256": "2b6d1aed594c3a3e3ae5c33276b30ff61c4bd8faff11728937b2cf8322d02eed",
+      "bytes": 345165
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/locale.csv",
+      "sha256": "863bfb6f90c5925b3619600a1ed6aee6858b74d1ede327e86cb4ee211893f04a",
+      "bytes": 90
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/raw.html",
+      "sha256": "91039a3707a92cb0b017d1aa8f1fc9ade315b1e0b646c04ad9e78c51ebd64395",
+      "bytes": 1045
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/raw.txt",
+      "sha256": "0ad7b4841b639398584d06c5f80fb74af1010c656bc7c1d681b1e9d7f648337e",
+      "bytes": 179
+    },
+    {
+      "path": "precision/x86/fdmem-bcd/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x86/fdmem-currency/clipboard.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/fdmem-currency/copy-cell.tsv",
+      "sha256": "a30d5074d3711c531445b9d870d0fec07c4f42e6643bcc78bbdb77fd534779d8",
+      "bytes": 12
+    },
+    {
+      "path": "precision/x86/fdmem-currency/locale.csv",
+      "sha256": "bbb34b49516e380aef9fc84b3099914ad376698dd8b0238ec94fd46d0900bb50",
+      "bytes": 101
+    },
+    {
+      "path": "precision/x86/fdmem-currency/raw.csv",
+      "sha256": "db0efc795b920e5d244f30dbb8746ec850fca17dee34e8d7e983565c6ac8816c",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/fdmem-currency/raw.html",
+      "sha256": "27b8d231c116a9a5c80bbea8b6de16f8619434c432b0ccee299965dbe3fb76be",
+      "bytes": 1049
+    },
+    {
+      "path": "precision/x86/fdmem-currency/raw.json",
+      "sha256": "8aa7a2ced6ac2c36d094c4de325009b1a07575e128621389220366b73e839616",
+      "bytes": 232
+    },
+    {
+      "path": "precision/x86/fdmem-currency/raw.tsv",
+      "sha256": "487c17acac29d9a6cefbc450d362bd8a4c494ea0b3c07e83e252527644d4a77f",
+      "bytes": 95
+    },
+    {
+      "path": "precision/x86/fdmem-currency/raw.txt",
+      "sha256": "633d79d07a8ace2c90140e9880397bc3a9d8f99999b9b3504e4c54ca911d2402",
+      "bytes": 195
+    },
+    {
+      "path": "precision/x86/fdmem-currency/raw.xml",
+      "sha256": "49a2f4e3e4e05c435588c08b289c333b0bbec11ad753e006b796318aabb1ef37",
+      "bytes": 454
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/clipboard.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/locale.csv",
+      "sha256": "9f9b8ece8188c817f10d6b1c8c332c5dfe1df846ced5d267a4924a7dbeceb8ea",
+      "bytes": 364
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/raw.csv",
+      "sha256": "384687461f8938ffc84bb2cffde216cd9b0b007aeadd3f5a86b6943ddc21e697",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/raw.html",
+      "sha256": "b95a025b290bf1792bf0980c86bbda72e219aeeef047d7f944c7477c672cd51b",
+      "bytes": 1631
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/raw.json",
+      "sha256": "23f9fc503b58b1cd3fc4c4c283f40f9213eb5273e7f282664a2bc9637bcfcb6b",
+      "bytes": 786
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/raw.tsv",
+      "sha256": "aeabd981dca10608858189f13013c0bb0522a7f8afbb413776ffbda34adfaebb",
+      "bytes": 373
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/raw.txt",
+      "sha256": "aa67fadbd7d8e73ea6eb667126634b03dfc09df56f33b3c752cf935709eed737",
+      "bytes": 663
+    },
+    {
+      "path": "precision/x86/fdmem-fmtbcd/raw.xml",
+      "sha256": "307e81933a62661b5f0e8a13166d8f9992c1f2eeb1ea37926d7a44ddd5f3a3b8",
+      "bytes": 1356
+    },
+    {
+      "path": "precision/x86/fdmem-int64/clipboard.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/fdmem-int64/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x86/fdmem-int64/locale.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/fdmem-int64/raw.csv",
+      "sha256": "8e5c493160b02f8f9b64e3884d3d75d904ee6dff640624dc4d104f62f226d526",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/fdmem-int64/raw.html",
+      "sha256": "f021d308ed41e95b1d2b55c39f882a8a5094ca0938e04c97d5ced9f89150c776",
+      "bytes": 1281
+    },
+    {
+      "path": "precision/x86/fdmem-int64/raw.json",
+      "sha256": "1a92652bc61e844b11908e0d371cec356676f735aec8740160aed0574086bf3f",
+      "bytes": 451
+    },
+    {
+      "path": "precision/x86/fdmem-int64/raw.tsv",
+      "sha256": "b39ce401420428eaea399aa3bb60e8df8f99706d0050f132bf8153393696b293",
+      "bytes": 222
+    },
+    {
+      "path": "precision/x86/fdmem-int64/raw.txt",
+      "sha256": "0ec0cf5607c29e1d0bc3f7ef25ba5dff066843b3ecd7fb14b923322d8d90b7f7",
+      "bytes": 363
+    },
+    {
+      "path": "precision/x86/fdmem-int64/raw.xml",
+      "sha256": "cd82718c2139f784a79b94dd8dc68af622060fb967606af9bc39db80461e45f9",
+      "bytes": 789
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/clipboard.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/copy-cell.tsv",
+      "sha256": "c92fa6a7d5f4735cf982e3fc5c62733cc45717b3dbcc75400b5344fff8301db9",
+      "bytes": 19
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/locale.csv",
+      "sha256": "4638c68575cafd77dce7fe8583b913ff3af43a91f3110a56dac3be321220318a",
+      "bytes": 445
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/raw.csv",
+      "sha256": "972ac9bc42cd91eca40688a350335b65733ca4b7ab227009d96c7fe1aefc8320",
+      "bytes": 466
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/raw.html",
+      "sha256": "2bdc8f0573178a427364ea0438dd1a254c90e90105cb37758fe8092a9aa5668f",
+      "bytes": 1764
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/raw.json",
+      "sha256": "68d9e85516d5992f3687d4b09a7f563e8f6e7e520d70374ca2950676d79eba0e",
+      "bytes": 925
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/raw.tsv",
+      "sha256": "ee1d0d9791dd853d6b9b7c9dc12bbd572f57fe1144a6e84620d66aab1facf22c",
+      "bytes": 466
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/raw.txt",
+      "sha256": "c0d386898b8a6a73e9bd8640ef96bcb1bd4410eb717e0c39cc9a069465ece57f",
+      "bytes": 971
+    },
+    {
+      "path": "precision/x86/firebird-query-decimal38/raw.xml",
+      "sha256": "62b83a755589f6ae39bb0113e324c3ea71d847559bbd4dbd266cf18b5d7b4612",
+      "bytes": 1553
+    },
+    {
+      "path": "precision/x86/source-witness.json",
+      "sha256": "d98f91baf021b6cb6a1edfbb7f54b10594ef1942d093648c7a260c2977987a40",
+      "bytes": 18897
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "cddcef4c371bd905dbf93197da8ee461f77afd96b2d440deebccd95ddf6fb8e0",
+      "bytes": 1636
+    },
+    {
+      "path": "roundtrip/comparison.json",
+      "sha256": "0199163eaaa011648b93e389dbc9976ed4ffbae5d030577b58530359320528c9",
+      "bytes": 55563
+    },
+    {
+      "path": "roundtrip/x64/cds-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x64/cds-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/cds-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/cds-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x64/cds-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x64/cds-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/cds-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/cds-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x64/cds-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "roundtrip/x64/cds-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/cds-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/cds-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "roundtrip/x64/cds-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "roundtrip/x64/cds-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/cds-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/cds-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "roundtrip/x64/fdmem-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x64/fdmem-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/fdmem-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/fdmem-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x64/fdmem-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x64/fdmem-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/fdmem-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/fdmem-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x64/fdmem-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "roundtrip/x64/fdmem-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/fdmem-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/fdmem-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "roundtrip/x64/fdmem-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "roundtrip/x64/fdmem-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/fdmem-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/fdmem-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "roundtrip/x64/firebird-query-decimal38/xl/sharedStrings.xml",
+      "sha256": "44e714dde0326d8d50d0a36b5d8acbeff0bedfd59c5de181d2e6e7ff8818cc9d",
+      "bytes": 1762
+    },
+    {
+      "path": "roundtrip/x64/firebird-query-decimal38/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x64/firebird-query-decimal38/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x64/firebird-query-decimal38/xl/worksheets/sheet1.xml",
+      "sha256": "2c9337dc2e2ca6afae21276bd2ff61e51cb4b12e6142427670c85e7470ec45cb",
+      "bytes": 6103
+    },
+    {
+      "path": "roundtrip/x86/cds-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x86/cds-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/cds-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/cds-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x86/cds-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x86/cds-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/cds-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/cds-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x86/cds-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "roundtrip/x86/cds-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/cds-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/cds-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "roundtrip/x86/cds-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "roundtrip/x86/cds-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/cds-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/cds-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "roundtrip/x86/fdmem-bcd/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x86/fdmem-bcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/fdmem-bcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/fdmem-bcd/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x86/fdmem-currency/xl/sharedStrings.xml",
+      "sha256": "3e409050a8741086589a84e7b08e1e478dd2ca09ed5a9bc54dd27a5596bfb3e6",
+      "bytes": 486
+    },
+    {
+      "path": "roundtrip/x86/fdmem-currency/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/fdmem-currency/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/fdmem-currency/xl/worksheets/sheet1.xml",
+      "sha256": "b7e66d6cb8fbc275a3ff97dd5ca3511a90477e841ef1cf1cb226ab9041f88733",
+      "bytes": 3418
+    },
+    {
+      "path": "roundtrip/x86/fdmem-fmtbcd/xl/sharedStrings.xml",
+      "sha256": "f73cb2c838050055155170801b6d537af20fcbc1e052a53580625dbdcf1e0702",
+      "bytes": 1527
+    },
+    {
+      "path": "roundtrip/x86/fdmem-fmtbcd/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/fdmem-fmtbcd/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/fdmem-fmtbcd/xl/worksheets/sheet1.xml",
+      "sha256": "06159087e30098c5262dcf04ed59cedd151f719936aac72aad41ce5b06322f5b",
+      "bytes": 5719
+    },
+    {
+      "path": "roundtrip/x86/fdmem-int64/xl/sharedStrings.xml",
+      "sha256": "0ee491a18f8b4b013e491b008f72a9f0aac68709fecd699926aaf3e621ca218a",
+      "bytes": 1086
+    },
+    {
+      "path": "roundtrip/x86/fdmem-int64/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/fdmem-int64/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/fdmem-int64/xl/worksheets/sheet1.xml",
+      "sha256": "7524b931a2ead7b16823038292969b1af230a6b4f06e1a55bbf048c3b3090cc2",
+      "bytes": 4147
+    },
+    {
+      "path": "roundtrip/x86/firebird-query-decimal38/xl/sharedStrings.xml",
+      "sha256": "44e714dde0326d8d50d0a36b5d8acbeff0bedfd59c5de181d2e6e7ff8818cc9d",
+      "bytes": 1762
+    },
+    {
+      "path": "roundtrip/x86/firebird-query-decimal38/xl/styles.xml",
+      "sha256": "856e185099d0da07e89e2ff7733b1c49177588684069cc5ffe351b9e3ebb96f3",
+      "bytes": 4494
+    },
+    {
+      "path": "roundtrip/x86/firebird-query-decimal38/xl/workbook.xml",
+      "sha256": "f7c0fd697abcb982c78eb4fdd3015d59e726fdd918defbabd8552dd934f3042f",
+      "bytes": 1339
+    },
+    {
+      "path": "roundtrip/x86/firebird-query-decimal38/xl/worksheets/sheet1.xml",
+      "sha256": "2c9337dc2e2ca6afae21276bd2ff61e51cb4b12e6142427670c85e7470ec45cb",
+      "bytes": 6103
+    },
+    {
+      "path": "test-counts.json",
+      "sha256": "9e62a3866306b93fd50e3460d39ad21e0e196489aad69c1826043d7731e19761",
+      "bytes": 1891
+    },
+    {
+      "path": "verification/final2-compatibility-Win32-Debug-build.log",
+      "sha256": "833fee640460410aea38ed959723e8989ce42c81b34d7804634ee6721fe44352",
+      "bytes": 11338
+    },
+    {
+      "path": "verification/final2-compatibility-Win32-run.log",
+      "sha256": "f0feeefebbc3639d427764adb4f7fb2dbd150c3de5a0d2e2c6c05ce4c471ab7c",
+      "bytes": 88
+    },
+    {
+      "path": "verification/final2-compatibility-Win64-Debug-build.log",
+      "sha256": "833fee640460410aea38ed959723e8989ce42c81b34d7804634ee6721fe44352",
+      "bytes": 11338
+    },
+    {
+      "path": "verification/final2-compatibility-Win64-run.log",
+      "sha256": "f0feeefebbc3639d427764adb4f7fb2dbd150c3de5a0d2e2c6c05ce4c471ab7c",
+      "bytes": 88
+    },
+    {
+      "path": "verification/final2-demo-Win32-Debug-build.log",
+      "sha256": "6433d63de6f03385f251d465519b27a23922c4d7f7e86ff3384c4fab7dd91129",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/final2-demo-Win32-Release-build.log",
+      "sha256": "6433d63de6f03385f251d465519b27a23922c4d7f7e86ff3384c4fab7dd91129",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/final2-demo-Win64-Debug-build.log",
+      "sha256": "6433d63de6f03385f251d465519b27a23922c4d7f7e86ff3384c4fab7dd91129",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/final2-demo-Win64-Release-build.log",
+      "sha256": "6433d63de6f03385f251d465519b27a23922c4d7f7e86ff3384c4fab7dd91129",
+      "bytes": 10080
+    },
+    {
+      "path": "verification/final2-extra-builds.json",
+      "sha256": "2ff079e6cb57ce00b922a45d325d6bb2c8f6ecc312adf1651a0ce5449219ab04",
+      "bytes": 1597
+    },
+    {
+      "path": "verification/final2-extra-run.log",
+      "sha256": "5f6e2ec3c1253c06de4620d2dd006e7f43e51ab1b0b2b1bff3b0d283bd741b5d",
+      "bytes": 350
+    },
+    {
+      "path": "verification/final2-precision-Win32-Debug-build.log",
+      "sha256": "179f316aa68696a3bcd980379bcadb0124cdf4c6a6007d0e1a9f8199b8a18a62",
+      "bytes": 9305
+    },
+    {
+      "path": "verification/final2-precision-Win32-run.log",
+      "sha256": "a597021b11e97cf624602f99dea427bae3473daad7b0946ce71c84da1cfb93e3",
+      "bytes": 275
+    },
+    {
+      "path": "verification/final2-precision-Win64-Debug-build.log",
+      "sha256": "179f316aa68696a3bcd980379bcadb0124cdf4c6a6007d0e1a9f8199b8a18a62",
+      "bytes": 9305
+    },
+    {
+      "path": "verification/final2-precision-Win64-run.log",
+      "sha256": "a597021b11e97cf624602f99dea427bae3473daad7b0946ce71c84da1cfb93e3",
+      "bytes": 275
+    },
+    {
+      "path": "verification/final2-run.log",
+      "sha256": "76d7f8ec2ab19b87235d19574f31124f2a2fc4dec3c3664e07b8590ee470c0e2",
+      "bytes": 572
+    },
+    {
+      "path": "verification/libreoffice-final2.log",
+      "sha256": "dc5156f3ee716cf59e490ff83f71783686afa3da532988aace7a311ce5013e56",
+      "bytes": 6624
+    },
+    {
+      "path": "verification/pdf-smoke.json",
+      "sha256": "2eacb8e5736b59d25409f05ea028ca24f7b184960881fd36c83fa45eee78d718",
+      "bytes": 827
+    },
+    {
+      "path": "verification/provider-before-Win32-build.log",
+      "sha256": "f4e664539c738ede5cf20322387f8bd19b33b3a5e822edfcbded1b5024b7f112",
+      "bytes": 2806
+    },
+    {
+      "path": "verification/provider-before-Win64-build.log",
+      "sha256": "f4e664539c738ede5cf20322387f8bd19b33b3a5e822edfcbded1b5024b7f112",
+      "bytes": 2806
+    },
+    {
+      "path": "verification/provider-pending-after32-build.log",
+      "sha256": "d68e8ec50bc2e589bfc6e67da9b958966056ab47da94712d0be989d667cc5886",
+      "bytes": 22586
+    },
+    {
+      "path": "verification/provider-pending-after32.log",
+      "sha256": "037b36268d5acaddeddb36117056dd4a497c7a451f3521c26fc38ffdfa46f547",
+      "bytes": 754
+    },
+    {
+      "path": "verification/provider-pending-after32.xml",
+      "sha256": "7a8bff2d22ff5aec6f02df2399851f1260f7e1c7a1033e20bf3577cb69c23c2c",
+      "bytes": 19034
+    },
+    {
+      "path": "verification/provider-pending-before-all32.log",
+      "sha256": "59b6903ee8457fb6cc1bde6210ee38eefe98f1bc14a45177836f9c37eca1561c",
+      "bytes": 3425
+    },
+    {
+      "path": "verification/provider-pending-before-all32.xml",
+      "sha256": "b3dc203d8c3c981e59aea27e33ec8ebf004dc204f9f5d493990a2aea23dce905",
+      "bytes": 24575
+    },
+    {
+      "path": "verification/provider-pending-before-all64.log",
+      "sha256": "59b6903ee8457fb6cc1bde6210ee38eefe98f1bc14a45177836f9c37eca1561c",
+      "bytes": 3425
+    },
+    {
+      "path": "verification/provider-pending-before-all64.xml",
+      "sha256": "f50047eba0468d962b12cbc38f7f89e200129e9dac69446ecc375d0a587bbc4f",
+      "bytes": 24575
+    },
+    {
+      "path": "verification/provider-pending-before-build.log",
+      "sha256": "d7578106bb26f7f67e829b52715a06b2000b297972e0daf91c014f62b5b12ed7",
+      "bytes": 22586
+    },
+    {
+      "path": "verification/provider-pending-before64-build.log",
+      "sha256": "d7578106bb26f7f67e829b52715a06b2000b297972e0daf91c014f62b5b12ed7",
+      "bytes": 22586
+    },
+    {
+      "path": "verification/provider-valid-after-Win32-run.log",
+      "sha256": "f7432252e8aed9d06fee8c3930b297b29f3f4fe055720793437fd822a5008c7a",
+      "bytes": 1626
+    },
+    {
+      "path": "verification/provider-valid-after-Win64-run.log",
+      "sha256": "c91e8bf620d70d34b07980ecc2e65ed7388f05700d765a399c2c00fa7dcfbc6c",
+      "bytes": 1626
+    },
+    {
+      "path": "verification/provider-valid-before-Win32-run.log",
+      "sha256": "3fc166c4bf4e2f6ad38a4fcd7db74153dd2ddf5a4d043ed15efd81f6252e773c",
+      "bytes": 1622
+    },
+    {
+      "path": "verification/provider-valid-before-Win64-run.log",
+      "sha256": "a930a82710973389f5e7c46ba5f7b8a6adf883a987e6d7f4dda01ca1ba1b7acc",
+      "bytes": 1622
+    },
+    {
+      "path": "verification/verify-extra-final2.ps1",
+      "sha256": "b4342019f889daf980570d77790386a1cf021936a15f62e81f56141792010a1c",
+      "bytes": 3379
+    },
+    {
+      "path": "verification/VerifyFinal2.ps1",
+      "sha256": "7fa3f47be74188846d8953354188c15a059a41e1320974ff8e7b020966132d2e",
+      "bytes": 5991
+    }
+  ]
+}
