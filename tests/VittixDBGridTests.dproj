@@ -53,6 +53,7 @@
         <DCCReference Include="src\Vittix.Tests.CellTooltips.pas"/>
         <DCCReference Include="src\Vittix.Tests.Localization.pas"/>
         <DCCReference Include="src\Vittix.Tests.Paste.pas"/>
+        <DCCReference Include="src\Vittix.Tests.RightFreeze.pas"/>
         <DCCReference Include="src\Vittix.Tests.ChecklistFilter.pas"/>
         <DCCReference Include="src\Vittix.Tests.SummaryExpressions.pas"/>
         <DCCReference Include="src\Vittix.Tests.TestData.pas"/>

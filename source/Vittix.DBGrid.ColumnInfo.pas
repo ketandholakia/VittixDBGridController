@@ -148,6 +148,7 @@ type
     FCellConditions: TVittixDBGridCellConditions;
     // Layout schema v2 column settings
     FPinned: Boolean;
+    FPinnedRight: Boolean;
     FTitleCaption: string;
     FDisplayFormat: string;
     FExportInclude: Boolean;
@@ -166,6 +167,7 @@ type
     procedure SetHeaderBandPath(const Value: string);
     procedure SetWordWrap(Value: Boolean);
     procedure SetPinned(Value: Boolean);
+    procedure SetPinnedRight(Value: Boolean);
     procedure SetTitleCaption(const Value: string);
     procedure SetDisplayFormat(const Value: string);
     procedure SetFooterText(const Value: string);
@@ -217,6 +219,12 @@ type
     /// visible columns.</summary>
     property Pinned: Boolean
       read FPinned write SetPinned default False;
+
+    /// <summary>Column belongs to the region frozen at the right. The grid
+    /// derives its RightFrozenColumns count from the trailing run of these
+    /// among the visible columns.</summary>
+    property PinnedRight: Boolean
+      read FPinnedRight write SetPinnedRight default False;
 
     /// <summary>Custom title caption applied to the grid column by
     /// ApplyLayout. Empty leaves the column's own caption untouched.</summary>
@@ -480,6 +488,7 @@ begin
   FSortOrder := vsoNone;
   FSortIndex := -1;
   FPinned := False;
+  FPinnedRight := False;
   FTitleCaption := '';
   FDisplayFormat := '';
   FExportInclude := True;
@@ -515,6 +524,13 @@ procedure TVittixDBGridColumnInfo.SetPinned(Value: Boolean);
 begin
   if FPinned = Value then Exit;
   FPinned := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetPinnedRight(Value: Boolean);
+begin
+  if FPinnedRight = Value then Exit;
+  FPinnedRight := Value;
   Changed(False);
 end;
 
@@ -603,6 +619,7 @@ begin
     FHeaderBandPath := Src.HeaderBandPath;
     FCellConditions.Assign(Src.CellConditions);
     FPinned := Src.Pinned;
+    FPinnedRight := Src.PinnedRight;
     FTitleCaption := Src.TitleCaption;
     FDisplayFormat := Src.DisplayFormat;
     FExportInclude := Src.ExportInclude;

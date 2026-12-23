@@ -609,6 +609,11 @@ begin
   Frozen := FrozenColumnCount;
   Result := (Frozen = 0) or
     ((FromIndex < Frozen) = (ToIndex < Frozen));
+  if Result and (FGrid is TVittixDBGrid) then
+  begin
+    Frozen := TVittixDBGrid(FGrid).FirstRightFrozenIndex;
+    Result := (FromIndex >= Frozen) = (ToIndex >= Frozen);
+  end;
 end;
 
 procedure TVittixDBGridColumnChooserForm.CheckListDragDrop(Sender, Source: TObject;

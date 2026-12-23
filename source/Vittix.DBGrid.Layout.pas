@@ -34,6 +34,7 @@ type
     CellConditionsJson: string;
     // Schema v2
     Pinned: Boolean;
+    PinnedRight: Boolean;
     TitleCaption: string;
     DisplayFormat: string;
     ExportInclude: Boolean;
@@ -257,6 +258,7 @@ begin
       ColumnObj.AddPair('cellConditionsJson', Col.CellConditionsJson);
       // Schema v2 column settings
       ColumnObj.AddPair('pinned', TJSONBool.Create(Col.Pinned));
+      if Col.PinnedRight then ColumnObj.AddPair('pinnedRight', TJSONBool.Create(True));
       ColumnObj.AddPair('titleCaption', Col.TitleCaption);
       ColumnObj.AddPair('displayFormat', Col.DisplayFormat);
       ColumnObj.AddPair('exportInclude', TJSONBool.Create(Col.ExportInclude));
@@ -387,6 +389,7 @@ begin
           // Schema v2 fields; v1 files (and files from future versions with
           // the fields removed) fall back to the pre-v2 defaults.
           Col.Pinned := ColObj.GetValue<Boolean>('pinned', False);
+          Col.PinnedRight := ColObj.GetValue<Boolean>('pinnedRight', False);
           Col.TitleCaption := ColObj.GetValue<string>('titleCaption', '');
           Col.DisplayFormat := ColObj.GetValue<string>('displayFormat', '');
           Col.ExportInclude := ColObj.GetValue<Boolean>('exportInclude', True);

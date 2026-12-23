@@ -46,7 +46,7 @@
 - Nested column band headers above native leaf titles, with scrolling/frozen
   geometry and persistence ([guide](docs/design/COLUMN_BAND_HEADERS.md))
 - Runtime column chooser
-- Column freezing (fixed left columns) with layout persistence
+- Column freezing at the left and right, with layout persistence
 - Header sort arrows, multi-sort index, filter funnels, hover filter button and a
   right-click header menu (sort/filter/freeze/chooser/auto-fit), with double-click
   column-border auto-fit
@@ -347,7 +347,9 @@ the rest of the grid scrolls horizontally:
 ```pascal
 VittixDBGrid1.FrozenColumns := 2;                 // freeze the first two visible columns
 VittixDBGrid1.FreezeUpToColumn(Column);           // freeze through a specific column
-VittixDBGrid1.UnfreezeAll;                        // clear the region
+VittixDBGrid1.RightFrozenColumns := 1;            // freeze the last visible column
+VittixDBGrid1.FreezeFromColumn(Column);           // freeze a column and those after it
+VittixDBGrid1.UnfreezeAll;                        // clear both regions
 ```
 
 The count clamps to `0..VisibleColumnCount-1`; frozen and scrolling
@@ -355,6 +357,20 @@ regions cannot be crossed by dragging columns (or by the column chooser),
 and `OnFrozenColumnsChanged` fires when the region changes. The
 configuration persists through the layout's per-column `Pinned` flag and
 is cleared by `ResetLayout`.
+
+`RightFrozenColumns` (default 0) does the same for the last visible columns and
+persists through `PinnedRight`. The header menu offers it as "Freeze from here
+to the right". While it is on:
+
+- The grid scrolls sideways by itself: `LeftCol` does not move, and `ColWidths`
+  holds the widths on screen. Read `Columns[I].Width` for the real ones.
+- The scrolling column next to the region may be cut off, or widened to fill
+  the gap at the end of the scroll range.
+- If the grid is too narrow to keep the region and still scroll, those columns
+  scroll with the rest until there is room.
+- Dragging a column title does not scroll the grid sideways. Scroll first, or
+  use the column chooser.
+- The form designer shows the columns unfrozen.
 
 ---
 

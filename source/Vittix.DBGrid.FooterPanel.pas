@@ -330,29 +330,16 @@ end;
 function TVittixDBGridFooterPanel.GetColumnRect(AColumn: TColumn): TRect;
 var
   GridRect: TRect;
-  VisibleIndex: Integer;
-  I: Integer;
 begin
   Result := Rect(0, 0, 0, 0);
   if (VittixGrid(FGrid) = nil) or not Assigned(AColumn) then
     Exit;
 
-  VisibleIndex := 0;
-  for I := 0 to FGrid.Columns.Count - 1 do
-  begin
-    if not FGrid.Columns[I].Visible then
-      Continue;
-
-    if FGrid.Columns[I] = AColumn then
-      Break;
-
-    Inc(VisibleIndex);
-  end;
-
   // CellRect gives the actual painted grid cell geometry, including indicator
   // offset and current grid line spacing. Convert it into footer-local coords.
+  // Hidden columns keep their place in the grid, so the index counts them too.
   GridRect := VittixGrid(FGrid).GetCellRect(
-    VisibleIndex + VittixGrid(FGrid).GetIndicatorOffset,
+    AColumn.Index + VittixGrid(FGrid).GetIndicatorOffset,
     1
   );
   Result := Rect(

@@ -319,6 +319,7 @@ begin
     Item.WordWrap := False;
     Item.HeaderBandPath := '';
     Item.Pinned := False;
+    Item.PinnedRight := False;
     Item.TitleCaption := '';
     Item.DisplayFormat := '';
     Item.ExportInclude := True;
@@ -343,6 +344,7 @@ begin
       Item.HeaderBandPath := Info.HeaderBandPath;
       Item.CellConditionsJson := CellConditionsToJson(Info.CellConditions);
       Item.Pinned := Info.Pinned;
+      Item.PinnedRight := Info.PinnedRight;
       Item.TitleCaption := Info.TitleCaption;
       Item.DisplayFormat := Info.DisplayFormat;
       Item.ExportInclude := Info.ExportInclude;
@@ -396,6 +398,7 @@ begin
       Info.HeaderBandPath := Item.HeaderBandPath;
       CellConditionsFromJson(Info.CellConditions, Item.CellConditionsJson);
       Info.Pinned := Item.Pinned;
+      Info.PinnedRight := Item.PinnedRight;
       Info.TitleCaption := Item.TitleCaption;
       Info.DisplayFormat := Item.DisplayFormat;
       Info.ExportInclude := Item.ExportInclude;

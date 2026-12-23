@@ -70,7 +70,7 @@ begin
     TVittixDBGridColumnInfo, 'AggregationType', TVittixAggregationTypeProperty);
 
   RegisterPropertiesInCategory(sLayoutCategoryName, TVittixDBGrid,
-    ['FrozenColumns']);
+    ['FrozenColumns', 'RightFrozenColumns']);
   RegisterPropertiesInCategory(sAppearanceCategoryName, TVittixDBGrid,
     ['FooterVisible', 'AlternatingRowColors', 'AlternateRowColor',
      'ShowSortArrows', 'ShowFilterIndicators']);
@@ -85,7 +85,7 @@ begin
      'AutoSaveDebounceMs']);
 
   RegisterPropertiesInCategory(sLayoutCategoryName, TVittixDBGridColumnInfo,
-    ['Pinned', 'TitleCaption']);
+    ['Pinned', 'PinnedRight', 'TitleCaption']);
   RegisterPropertiesInCategory(sAppearanceCategoryName,
     TVittixDBGridColumnInfo,
     ['DisplayFormat', 'FooterText', 'CellConditions', 'ExportCaption']);

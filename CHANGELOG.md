@@ -6,6 +6,15 @@ releases only.
 
 ## [Unreleased]
 
+### Columns frozen at the right
+
+- `RightFrozenColumns`, `FreezeFromColumn` and a header menu item keep the last
+  visible columns at the right edge. Saved in layouts as `pinnedRight`. Off by
+  default.
+- `UnfreezeAll` and the header menu's Unfreeze clear both regions.
+- Fixed: with a hidden column, footer totals to its right were drawn under the
+  wrong columns.
+
 ### Pasting cells
 
 - `AllowPaste := True` lets Ctrl+V and Shift+Insert paste copied spreadsheet

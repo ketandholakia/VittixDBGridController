@@ -28,6 +28,7 @@ resourcestring
   SVittixMenuClearSort = 'Clear Sort';
   SVittixMenuFilter = 'Filter...';
   SVittixMenuFreeze = 'Freeze up to here';
+  SVittixMenuFreezeRight = 'Freeze from here to the right';
   SVittixMenuUnfreeze = 'Unfreeze';
   SVittixMenuChooseColumns = 'Choose Columns...';
   SVittixMenuAutoFitColumn = 'Auto-fit Column';
