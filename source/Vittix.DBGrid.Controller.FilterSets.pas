@@ -43,7 +43,7 @@ type
 implementation
 
 uses
-  Data.DB,
+  Vittix.DBGrid.Strings, Data.DB,
   Vcl.DBGrids,
   Vittix.DBGrid,
   Vittix.DBGrid.ColumnInfo,
@@ -260,7 +260,7 @@ begin
   if Assigned(FState.FooterPanel) then
   begin
     if FActiveName <> '' then
-      FState.FooterPanel.SetFilterSetHint('Filter set: ' + FActiveName)
+      FState.FooterPanel.SetFilterSetHint(Format(SVittixFooterFilterSet, [FActiveName]))
     else
       FState.FooterPanel.SetFilterSetHint('');
   end;

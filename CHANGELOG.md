@@ -6,6 +6,12 @@ releases only.
 
 ## [Unreleased]
 
+### Localization
+
+- User-visible texts are `resourcestring`s in the new unit
+  `Vittix.DBGrid.Strings.pas`. The English wording is unchanged. Projects that
+  list source units explicitly must add it.
+
 ### Cell tooltips
 
 - `CellTooltips := True` shows a cell's full text as a hint when it does not

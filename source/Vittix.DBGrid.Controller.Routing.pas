@@ -50,7 +50,7 @@ type
 implementation
 
 uses
-  System.TypInfo,
+  Vittix.DBGrid.Strings, System.TypInfo,
   Vcl.DBGrids,
   Vittix.DBGrid,
   Vittix.DBGrid.ColumnInfo;
@@ -174,7 +174,7 @@ begin
   FRefresh();
 
   if AReason <> '' then
-    UpdateServerHint('Client filter (fallback)')
+    UpdateServerHint(SVittixFooterFallback)
   else
     UpdateServerHint('');
   if AFireFallback and (AReason <> '') then
@@ -253,7 +253,8 @@ begin
       if Assigned(FState.AggregationEngine) then
         FState.AggregationEngine.SetExactFilterInvalid(False);
       FState.AggregationDirty := True;
-      UpdateServerHint('Exact server filter (' + Provider.GetDialectName + ')');
+      UpdateServerHint(Format(SVittixFooterExactServer,
+        [Provider.GetDialectName]));
     finally
       FState.AggregationBusy := False;
       FState.Updating := False;
@@ -388,7 +389,7 @@ begin
         FState.ServerFilterActive := True;
         if Assigned(FState.AggregationEngine) then FState.AggregationEngine.SetExactFilterInvalid(False);
         FState.AggregationDirty := True;
-        UpdateServerHint('Server filter (' + FState.Provider.GetDialectName + ')');
+        UpdateServerHint(Format(SVittixFooterServer, [FState.Provider.GetDialectName]));
       end;
     finally FState.AggregationBusy := False; FState.Updating := False end;
     if not Applied then RestoreClientFiltering(FState.Provider.GetLastFallbackReason, True);

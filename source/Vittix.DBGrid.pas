@@ -578,7 +578,7 @@ type
 implementation
 
 uses
-  Vcl.Forms,
+  Vittix.DBGrid.Strings, Vcl.Forms,
   System.Math,
   Vittix.DBGrid.Styles,
   Vittix.DBGrid.Diagnostics, Vittix.DBGrid.Selection, Vittix.DBGrid.Renderer;
@@ -669,13 +669,13 @@ function TVittixDBGrid.FilterRowState: string;
 begin
   Result := '';
   if (FController = nil) or not FController.Active or (FController.FilterEngine = nil) then
-    Exit('Enable the grid controller before filtering');
+    Exit(SVittixEnableControllerFirst);
   if (DataSource = nil) or (DataSource.DataSet = nil) or not DataSource.DataSet.Active then
-    Exit('Open a dataset before filtering');
-  if DataSource.DataSet.State <> dsBrowse then Exit('Post or cancel the dataset edit before filtering');
+    Exit(SVittixOpenDatasetFirst);
+  if DataSource.DataSet.State <> dsBrowse then Exit(SVittixFinishEditFirst);
   if (FController.ActiveFilterSetName <> '') or (Length(FController.FilterEngine.GetStoredGroups) > 0) then
-    Exit('Clear the saved/group filter before editing column filters');
-  if FController.FilterEngine.GlobalSearchText <> '' then Exit('Clear global search before editing column filters');
+    Exit(SVittixClearSetFirst);
+  if FController.FilterEngine.GlobalSearchText <> '' then Exit(SVittixClearSearchFirst);
 end;
 
 procedure TVittixDBGrid.ApplyFilterRowText(const FieldName, Text: string);
@@ -1416,11 +1416,12 @@ end;
 
 procedure TVittixDBGrid.EnsureHeaderMenu;
 const
-  Captions: array[0..12] of string = (
-    'Sort Ascending', 'Sort Descending', 'Clear Sort', '-',
-    'Filter...', 'Clear Filter', '-',
-    'Freeze up to here', 'Unfreeze', '-',
-    'Choose Columns...', 'Auto-fit Column', 'Auto-fit All');
+  // nil is a separator.
+  Captions: array[0..12] of PResStringRec = (
+    @SVittixMenuSortAsc, @SVittixMenuSortDesc, @SVittixMenuClearSort, nil,
+    @SVittixMenuFilter, @SVittixClearFilter, nil,
+    @SVittixMenuFreeze, @SVittixMenuUnfreeze, nil,
+    @SVittixMenuChooseColumns, @SVittixMenuAutoFitColumn, @SVittixMenuAutoFitAll);
   Tags: array[0..12] of Integer = (1, 2, 3, 0, 4, 5, 0, 6, 7, 0, 8, 9, 10);
 var
   I: Integer;
@@ -1431,7 +1432,10 @@ begin
   for I := Low(Captions) to High(Captions) do
   begin
     Item := TMenuItem.Create(FHeaderMenuPopup);
-    Item.Caption := Captions[I];
+    if Captions[I] = nil then
+      Item.Caption := '-'
+    else
+      Item.Caption := LoadResString(Captions[I]);
     Item.Tag := Tags[I];
     if Item.Tag <> 0 then
       Item.OnClick := HeaderMenuItemClick;
@@ -1947,8 +1951,7 @@ begin
      Supports(DataSource.DataSet, IVittixGlobalPageScroll, Paged) and
      SelectionHasStaleEntries then
     raise EDatabaseError.Create(
-      'The selection contains rows from pages that are no longer loaded; ' +
-      'refresh the selection before deleting.');
+      SVittixSelectionUnloaded);
   inherited KeyDown(Key, Shift);
 end;
 
@@ -2706,8 +2709,7 @@ begin
   for I := 0 to SelectedRows.Count - 1 do
     if not DataSet.BookmarkValid(SelectedRows[I]) then
       raise EDatabaseError.Create(
-        'The selection contains rows that are no longer available; ' +
-        'refresh the selection before deleting.');
+        SVittixSelectionStale);
   SelectedRows.Delete;
 end;
 

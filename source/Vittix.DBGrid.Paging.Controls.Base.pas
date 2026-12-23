@@ -47,7 +47,7 @@ type
 implementation
 
 uses
-  System.SysUtils;
+  Vittix.DBGrid.Strings, System.SysUtils;
 
 class function TVittixPagerState.Off: TVittixPagerState;
 begin
@@ -65,28 +65,28 @@ begin
   FFirstButton.Name := 'FirstButton';
   FFirstButton.Parent := Self;
   FFirstButton.SetBounds(4, 4, 52, 26);
-  FFirstButton.Caption := 'First';
+  FFirstButton.Caption := SVittixPageFirst;
   FFirstButton.OnClick := FirstClick;
 
   FPreviousButton := TButton.Create(Self);
   FPreviousButton.Name := 'PreviousButton';
   FPreviousButton.Parent := Self;
   FPreviousButton.SetBounds(60, 4, 72, 26);
-  FPreviousButton.Caption := 'Previous';
+  FPreviousButton.Caption := SVittixPagePrevious;
   FPreviousButton.OnClick := PreviousClick;
 
   FNextButton := TButton.Create(Self);
   FNextButton.Name := 'NextButton';
   FNextButton.Parent := Self;
   FNextButton.SetBounds(136, 4, 52, 26);
-  FNextButton.Caption := 'Next';
+  FNextButton.Caption := SVittixPageNext;
   FNextButton.OnClick := NextClick;
 
   FLastButton := TButton.Create(Self);
   FLastButton.Name := 'LastButton';
   FLastButton.Parent := Self;
   FLastButton.SetBounds(192, 4, 52, 26);
-  FLastButton.Caption := 'Last';
+  FLastButton.Caption := SVittixPageLast;
   FLastButton.OnClick := LastClick;
 
   FPageLabel := TLabel.Create(Self);
@@ -108,13 +108,13 @@ begin
   if AState.Connected and AState.Loaded then
   begin
     if AState.TotalKnown then
-      FPageLabel.Caption := Format('Page %d of %d',
+      FPageLabel.Caption := Format(SVittixPageOf,
         [AState.PageIndex + 1, AState.PageCount])
     else
-      FPageLabel.Caption := Format('Page %d', [AState.PageIndex + 1]);
+      FPageLabel.Caption := Format(SVittixPage, [AState.PageIndex + 1]);
   end
   else
-    FPageLabel.Caption := 'Paging off';
+    FPageLabel.Caption := SVittixPagingOff;
 end;
 
 procedure TVittixPagerBar.FirstClick(Sender: TObject);

@@ -113,7 +113,7 @@ implementation
 uses
   System.UITypes,
   Vcl.Themes,
-  Vittix.DBGrid.Filter.Engine,
+  Vittix.DBGrid.Strings, Vittix.DBGrid.Filter.Engine,
   Vittix.DBGrid.Styles;
 
 procedure CopyNamedFilterSet(const AName: string;
@@ -161,7 +161,7 @@ begin
   // so nothing the user edited in the manager leaks into the shared list.
   FSnapshot := FSetList.SaveToJSON;
 
-  Caption := 'Saved Filters';
+  Caption := SVittixSavedFilters;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   ClientWidth := 640;
@@ -185,7 +185,7 @@ begin
 
   FBtnClose := TButton.Create(Self);
   FBtnClose.Parent := FPanelButtons;
-  FBtnClose.Caption := 'Close';
+  FBtnClose.Caption := SVittixClose;
   FBtnClose.ModalResult := mrCancel;
   FBtnClose.Cancel := True;
   FBtnClose.Align := alRight;
@@ -195,7 +195,7 @@ begin
 
   FBtnApply := TButton.Create(Self);
   FBtnApply.Parent := FPanelButtons;
-  FBtnApply.Caption := 'Apply && Close';
+  FBtnApply.Caption := SVittixApplyClose;
   FBtnApply.Default := True;
   FBtnApply.Align := alRight;
   FBtnApply.AlignWithMargins := True;
@@ -205,7 +205,7 @@ begin
 
   FBtnSaveCurrent := TButton.Create(Self);
   FBtnSaveCurrent.Parent := FPanelButtons;
-  FBtnSaveCurrent.Caption := 'Save Current As...';
+  FBtnSaveCurrent.Caption := SVittixSaveCurrentAs;
   FBtnSaveCurrent.Align := alLeft;
   FBtnSaveCurrent.AlignWithMargins := True;
   FBtnSaveCurrent.Margins.SetBounds(8, 8, 4, 8);
@@ -235,7 +235,7 @@ begin
 
   FBtnRename := TButton.Create(Self);
   FBtnRename.Parent := FPanelLeft;
-  FBtnRename.Caption := 'Rename...';
+  FBtnRename.Caption := SVittixRename;
   FBtnRename.Align := alBottom;
   FBtnRename.AlignWithMargins := True;
   FBtnRename.Margins.SetBounds(8, 2, 4, 2);
@@ -244,7 +244,7 @@ begin
 
   FBtnDelete := TButton.Create(Self);
   FBtnDelete.Parent := FPanelLeft;
-  FBtnDelete.Caption := 'Delete';
+  FBtnDelete.Caption := SVittixDelete;
   FBtnDelete.Align := alBottom;
   FBtnDelete.AlignWithMargins := True;
   FBtnDelete.Margins.SetBounds(8, 2, 4, 2);
@@ -253,7 +253,7 @@ begin
 
   FBtnUp := TButton.Create(Self);
   FBtnUp.Parent := FPanelLeft;
-  FBtnUp.Caption := 'Move Up';
+  FBtnUp.Caption := SVittixMoveUp;
   FBtnUp.Align := alBottom;
   FBtnUp.AlignWithMargins := True;
   FBtnUp.Margins.SetBounds(8, 2, 4, 2);
@@ -262,7 +262,7 @@ begin
 
   FBtnDown := TButton.Create(Self);
   FBtnDown.Parent := FPanelLeft;
-  FBtnDown.Caption := 'Move Down';
+  FBtnDown.Caption := SVittixMoveDown;
   FBtnDown.Align := alBottom;
   FBtnDown.AlignWithMargins := True;
   FBtnDown.Margins.SetBounds(8, 2, 4, 2);
@@ -296,13 +296,13 @@ begin
 
   FBtnAddGroup := TButton.Create(Self);
   FBtnAddGroup.Parent := FPanelEditor;
-  FBtnAddGroup.Caption := 'Add Group';
+  FBtnAddGroup.Caption := SVittixAddGroup;
   FBtnAddGroup.SetBounds(8, 8, 100, 25);
   FBtnAddGroup.OnClick := BtnAddGroupClick;
 
   FBtnDeleteGroup := TButton.Create(Self);
   FBtnDeleteGroup.Parent := FPanelEditor;
-  FBtnDeleteGroup.Caption := 'Delete Group';
+  FBtnDeleteGroup.Caption := SVittixDeleteGroup;
   FBtnDeleteGroup.SetBounds(114, 8, 100, 25);
   FBtnDeleteGroup.OnClick := BtnDeleteGroupClick;
 
@@ -324,19 +324,19 @@ begin
 
   FBtnAddCondition := TButton.Create(Self);
   FBtnAddCondition.Parent := FPanelEditor;
-  FBtnAddCondition.Caption := 'Add Condition';
+  FBtnAddCondition.Caption := SVittixAddCondition;
   FBtnAddCondition.SetBounds(8, 70, 100, 25);
   FBtnAddCondition.OnClick := BtnAddConditionClick;
 
   FBtnUpdateCondition := TButton.Create(Self);
   FBtnUpdateCondition.Parent := FPanelEditor;
-  FBtnUpdateCondition.Caption := 'Update';
+  FBtnUpdateCondition.Caption := SVittixUpdate;
   FBtnUpdateCondition.SetBounds(114, 70, 70, 25);
   FBtnUpdateCondition.OnClick := BtnUpdateConditionClick;
 
   FBtnDeleteCondition := TButton.Create(Self);
   FBtnDeleteCondition.Parent := FPanelEditor;
-  FBtnDeleteCondition.Caption := 'Delete';
+  FBtnDeleteCondition.Caption := SVittixDelete;
   FBtnDeleteCondition.SetBounds(190, 70, 70, 25);
   FBtnDeleteCondition.OnClick := BtnDeleteConditionClick;
 
@@ -421,10 +421,10 @@ begin
     for G := 0 to Set_.GroupCount - 1 do
     begin
       if Set_[G].ConditionCount = 0 then
-        FConditionsList.Items.Add(Format('Group %d: (empty - matches all)', [G + 1]))
+        FConditionsList.Items.Add(Format(SVittixEmptyGroup, [G + 1]))
       else
         for C := 0 to Set_[G].ConditionCount - 1 do
-          FConditionsList.Items.Add(Format('Group %d: %s %s',
+          FConditionsList.Items.Add(Format(SVittixGroupCondition,
             [G + 1, Set_[G][C].FieldName, Set_[G][C].FilterText]));
     end;
   finally
@@ -514,7 +514,7 @@ var
   SavedSets: TVittixFilterSetList;
 begin
   Name := '';
-  if not InputQuery('Save Current Filters', 'Filter set name:', Name) then
+  if not InputQuery(SVittixSaveFiltersTitle, SVittixFilterSetNamePrompt, Name) then
     Exit;
   if Trim(Name) = '' then
     Exit;
@@ -558,7 +558,7 @@ begin
   if FSetsList.ItemIndex < 0 then Exit;
   OldName := FSetsList.Items[FSetsList.ItemIndex];
   NewName := OldName;
-  if not InputQuery('Rename Filter Set', 'New name:', NewName) then
+  if not InputQuery(SVittixRenameSetTitle, SVittixNewNamePrompt, NewName) then
     Exit;
   if (Trim(NewName) = '') or SameText(OldName, Trim(NewName)) then
     Exit;
@@ -574,7 +574,7 @@ var
 begin
   if FSetsList.ItemIndex < 0 then Exit;
   Name := FSetsList.Items[FSetsList.ItemIndex];
-  if MessageDlg(Format('Delete filter set "%s"?', [Name]),
+  if MessageDlg(Format(SVittixDeleteSetPrompt, [Name]),
     mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     Exit;
   if FSetList.Delete(Name) then

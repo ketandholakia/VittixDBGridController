@@ -76,6 +76,7 @@ contains
   Vittix.DBGrid.Paging.DataSet.Controls in '..\..\source\Vittix.DBGrid.Paging.DataSet.Controls.pas',
   Vittix.DBGrid.FilterSets.Dialog in '..\..\source\Vittix.DBGrid.FilterSets.Dialog.pas',
   Vittix.DBGrid.Layout in '..\..\source\Vittix.DBGrid.Layout.pas',
+  Vittix.DBGrid.Strings in '..\..\source\Vittix.DBGrid.Strings.pas',
   Vittix.DBGrid.Styles in '..\..\source\Vittix.DBGrid.Styles.pas',
   Vittix.DBGrid.Export.Engine in '..\..\source\Vittix.DBGrid.Export.Engine.pas',
   Vittix.DBGrid.Export.Dialog in '..\..\source\Vittix.DBGrid.Export.Dialog.pas';

@@ -32,7 +32,7 @@ type
 
 implementation
 
-uses System.Character;
+uses Vittix.DBGrid.Strings, System.Character;
 
 function IsAsciiText(const S: string): Boolean;
 var
@@ -207,9 +207,9 @@ begin
   FieldName := IncrementalSearchFieldName(Grid, Columns);
   Found := (FieldName <> '') and LocateByPrefix(Data, FieldName, FSearchBuffer);
   if Found then
-    UpdateSearchHint('Find: ' + FSearchBuffer)
+    UpdateSearchHint(Format(SVittixFooterFind, [FSearchBuffer]))
   else
-    UpdateSearchHint('Find: ' + FSearchBuffer + ' (no match)');
+    UpdateSearchHint(Format(SVittixFooterFindNoMatch, [FSearchBuffer]));
   DoIncrementalSearch(FSearchBuffer, Found);
 end;
 

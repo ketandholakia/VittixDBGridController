@@ -167,7 +167,7 @@ uses
   System.IniFiles,
   System.Math,
   System.StrUtils,
-  Vittix.DBGrid.Paging.GlobalScroll,
+  Vittix.DBGrid.Strings, Vittix.DBGrid.Paging.GlobalScroll,
   Vittix.DBGrid.Provider,
   Vcl.Dialogs,
   Vittix.DBGrid,
@@ -178,8 +178,6 @@ uses
 var
   GFilterHistory: TObjectDictionary<string, TStringList>;
 const
-  BlankValueCaption = '(Blank)';
-  SelectAllCaption = '(Select all)';
   OperatorViewHeight = 140;
   ListViewHeight = 400;
 
@@ -256,7 +254,7 @@ begin
   FOperatorHistoryKey := FHistoryKey + '.operator';
 
   // Dialog Setup
-  Caption := 'Filter Column';
+  Caption := SVittixFilterColumn;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   // Widened for the Saved filters button; the button panel packs its
@@ -272,7 +270,7 @@ begin
   FLabelTitle.Align := alTop;
   FLabelTitle.AlignWithMargins := True;
   FLabelTitle.Margins.SetBounds(12, 12, 12, 0);
-  FLabelTitle.Caption := Format('Filter for "%s":', [AColumnInfo.FieldName]);
+  FLabelTitle.Caption := Format(SVittixFilterFor, [AColumnInfo.FieldName]);
   FLabelTitle.Font.Style := [fsBold];
 
   // Button Panel (Bottom)
@@ -294,7 +292,7 @@ begin
   // Buttons
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Align := alRight;
   FBtnCancel.AlignWithMargins := True;
@@ -303,7 +301,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.ModalResult := mrOk;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -313,7 +311,7 @@ begin
 
   FBtnClear := TButton.Create(Self);
   FBtnClear.Parent := FButtonPanel;
-  FBtnClear.Caption := 'Clear Filter';
+  FBtnClear.Caption := SVittixClearFilter;
   FBtnClear.Align := alLeft;
   FBtnClear.AlignWithMargins := True;
   FBtnClear.Margins.SetBounds(8, 8, 4, 8);
@@ -322,7 +320,7 @@ begin
 
   FBtnClearHistory := TButton.Create(Self);
   FBtnClearHistory.Parent := FButtonPanel;
-  FBtnClearHistory.Caption := 'Clear History';
+  FBtnClearHistory.Caption := SVittixClearHistory;
   FBtnClearHistory.Align := alLeft;
   FBtnClearHistory.AlignWithMargins := True;
   FBtnClearHistory.Margins.SetBounds(4, 8, 4, 8);
@@ -333,7 +331,7 @@ begin
   // Disabled when the owner is not a Vittix grid with a controller.
   FBtnSaved := TButton.Create(Self);
   FBtnSaved.Parent := FButtonPanel;
-  FBtnSaved.Caption := 'Saved...';
+  FBtnSaved.Caption := SVittixSaved;
   FBtnSaved.Align := alLeft;
   FBtnSaved.AlignWithMargins := True;
   FBtnSaved.Margins.SetBounds(4, 8, 4, 8);
@@ -387,7 +385,7 @@ begin
   // so the combo shows what the user originally picked.
   if (FOperatorCombo.ItemIndex = OperatorIndexFromPrefix('empty')) and
      (Trim(FRecentCombo.Text) = '') then
-    FRecentCombo.Text := BlankValueCaption;
+    FRecentCombo.Text := SVittixBlankValue;
 
   if GFilterHistory.TryGetValue(FHistoryKey, LHistory) then
     FRecentCombo.Items.Assign(LHistory);
@@ -496,7 +494,7 @@ function TVittixDBGridFilterPopup.NormalizeDisplayFilterText(
   const Value: string): string;
 begin
   if SameText(Trim(Value), 'empty') then
-    Exit(BlankValueCaption);
+    Exit(SVittixBlankValue);
   Result := Value;
 end;
 
@@ -767,8 +765,8 @@ begin
     FRawValues.Sort;
     if HasBlank then
     begin
-      FShownValues.Insert(0, BlankValueCaption);
-      FRawValues.Insert(0, BlankValueCaption);
+      FShownValues.Insert(0, SVittixBlankValue);
+      FRawValues.Insert(0, SVittixBlankValue);
     end;
     FListsRawValues := OperandIsTyped;
     if FListsRawValues then
@@ -809,7 +807,7 @@ begin
   if IsValid and FUseDistinctValuesOnly and (Trim(FRecentCombo.Text) <> '') and
     not VittixFilterOperatorDefinition(FOperatorCombo.ItemIndex).IsWordOperator then
   begin
-    if SameText(Trim(FRecentCombo.Text), BlankValueCaption) then
+    if SameText(Trim(FRecentCombo.Text), SVittixBlankValue) then
     begin
       FOperatorCombo.ItemIndex := OperatorIndexFromPrefix('empty');
       Exit(True);
@@ -824,7 +822,7 @@ begin
     if not Found then
     begin
       IsValid := False;
-      ErrMsg := 'Value must match one of the available items.';
+      ErrMsg := SVittixValueNotListed;
     end;
   end;
 
@@ -986,7 +984,7 @@ begin
   FSearchEdit.Align := alTop;
   FSearchEdit.AlignWithMargins := True;
   FSearchEdit.Margins.SetBounds(12, 6, 12, 0);
-  FSearchEdit.TextHint := 'Search values...';
+  FSearchEdit.TextHint := SVittixSearchValues;
   FSearchEdit.OnChange := SearchChange;
 
   FCountLabel := TLabel.Create(Self);
@@ -1028,14 +1026,14 @@ begin
   FListPanel.Visible := AList;
   if AList then
   begin
-    FBtnView.Caption := 'Condition...';
+    FBtnView.Caption := SVittixCondition;
     if not FListLoaded then
       LoadListValues;
     UpdateListState;
   end
   else
   begin
-    FBtnView.Caption := 'Values...';
+    FBtnView.Caption := SVittixValues;
     FBtnOK.Enabled := True;
   end;
 end;
@@ -1237,12 +1235,12 @@ begin
   FCheckList.Items.BeginUpdate;
   try
     FCheckList.Items.Clear;
-    FCheckList.Items.Add(SelectAllCaption);
+    FCheckList.Items.Add(SVittixSelectAllValues);
     for I := 0 to FEntries.Count - 1 do
     begin
       Caption := FEntries[I].Text;
       if Caption = '' then
-        Caption := BlankValueCaption;
+        Caption := SVittixBlankValue;
       if (Search <> '') and not ContainsText(Caption, Search) then
         Continue;
       FShownEntries.Add(I);
@@ -1392,7 +1390,7 @@ begin
   Result := TryBuildSelection(Text) and not FListBlocked;
   Message := '';
   if FListBlocked then
-    Message := 'Clear the saved filter set to change values.'
+    Message := SVittixListBlocked
   else if Result and (Text <> '') and Assigned(OnValidateFilterInput) then
     OnValidateFilterInput(Self, FColumnInfo.FieldName, Text, Result, Message);
 
@@ -1406,9 +1404,9 @@ begin
   for I := 0 to FEntries.Count - 1 do
     if FEntries[I].Checked then
       Inc(Ticked);
-  FCountLabel.Caption := Format('%d of %d selected', [Ticked, FEntries.Count]);
+  FCountLabel.Caption := Format(SVittixSelectedOf, [Ticked, FEntries.Count]);
   if FListIncomplete then
-    FCountLabel.Caption := FCountLabel.Caption + '  (list may be incomplete)';
+    FCountLabel.Caption := FCountLabel.Caption + '  ' + SVittixListIncomplete;
 end;
 
 function TVittixDBGridFilterPopup.ListValueCount: Integer;
@@ -1498,7 +1496,7 @@ begin
   if not Assigned(Controller) then Exit;
 
   Name := '';
-  if not InputQuery('Save Current Filters', 'Filter set name:', Name) then
+  if not InputQuery(SVittixSaveFiltersTitle, SVittixFilterSetNamePrompt, Name) then
     Exit;
   if Trim(Name) = '' then
     Exit;
@@ -1571,12 +1569,12 @@ begin
   FSavedMenu.Items.Add(Item);
 
   Item := TMenuItem.Create(FSavedMenu);
-  Item.Caption := 'Save current as...';
+  Item.Caption := SVittixSaveCurrentAsMenu;
   Item.OnClick := SaveCurrentAsClick;
   FSavedMenu.Items.Add(Item);
 
   Item := TMenuItem.Create(FSavedMenu);
-  Item.Caption := 'Manage...';
+  Item.Caption := SVittixManage;
   Item.OnClick := ManageClick;
   FSavedMenu.Items.Add(Item);
 end;

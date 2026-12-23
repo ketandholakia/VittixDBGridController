@@ -139,7 +139,7 @@ type
 
 implementation
 
-uses Winapi.Windows, System.Math, System.Variants, Data.FmtBcd, Data.SqlTimSt,
+uses Winapi.Windows, Vittix.DBGrid.Strings, System.Math, System.Variants, Data.FmtBcd, Data.SqlTimSt,
   Datasnap.DBClient;
 
 constructor TVittixGroupingSettings.Create(AOnChange: TNotifyEvent);
@@ -341,7 +341,7 @@ begin
   if FBuilding or (csDestroying in ComponentState) then Exit;
   ClearRows;
   for I := 0 to ColCount - 1 do Cells[I, 1] := '';
-  Cells[0, 1] := 'Grouping pending';
+  Cells[0, 1] := SVittixGroupingPending;
   FTimer.Enabled := True;
 end;
 
@@ -349,7 +349,7 @@ procedure TVittixDBGridGroupView.Tick(Sender: TObject);
 begin
   FTimer.Enabled := False;
   if (FLink.DataSet <> nil) and (FLink.DataSet.State in dsEditModes) then
-  begin Cells[0, 1] := 'Finish editing to refresh groups'; Exit end;
+  begin Cells[0, 1] := SVittixGroupingFinishEdit; Exit end;
   try RefreshGroups except on E: Exception do begin { LastError already published } end end;
 end;
 
@@ -548,7 +548,7 @@ begin
               Node.FChildren.Add(Child); Node.FIndex.Add(Key, Child);
               Child.Level := I; Child.Path := Path;
               Child.Caption := Keys[I].DisplayLabel + ': ';
-              if Keys[I].IsNull then Child.Caption := Child.Caption + '(null)'
+              if Keys[I].IsNull then Child.Caption := Child.Caption + SVittixNullGroup
               else Child.Caption := Child.Caption + Keys[I].DisplayText;
               SetLength(Child.FAccumulators, Length(Fields));
               SetLength(Child.FPrograms, Length(Fields));
@@ -602,7 +602,7 @@ begin
     except
       on E: Exception do
       begin
-        ClearRows; FLastError := E.Message; Cells[0, 1] := 'Grouping: ' + FLastError;
+        ClearRows; FLastError := E.Message; Cells[0, 1] := Format(SVittixGroupingError, [FLastError]);
         raise;
       end;
     end;
@@ -651,9 +651,9 @@ begin
               veasValid:
                 if FFormats[J] <> '' then S := FormatVittixNumericValue(FFormats[J], V.Value)
                 else S := VarToStr(V.Value);
-              veasOverflow: S := 'Overflow';
-              veasUnsupported: S := 'Unsupported';
-            else S := 'Invalid' end;
+              veasOverflow: S := SVittixOverflow;
+              veasUnsupported: S := SVittixUnsupported;
+            else S := SVittixInvalid end;
           end;
         end;
         Cells[J, I + 1] := S;
@@ -666,7 +666,7 @@ begin
       end
       else if R.Kind = vgrSubtotal then
       begin
-        S := StringOfChar(' ', R.Node.Level * 2) + 'Total (' + IntToStr(R.Node.RecordCount) + ')';
+        S := StringOfChar(' ', R.Node.Level * 2) + Format(SVittixGroupTotal, [R.Node.RecordCount]);
         if Cells[0, I + 1] <> '' then S := S + ': ' + Cells[0, I + 1];
         Cells[0, I + 1] := S;
       end;
@@ -674,7 +674,7 @@ begin
     if FRows.Count = 0 then
     begin
       for J := 0 to ColCount - 1 do Cells[J, 1] := '';
-      Cells[0, 1] := 'No grouped records';
+      Cells[0, 1] := SVittixNoGroupedRecords;
     end;
   finally FUpdating := False end;
   Invalidate;

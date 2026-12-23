@@ -18,6 +18,7 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Translatable menus, dialogs and messages ([details](#localization))
 - Opt-in tooltips for cell text that does not fit (`CellTooltips`)
 - Opt-in checklist filter: tick the values to keep, with search
   ([details](#checklist-filter))
@@ -133,6 +134,7 @@ Provides IDE integration and component registration:
 - `Vittix.DBGrid.FooterPanel.pas` - Footer rendering
 - `Vittix.DBGrid.Editors.pas` - Custom editors
 - `Vittix.DBGrid.Styles.pas` - VCL style color resolution
+- `Vittix.DBGrid.Strings.pas` - Translatable texts
 - `Vittix.DBGrid.Export.Engine.pas` - Export engine
 - `Vittix.DBGrid.Export.Dialog.pas` - Export dialog
 - `Vittix.DBGrid.Reg.pas` - Design-time registration
@@ -480,6 +482,21 @@ The selection is stored as filter text, so filter sets and
   exact server filtering rejects them.
 - SQL `UPPER` may fold non-ASCII letters differently from the client (SQLite
   folds only ASCII).
+
+## Localization
+
+Menu, dialog, hint and message texts are `resourcestring`s in
+`Vittix.DBGrid.Strings.pas`. Translate them with any tool that handles Delphi
+resource strings, and keep the `%s` and `%d` placeholders.
+
+- Set the language before creating a grid or dialog; open ones keep their text.
+- Stored data does not depend on the language: filter syntax (`null`, `empty`,
+  `@in:`), layouts and filter sets stay the same.
+- Errors meant for developers, server fallback reasons and the design-time menu
+  stay in English. Grouping, master-detail and PDF errors are in this group,
+  even where the grid displays them.
+- `TrueText`, `FalseText` and the PDF title are ordinary properties; set them
+  yourself.
 
 ## Saved Filter Sets
 

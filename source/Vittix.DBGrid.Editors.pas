@@ -227,7 +227,7 @@ type
 implementation
 
 uses
-  System.Math,
+  Vittix.DBGrid.Strings, System.Math,
   System.StrUtils,
   Vcl.Graphics,
   Vcl.Themes,
@@ -244,7 +244,7 @@ var
 begin
   inherited CreateNew(AOwner);
 
-  Caption := 'Select Value';
+  Caption := SVittixSelectValue;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   Width := 300;
@@ -266,7 +266,7 @@ begin
 
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Cancel := True;
   FBtnCancel.Align := alRight;
@@ -276,7 +276,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.Default := True;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -347,7 +347,7 @@ var
 begin
   inherited CreateNew(AOwner);
 
-  Caption := 'Select Item';
+  Caption := SVittixSelectItem;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   Width := 360;
@@ -369,7 +369,7 @@ begin
 
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Cancel := True;
   FBtnCancel.Align := alRight;
@@ -379,7 +379,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.Default := True;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -391,7 +391,7 @@ begin
   FSearch.Align := alTop;
   FSearch.AlignWithMargins := True;
   FSearch.Margins.SetBounds(8, 8, 8, 0);
-  FSearch.TextHint := 'Type to filter...';
+  FSearch.TextHint := SVittixTypeToFilter;
   FSearch.OnChange := SearchChange;
 
   FList := TListBox.Create(Self);
@@ -499,7 +499,7 @@ var
 begin
   inherited CreateNew(AOwner);
 
-  Caption := 'Edit Number';
+  Caption := SVittixEditNumber;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   Width := 280;
@@ -523,7 +523,7 @@ begin
 
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Cancel := True;
   FBtnCancel.Align := alRight;
@@ -533,7 +533,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.Default := True;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -606,7 +606,7 @@ constructor TVittixDBGridMemoEditor.CreateEditor(
 begin
   inherited CreateNew(AOwner);
 
-  Caption := 'Edit Text';
+  Caption := SVittixEditText;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   Width := 520;
@@ -620,7 +620,7 @@ begin
 
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Align := alRight;
   FBtnCancel.AlignWithMargins := True;
@@ -630,7 +630,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.ModalResult := mrOk;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -682,7 +682,7 @@ begin
   FCanBeNull := ACanBeNull;
   FIsNull := AIsNull;
 
-  Caption := 'Select Date / Time';
+  Caption := SVittixSelectDateTime;
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   Width := 340; // Widened slightly for Clear button
@@ -700,7 +700,7 @@ begin
 
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Align := alRight;
   FBtnCancel.AlignWithMargins := True;
@@ -710,7 +710,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.ModalResult := mrOk;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -723,7 +723,7 @@ begin
   begin
     FBtnClear := TButton.Create(Self);
     FBtnClear.Parent := FButtonPanel;
-    FBtnClear.Caption := 'Clear';
+    FBtnClear.Caption := SVittixClear;
     FBtnClear.Align := alLeft;
     FBtnClear.AlignWithMargins := True;
     FBtnClear.Margins.SetBounds(8, 8, 4, 8);
@@ -901,7 +901,7 @@ begin
     if VarIsNull(ANewValue) or VarIsEmpty(ANewValue) or
        (VarIsStr(ANewValue) and (Trim(ANewValue) = '')) then
     begin
-      AMessage := Format('A value is required for "%s".', [FieldName]);
+      AMessage := Format(SVittixValueRequired, [FieldName]);
       Exit(False);
     end;
   end;
@@ -913,13 +913,13 @@ begin
   begin
     if AInfo.HasMin and (NumValue < AInfo.MinValue) then
     begin
-      AMessage := Format('The value for "%s" must not be below %g.',
+      AMessage := Format(SVittixValueTooLow,
         [FieldName, AInfo.MinValue]);
       Exit(False);
     end;
     if AInfo.HasMax and (NumValue > AInfo.MaxValue) then
     begin
-      AMessage := Format('The value for "%s" must not exceed %g.',
+      AMessage := Format(SVittixValueTooHigh,
         [FieldName, AInfo.MaxValue]);
       Exit(False);
     end;
@@ -1028,7 +1028,7 @@ begin
         Committed := True;
       end
       else
-        MessageDlg('Validation Error' + sLineBreak + ErrorMsg,
+        MessageDlg(SVittixValidationError + sLineBreak + ErrorMsg,
           mtError, [mbOK], 0);
     until Committed;
     Result := True;
@@ -1077,7 +1077,7 @@ begin
         Committed := True;
       end
       else
-        MessageDlg('Validation Error' + sLineBreak + ErrorMsg,
+        MessageDlg(SVittixValidationError + sLineBreak + ErrorMsg,
           mtError, [mbOK], 0);
     until Committed;
     Result := True;
@@ -1116,8 +1116,8 @@ begin
 
       if not TryParseNumericInput(Editor.EditorText, NumValue) then
       begin
-        MessageDlg('Validation Error' + sLineBreak +
-          'Enter a number (digits and one decimal separator).',
+        MessageDlg(SVittixValidationError + sLineBreak +
+          SVittixEnterNumber,
           mtError, [mbOK], 0);
         Continue;
       end;
@@ -1131,8 +1131,8 @@ begin
       begin
         if Frac(NumValue) <> 0 then
         begin
-          MessageDlg('Validation Error' + sLineBreak +
-            'The field accepts whole numbers only.', mtError, [mbOK], 0);
+          MessageDlg(SVittixValidationError + sLineBreak +
+            SVittixWholeNumbersOnly, mtError, [mbOK], 0);
           Continue;
         end;
         NewValue := Round(NumValue);
@@ -1147,7 +1147,7 @@ begin
         Committed := True;
       end
       else
-        MessageDlg('Validation Error' + sLineBreak + ErrorMsg,
+        MessageDlg(SVittixValidationError + sLineBreak + ErrorMsg,
           mtError, [mbOK], 0);
     until Committed;
     Result := True;
@@ -1246,7 +1246,7 @@ begin
             Committed := True;
           end
           else
-            MessageDlg('Validation Error' + sLineBreak + ErrorMsg,
+            MessageDlg(SVittixValidationError + sLineBreak + ErrorMsg,
               mtError, [mbOK], 0);
         until Committed;
         Result := True;
@@ -1292,7 +1292,7 @@ begin
             Committed := True;
           end
           else
-            MessageDlg('Validation Error' + sLineBreak + ErrorMsg,
+            MessageDlg(SVittixValidationError + sLineBreak + ErrorMsg,
               mtError, [mbOK], 0);
         until Committed;
         Result := True;

@@ -134,7 +134,7 @@ type
 implementation
 
 uses
-  Vittix.DBGrid;
+  Vittix.DBGrid.Strings, Vittix.DBGrid;
 
 { TVittixDBGridColumnChooserForm }
 
@@ -170,7 +170,7 @@ begin
     FOriginalColumnWidths[K] := FGrid.Columns[K].Width;
   end;
 
-  Caption := 'Column Chooser';
+  Caption := SVittixColumnChooser;
   BorderStyle := bsSizeable; // Allow resizing
   Position := poScreenCenter;
   Width := 340;
@@ -187,31 +187,31 @@ begin
   FPopupMenu := TPopupMenu.Create(Self);
   
   FMenuItemSelectAll := TMenuItem.Create(FPopupMenu);
-  FMenuItemSelectAll.Caption := '&Select All';
+  FMenuItemSelectAll.Caption := SVittixChooserSelectAll;
   FMenuItemSelectAll.ShortCut := TextToShortCut('Ctrl+A');
   FMenuItemSelectAll.OnClick := DoSelectAll;
   FPopupMenu.Items.Add(FMenuItemSelectAll);
   
   FMenuItemSelectNone := TMenuItem.Create(FPopupMenu);
-  FMenuItemSelectNone.Caption := 'Select &None';
+  FMenuItemSelectNone.Caption := SVittixChooserSelectNone;
   FMenuItemSelectNone.ShortCut := TextToShortCut('Ctrl+N');
   FMenuItemSelectNone.OnClick := DoSelectNone;
   FPopupMenu.Items.Add(FMenuItemSelectNone);
 
   FMenuItemReset := TMenuItem.Create(FPopupMenu);
-  FMenuItemReset.Caption := '&Reset Layout';
+  FMenuItemReset.Caption := SVittixChooserReset;
   FMenuItemReset.ShortCut := TextToShortCut('Ctrl+R');
   FMenuItemReset.OnClick := DoReset;
   FPopupMenu.Items.Add(FMenuItemReset);
 
   FMenuItemGrow := TMenuItem.Create(FPopupMenu);
-  FMenuItemGrow.Caption := 'Increase &Width';
+  FMenuItemGrow.Caption := SVittixChooserGrow;
   FMenuItemGrow.ShortCut := TextToShortCut('Ctrl+Plus');
   FMenuItemGrow.OnClick := DoGrowWidth;
   FPopupMenu.Items.Add(FMenuItemGrow);
 
   FMenuItemShrink := TMenuItem.Create(FPopupMenu);
-  FMenuItemShrink.Caption := 'Decrease Width';
+  FMenuItemShrink.Caption := SVittixChooserShrink;
   FMenuItemShrink.ShortCut := TextToShortCut('Ctrl+Minus');
   FMenuItemShrink.OnClick := DoShrinkWidth;
   FPopupMenu.Items.Add(FMenuItemShrink);
@@ -222,7 +222,7 @@ begin
   FSearchEdit.Align := alTop;
   FSearchEdit.AlignWithMargins := True;
   FSearchEdit.Margins.SetBounds(8, 8, 8, 0);
-  FSearchEdit.TextHint := 'Search columns';
+  FSearchEdit.TextHint := SVittixSearchColumns;
   FSearchEdit.OnChange := SearchEditChange;
 
   FSearchSummary := TLabel.Create(Self);
@@ -240,7 +240,7 @@ begin
 
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent := FButtonPanel;
-  FBtnCancel.Caption := 'Cancel';
+  FBtnCancel.Caption := SVittixCancel;
   FBtnCancel.ModalResult := mrCancel;
   FBtnCancel.Align := alRight;
   FBtnCancel.AlignWithMargins := True;
@@ -251,7 +251,7 @@ begin
 
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
-  FBtnOK.Caption := 'OK';
+  FBtnOK.Caption := SVittixOK;
   FBtnOK.ModalResult := mrOk;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -271,7 +271,7 @@ begin
   FCheckList.OnDblClick := CheckListDblClick;
   FCheckList.OnKeyDown := CheckListKeyDown;
   FCheckList.TabOrder := 0;
-  FCheckList.Hint := 'Drag items to reorder columns';
+  FCheckList.Hint := SVittixDragColumns;
   FCheckList.ShowHint := True;
 
   // Drag-and-drop support
@@ -384,12 +384,12 @@ begin
   end;
 
   if Query = '' then
-    FSearchSummary.Caption := Format('%d columns', [FCheckList.Items.Count])
+    FSearchSummary.Caption := Format(SVittixColumnCount, [FCheckList.Items.Count])
   else
     if MatchCount = 1 then
-      FSearchSummary.Caption := '1 match'
+      FSearchSummary.Caption := SVittixOneMatch
     else
-      FSearchSummary.Caption := Format('%d matches', [MatchCount]);
+      FSearchSummary.Caption := Format(SVittixMatchCount, [MatchCount]);
 end;
 
 function TVittixDBGridColumnChooserForm.GetColumnCaption(
@@ -402,7 +402,7 @@ begin
   if Result = '' then
     Result := AColumn.FieldName;
   if Result = '' then
-    Result := Format('Column %d', [AColumn.Index]);
+    Result := Format(SVittixColumnNumber, [AColumn.Index]);
 end;
 
 function TVittixDBGridColumnChooserForm.GetSearchText: string;

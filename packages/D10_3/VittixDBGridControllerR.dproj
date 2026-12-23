@@ -134,6 +134,7 @@
         <DCCReference Include="..\..\source\Vittix.DBGrid.Paging.DataSet.Controls.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.FilterSets.Dialog.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Layout.pas"/>
+        <DCCReference Include="..\..\source\Vittix.DBGrid.Strings.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Styles.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Export.Engine.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Export.Dialog.pas"/>

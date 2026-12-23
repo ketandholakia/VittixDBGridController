@@ -101,6 +101,7 @@ type
     function GetDataScope: TVittixDataScope;
     procedure SetDataScope(Value: TVittixDataScope);
     
+    procedure ApplyCaptions;
     procedure LoadDefaults;
     procedure UpdateFileName;
     procedure GeneratePreview;
@@ -156,12 +157,19 @@ implementation
 {$R *.dfm}
 
 uses
+  Vittix.DBGrid.Strings,
   System.IOUtils,
   System.UITypes,
   Vittix.DBGrid.Styles;
 
 const
   EXPORT_PREVIEW_MAX_ROWS = 50;
+
+function FileTypeFilter(const AKind, AExtension: string): string;
+begin
+  Result := Format(SVittixFileType, [AKind]) + ' (*.' + AExtension + ')|*.' +
+    AExtension + '|' + SVittixAllFiles + ' (*.*)|*.*';
+end;
 
 { TfrmExportDialog }
 
@@ -189,15 +197,49 @@ begin
   end;
 end;
 
+// The form file holds the same English text for the designer.
+procedure TfrmExportDialog.ApplyCaptions;
+begin
+  Caption := SVittixExportData;
+  btnExport.Caption := SVittixExport;
+  btnCancel.Caption := SVittixCancel;
+  tabFormat.Caption := SVittixTabFormat;
+  grpFormat.Caption := SVittixGroupFormat;
+  rbCSV.Caption := SVittixFormatCSV;
+  rbTSV.Caption := SVittixFormatTSV;
+  rbExcel.Caption := SVittixFormatExcel;
+  rbHTML.Caption := SVittixFormatHTML;
+  rbXML.Caption := SVittixFormatXML;
+  rbJSON.Caption := SVittixFormatJSON;
+  grpDestination.Caption := SVittixGroupDestination;
+  rbFile.Caption := SVittixSaveToFile;
+  rbClipboard.Caption := SVittixCopyToClipboard;
+  btnBrowse.Caption := SVittixBrowse;
+  tabOptions.Caption := SVittixTabOptions;
+  grpScope.Caption := SVittixGroupScope;
+  chkVisibleOnly.Caption := SVittixVisibleOnly;
+  chkFilteredOnly.Caption := SVittixFilteredOnly;
+  chkIncludeHeaders.Caption := SVittixIncludeHeaders;
+  grpFormatting.Caption := SVittixGroupFormatting;
+  lblDateFormat.Caption := SVittixDateFormat;
+  lblTimeFormat.Caption := SVittixTimeFormat;
+  lblCurrencyFormat.Caption := SVittixCurrencyFormat;
+  tabPreview.Caption := SVittixTabPreview;
+  lblProgress.Caption := SVittixExporting;
+  lblTitle.Caption := SVittixExportHeading + sLineBreak + SVittixExportSubheading;
+  edtFileName.TextHint := SVittixEnterFilePath;
+end;
+
 procedure TfrmExportDialog.FormCreate(Sender: TObject);
 var ScopeLabel: TLabel;
 begin
+  ApplyCaptions;
   // chkIncludeFooter is not in the DFM — create it in code.
   // This must happen in FormCreate (not Execute) so controls exist before use.
   chkIncludeFooter := TCheckBox.Create(Self);
   chkIncludeFooter.Parent := grpScope;
   chkIncludeFooter.Name := 'chkIncludeFooter';
-  chkIncludeFooter.Caption := 'Include Footer';
+  chkIncludeFooter.Caption := SVittixExportIncludeFooter;
   chkIncludeFooter.Left := chkIncludeHeaders.Left;
   chkIncludeFooter.Top := chkIncludeHeaders.Top + chkIncludeHeaders.Height + 6;
   chkIncludeFooter.Width := chkIncludeHeaders.Width;
@@ -205,7 +247,7 @@ begin
   grpScope.Height := Vittix.DBGrid.Styles.ScaleForPPI(133, Self);
   ScopeLabel := TLabel.Create(Self);
   ScopeLabel.Parent := grpScope;
-  ScopeLabel.Caption := 'Rows to export';
+  ScopeLabel.Caption := SVittixExportRows;
   ScopeLabel.SetBounds(Vittix.DBGrid.Styles.ScaleForPPI(288, Self),
     Vittix.DBGrid.Styles.ScaleForPPI(22, Self),
     Vittix.DBGrid.Styles.ScaleForPPI(260, Self),
@@ -219,18 +261,18 @@ begin
     Vittix.DBGrid.Styles.ScaleForPPI(260, Self),
     Vittix.DBGrid.Styles.ScaleForPPI(24, Self));
   cbDataScope.Anchors := [akLeft, akTop, akRight];
-  cbDataScope.Items.Add('Loaded view (existing behavior)');
-  cbDataScope.Items.Add('Current page');
-  cbDataScope.Items.Add('Filtered dataset - all pages');
-  cbDataScope.Items.Add('Entire dataset - all pages');
-  cbDataScope.Items.Add('Selected rows');
+  cbDataScope.Items.Add(SVittixScopeLoaded);
+  cbDataScope.Items.Add(SVittixScopePage);
+  cbDataScope.Items.Add(SVittixScopeFiltered);
+  cbDataScope.Items.Add(SVittixScopeAll);
+  cbDataScope.Items.Add(SVittixScopeSelected);
   cbDataScope.ItemIndex := 0;
   cbDataScope.OnChange := DataScopeChanged;
 
   rbText := TRadioButton.Create(Self);
   rbText.Parent := grpFormat;
   rbText.Name := 'rbText';
-  rbText.Caption := 'Text';
+  rbText.Caption := SVittixFormatText;
   rbText.Left := rbJSON.Left;
   rbText.Top := rbJSON.Top + rbJSON.Height + 6;
   rbText.Width := rbJSON.Width;
@@ -238,7 +280,7 @@ begin
 
   rbPDF := TRadioButton.Create(Self);
   rbPDF.Parent := grpFormat; rbPDF.Name := 'rbPDF';
-  rbPDF.Caption := 'PDF (printable pages)';
+  rbPDF.Caption := SVittixFormatPDF;
   rbPDF.SetBounds(rbJSON.Left, rbText.Top + rbText.Height + 6, rbJSON.Width, rbJSON.Height);
   rbPDF.OnClick := rbFormatClick;
   cbPDFLayout := TComboBox.Create(Self);
@@ -246,8 +288,8 @@ begin
   cbPDFLayout.Style := csDropDownList;
   cbPDFLayout.SetBounds(rbJSON.Left, rbPDF.Top + rbPDF.Height + 6, rbJSON.Width,
     Vittix.DBGrid.Styles.ScaleForPPI(24,Self));
-  cbPDFLayout.Items.Add('A4 - portrait'); cbPDFLayout.Items.Add('A4 - landscape');
-  cbPDFLayout.Items.Add('Letter - portrait'); cbPDFLayout.Items.Add('Letter - landscape');
+  cbPDFLayout.Items.Add(SVittixA4Portrait); cbPDFLayout.Items.Add(SVittixA4Landscape);
+  cbPDFLayout.Items.Add(SVittixLetterPortrait); cbPDFLayout.Items.Add(SVittixLetterLandscape);
   cbPDFLayout.ItemIndex := 0; cbPDFLayout.Enabled := False;
   PageControl1.ActivePageIndex := 0;
   ProgressBar1.Visible := False;
@@ -531,21 +573,21 @@ begin
   // Update SaveDialog filter
   case GetSelectedFormat of
     vefCSV:
-      SaveDialog1.Filter := 'CSV Files (*.csv)|*.csv|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('CSV', 'csv');
     vefTSV:
-      SaveDialog1.Filter := 'TSV Files (*.tsv)|*.tsv|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('TSV', 'tsv');
     vefExcelXLSX:
-      SaveDialog1.Filter := 'Excel Files (*.xlsx)|*.xlsx|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('Excel', 'xlsx');
     vefHTML:
-      SaveDialog1.Filter := 'HTML Files (*.html)|*.html|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('HTML', 'html');
     vefXML:
-      SaveDialog1.Filter := 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('XML', 'xml');
     vefJSON:
-      SaveDialog1.Filter := 'JSON Files (*.json)|*.json|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('JSON', 'json');
     vefText:
-      SaveDialog1.Filter := 'Text Files (*.txt)|*.txt|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter(SVittixFormatText, 'txt');
     vefPDF:
-      SaveDialog1.Filter := 'PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*';
+      SaveDialog1.Filter := FileTypeFilter('PDF', 'pdf');
   end;
 end;
 
@@ -579,7 +621,7 @@ begin
     while memoPreview.Lines.Count > 50 do
       memoPreview.Lines.Delete(memoPreview.Lines.Count - 1);
     memoPreview.Lines.Add('...');
-    memoPreview.Lines.Add('(Preview truncated - showing first 50 lines)');
+    memoPreview.Lines.Add(SVittixPreviewTruncated);
   end;
 end;
 
@@ -587,9 +629,9 @@ function TfrmExportDialog.GetPreviewContent: string;
 var
   Exporter: TVittixDBGridExporter;
 begin
-  Result := 'Preview not available for this format';
+  Result := SVittixPreviewUnavailable;
   if GetSelectedFormat = vefPDF then
-    Exit('Save the PDF and open it in a PDF viewer to preview or print its pages.');
+    Exit(SVittixPreviewPDF);
   if not Assigned(FGrid) or not Assigned(FGrid.DataSource) or not Assigned(FGrid.DataSource.DataSet) then
     Exit;
 
@@ -635,7 +677,7 @@ begin
   // Validate
   if rbFile.Checked and (Trim(edtFileName.Text) = '') then
   begin
-    MessageDlg('Please specify a file name', mtError, [mbOK], 0);
+    MessageDlg(SVittixFileNameRequired, mtError, [mbOK], 0);
     edtFileName.SetFocus;
     Exit;
   end;
@@ -662,7 +704,7 @@ begin
     ProgressBar1.Visible := True;
     lblProgress.Visible := True;
     btnExport.Enabled := False;
-    btnCancel.Caption := 'Cancel';
+    btnCancel.Caption := SVittixCancel;
     FExporting := True;
     FCancelRequested := False;
 
@@ -672,9 +714,8 @@ begin
       begin
         FExporter.ExportToFile(edtFileName.Text, ExportFormat);
         MessageDlg(
-          Format('Export completed successfully!%s%sFile: %s', [
-            sLineBreak, sLineBreak, edtFileName.Text
-          ]),
+          SVittixExportCompleted + sLineBreak + sLineBreak +
+            Format(SVittixExportFile, [edtFileName.Text]),
           mtInformation,
           [mbOK],
           0
@@ -684,7 +725,7 @@ begin
       begin
         FExporter.ExportToClipboard(ExportFormat);
         MessageDlg(
-          'Data exported to clipboard successfully!',
+          SVittixExportedToClipboard,
           mtInformation,
           [mbOK],
           0
@@ -703,7 +744,7 @@ begin
       on E: Exception do
       begin
         MessageDlg(
-          'Export failed: ' + E.Message,
+          Format(SVittixExportFailed, [E.Message]),
           mtError,
           [mbOK],
           0
@@ -716,7 +757,7 @@ begin
     ProgressBar1.Visible := False;
     lblProgress.Visible := False;
     btnExport.Enabled := True;
-    btnCancel.Caption := 'Close';
+    btnCancel.Caption := SVittixClose;
     FExporter.Free;
     FExporter := nil;
     // Apply a cancel that arrived (via the exporter's message pump) while
@@ -737,7 +778,7 @@ begin
     // exporter here; btnExportClick applies ModalResult after cleanup.
     if not FCancelRequested then
     begin
-      if MessageDlg('Cancel export?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+      if MessageDlg(SVittixCancelExport, mtConfirmation, [mbYes, mbNo], 0) = mrYes then
         FCancelRequested := True;
     end;
     if FCancelRequested and Assigned(FExporter) then
@@ -755,8 +796,8 @@ begin
     ProgressBar1.Max := Total;
     ProgressBar1.Position := Current;
     if GetSelectedFormat = vefPDF then
-      lblProgress.Caption := Format('Preparing PDF... %d of %d', [Current, Total])
-    else lblProgress.Caption := Format('Exporting... %d of %d records', [Current, Total]);
+      lblProgress.Caption := Format(SVittixPreparingPDF, [Current, Total])
+    else lblProgress.Caption := Format(SVittixExportingRecords, [Current, Total]);
   end;
   // Surface a pending cancel straight into the engine so the row loop
   // stops at the next progress callback even without a pump dispatch.

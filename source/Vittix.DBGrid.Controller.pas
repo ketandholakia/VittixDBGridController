@@ -654,7 +654,7 @@ type
 implementation
 
 uses
-  // Implementation-only on purpose: TVittixDBGrid needs this unit in its
+  Vittix.DBGrid.Strings, // Implementation-only on purpose: TVittixDBGrid needs this unit in its
   // interface (strongly typed Controller property), so this unit must not
   // reference Vittix.DBGrid in its own interface section.
   System.StrUtils,
@@ -1526,11 +1526,11 @@ begin
   if not (FState.Grid is TVittixDBGrid) or (FState.FilterEngine = nil) or not FActive then
     raise EInvalidOp.Create('An active grid filter controller is required');
   Source := FState.Dataset; Generation := FState.DataScopeGeneration;
-  if (Source = nil) or not Source.Active then raise EInvalidOp.Create('Open a dataset before filtering');
-  if Source.State <> dsBrowse then raise EInvalidOp.Create('Post or cancel the dataset edit before filtering');
+  if (Source = nil) or not Source.Active then raise EInvalidOp.Create(SVittixOpenDatasetFirst);
+  if Source.State <> dsBrowse then raise EInvalidOp.Create(SVittixFinishEditFirst);
   if (FFilterSets.ActiveName <> '') or (Length(FState.FilterEngine.GetStoredGroups) > 0) then
-    raise EInvalidOp.Create('Clear the saved/group filter before editing column filters');
-  if FState.FilterEngine.GlobalSearchText <> '' then raise EInvalidOp.Create('Clear global search before editing column filters');
+    raise EInvalidOp.Create(SVittixClearSetFirst);
+  if FState.FilterEngine.GlobalSearchText <> '' then raise EInvalidOp.Create(SVittixClearSearchFirst);
   Info := VittixGrid(FState.Grid).ColumnInfo.FindByFieldName(FieldName);
   if (Info = nil) or (Source.FindField(FieldName) = nil) then
     raise EArgumentException.Create('Unknown filter field: ' + FieldName);

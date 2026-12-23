@@ -53,7 +53,7 @@ type
 
 implementation
 
-uses Winapi.Windows, Vcl.Graphics, System.Math, System.IOUtils, System.ZLib,
+uses Winapi.Windows, Vcl.Graphics, Vittix.DBGrid.Strings, System.Math, System.IOUtils, System.ZLib,
   System.Generics.Collections, Vittix.DBGrid.Header.Bands;
 
 constructor TVittixPDFOptions.Create;
@@ -334,7 +334,7 @@ begin
       H:=Count; if P<High(PageStarts) then H:=PageStarts[P+1];
       while J<H do begin PaintRow(Document.Rows[J],Y,Heights[J],False); Inc(Y,Heights[J]); Inc(J) end;
       if (P=High(PageStarts)) and (FooterH>0) then PaintRow(Document.Footer,Y,FooterH,True);
-      Content:='Page '+IntToStr(P+1)+' of '+IntToStr(Length(PageStarts));
+      Content:=Format(SVittixPageOf,[P+1,Integer(Length(PageStarts))]);
       R:=Rect(Margin,BodyBottom+Pad,PageWidth-Margin,PageHeight-Margin);
       SetBkMode(C.Handle,TRANSPARENT);
       DrawText(C.Handle,PChar(Content),Length(Content),R,DT_RIGHT or DT_SINGLELINE or DT_NOPREFIX);
