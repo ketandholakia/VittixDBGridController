@@ -42,8 +42,19 @@ type
     vfmContains, vfmEquals, vfmStartsWith, vfmEndsWith,
     vfmNotEquals, vfmGreaterThan, vfmGreaterOrEqual, vfmLessThan, vfmLessOrEqual,
     vfmBetween, vfmNotBetween, vfmIsNull, vfmIsNotNull, vfmIsEmpty, vfmIsNotEmpty,
-    vfmDoesNotContain
+    vfmDoesNotContain,
+    // Checklist filters: the value is a JSON array of display texts.
+    vfmInList, vfmNotInList
   );
+
+  /// <summary>Which editor the column filter popup opens with.</summary>
+  TVittixFilterPopupStyle = (vfpOperator, vfpChecklist);
+
+  /// <summary>Supplies a checklist's values instead of scanning loaded rows.
+  /// Values are display texts; an empty string is blank. Set Handled to use
+  /// them.</summary>
+  TVittixGetFilterValuesEvent = procedure(Sender: TObject;
+    const FieldName: string; Values: TStrings; var Handled: Boolean) of object;
 
   /// <summary>Additive numeric comparison policy. vfnLegacy preserves the
   /// existing numeric/financial relational behavior; vfnExact uses lossless
@@ -88,6 +99,9 @@ type
     HasDateNeedle: Boolean;
     ExactNeedle, ExactLow, ExactHigh: TBcd;
     HasExactNeedle, HasExactRange: Boolean;
+    // Checklist filters: upper-cased values in ordinal order.
+    ListValues: TArray<string>;
+    ListHasBlank: Boolean;
   end;
 
   // Filter validation event
@@ -146,6 +160,8 @@ type
     FNumericMode: TVittixFilterNumericMode;
     FNativeNumericActive: Boolean;
     FExactFilterError: string;
+    // Column condition left out while the popup lists that column's values.
+    FIgnoredField: string;
     FOnExactFilterInvalid: TNotifyEvent;
 
     // Global search options
@@ -203,6 +219,12 @@ type
     /// <summary>True while OR-groups drive the engine (a filter set is
     /// applied).</summary>
     function FilterGroupsActive: Boolean;
+
+    /// <summary>Re-evaluates the view without AFieldName's own column
+    /// filter, so its other values can be listed. False when there is
+    /// nothing to lift; otherwise call EndIgnoreField afterwards.</summary>
+    function BeginIgnoreField(const AFieldName: string): Boolean;
+    procedure EndIgnoreField;
 
     /// <summary>The per-column HasFilter texts as one AND-group (what the
     /// classic client path evaluates). Read-only view for the server
@@ -277,9 +299,22 @@ function VittixFilterOperatorIndexByPrefix(const APrefix: string): Integer;
 function VittixFilterTryParseOperatorText(const AText: string;
   out AOperatorIndex: Integer; out AValue: string): Boolean;
 
+/// <summary>Reads a checklist payload: a JSON array of strings, where null
+/// stands for blank. False for anything else.</summary>
+function VittixFilterTryParseList(const APayload: string;
+  out AValues: TArray<string>; out AIncludesBlank: Boolean): Boolean;
+/// <summary>Filter text keeping (or, with AExclude, hiding) the values.</summary>
+function VittixFilterBuildListText(const AValues: TArray<string>;
+  AIncludesBlank, AExclude: Boolean): string;
+/// <summary>True when AText is a checklist filter.</summary>
+function VittixFilterIsListText(const AText: string): Boolean;
+
 implementation
 
 uses
+  System.JSON,
+  System.Generics.Collections,
+  System.Generics.Defaults,
   Vittix.DBGrid.Diagnostics;
 
 type
@@ -428,6 +463,9 @@ begin
   AddFilterOperator(vfmIsNotNull,      '!null', 'Is Not Null',      True);
   AddFilterOperator(vfmIsEmpty,        'empty', 'Is Empty',         True);
   AddFilterOperator(vfmIsNotEmpty,     '!empty','Is Not Empty',     True);
+  // Checklist operators stay last: the popup's operator combo omits them.
+  AddFilterOperator(vfmInList,         '@in:',   'In List',         False);
+  AddFilterOperator(vfmNotInList,      '@notin:','Not In List',     False);
 end;
 
 procedure BuildFilterOperatorParseOrder;
@@ -522,12 +560,93 @@ begin
     end
     else if Copy(Text, 1, Length(Def.Prefix)) = Def.Prefix then
     begin
+      // A list prefix without a well-formed array is ordinary search text.
+      if Def.Mode in [vfmInList, vfmNotInList] then
+      begin
+        var Values: TArray<string>;
+        var Blank: Boolean;
+        if not VittixFilterTryParseList(
+          Copy(Text, Length(Def.Prefix) + 1, MaxInt), Values, Blank) then
+          Continue;
+      end;
       Result := True;
       AOperatorIndex := DefIndex;
       AValue := Trim(Copy(Text, Length(Def.Prefix) + 1, MaxInt));
       Exit;
     end;
   end;
+end;
+
+function VittixFilterTryParseList(const APayload: string;
+  out AValues: TArray<string>; out AIncludesBlank: Boolean): Boolean;
+var
+  Parsed: TJSONValue;
+  Item: TJSONValue;
+  I, Count: Integer;
+begin
+  Result := False;
+  AValues := nil;
+  AIncludesBlank := False;
+  Parsed := TJSONObject.ParseJSONValue(Trim(APayload));
+  try
+    if not (Parsed is TJSONArray) then
+      Exit;
+    SetLength(AValues, TJSONArray(Parsed).Count);
+    Count := 0;
+    for I := 0 to TJSONArray(Parsed).Count - 1 do
+    begin
+      Item := TJSONArray(Parsed).Items[I];
+      if Item is TJSONNull then
+        AIncludesBlank := True
+      // TJSONNumber descends from TJSONString, so it is excluded by name.
+      else if (Item is TJSONString) and not (Item is TJSONNumber) then
+      begin
+        AValues[Count] := TJSONString(Item).Value;
+        Inc(Count);
+      end
+      else
+      begin
+        AValues := nil;
+        AIncludesBlank := False;
+        Exit;
+      end;
+    end;
+    SetLength(AValues, Count);
+    Result := True;
+  finally
+    Parsed.Free;
+  end;
+end;
+
+function VittixFilterBuildListText(const AValues: TArray<string>;
+  AIncludesBlank, AExclude: Boolean): string;
+var
+  List: TJSONArray;
+  Value: string;
+begin
+  List := TJSONArray.Create;
+  try
+    for Value in AValues do
+      List.Add(Value);
+    if AIncludesBlank then
+      List.AddElement(TJSONNull.Create);
+    if AExclude then
+      Result := '@notin:' + List.ToJSON
+    else
+      Result := '@in:' + List.ToJSON;
+  finally
+    List.Free;
+  end;
+end;
+
+function VittixFilterIsListText(const AText: string): Boolean;
+var
+  OperatorIndex: Integer;
+  Value: string;
+begin
+  Result := VittixFilterTryParseOperatorText(AText, OperatorIndex, Value) and
+    (VittixFilterOperatorDefinition(OperatorIndex).Mode in
+      [vfmInList, vfmNotInList]);
 end;
 
 { TVittixDBGridFilterEngine }
@@ -692,6 +811,35 @@ begin
   Result := Length(FCompiledGroups) > 0;
 end;
 
+function TVittixDBGridFilterEngine.BeginIgnoreField(
+  const AFieldName: string): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  if not FFilterInstalled or (Length(FCompiledGroups) > 0) or
+     not Assigned(FDataSet) or not FDataSet.Active or
+     not FDataSet.Filtered or (FDataSet.State in dsEditModes) then
+    Exit;
+  for I := 0 to High(FCompiledColumns) do
+    if SameText(FCompiledColumns[I].FieldName, AFieldName) then
+      Result := True;
+  if not Result then
+    Exit;
+  FIgnoredField := AFieldName;
+  FDataSet.Filtered := False;
+  FDataSet.Filtered := True;
+end;
+
+procedure TVittixDBGridFilterEngine.EndIgnoreField;
+begin
+  if FIgnoredField = '' then
+    Exit;
+  FIgnoredField := '';
+  FDataSet.Filtered := False;
+  FDataSet.Filtered := True;
+end;
+
 function TVittixDBGridFilterEngine.GetColumnConditions: TVittixFilterConditionGroups;
 var
   I, Count: Integer;
@@ -772,6 +920,16 @@ begin
   begin
     ACompiled.Mode := vfmContains;
     ACompiled.Needle := Trim(ACond.FilterText);
+  end;
+
+  if ACompiled.Mode in [vfmInList, vfmNotInList] then
+  begin
+    VittixFilterTryParseList(ACompiled.Needle, ACompiled.ListValues,
+      ACompiled.ListHasBlank);
+    for S := 0 to High(ACompiled.ListValues) do
+      ACompiled.ListValues[S] := AnsiUpperCase(Trim(ACompiled.ListValues[S]));
+    TArray.Sort<string>(ACompiled.ListValues, TStringComparer.Ordinal);
+    Exit(True);
   end;
 
   // Keep group and classic-column substring matching on the same
@@ -975,7 +1133,25 @@ function TVittixDBGridFilterEngine.MatchCondition(
   const ACond: TVittixCompiledFilterCondition): Boolean;
 var
   Typed, LegacyNumeric, ExactNumeric: Boolean;
+  Shown: string;
+  Found: Boolean;
+  Position: {$IF CompilerVersion >= 35}NativeInt{$ELSE}Integer{$IFEND};
 begin
+  if ACond.Mode in [vfmInList, vfmNotInList] then
+  begin
+    TVittixDBGridDiagnostics.Inc(vdcFilterFallbackEvaluations);
+    if ACond.Field.IsNull then
+      Shown := ''
+    else
+      Shown := Trim(GetFieldDisplayText(ACond.Field));
+    if Shown = '' then
+      Found := ACond.ListHasBlank
+    else
+      Found := TArray.BinarySearch<string>(ACond.ListValues,
+        AnsiUpperCase(Shown), Position, TStringComparer.Ordinal);
+    Exit(Found = (ACond.Mode = vfmInList));
+  end;
+
   // Reject display-dependent modes/types before doing class/format checks.
   Typed := ACond.HasDateNeedle or
     (ACond.Mode in [vfmIsNull, vfmIsNotNull]) or
@@ -1575,6 +1751,9 @@ begin
         RebuildFieldCache;
         Exit(InternalAcceptRecord(DataSet));
       end;
+      if (FIgnoredField <> '') and
+         SameText(FCompiledColumns[I].FieldName, FIgnoredField) then
+        Continue;
       if not MatchCondition(FCompiledColumns[I]) then
         Exit(False); // Failed an AND condition
     end;

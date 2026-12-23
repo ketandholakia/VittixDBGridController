@@ -1,6 +1,7 @@
-# Checklist filter (design proposal)
+# Checklist filter (design)
 
-**Status: proposed, not implemented.**
+**Status: implemented. Server results are compared with the client on SQLite
+only; Firebird is not yet verified.**
 
 An opt-in list of the column's values with a tick box on each, a search box, and
 Select all / Clear, in the existing filter popup.

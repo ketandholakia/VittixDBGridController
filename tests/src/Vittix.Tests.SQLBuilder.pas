@@ -32,6 +32,12 @@ type
 
     // operators
     [Test]
+    procedure TextListsAreParameterizedForEveryDialect;
+    [Test]
+    procedure IntegerListsCompareNatively;
+    [Test]
+    procedure ListsOverDisplayTextAreNotExpressible;
+    [Test]
     procedure ContainsUsesLikeWithEscape;
     [Test]
     procedure StartsWithEndsWithPatterns;
@@ -219,6 +225,78 @@ begin
   for I := 0 to High(AParams) do
     if SameText(AParams[I].Name, AName) then
       Exit(AParams[I].Value);
+end;
+
+procedure TVittixSQLBuilderTests.TextListsAreParameterizedForEveryDialect;
+var
+  Dialect: TVittixSQLDialect;
+  Groups: TVittixFilterConditionGroups;
+  Where, Reason: string;
+  Params: TVittixSQLParams;
+begin
+  SetLength(Groups, 1);
+  SetLength(Groups[0], 1);
+  for Dialect := Low(TVittixSQLDialect) to High(TVittixSQLDialect) do
+  begin
+    Groups[0][0] := Cond('Name', '@in:["a''b",null]');
+    Assert.IsTrue(Build(Dialect, Groups, Where, Params, Reason), Reason);
+    Assert.AreEqual(1, Integer(Length(Params)));
+    Assert.AreEqual('a''b', string(Params[0].Value));
+    Assert.IsTrue(Where.Contains(' IN (UPPER(:'), Where);
+    Assert.IsTrue(Where.Contains(' IS NULL'), Where);
+    Assert.IsFalse(Where.Contains('a''b'), 'values are never inlined');
+
+    Groups[0][0] := Cond('Name', '@notin:["x"]');
+    Assert.IsTrue(Build(Dialect, Groups, Where, Params, Reason), Reason);
+    Assert.IsTrue(Where.Contains('IS NULL OR NOT ('), Where);
+
+    Groups[0][0] := Cond('Name', '@in:[]');
+    Assert.IsTrue(Build(Dialect, Groups, Where, Params, Reason), Reason);
+    Assert.IsTrue(Where.Contains('1 = 0'), Where);
+  end;
+end;
+
+procedure TVittixSQLBuilderTests.IntegerListsCompareNatively;
+var
+  Groups: TVittixFilterConditionGroups;
+  Where, Reason: string;
+  Params: TVittixSQLParams;
+begin
+  SetLength(Groups, 1);
+  SetLength(Groups[0], 1);
+  Groups[0][0] := Cond('ID', '@in:["9007199254740993","abc"]');
+  Assert.IsTrue(Build(sdSQLite, Groups, Where, Params, Reason), Reason);
+  Assert.AreEqual(1, Integer(Length(Params)), 'text cannot equal an integer');
+  Assert.AreEqual(Int64(9007199254740993), Int64(Params[0].Value));
+  Assert.IsTrue(Where.Contains('CAST(:'), Where);
+  Assert.IsTrue(Where.Contains('AS BIGINT'), Where);
+  Assert.IsTrue(Build(sdMySQL, Groups, Where, Params, Reason), Reason);
+  Assert.IsTrue(Where.Contains('AS SIGNED'), Where);
+end;
+
+procedure TVittixSQLBuilderTests.ListsOverDisplayTextAreNotExpressible;
+var
+  Groups: TVittixFilterConditionGroups;
+  Where, Reason, Values: string;
+  Params: TVittixSQLParams;
+  I: Integer;
+begin
+  SetLength(Groups, 1);
+  SetLength(Groups[0], 1);
+  Groups[0][0] := Cond('Amount', '@in:["1.50"]');
+  Assert.IsFalse(Build(sdSQLite, Groups, Where, Params, Reason));
+  Assert.IsTrue(Reason.Contains('display text'), Reason);
+
+  FFields[0].CustomDisplayText := True;
+  Groups[0][0] := Cond('ID', '@in:["1"]');
+  Assert.IsFalse(Build(sdSQLite, Groups, Where, Params, Reason));
+
+  Values := '"0"';
+  for I := 1 to 1000 do
+    Values := Values + ',"' + IntToStr(I) + '"';
+  Groups[0][0] := Cond('Name', '@in:[' + Values + ']');
+  Assert.IsFalse(Build(sdSQLite, Groups, Where, Params, Reason));
+  Assert.IsTrue(Reason.Contains('too many'), Reason);
 end;
 
 procedure TVittixSQLBuilderTests.ContainsUsesLikeWithEscape;

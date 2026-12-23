@@ -410,10 +410,36 @@ rejects; formulas do not silently total a limited fetched subset. See the
 [complete expression contract](design/SUMMARY_EXPRESSIONS.md) for syntax, numeric
 bounds, source admission, persistence, errors and setup examples.
 
+## Checklist filter
+
+| Member | Meaning |
+|---|---|
+| `FilterPopupStyle` | `vfpOperator` (default) or `vfpChecklist` |
+| `FilterListMaxValues` | Most values listed; default 10000, 0 is unlimited |
+| `OnGetFilterValues` | Supply the values instead of scanning loaded rows |
+
+```pascal
+procedure TForm1.GridGetFilterValues(Sender: TObject; const FieldName: string;
+  Values: TStrings; var Handled: Boolean);
+begin
+  if SameText(FieldName, 'Region') then
+  begin
+    Values.Assign(FAllRegions);  // display texts; '' is blank
+    Handled := True;
+  end;
+end;
+```
+
+`VittixFilterBuildListText(Values, IncludesBlank, Exclude)` in
+`Vittix.DBGrid.Filter.Engine` builds the `@in:` / `@notin:` filter text, and
+`VittixFilterTryParseList` reads its payload. See
+[matching and server rules](../README.md#checklist-filter).
+
 ## Column filter row
 
 Set `Grid.FilterRowVisible := True` to show per-field editors beneath ordinary
-column titles. Enter applies, Escape reloads, Ctrl+Delete clears. Drafts do not
+column titles. Enter applies, Escape reloads, Ctrl+Delete clears. A checklist
+filter shows there as a read-only summary such as "3 selected". Drafts do not
 auto-apply. `Grid.Controller.ApplyColumnFilterText(FieldName, Text)` exposes
 the same filter route programmatically.
 

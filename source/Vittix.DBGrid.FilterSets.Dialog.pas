@@ -442,6 +442,7 @@ var
   Set_: TVittixFilterSet;
   G, C: Integer;
   CondText: string;
+  ValueText: string;
   OperatorIndex: Integer;
 begin
   // Load the selected condition into the editors. Entries are laid out as
@@ -474,11 +475,12 @@ begin
 
   FCmbColumn.ItemIndex := FCmbColumn.Items.IndexOf(Set_[G][C].FieldName);
   CondText := Set_[G][C].FilterText;
-  if VittixFilterTryParseOperatorText(CondText, OperatorIndex, CondText) then
+  // Separate input and output: an out parameter clears its variable.
+  if VittixFilterTryParseOperatorText(CondText, OperatorIndex, ValueText) then
     FCmbOperator.ItemIndex := OperatorIndex
   else
     FCmbOperator.ItemIndex := 0;
-  FEdtValue.Text := CondText;
+  FEdtValue.Text := ValueText;
 end;
 
 function TVittixDBGridFilterSetManager.BuildConditionText: string;

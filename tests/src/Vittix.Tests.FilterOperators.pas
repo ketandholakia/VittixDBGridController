@@ -69,7 +69,7 @@ procedure TVittixFilterOperatorTableTests.TableDefinesSixteenOperatorsInStableOr
 begin
   // The table order is the popup combo order and the persisted
   // OperatorIndex contract — it must never change.
-  Assert.AreEqual(16, VittixFilterOperatorCount);
+  Assert.AreEqual(18, VittixFilterOperatorCount);
 
   Assert.AreEqual(vfmContains, VittixFilterOperatorDefinition(0).Mode);
   Assert.AreEqual('', VittixFilterOperatorDefinition(0).Prefix);
@@ -104,6 +104,8 @@ begin
       StoredText := Def.Prefix;
       AssertParsed(StoredText, I, '');
     end
+    else if Def.Mode in [vfmInList, vfmNotInList] then
+      AssertParsed(Def.Prefix + '["Sample"]', I, '["Sample"]')
     else
     begin
       StoredText := Def.Prefix + 'Sample';
@@ -134,6 +136,8 @@ begin
     Def := VittixFilterOperatorDefinition(I);
     if Def.IsWordOperator then
       ParseText := Def.Prefix
+    else if Def.Mode in [vfmInList, vfmNotInList] then
+      ParseText := Def.Prefix + '["X"]'
     else
       ParseText := Def.Prefix + 'X';
 
@@ -166,6 +170,9 @@ begin
     for I := 0 to VittixFilterOperatorCount - 1 do
     begin
       Def := VittixFilterOperatorDefinition(I);
+      // List filters open the checklist view, covered by its own tests.
+      if Def.Mode in [vfmInList, vfmNotInList] then
+        Continue;
       if Def.IsWordOperator then
         StoredText := Def.Prefix
       else

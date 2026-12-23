@@ -18,6 +18,8 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Opt-in checklist filter: tick the values to keep, with search
+  ([details](#checklist-filter))
 - Opt-in column filter row with Enter-to-apply drafts and inline errors
   ([guide](docs/design/COLUMN_FILTER_ROW.md))
 - Optional server-side filtering/sorting (SQL WHERE/ORDER BY via FireDAC; pluggable providers)
@@ -450,6 +452,33 @@ VittixDBGrid1.FilterMode := vcmAuto;
   `VittixDBGridControllerFD.bpl` (or use source) to enable it.
 
 ---
+
+## Checklist filter
+
+```pascal
+Grid.FilterPopupStyle := vfpChecklist;  // default: vfpOperator
+```
+
+The column filter popup then lists the column's values with tick boxes and a
+search box. **Condition...** switches to the operator editors.
+
+The selection is stored as filter text, so filter sets and
+`ApplyColumnFilterText` use it too:
+
+```text
+@in:["East",null]     keep these values; null is blank
+@notin:["North"]      hide these values; new values stay visible
+```
+
+- Values are matched as the column displays them, ignoring case.
+- Up to `FilterListMaxValues` (10,000) values are listed. With paging or server
+  filtering only loaded rows are read, and the popup says the list may be
+  incomplete; handle `OnGetFilterValues` to supply the full list.
+- Server SQL covers text columns, and integer columns without a display format
+  or `OnGetText`, up to 1,000 values. Other list filters run on the client, and
+  exact server filtering rejects them.
+- SQL `UPPER` may fold non-ASCII letters differently from the client (SQLite
+  folds only ASCII).
 
 ## Saved Filter Sets
 

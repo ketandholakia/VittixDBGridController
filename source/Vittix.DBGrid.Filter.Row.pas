@@ -69,7 +69,28 @@ type
 
 implementation
 
-uses Winapi.Windows, System.Math, Vittix.DBGrid.Styles;
+uses Winapi.Windows, System.Math, Vittix.DBGrid.Styles,
+  Vittix.DBGrid.Filter.Engine;
+
+// Checklist filters are summarised; their text is not meant for typing.
+function ListSummary(const Text: string; out Summary: string): Boolean;
+var
+  Index, Count: Integer;
+  Payload: string;
+  Values: TArray<string>;
+  Blank: Boolean;
+  Mode: TVittixFilterMatchMode;
+begin
+  Result := VittixFilterTryParseOperatorText(Text, Index, Payload);
+  if not Result then Exit;
+  Mode := VittixFilterOperatorDefinition(Index).Mode;
+  Result := (Mode in [vfmInList, vfmNotInList]) and
+    VittixFilterTryParseList(Payload, Values, Blank);
+  if not Result then Exit;
+  Count := Length(Values) + Ord(Blank);
+  if Mode = vfmInList then Summary := Format('%d selected', [Count])
+  else Summary := Format('%d excluded', [Count]);
+end;
 
 procedure TVittixColumnFilterEdit.CMWantSpecialKey(var Message: TMessage);
 begin
@@ -169,7 +190,7 @@ begin
 end;
 
 procedure TVittixDBGridFilterRow.RefreshValues;
-var Edit: TVittixColumnFilterEdit; Text, Reason: string; NewBinding: Boolean;
+var Edit: TVittixColumnFilterEdit; Text, Reason, Shown: string; NewBinding, IsList: Boolean;
 begin
   if FSyncing or FApplying or not Assigned(FRead) then Exit;
   FSyncing := True;
@@ -181,10 +202,18 @@ begin
       Text := FRead(Edit.FieldName);
       if NewBinding then begin Edit.FDirty := False; Edit.FError := '' end;
       if not Edit.FDirty then
-      begin Edit.FBaseline := Text; if Edit.Text <> Text then Edit.Text := Text; Edit.FError := '' end;
+      begin
+        Edit.FBaseline := Text; IsList := ListSummary(Text, Shown);
+        if not IsList then Shown := Text;
+        Edit.ReadOnly := IsList;
+        if Edit.Text <> Shown then Edit.Text := Shown;
+        Edit.FError := '';
+      end;
       Edit.Enabled := (Reason = '') and (FLink.DataSet <> nil) and
         (FLink.DataSet.FindField(Edit.FieldName) <> nil);
       StyleEditor(Edit);
+      if Edit.ReadOnly then
+        Edit.Hint := Edit.FieldName + ': checklist filter; Ctrl+Delete clears';
       if Reason <> '' then Edit.Hint := Reason;
     end;
   finally FSyncing := False end;
@@ -205,6 +234,8 @@ begin
   if FApplying then raise EInvalidOp.Create('A filter row apply is already running');
   Edit := EditorForField(FieldName);
   if Edit = nil then raise EArgumentException.Create('No filter editor for ' + FieldName);
+  // A summary is not filter text; only clearing it applies anything.
+  if Edit.ReadOnly and (Edit.Text <> '') then Exit;
   Text := Edit.Text; Baseline := Edit.FBaseline; FLastError := ''; FApplying := True; ContextChecked := False;
   try
     try
