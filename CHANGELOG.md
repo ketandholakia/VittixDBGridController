@@ -6,6 +6,21 @@ releases only.
 
 ## [Unreleased]
 
+### Checklist filter
+
+- `FilterPopupStyle := vfpChecklist` opens a column filter as a searchable list
+  of values with tick boxes. The default popup is unchanged.
+- New operators `@in:` and `@notin:` hold the selection. Older versions read
+  them as Contains and match nothing.
+- New `FilterListMaxValues` and `OnGetFilterValues`. The filter row summarises
+  list filters, and `ApplyColumnFilterText` allows them up to 65,536
+  characters.
+- Server filtering translates list filters on text and unformatted integer
+  columns; others run on the client.
+- `TVittixSQLFieldInfo` has a new `CustomDisplayText` field.
+- Fixed: the filter set dialog showed an empty value when loading a condition
+  for editing.
+
 ### Filter popup value list
 
 - The list offers values as the column displays them, so picking one matches on

@@ -16,7 +16,8 @@ uses
   Vcl.Controls,
   Vcl.Menus,
   Data.DB,
-  Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Header.Bands,
+  Vittix.DBGrid.ColumnInfo,
+  Vittix.DBGrid.Filter.Engine, Vittix.DBGrid.Header.Bands,
   Vittix.DBGrid.Paging.GlobalScroll,
   Vittix.DBGrid.Provider,
   Vittix.DBGrid.Grouping, Vittix.DBGrid.Filter.Row, Vittix.DBGrid.MasterDetail,
@@ -65,6 +66,9 @@ type
     FShowSortArrows: Boolean;
     FShowFilterIndicators: Boolean;
     FHeaderMenu: Boolean;
+    FFilterPopupStyle: TVittixFilterPopupStyle;
+    FFilterListMaxValues: Integer;
+    FOnGetFilterValues: TVittixGetFilterValuesEvent;
     FSelectionCheckboxes: Boolean;
     FSelectionContext: string;
     FHoverColumn: Integer;
@@ -394,6 +398,16 @@ type
     /// used. Default True.</summary>
     property HeaderMenu: Boolean
       read FHeaderMenu write FHeaderMenu default True;
+
+    /// <summary>vfpChecklist opens the column filter as a list of values with
+    /// tick boxes.</summary>
+    property FilterPopupStyle: TVittixFilterPopupStyle
+      read FFilterPopupStyle write FFilterPopupStyle default vfpOperator;
+    /// <summary>Most values a checklist shows; 0 is unlimited.</summary>
+    property FilterListMaxValues: Integer
+      read FFilterListMaxValues write FFilterListMaxValues default 10000;
+    property OnGetFilterValues: TVittixGetFilterValuesEvent
+      read FOnGetFilterValues write FOnGetFilterValues;
 
     // Notification events (storage owned by the controller; see private
     // getters/setters above). Sender in the handlers is the controller.
@@ -985,6 +999,8 @@ begin
   FShowSortArrows := True;
   FShowFilterIndicators := True;
   FHeaderMenu := True;
+  FFilterPopupStyle := vfpOperator;
+  FFilterListMaxValues := 10000;
   FHoverColumn := -1;
   FHeaderMenuColumn := nil;
   FFrozenColumns := 0;

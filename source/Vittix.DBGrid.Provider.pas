@@ -66,6 +66,9 @@ type
     Name: string;
     DataType: TFieldType;
     Hidden: Boolean;
+    // The client shows something other than the stored value (OnGetText or a
+    // numeric format), so checklist filters cannot be expressed in SQL.
+    CustomDisplayText: Boolean;
   end;
 
   // Additive domain metadata; the existing field-info record stays unchanged.
@@ -721,6 +724,91 @@ var
     Result := True;
   end;
 
+  // Checklist filters: text columns compare case-folded, integer columns
+  // compare natively, anything else stays on the client.
+  function BuildListCondition: Boolean;
+  const
+    MaxListValues = 1000;
+  var
+    Values: TArray<string>;
+    Value, Name, Items, Match, Blank, SQLType: string;
+    HasBlank, IsText: Boolean;
+    Number: Int64;
+  begin
+    Result := False;
+    IsText := IsTextField(AField.DataType);
+    if AField.CustomDisplayText or not (IsText or (AField.DataType in
+      [ftShortint, ftByte, ftSmallint, ftWord, ftInteger, ftLongWord,
+       ftLargeint, ftAutoInc])) then
+    begin
+      AReason := 'list filter matches the client display text of this column';
+      Exit;
+    end;
+    if not VittixFilterTryParseList(Needle, Values, HasBlank) then
+    begin
+      AReason := 'invalid list filter';
+      Exit;
+    end;
+    if Length(Values) > MaxListValues then
+    begin
+      AReason := 'list filter has too many values for one statement';
+      Exit;
+    end;
+
+    SQLType := 'BIGINT';
+    if ADialect = sdMySQL then SQLType := 'SIGNED';
+    Items := '';
+    for Value in Values do
+    begin
+      // Text which is not an integer cannot equal an integer column.
+      if not IsText and not TryStrToInt64(Value, Number) then
+        Continue;
+      Name := NextParamName(ACounter);
+      if Items <> '' then Items := Items + ', ';
+      if IsText then
+      begin
+        AddParam(Name, Trim(Value), ftString);
+        Items := Items + 'UPPER(:' + Name + ')';
+      end
+      else
+      begin
+        AddParam(Name, Number, ftLargeint);
+        Items := Items + 'CAST(:' + Name + ' AS ' + SQLType + ')';
+      end;
+    end;
+
+    Blank := Col + ' IS NULL';
+    if IsText then
+      Blank := '(' + Blank + ' OR ' + Col + ' = '''')';
+    Match := '';
+    if Items <> '' then
+      if IsText then
+        Match := 'UPPER(' + Col + ') IN (' + Items + ')'
+      else
+        Match := Col + ' IN (' + Items + ')';
+    if HasBlank then
+      if Match = '' then
+        Match := Blank
+      else
+        Match := '(' + Match + ' OR ' + Blank + ')';
+
+    if Mode = vfmInList then
+    begin
+      // NULL is not IN anything, so it needs no extra exclusion here.
+      if Match = '' then ASQL := '1 = 0' else ASQL := Match;
+    end
+    else if Match = '' then
+      ASQL := '1 = 1'
+    else if HasBlank then
+      ASQL := 'NOT (' + Match + ') AND ' + Col + ' IS NOT NULL'
+    else
+      // Blank rows stay visible: NOT IN alone would drop NULLs.
+      ASQL := '(' + Col + ' IS NULL OR NOT (' + Match + '))';
+    if (Mode = vfmNotInList) and HasBlank then
+      ASQL := '(' + ASQL + ')';
+    Result := True;
+  end;
+
 begin
   Result := False;
   ASQL := '';
@@ -763,6 +851,9 @@ begin
       ASQL := '(' + Col + ' IS NULL OR ' + Col + ' <> '''')';
     Exit(True);
   end;
+
+  if Mode in [vfmInList, vfmNotInList] then
+    Exit(BuildListCondition);
 
   // Boolean columns
   if AField.DataType = ftBoolean then

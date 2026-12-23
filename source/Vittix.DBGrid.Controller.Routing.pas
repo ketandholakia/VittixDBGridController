@@ -88,6 +88,11 @@ begin
     // not participate in the server global search.
     Col := FState.FindColumnByFieldName(FState.Dataset.Fields[I].FieldName);
     Result[High(Result)].Hidden := Assigned(Col) and (not Col.Visible);
+    var Field := FState.Dataset.Fields[I];
+    Result[High(Result)].CustomDisplayText := Assigned(Field.OnGetText) or
+      ((Field is TNumericField) and
+       ((TNumericField(Field).DisplayFormat <> '') or
+        (TNumericField(Field).EditFormat <> '')));
   end;
 end;
 

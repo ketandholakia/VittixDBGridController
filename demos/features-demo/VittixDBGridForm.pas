@@ -27,6 +27,7 @@ uses
   // Vittix DBGrid
   Vittix.DBGrid,
   Vittix.DBGrid.Controller,
+  Vittix.DBGrid.Filter.Engine,
   Vittix.DBGrid.ColumnInfo, // This unit is already included by Vittix.DBGrid.Controller, but explicit is fine.
   Vittix.DBGrid.Export.Dialog, // Add this unit
   Vittix.DBGrid.Export.Engine,
@@ -238,6 +239,8 @@ uses
 
 procedure TfrmVittixDemo.FormCreate(Sender: TObject);
 begin
+  // Column filters open as a list of values with tick boxes.
+  VittixGrid.FilterPopupStyle := vfpChecklist;
   Caption := 'Vittix DBGrid - Complete Feature Demo';
 
   ConfigurePersistence;

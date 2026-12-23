@@ -146,6 +146,8 @@ type
     [Test]
     procedure SQLServerCTEIsRejectedWithReason;
     [Test]
+    procedure SQLiteListFiltersMatchTheClient;
+    [Test]
     procedure CurrentRecordPreservedByKey;
     [Test]
     procedure CurrentRecordPreservedByPrimaryKeyField;
@@ -1823,6 +1825,35 @@ begin
   // (unconnected provider: ANSI dialect).
   Assert.IsTrue(IsWrappableSQL('WITH t AS (SELECT id FROM t2) SELECT * FROM t'),
     'a CTE remains wrappable outside SQL Server');
+end;
+
+procedure TVittixProviderFireDACTests.SQLiteListFiltersMatchTheClient;
+const
+  Cases: array[0..5, 0..1] of string = (
+    ('name', '@in:["customer 1","Customer 2",null]'),
+    ('name', '@notin:["Customer 1"]'),
+    ('name', '@notin:["Customer 1",null]'),
+    ('name', '@in:[null]'),
+    ('id', '@in:["1","250","600","none"]'),
+    ('id', '@notin:["1","2"]'));
+var
+  I: Integer;
+  Client: string;
+begin
+  for I := 0 to High(Cases) do
+  begin
+    FGrid.FilterMode := vcmClient;
+    ClearColumnFilters;
+    SetColumnFilter(Cases[I, 0], Cases[I, 1]);
+    FGrid.Controller.RefreshFiltering;
+    Client := VisibleIDs;
+    FGrid.FilterMode := vcmServer;
+    FGrid.Controller.RefreshFiltering;
+    Assert.AreEqual(Client, VisibleIDs, Cases[I, 1]);
+    Assert.IsTrue(Pos(' IN (', FProvider.GetLastSQLWhere) +
+      Pos(' IS NULL', FProvider.GetLastSQLWhere) > 0,
+      'filtered by the server: ' + Cases[I, 1]);
+  end;
 end;
 
 procedure TVittixProviderFireDACTests.CurrentRecordPreservedByKey;

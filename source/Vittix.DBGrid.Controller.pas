@@ -386,6 +386,13 @@ type
     /// <summary>Sets the global search text used alongside column filters
     /// and refreshes the active filter route.</summary>
     procedure ApplyColumnFilterText(const FieldName, Text: string);
+    /// <summary>True while a saved set drives filtering, so column filter
+    /// texts have no effect.</summary>
+    function ColumnFiltersOverridden: Boolean;
+    /// <summary>Lifts one column's filter while its values are listed; see
+    /// TVittixDBGridFilterEngine.BeginIgnoreField.</summary>
+    function BeginValueScan(const FieldName: string): Boolean;
+    procedure EndValueScan;
     procedure SetGlobalFilter(const Text: string);
     /// <summary>Removes column, global, and saved-set filters.</summary>
     procedure ClearFilters;
@@ -1528,7 +1535,10 @@ begin
   if (Info = nil) or (Source.FindField(FieldName) = nil) then
     raise EArgumentException.Create('Unknown filter field: ' + FieldName);
   NewText := Trim(Text);
-  if Length(NewText) > 4096 then raise EArgumentException.Create('Column filter exceeds 4096 characters');
+  // Checklist filters name every value, so they are allowed to be longer.
+  if (Length(NewText) > 4096) and
+    (not VittixFilterIsListText(NewText) or (Length(NewText) > 65536)) then
+    raise EArgumentException.Create('Column filter exceeds 4096 characters');
   FState.FilterEngine.ValidateFilterText(FieldName, NewText);
   if (FState.Dataset <> Source) or (FState.DataScopeGeneration <> Generation) or
     (Info <> VittixGrid(FState.Grid).ColumnInfo.FindByFieldName(FieldName)) or (Source.State <> dsBrowse) then
@@ -1536,6 +1546,25 @@ begin
   Info.FilterText := NewText; Info.HasFilter := NewText <> '';
   RefreshFiltering; SetAggregationDirty; Refresh;
   DoFilterApplied(FieldName);
+end;
+
+function TVittixDBGridController.ColumnFiltersOverridden: Boolean;
+begin
+  Result := (FFilterSets.ActiveName <> '') or
+    (Assigned(FState.FilterEngine) and
+     (Length(FState.FilterEngine.GetStoredGroups) > 0));
+end;
+
+function TVittixDBGridController.BeginValueScan(const FieldName: string): Boolean;
+begin
+  Result := Assigned(FState.FilterEngine) and
+    FState.FilterEngine.BeginIgnoreField(FieldName);
+end;
+
+procedure TVittixDBGridController.EndValueScan;
+begin
+  if Assigned(FState.FilterEngine) then
+    FState.FilterEngine.EndIgnoreField;
 end;
 
 procedure TVittixDBGridController.ShowFilterPopup(Column: TColumn);
