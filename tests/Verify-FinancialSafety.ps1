@@ -52,6 +52,12 @@ try {
       if (Test-Path -LiteralPath $sqlite) {
         Copy-Item -LiteralPath $sqlite -Destination (Join-Path (Split-Path $exe -Parent) 'sqlite3.dll') -Force
       }
+      # ClientDataSet loads MIDAS at run time, and bin64 is not on the search path.
+      $midas = Join-Path $DelphiRoot 'bin/midas.dll'
+      if ($platform -eq 'Win64') { $midas = Join-Path $DelphiRoot 'bin64/midas.dll' }
+      if (Test-Path -LiteralPath $midas) {
+        Copy-Item -LiteralPath $midas -Destination (Join-Path (Split-Path $exe -Parent) 'midas.dll') -Force
+      }
       & $exe -cm:Quiet "-xml:$xml" > $log 2>&1
       if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath $log -Tail 50; throw "Tests failed: $platform $config" }
       $availability = @(Get-Content -LiteralPath $audit)
