@@ -1,353 +1,257 @@
 object frmVittixDemo: TfrmVittixDemo
   Left = 0
   Top = 0
-  Caption = 'Vittix DBGrid - Complete Feature Demo'
-  ClientHeight = 700
-  ClientWidth = 1200
+  Caption = 'Vittix DBGrid - Feature Demo'
+  ClientHeight = 740
+  ClientWidth = 1280
   Color = clBtnFace
+  Constraints.MinHeight = 560
+  Constraints.MinWidth = 1240
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
-  Font.Height = -11
-  Font.Name = 'Tahoma'
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
   Font.Style = []
   OldCreateOrder = False
   Position = poScreenCenter
   OnCreate = FormCreate
   OnDestroy = FormDestroy
   PixelsPerInch = 96
-  TextHeight = 13
-  object pnlTop: TPanel
-    Left = 0
-    Top = 0
-    Width = 1200
-    Height = 70
-    Align = alTop
-    BevelOuter = bvNone
-    Color = 2763306
-    ParentBackground = False
-    TabOrder = 0
-    object lblTitle: TLabel
-      Left = 16
-      Top = 12
-      Width = 373
-      Height = 30
-      Caption = 'Vittix DBGrid Complete Feature Demo'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWhite
-      Font.Height = -21
-      Font.Name = 'Segoe UI'
-      Font.Style = [fsBold]
-      ParentFont = False
-    end
-    object lblSubtitle: TLabel
-      Left = 16
-      Top = 43
-      Width = 504
-      Height = 15
-      Caption = 
-        'Sorting, filtering, chooser shortcuts, footer actions, export, ' +
-        'and persisted layout state.'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWhite
-      Font.Height = -12
-      Font.Name = 'Segoe UI'
-      Font.Style = []
-      ParentFont = False
-    end
-  end
+  TextHeight = 15
   object pnlToolbar: TPanel
     Left = 0
-    Top = 70
-    Width = 1200
-    Height = 120
+    Top = 0
+    Width = 1240
+    Height = 43
     Align = alTop
     BevelOuter = bvNone
-    TabOrder = 1
-    object grpDataOperations: TGroupBox
-      AlignWithMargins = True
+    TabOrder = 0
+    object edtGlobalSearch: TEdit
       Left = 8
-      Top = 3
-      Width = 185
-      Height = 114
-      Margins.Left = 8
-      Align = alLeft
-      Caption = ' Data Operations '
+      Top = 10
+      Width = 214
+      Height = 23
       TabOrder = 0
-      object btnAddRecord: TButton
-        Left = 8
-        Top = 20
-        Width = 169
-        Height = 25
-        Caption = 'Add New Record'
-        TabOrder = 0
-        OnClick = btnAddRecordClick
-      end
-      object btnEditRecord: TButton
-        Left = 8
-        Top = 47
-        Width = 169
-        Height = 25
-        Caption = 'Edit Notes (Memo Editor)'
-        TabOrder = 1
-        OnClick = btnEditRecordClick
-      end
-      object btnDeleteRecord: TButton
-        Left = 8
-        Top = 74
-        Width = 169
-        Height = 25
-        Caption = 'Delete Selected Record'
-        TabOrder = 2
-        OnClick = btnDeleteRecordClick
-      end
+      TextHint = 'Search all columns'
+      OnChange = edtGlobalSearchChange
     end
-    object grpFiltering: TGroupBox
-      AlignWithMargins = True
-      Left = 199
-      Top = 3
-      Width = 265
-      Height = 114
-      Align = alLeft
-      Caption = ' Filtering, Search & History '
+    object btnClearFilters: TButton
+      Left = 228
+      Top = 8
+      Width = 86
+      Height = 27
+      Caption = 'Clear filters'
       TabOrder = 1
-      object lblGlobalSearch: TLabel
-        Left = 8
-        Top = 20
-        Width = 69
-        Height = 13
-        Caption = 'Global Search:'
-      end
-      object edtGlobalSearch: TEdit
-        Left = 8
-        Top = 39
-        Width = 249
-        Height = 21
-        TabOrder = 0
-        TextHint = 'Search across all columns...'
-        OnChange = edtGlobalSearchChange
-      end
-      object btnClearFilters: TButton
-        Left = 8
-        Top = 66
-        Width = 120
-        Height = 25
-        Caption = 'Clear All Filters'
-        TabOrder = 1
-        OnClick = btnClearFiltersClick
-      end
-      object chkShowFiltered: TCheckBox
-        Left = 134
-        Top = 70
-        Width = 123
-        Height = 17
-        Caption = 'Apply Dataset Filter'
-        TabOrder = 2
-        OnClick = chkShowFilteredClick
-      end
-      object btnSaveFilterSet: TButton
-        Left = 8
-        Top = 92
-        Width = 120
-        Height = 21
-        Caption = 'Save Filter Set...'
-        TabOrder = 3
-        OnClick = btnSaveFilterSetClick
-      end
-      object btnManageFilterSets: TButton
-        Left = 134
-        Top = 92
-        Width = 123
-        Height = 21
-        Caption = 'Manage Filter Sets...'
-        TabOrder = 4
-        OnClick = btnManageFilterSetsClick
-      end
+      OnClick = btnClearFiltersClick
     end
-    object grpDisplay: TGroupBox
-      AlignWithMargins = True
-      Left = 470
-      Top = 3
-      Width = 225
-      Height = 114
-      Align = alLeft
-      Caption = ' Display & Layout '
+    object btnRecord: TButton
+      Left = 330
+      Top = 8
+      Width = 76
+      Height = 27
+      Caption = 'Record '#9662
+      PopupMenu = mnuRecord
       TabOrder = 2
-      object chkAlternateRows: TCheckBox
-        Left = 8
-        Top = 24
-        Width = 161
-        Height = 17
-        Caption = 'Alternating Row Colors'
-        Checked = True
-        State = cbChecked
-        TabOrder = 0
-        OnClick = chkAlternateRowsClick
-      end
-      object chkShowFooter: TCheckBox
-        Left = 8
-        Top = 47
-        Width = 161
-        Height = 17
-        Caption = 'Show Footer Panel'
-        Checked = True
-        State = cbChecked
-        TabOrder = 1
-        OnClick = chkShowFooterClick
-      end
-      object btnColumnChooser: TButton
-        Left = 8
-        Top = 70
-        Width = 101
-        Height = 25
-        Caption = 'Column Chooser...'
-        TabOrder = 2
-        OnClick = btnColumnChooserClick
-      end
-      object btnColumnSettings: TButton
-        Left = 115
-        Top = 70
-        Width = 102
-        Height = 25
-        Caption = 'Column Settings...'
-        TabOrder = 3
-        OnClick = btnColumnSettingsClick
-      end
+      OnClick = MenuButtonClick
     end
-    object grpExport: TGroupBox
-      AlignWithMargins = True
-      Left = 701
-      Top = 3
-      Width = 185
-      Height = 114
-      Align = alLeft
-      Caption = ' Export && Configuration '
+    object btnColumns: TButton
+      Left = 410
+      Top = 8
+      Width = 82
+      Height = 27
+      Caption = 'Columns '#9662
+      PopupMenu = mnuColumns
       TabOrder = 3
-      object btnExportDialog: TButton
-        Left = 8
-        Top = 24
-        Width = 80
-        Height = 25
-        Caption = 'Export...'
+      OnClick = MenuButtonClick
+    end
+    object btnFilters: TButton
+      Left = 496
+      Top = 8
+      Width = 76
+      Height = 27
+      Caption = 'Filters '#9662
+      PopupMenu = mnuFilters
+      TabOrder = 4
+      OnClick = MenuButtonClick
+    end
+    object btnLayout: TButton
+      Left = 576
+      Top = 8
+      Width = 76
+      Height = 27
+      Caption = 'Layout '#9662
+      PopupMenu = mnuLayout
+      TabOrder = 5
+      OnClick = MenuButtonClick
+    end
+    object btnExport: TButton
+      Left = 656
+      Top = 8
+      Width = 76
+      Height = 27
+      Caption = 'Export '#9662
+      PopupMenu = mnuExport
+      TabOrder = 6
+      OnClick = MenuButtonClick
+    end
+    object btnTips: TButton
+      Left = 736
+      Top = 8
+      Width = 52
+      Height = 27
+      Caption = 'Tips'
+      TabOrder = 7
+      OnClick = btnTipsClick
+    end
+    object pnlSetup: TPanel
+      Left = 812
+      Top = 0
+      Width = 428
+      Height = 43
+      Align = alRight
+      BevelOuter = bvNone
+      TabOrder = 8
+      object lblData: TLabel
+        Left = 0
+        Top = 14
+        Width = 27
+        Height = 15
+        Caption = 'Data:'
+      end
+      object cmbData: TComboBox
+        Left = 32
+        Top = 10
+        Width = 190
+        Height = 23
+        Style = csDropDownList
+        ItemIndex = 0
         TabOrder = 0
-        OnClick = btnExportDialogClick
+        Text = 'Sample orders'
+        OnChange = cmbDataChange
+        Items.Strings = (
+          'Sample orders'
+          'SQLite 100,000 rows, server'
+          'SQLite 100,000 rows, auto')
       end
-      object btnExportXlsx: TButton
-        Left = 94
-        Top = 24
-        Width = 84
-        Height = 25
-        Caption = 'XLSX File'
-        TabOrder = 1
-        OnClick = btnExportXlsxClick
-      end
-    object btnSaveConfig: TButton
-      Left = 8
-      Top = 55
-      Width = 80
-      Height = 25
-      Caption = 'Save Layout...'
-      TabOrder = 2
-      OnClick = btnSaveConfigClick
-    end
-    object btnLoadConfig: TButton
-      Left = 94
-      Top = 55
-      Width = 84
-      Height = 25
-      Caption = 'Load Layout...'
-      TabOrder = 3
-      OnClick = btnLoadConfigClick
-    end
-    object btnPrintPreview: TButton
-      Left = 8
-      Top = 84
-      Width = 170
-      Height = 25
-      Caption = 'Print PDF...'
-      TabOrder = 4
-      OnClick = btnPrintPreviewClick
-    end
-    end
-    object grpStyles: TGroupBox
-      Left = 892
-      Top = 3
-      Width = 145
-      Height = 114
-      Caption = ' VCL Style '
-      TabOrder = 4
       object lblStyle: TLabel
-        Left = 8
-        Top = 24
-        Width = 33
-        Height = 13
-        Caption = 'Theme:'
+        Left = 234
+        Top = 14
+        Width = 28
+        Height = 15
+        Caption = 'Style:'
       end
       object cmbStyle: TComboBox
-        Left = 8
-        Top = 43
-        Width = 155
-        Height = 21
+        Left = 268
+        Top = 10
+        Width = 152
+        Height = 23
         Style = csDropDownList
-        TabOrder = 0
+        TabOrder = 1
         OnChange = cmbStyleChange
       end
     end
-    object btnRefreshData: TButton
-      Left = 1072
-      Top = 120
-      Width = 120
-      Height = 25
-      Caption = 'Refresh Grid'
-      TabOrder = 5
-      OnClick = btnRefreshDataClick
+  end
+  object pnlFeatures: TPanel
+    Left = 0
+    Top = 43
+    Width = 230
+    Height = 672
+    Align = alLeft
+    BevelOuter = bvNone
+    TabOrder = 1
+    object lstFeatures: TCheckListBox
+      AlignWithMargins = True
+      Left = 8
+      Top = 0
+      Width = 214
+      Height = 420
+      Margins.Left = 8
+      Margins.Top = 0
+      Margins.Right = 8
+      Margins.Bottom = 0
+      Align = alClient
+      ItemHeight = 19
+      Style = lbOwnerDrawFixed
+      TabOrder = 0
+      OnClick = lstFeaturesClick
+      OnClickCheck = lstFeaturesClickCheck
     end
-    object grpServer: TGroupBox
-      Left = 1043
-      Top = 3
-      Width = 200
-      Height = 114
-      Caption = ' Data Mode (SQLite 100k) '
-      TabOrder = 6
-      object lblFilterMode: TLabel
+    object pnlInfo: TPanel
+      Left = 0
+      Top = 420
+      Width = 230
+      Height = 252
+      Align = alBottom
+      BevelOuter = bvNone
+      TabOrder = 1
+      object lblInfoTitle: TLabel
+        AlignWithMargins = True
         Left = 8
-        Top = 24
-        Width = 62
-        Height = 13
-        Caption = 'Filter/Sort:'
+        Top = 10
+        Width = 214
+        Height = 17
+        Margins.Left = 8
+        Margins.Top = 10
+        Margins.Right = 8
+        Align = alTop
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -13
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        ParentFont = False
       end
-      object cmbFilterMode: TComboBox
+      object lblInfoText: TLabel
+        AlignWithMargins = True
         Left = 8
-        Top = 43
-        Width = 155
-        Height = 21
-        Style = csDropDownList
+        Top = 30
+        Width = 214
+        Height = 15
+        Margins.Left = 8
+        Margins.Top = 0
+        Margins.Right = 8
+        Align = alTop
+        WordWrap = True
+      end
+      object memCode: TMemo
+        AlignWithMargins = True
+        Left = 8
+        Top = 150
+        Width = 214
+        Height = 94
+        Margins.Left = 8
+        Margins.Right = 8
+        Margins.Bottom = 8
+        Align = alClient
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -11
+        Font.Name = 'Consolas'
+        Font.Style = []
+        ParentFont = False
+        ReadOnly = True
+        ScrollBars = ssHorizontal
         TabOrder = 0
-        OnChange = cmbFilterModeChange
-      end
-      object lblServerInfo: TLabel
-        Left = 8
-        Top = 72
-        Width = 8
-        Height = 13
-        Caption = '...'
+        WordWrap = False
       end
     end
   end
   object pnlStatus: TPanel
     Left = 0
-    Top = 679
-    Width = 1200
-    Height = 21
+    Top = 715
+    Width = 1240
+    Height = 25
     Align = alBottom
     BevelOuter = bvNone
     TabOrder = 2
     object lblRecordCount: TLabel
       AlignWithMargins = True
       Left = 8
-      Top = 3
-      Width = 83
-      Height = 15
+      Top = 4
+      Width = 60
+      Height = 17
       Margins.Left = 8
+      Margins.Right = 8
       Align = alLeft
       Caption = 'Records: 0'
       Font.Charset = DEFAULT_CHARSET
@@ -359,140 +263,138 @@ object frmVittixDemo: TfrmVittixDemo
     end
     object lblFilterStatus: TLabel
       AlignWithMargins = True
-      Left = 97
-      Top = 3
-      Width = 61
-      Height = 15
+      Left = 100
+      Top = 4
+      Width = 60
+      Height = 17
+      Margins.Left = 8
+      Margins.Right = 8
       Align = alLeft
-      Caption = 'Filter: None'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWindowText
-      Font.Height = -12
-      Font.Name = 'Segoe UI'
-      Font.Style = []
-      ParentFont = False
-      ExplicitLeft = 135
+      Caption = 'Filter: none'
     end
     object lblSortStatus: TLabel
       AlignWithMargins = True
-      Left = 164
-      Top = 3
-      Width = 56
-      Height = 15
+      Left = 200
+      Top = 4
+      Width = 60
+      Height = 17
+      Margins.Left = 8
+      Margins.Right = 8
       Align = alLeft
-      Caption = 'Sort: None'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWindowText
-      Font.Height = -12
-      Font.Name = 'Segoe UI'
-      Font.Style = []
-      ParentFont = False
-      ExplicitLeft = 219
+      Caption = 'Sort: none'
     end
     object lblSearchStatus: TLabel
       AlignWithMargins = True
-      Left = 226
-      Top = 3
-      Width = 72
-      Height = 15
+      Left = 300
+      Top = 4
+      Width = 60
+      Height = 17
+      Margins.Left = 8
+      Margins.Right = 8
       Align = alLeft
       Caption = 'Search: -'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWindowText
-      Font.Height = -12
-      Font.Name = 'Segoe UI'
-      Font.Style = []
-      ParentFont = False
-      ExplicitLeft = 281
+    end
+    object lblMessage: TLabel
+      AlignWithMargins = True
+      Left = 400
+      Top = 4
+      Width = 60
+      Height = 17
+      Margins.Left = 8
+      Margins.Right = 8
+      Align = alClient
+      Caption = ''
+      Alignment = taRightJustify
+      EllipsisPosition = epPathEllipsis
     end
   end
   object VittixGrid: TVittixDBGrid
-    Left = 0
-    Top = 190
-    Width = 1200
-    Height = 489
+    Left = 230
+    Top = 43
+    Width = 1010
+    Height = 672
     Align = alClient
     DataSource = DataSource1
+    Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit, dgMultiSelect, dgTitleClick, dgTitleHotTrack]
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
-    Font.Height = -11
-    Font.Name = 'Tahoma'
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
     Font.Style = []
-    Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit, dgMultiSelect, dgTitleClick, dgTitleHotTrack]
     ParentFont = False
-    PopupMenu = PopupMenu1
+    PopupMenu = mnuRecord
     TabOrder = 3
     TitleFont.Charset = DEFAULT_CHARSET
     TitleFont.Color = clWindowText
-    TitleFont.Height = -11
-    TitleFont.Name = 'Tahoma'
+    TitleFont.Height = -12
+    TitleFont.Name = 'Segoe UI'
     TitleFont.Style = [fsBold]
-    OnDblClick = VittixGridDblClick
     OnTitleClick = VittixGridTitleClick
     FooterVisible = True
     Columns = <
       item
         Expanded = False
         FieldName = 'ID'
-        Width = 50
+        Width = 70
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'CompanyName'
-        Title.Caption = 'Company Name'
-        Width = 150
+        Title.Caption = 'Company'
+        Width = 140
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'ContactName'
-        Title.Caption = 'Contact Name'
-        Width = 120
-        Visible = True
-      end
-      item
-        Expanded = False
-        FieldName = 'Email'
-        Width = 150
-        Visible = True
-      end
-      item
-        Expanded = False
-        FieldName = 'Phone'
-        Width = 100
+        Title.Caption = 'Contact'
+        Width = 110
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'Country'
-        Width = 80
+        Width = 75
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'City'
-        Width = 100
+        Width = 75
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'OrderDate'
-        Title.Caption = 'Order Date'
-        Width = 100
+        Title.Caption = 'Ordered'
+        Width = 80
+        Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'ShippingDate'
+        Title.Caption = 'Shipped'
+        Width = 80
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'TotalAmount'
-        Title.Caption = 'Total Amount'
-        Width = 100
+        Title.Caption = 'Amount'
+        Width = 105
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'Quantity'
-        Width = 70
+        Width = 72
+        Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'Discount'
+        Width = 105
         Visible = True
       end
       item
@@ -503,29 +405,34 @@ object frmVittixDemo: TfrmVittixDemo
       end
       item
         Expanded = False
-        FieldName = 'Notes'
-        Width = 200
-        Visible = True
-      end
-      item
-        Expanded = False
-        FieldName = 'Discount'
-        Title.Caption = 'Discount %'
-        Width = 80
-        Visible = True
-      end
-      item
-        Expanded = False
-        FieldName = 'ShippingDate'
-        Title.Caption = 'Shipping Date'
-        Width = 100
-        Visible = True
-      end
-      item
-        Expanded = False
         FieldName = 'PaymentMethod'
-        Title.Caption = 'Payment Method'
-        Width = 120
+        Title.Caption = 'Payment'
+        Width = 95
+        Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'Email'
+        Width = 180
+        Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'Phone'
+        Width = 95
+        Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'Notes'
+        Width = 240
+        Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'SalesRep'
+        Title.Caption = 'Sales Rep'
+        Width = 90
         Visible = True
       end>
   end
@@ -537,6 +444,8 @@ object frmVittixDemo: TfrmVittixDemo
   object ClientDataSet1: TClientDataSet
     Aggregates = <>
     Params = <>
+    AfterPost = DataSetChanged
+    AfterDelete = DataSetChanged
     Left = 520
     Top = 400
     object ClientDataSet1ID: TIntegerField
@@ -568,8 +477,11 @@ object frmVittixDemo: TfrmVittixDemo
     object ClientDataSet1OrderDate: TDateTimeField
       FieldName = 'OrderDate'
     end
-    object ClientDataSet1TotalAmount: TCurrencyField
+    object ClientDataSet1TotalAmount: TBCDField
       FieldName = 'TotalAmount'
+      DisplayFormat = ',0.00'
+      Precision = 15
+      Size = 2
     end
     object ClientDataSet1Quantity: TIntegerField
       FieldName = 'Quantity'
@@ -581,9 +493,11 @@ object frmVittixDemo: TfrmVittixDemo
       FieldName = 'Notes'
       BlobType = ftMemo
     end
-    object ClientDataSet1Discount: TFloatField
+    object ClientDataSet1Discount: TBCDField
       FieldName = 'Discount'
-      DisplayFormat = '0.00'
+      DisplayFormat = '0"%"'
+      Precision = 5
+      Size = 2
     end
     object ClientDataSet1ShippingDate: TDateTimeField
       FieldName = 'ShippingDate'
@@ -592,49 +506,107 @@ object frmVittixDemo: TfrmVittixDemo
       FieldName = 'PaymentMethod'
     end
   end
-  object PopupMenu1: TPopupMenu
+  object mnuRecord: TPopupMenu
     Left = 680
     Top = 400
+    object mnuAddRecord: TMenuItem
+      Caption = 'Add order'
+      OnClick = mnuAddRecordClick
+    end
     object mnuEditRecord: TMenuItem
-      Caption = 'Edit Record'
+      Caption = 'Edit notes...'
       OnClick = mnuEditRecordClick
     end
     object mnuDeleteRecord: TMenuItem
-      Caption = 'Delete Record'
+      Caption = 'Delete order...'
       OnClick = mnuDeleteRecordClick
     end
     object N1: TMenuItem
       Caption = '-'
     end
     object mnuCopyCell: TMenuItem
-      Caption = 'Copy Cell'
+      Caption = 'Copy cell'
       OnClick = mnuCopyCellClick
     end
     object mnuCopyRow: TMenuItem
-      Caption = 'Copy Row'
+      Caption = 'Copy row'
       OnClick = mnuCopyRowClick
     end
   end
-  object SaveDialog1: TSaveDialog
-    Left = 760
+  object mnuColumns: TPopupMenu
+    Left = 740
     Top = 400
+    object mnuColumnChooser: TMenuItem
+      Caption = 'Choose columns...'
+      OnClick = mnuColumnChooserClick
+    end
+    object mnuColumnSettings: TMenuItem
+      Caption = 'Column settings...'
+      OnClick = mnuColumnSettingsClick
+    end
+  end
+  object mnuFilters: TPopupMenu
+    Left = 800
+    Top = 400
+    object mnuSaveFilterSet: TMenuItem
+      Caption = 'Save current filters...'
+      OnClick = mnuSaveFilterSetClick
+    end
+    object mnuManageFilterSets: TMenuItem
+      Caption = 'Saved filters...'
+      OnClick = mnuManageFilterSetsClick
+    end
+  end
+  object mnuLayout: TPopupMenu
+    Left = 860
+    Top = 400
+    object mnuSaveLayout: TMenuItem
+      Caption = 'Save layout...'
+      OnClick = mnuSaveLayoutClick
+    end
+    object mnuLoadLayout: TMenuItem
+      Caption = 'Load layout...'
+      OnClick = mnuLoadLayoutClick
+    end
+    object N2: TMenuItem
+      Caption = '-'
+    end
+    object mnuResetView: TMenuItem
+      Caption = 'Reset view'
+      OnClick = mnuResetViewClick
+    end
+  end
+  object mnuExport: TPopupMenu
+    Left = 920
+    Top = 400
+    object mnuExportDialog: TMenuItem
+      Caption = 'Export...'
+      OnClick = mnuExportDialogClick
+    end
+    object mnuExportXlsx: TMenuItem
+      Caption = 'Excel file...'
+      OnClick = mnuExportXlsxClick
+    end
+    object mnuExportPDF: TMenuItem
+      Caption = 'PDF file...'
+      OnClick = mnuExportPDFClick
+    end
+  end
+  object SaveDialog1: TSaveDialog
+    Options = [ofOverwritePrompt, ofHideReadOnly, ofPathMustExist, ofEnableSizing]
+    Left = 760
+    Top = 480
   end
   object OpenDialog1: TOpenDialog
+    Options = [ofHideReadOnly, ofFileMustExist, ofEnableSizing]
     Left = 840
-    Top = 400
-  end
-  object FDConnection1: TFDConnection
-    Left = 1000
-    Top = 400
-  end
-  object FDQuery1: TFDQuery
-    Left = 1040
-    Top = 400
+    Top = 480
   end
   object tmrSearchDelay: TTimer
     Enabled = False
+    Interval = 400
     OnTimer = tmrSearchDelayTimer
     Left = 920
-    Top = 400
+    Top = 480
   end
 end

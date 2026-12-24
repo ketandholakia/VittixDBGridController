@@ -6,6 +6,22 @@ releases only.
 
 ## [Unreleased]
 
+### Fixed
+
+- A `SummaryExpression` set in code showed "Invalid value" after
+  `Controller.Refresh` when the totals were otherwise up to date.
+- Grouped rows stayed white in dark VCL styles. The selected row of the
+  master-detail view now follows the style too.
+
+### Features demo
+
+- New layout: a list of features to switch on and off, each with a short
+  explanation and its code. Grouping, the filter row, checkboxes, frozen columns,
+  colored cells and calculated totals can now be tried. The welcome message is
+  gone.
+- Fixed: the style box offered only the system style, pasting did not work, and
+  the filter status showed "Active" without a filter.
+
 ## [2.3.0-rc.1] - 2026-12-24
 
 Release candidate. See the

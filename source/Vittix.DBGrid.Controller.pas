@@ -1843,6 +1843,8 @@ begin
   end;
   if Assigned(FState.Dataset) and FState.Dataset.ControlsDisabled then Exit;
   if FState.AggregationScope = vdsSelectedRows then SetAggregationDirty;
+  if Assigned(FState.AggregationEngine) and FState.AggregationEngine.SummariesChanged then
+    SetAggregationDirty;
   // A plain footer refresh cannot admit a rejected filter scope. Keep all
   // public records empty and dirty until RefreshFiltering succeeds.
   if Assigned(FState.AggregationEngine) and FState.AggregationEngine.ExactFilterInvalid then

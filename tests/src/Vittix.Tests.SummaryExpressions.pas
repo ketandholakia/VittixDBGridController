@@ -68,6 +68,7 @@ type
     [TestCase('FD', 'True')]
     procedure NativeSourcesAndLegacyExactModes(FireDAC: Boolean);
     [Test] procedure DivisionUsesExplicitHalfAwayRounding;
+    [Test] procedure RefreshCalculatesAFormulaSetInCode;
     [TestCase('Bad token', '0')]
     [TestCase('Exponent', '1')]
     [TestCase('Grouping separator', '2')]
@@ -342,6 +343,37 @@ procedure TVittixSummaryExpressionTests.AttachGrid;
 begin
   FGrid := CreateHeadlessGrid(FData, FForm); FGrid.FooterVisible := False;
   FGrid.ColumnInfo.FindByFieldName('Amount').SummaryExpression := 'SUM(Qty*Price)';
+end;
+
+procedure TVittixSummaryExpressionTests.RefreshCalculatesAFormulaSetInCode;
+var
+  Info: TVittixDBGridColumnInfo;
+  Engine: TVittixDBGridAggregationEngine;
+  Scans: Int64;
+begin
+  AttachGrid; Info := FGrid.ColumnInfo.FindByFieldName('Amount');
+  Engine := FGrid.Controller.AggregationEngine;
+  Info.SummaryExpression := ''; Info.AggregationType := vatCount;
+  FGrid.Controller.SetColumnAggregation(FGrid.Controller.FindColumnByFieldName('Amount'), vatCount);
+
+  // The totals are up to date here; only the formula is new.
+  Info.SummaryExpression := 'SUM(Qty*Price)'; FGrid.Controller.Refresh;
+  Assert.AreEqual('9.969', Engine.GetAggregationDisplayText(Info));
+  Info.SummaryExpression := 'SUM(Qty)'; FGrid.Controller.Refresh;
+  Assert.AreEqual('5', Engine.GetAggregationDisplayText(Info), 'changed');
+
+  Scans := Engine.FullScanCount; FGrid.Controller.Refresh;
+  Assert.AreEqual(Scans, Int64(Engine.FullScanCount), 'nothing changed');
+
+  Info.SummaryExpression := ''; FGrid.Controller.Refresh;
+  Assert.AreEqual('2', Engine.GetAggregationDisplayText(Info), 'removed');
+  Scans := Engine.FullScanCount; FGrid.Controller.Refresh;
+  Assert.AreEqual(Scans, Int64(Engine.FullScanCount), 'still nothing changed');
+
+  // A formula with an error is reported once, not recalculated forever.
+  Info.SummaryExpression := '1/0'; FGrid.Controller.Refresh;
+  Scans := Engine.FullScanCount; FGrid.Controller.Refresh;
+  Assert.AreEqual(Scans, Int64(Engine.FullScanCount), 'failed formula');
 end;
 
 procedure TVittixSummaryExpressionTests.MetadataAssignAndDfmRoundTrip;

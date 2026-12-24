@@ -157,6 +157,9 @@ type
 
     class procedure ValidateSummarySources(Data: TDataSet; Columns: TVittixDBGridColumns); static;
     function HasSummaryExpressions: Boolean;
+    /// <summary>True when a formula was added, changed or removed after the
+    /// last calculation.</summary>
+    function SummariesChanged: Boolean;
     function GetSummaryError(Info: TVittixDBGridColumnInfo): string;
     procedure ApplySummaryResult(Info: TVittixDBGridColumnInfo; const Expression: string;
       const Value: TVittixExactAggregateResult; const ErrorText: string = '');
@@ -786,6 +789,21 @@ begin
   Result := False;
   if FColumns <> nil then for I := 0 to FColumns.Count - 1 do
     if FColumns[I].SummaryExpression <> '' then Exit(True);
+end;
+
+function TVittixDBGridAggregationEngine.SummariesChanged: Boolean;
+var
+  I: Integer;
+  Calculated: string;
+begin
+  Result := False;
+  if FColumns = nil then Exit;
+  for I := 0 to FColumns.Count - 1 do
+  begin
+    if not FSummaryTexts.TryGetValue(FColumns[I], Calculated) then
+      Calculated := '';
+    if Calculated <> FColumns[I].SummaryExpression then Exit(True);
+  end;
 end;
 
 class procedure TVittixDBGridAggregationEngine.ValidateSummarySources(Data: TDataSet; Columns: TVittixDBGridColumns);

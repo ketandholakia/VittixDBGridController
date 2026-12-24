@@ -58,6 +58,14 @@ type
     /// <summary>Editable-surface background (clWindow).</summary>
     class function WindowColor(AControl: TWinControl = nil): TColor; static;
 
+    /// <summary>Background of a selected row (clHighlight).</summary>
+    class function SelectionColor(AControl: TWinControl = nil): TColor; static;
+
+    /// <summary>Text of a selected row: clHighlightText, or the style's own
+    /// color for selected grid cells. Some dark styles map clHighlightText to
+    /// black.</summary>
+    class function SelectionTextColor(AControl: TWinControl = nil): TColor; static;
+
     /// <summary>Validation error color (clRed).</summary>
     class function ErrorColor(AControl: TWinControl = nil): TColor; static;
   end;
@@ -145,6 +153,19 @@ end;
 class function TVittixStylePalette.WindowColor(AControl: TWinControl): TColor;
 begin
   Result := ColorOf(ServicesFor(AControl), clWindow);
+end;
+
+class function TVittixStylePalette.SelectionColor(AControl: TWinControl): TColor;
+begin
+  Result := ColorOf(ServicesFor(AControl), clHighlight);
+end;
+
+class function TVittixStylePalette.SelectionTextColor(AControl: TWinControl): TColor;
+begin
+  if IsCustomStyleActive(AControl) then
+    Result := ServicesFor(AControl).GetStyleFontColor(sfGridItemSelected)
+  else
+    Result := ColorOf(ServicesFor(AControl), clHighlightText);
 end;
 
 class function TVittixStylePalette.ErrorColor(AControl: TWinControl): TColor;

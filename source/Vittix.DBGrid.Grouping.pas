@@ -139,7 +139,7 @@ type
 
 implementation
 
-uses Winapi.Windows, Vittix.DBGrid.Strings, System.Math, System.Variants, Data.FmtBcd, Data.SqlTimSt,
+uses Winapi.Windows, Vcl.Themes, Vittix.DBGrid.Strings, Vittix.DBGrid.Styles, System.Math, System.Variants, Data.FmtBcd, Data.SqlTimSt,
   Datasnap.DBClient;
 
 constructor TVittixGroupingSettings.Create(AOnChange: TNotifyEvent);
@@ -752,7 +752,7 @@ end;
 
 procedure TVittixDBGridGroupView.DrawCell(ACol, ARow: Longint; ARect: TRect;
   AState: TGridDrawState);
-var Band: Boolean;
+var Band: Boolean; Style: TCustomStyleServices;
 begin
   if (ARow > 0) and (ARow <= FRows.Count) and (FRows[ARow - 1].Kind = vgrHeader) then
   begin
@@ -760,11 +760,16 @@ begin
     ARect.Left := 0; ARect.Right := ClientWidth; ACol := 0;
   end;
   Band := (ARow > 0) and (ARow <= FRows.Count) and (FRows[ARow - 1].Kind <> vgrDetail);
-  Canvas.Font.Assign(Font); Canvas.Brush.Color := Color;
+  Style := TVittixStylePalette.ServicesFor(Self);
+  Canvas.Font.Assign(Font); Canvas.Font.Color := TVittixStylePalette.ColorOf(Style, Font.Color);
+  Canvas.Brush.Color := TVittixStylePalette.ColorOf(Style, Color);
   if (ARow = 0) or Band then
-  begin Canvas.Brush.Color := FixedColor; Canvas.Font.Style := Canvas.Font.Style + [fsBold] end;
+  begin Canvas.Brush.Color := TVittixStylePalette.ColorOf(Style, FixedColor); Canvas.Font.Style := Canvas.Font.Style + [fsBold] end;
   if gdSelected in AState then
-  begin Canvas.Brush.Color := clHighlight; Canvas.Font.Color := clHighlightText end;
+  begin
+    Canvas.Brush.Color := TVittixStylePalette.SelectionColor(Self);
+    Canvas.Font.Color := TVittixStylePalette.SelectionTextColor(Self);
+  end;
   Canvas.FillRect(ARect);
   Canvas.TextRect(ARect, ARect.Left + MulDiv(4, CurrentPPI, 96), ARect.Top + MulDiv(3, CurrentPPI, 96), Cells[ACol, ARow]);
 end;

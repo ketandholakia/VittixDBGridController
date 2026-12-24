@@ -602,7 +602,11 @@ begin
   Canvas.Brush.Color:=TVittixStylePalette.WindowColor(Self);
   Canvas.Font.Color:=TVittixStylePalette.TextColor(Self);
   if Header then Canvas.Brush.Color:=TVittixStylePalette.FaceColor(Self)
-  else if gdSelected in AState then begin Canvas.Brush.Color:=clHighlight; Canvas.Font.Color:=clHighlightText end;
+  else if gdSelected in AState then 
+  begin
+    Canvas.Brush.Color:=TVittixStylePalette.SelectionColor(Self);
+    Canvas.Font.Color:=TVittixStylePalette.SelectionTextColor(Self);
+  end;
   Canvas.FillRect(ARect); R:=ARect; InflateRect(R,-4,-2);
   Flags:=DT_SINGLELINE or DT_VCENTER or DT_END_ELLIPSIS or DT_NOPREFIX;
   if UseRightToLeftReading then Flags:=Flags or DT_RTLREADING;

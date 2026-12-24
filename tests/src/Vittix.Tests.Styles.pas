@@ -33,13 +33,81 @@ type
     [TestCase('Selection','2')]
     [TestCase('Conditional override','3')]
     procedure DarkStyleStripeRetainsReadableDefaultAndColorPrecedence(Mode: Integer);
+    [TestCase('Group band','0')]
+    [TestCase('Grouped row','1')]
+    [TestCase('Selected grouped row','2')]
+    [TestCase('Order row','3')]
+    [TestCase('Selected order row','4')]
+    procedure GroupedAndDetailRowsFollowTheStyle(Mode: Integer);
   end;
+
+
 
 implementation
 
 uses System.SysUtils, System.Types, System.IOUtils, System.StrUtils, Data.DB, Datasnap.DBClient,
   Vcl.Styles, Vcl.Grids, Vittix.DBGrid, Vittix.DBGrid.Controller,
-  Vittix.DBGrid.ColumnInfo, Vittix.Tests.TestData;
+  Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail,
+  Vittix.Tests.TestData;
+
+type
+  TGroupViewAccess = class(TVittixDBGridGroupView);
+  TDetailViewAccess = class(TVittixDBGridDetailView);
+
+function Brightness(Color: TColor): Integer;
+var
+  RGB: COLORREF;
+begin
+  RGB := ColorToRGB(Color);
+  Result := (299 * GetRValue(RGB) + 587 * GetGValue(RGB) + 114 * GetBValue(RGB)) div 1000;
+end;
+
+procedure TVittixStylesTests.GroupedAndDetailRowsFollowTheStyle(Mode: Integer);
+var
+  Data: TClientDataSet; Form: TForm; Grid: TVittixDBGrid;
+  OriginalStyle, StyleFile: string;
+  Style: TCustomStyleServices;
+  State: TGridDrawState;
+  Canvas: TCanvas;
+  Back, Text: TColor;
+begin
+  Data := nil; Form := nil; OriginalStyle := TStyleManager.ActiveStyle.Name;
+  StyleFile := TPath.Combine(GetCurrentDir, 'demos\features-demo\styles\Carbon.vsf');
+  try
+    if not MatchText('Carbon', TStyleManager.StyleNames) then TStyleManager.LoadFromFile(StyleFile);
+    Assert.IsTrue(TStyleManager.TrySetStyle('Carbon', False));
+    Style := TStyleManager.ActiveStyle;
+    Data := TClientDataSet.Create(nil); Data.FieldDefs.Add('ID', ftInteger); Data.CreateDataSet;
+    Data.AppendRecord([1]); Data.First; Grid := CreateHeadlessGrid(Data, Form);
+    State := [];
+    if Mode in [2, 4] then State := [gdSelected];
+    if Mode < 3 then
+    begin
+      Grid.Grouping.Fields.Add('ID'); Grid.Grouping.Enabled := True; Grid.RefreshGrouping;
+      Canvas := Grid.GroupingView.Canvas;
+      // Row 1 is the group heading, row 2 the record.
+      TGroupViewAccess(Grid.GroupingView).DrawCell(0, 1 + Ord(Mode > 0), Rect(0, 0, 100, 24), State);
+    end
+    else
+    begin
+      Grid.MasterDetail.KeyField := 'ID'; Grid.MasterDetail.Enabled := True; Grid.RefreshMasterDetail;
+      Canvas := Grid.DetailView.Canvas;
+      TDetailViewAccess(Grid.DetailView).DrawCell(1, 1, Rect(0, 0, 100, 24), State);
+    end;
+    case Mode of
+      0: Back := Style.GetSystemColor(clBtnFace);
+      2, 4: Back := Style.GetSystemColor(clHighlight);
+    else
+      Back := Style.GetSystemColor(clWindow);
+    end;
+    if Mode in [2, 4] then Text := Style.GetStyleFontColor(sfGridItemSelected)
+    else if Mode = 3 then Text := Style.GetSystemColor(clBtnText)
+    else Text := Style.GetSystemColor(clWindowText);
+    Assert.AreEqual(Integer(Back), Integer(Canvas.Brush.Color), 'background');
+    Assert.AreEqual(Integer(Text), Integer(Canvas.Font.Color), 'text');
+    Assert.IsTrue(Brightness(Text) - Brightness(Back) > 100, 'text must be readable');
+  finally Form.Free; Data.Free; TStyleManager.TrySetStyle(OriginalStyle) end;
+end;
 
 procedure TVittixStylesTests.DarkStyleStripeRetainsReadableDefaultAndColorPrecedence(Mode: Integer);
 var Data: TClientDataSet; Form: TForm; Grid: TVittixDBGrid;
