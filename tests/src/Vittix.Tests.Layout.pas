@@ -1935,8 +1935,10 @@ begin
   Info.AggregationType := vatSum;
   Info.ExportInclude := False;
   Info.ExportCaption := 'C';
+  Info.FooterPrefix := 'P';
+  Info.FooterSuffix := 'S';
   Info.HeaderBandPath := 'A/B';
-  Assert.AreEqual(10, FInfoChanges);
+  Assert.AreEqual(12, FInfoChanges);
 end;
 
 procedure TVittixLayoutTests.LayoutState_WidthsAreNormalizedAndLegacyFilesLoadRaw;

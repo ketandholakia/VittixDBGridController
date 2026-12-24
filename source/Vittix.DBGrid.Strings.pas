@@ -166,6 +166,9 @@ resourcestring
   SVittixCopyAppearance = 'Use for All Columns';
   SVittixSetFooterTotal = 'Footer total:';
   SVittixNoTotal = 'None';
+  SVittixSetTotalPrefix = 'Total prefix:';
+  SVittixSetTotalSuffix = 'Total suffix:';
+  SVittixSetTotalAffixHint = 'Added exactly as typed; include a space if you want one';
   SVittixSetIncludeExport = 'Include in exports';
   SVittixSetExportCaption = 'Export caption:';
   SVittixSetShowFooter = 'Show footer';

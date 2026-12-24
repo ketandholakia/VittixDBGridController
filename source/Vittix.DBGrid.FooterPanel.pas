@@ -491,7 +491,8 @@ begin
 
     InflateRect(R, -4, 0);
 
-    DrawFlags := DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS;
+    DrawFlags := DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or
+      DT_NOPREFIX;
     if UseRightToLeftAlignment then
       DrawFlags := DrawFlags or DT_RTLREADING;
 

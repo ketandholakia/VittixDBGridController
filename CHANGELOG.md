@@ -17,6 +17,9 @@ releases only.
   available in code as `ColumnInfo.Style`. Existing layouts still load.
 - Clearing `TitleCaption` or `DisplayFormat` and applying a layout now brings
   back the column's original caption or format.
+- `ColumnInfo.FooterPrefix` and `FooterSuffix` put text around a column's footer
+  total, on screen and in exports. Also in the dialog, and saved in layouts.
+- Fixed: `&` in a footer text was drawn as an underline.
 - New units `Vittix.DBGrid.ColumnStyle.pas`, `Vittix.DBGrid.ColumnSettings.pas`
   and `Vittix.DBGrid.ColumnSettings.Dialog.pas`, which projects that list source
   units explicitly must add.

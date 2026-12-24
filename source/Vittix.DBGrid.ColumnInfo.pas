@@ -142,6 +142,8 @@ type
     FHasFilter: Boolean;
     FAggregationType: TVittixAggregationType;
     FFooterText: string;
+    FFooterPrefix: string;
+    FFooterSuffix: string;
     FSummaryExpression: string;
     FWordWrap: Boolean;
     FHeaderBandPath: string;
@@ -172,6 +174,8 @@ type
     procedure SetTitleCaption(const Value: string);
     procedure SetDisplayFormat(const Value: string);
     procedure SetFooterText(const Value: string);
+    procedure SetFooterPrefix(const Value: string);
+    procedure SetFooterSuffix(const Value: string);
     procedure SetSummaryExpression(const Value: string);
     procedure SetAggregationType(Value: TVittixAggregationType);
     procedure SetExportInclude(Value: Boolean);
@@ -214,6 +218,13 @@ type
 
     property FooterText: string
       read FFooterText write SetFooterText;
+
+    /// <summary>Text put directly before and after the column's footer total,
+    /// also in exports. Include any space, as in ' kg'.</summary>
+    property FooterPrefix: string
+      read FFooterPrefix write SetFooterPrefix;
+    property FooterSuffix: string
+      read FFooterSuffix write SetFooterSuffix;
     property CellConditions: TVittixDBGridCellConditions read FCellConditions write SetCellConditions;
 
     /// <summary>Column belongs to the frozen (fixed left) region. The grid
@@ -562,6 +573,20 @@ begin
   Changed(False);
 end;
 
+procedure TVittixDBGridColumnInfo.SetFooterPrefix(const Value: string);
+begin
+  if FFooterPrefix = Value then Exit;
+  FFooterPrefix := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetFooterSuffix(const Value: string);
+begin
+  if FFooterSuffix = Value then Exit;
+  FFooterSuffix := Value;
+  Changed(False);
+end;
+
 procedure TVittixDBGridColumnInfo.SetSummaryExpression(const Value: string);
 begin
   if FSummaryExpression = Value then Exit;
@@ -628,6 +653,8 @@ begin
     FHasFilter := Src.HasFilter;
     FAggregationType := Src.AggregationType;
     FFooterText := Src.FooterText;
+    FFooterPrefix := Src.FooterPrefix;
+    FFooterSuffix := Src.FooterSuffix;
     FSummaryExpression := Src.SummaryExpression;
     FWordWrap := Src.WordWrap;
     FHeaderBandPath := Src.HeaderBandPath;

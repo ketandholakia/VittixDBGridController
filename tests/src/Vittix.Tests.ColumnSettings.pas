@@ -69,6 +69,8 @@ type
     [Test] procedure CopyAppearanceLeavesAlignment;
     [Test] procedure SampleUsesTheChosenFormat;
     [Test] procedure DialogControlsReachTheModel;
+    [Test] procedure FooterPrefixAndSuffix;
+    [Test] procedure FooterMessagesHaveNoPrefix;
   end;
 
 implementation
@@ -79,6 +81,7 @@ uses
   Vcl.ExtCtrls,
   Vcl.ComCtrls,
   Vittix.DBGrid.Strings,
+  Vittix.DBGrid.Export.Engine,
   Vittix.DBGrid.ColumnSettings.Dialog,
   Vittix.Tests.TestData;
 
@@ -612,6 +615,7 @@ var
   I: Integer;
   Pages: TPageControl;
   Colors: TColorBox;
+  Total: TComboBox;
   Picture: TBitmap;
   Style: TVittixColumnStyle;
 
@@ -650,6 +654,15 @@ begin
     Dialog.Show;
     Assert.AreEqual('Amount', TEdit(Labelled(SVittixSetCaption)).Text);
     TEdit(Labelled(SVittixSetCaption)).Text := 'Total && tax';
+    Assert.IsFalse(Labelled(SVittixSetTotalPrefix).Enabled, 'no total yet');
+    Total := TComboBox(Labelled(SVittixSetFooterTotal));
+    Total.ItemIndex := Total.Items.IndexOf(SVittixSum);
+    Total.OnChange(nil);
+    Assert.IsTrue(Labelled(SVittixSetTotalPrefix).Enabled);
+    TEdit(Labelled(SVittixSetTotalPrefix)).Text := 'R&D ';
+    TEdit(Labelled(SVittixSetTotalSuffix)).Text := ' kg';
+    Assert.AreEqual('R&D ', Dialog.Model[2].Values.FooterPrefix);
+    Assert.AreEqual(' kg', Dialog.Model[2].Values.FooterSuffix);
     TEdit(Labelled(SVittixSetWidth)).Text := '150';
     TComboBox(Labelled(SVittixSetCellAlignment)).ItemIndex := 2;
     TComboBox(Labelled(SVittixSetCellAlignment)).OnChange(nil);
@@ -719,6 +732,55 @@ begin
   finally
     Dialog.Free;
   end;
+end;
+
+procedure TVittixColumnSettingsTests.FooterPrefixAndSuffix;
+var
+  Plain, Saved: string;
+  Stream: TStringStream;
+  Exporter: TVittixDBGridExporter;
+begin
+  FGrid.Controller.SetColumnAggregation(Column('Amount'), vatSum);
+  Plain := FGrid.Controller.FooterDisplayText('Amount');
+  Assert.AreNotEqual('', Plain);
+  Saved := LayoutText;
+  Assert.IsFalse(Saved.Contains('footerPrefix'), 'only written when set');
+
+  NewModel;
+  Item('Amount').Values.FooterPrefix := '~ ';
+  Item('Amount').Values.FooterSuffix := ' kg';
+  Item('Name').Values.FooterSuffix := ' x'; // no total, so nothing to show
+  FModel.Apply;
+  Assert.AreEqual('~ ' + Plain + ' kg', FGrid.Controller.FooterDisplayText('Amount'));
+  Assert.AreEqual('', FGrid.Controller.FooterDisplayText('Name'));
+
+  Exporter := TVittixDBGridExporter.Create(FGrid);
+  Stream := TStringStream.Create('', TEncoding.UTF8);
+  try
+    Exporter.Options.IncludeFooter := True;
+    Exporter.ExportToCSVStream(Stream);
+    Assert.IsTrue(Stream.DataString.Contains('~ ' + Plain + ' kg'), Stream.DataString);
+  finally
+    Stream.Free;
+    Exporter.Free;
+  end;
+
+  Saved := LayoutText;
+  FGrid.Controller.ResetLayout;
+  Assert.AreEqual('', FGrid.ColumnInfo.FindByFieldName('Amount').FooterSuffix);
+  LoadText(Saved);
+  Assert.AreEqual('~ ' + Plain + ' kg', FGrid.Controller.FooterDisplayText('Amount'));
+end;
+
+procedure TVittixColumnSettingsTests.FooterMessagesHaveNoPrefix;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  Info := FGrid.ColumnInfo.FindByFieldName('Amount');
+  Info.FooterPrefix := '~ ';
+  Info.SummaryExpression := 'SUM(NoSuchField)';
+  FGrid.Controller.Refresh;
+  Assert.AreEqual('Invalid value', FGrid.Controller.FooterDisplayText('Amount'));
 end;
 
 initialization

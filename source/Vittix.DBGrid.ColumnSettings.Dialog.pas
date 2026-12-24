@@ -39,7 +39,7 @@ type
     FList: TCheckListBox;
     FUp, FDown, FReset, FResetAll, FCopyLook: TButton;
     FPages: TPageControl;
-    FCaption, FBand, FExportCaption: TEdit;
+    FCaption, FBand, FTotalPrefix, FTotalSuffix, FExportCaption: TEdit;
     FWidth, FRowLines: TEdit;
     FWidthSpin, FRowLinesSpin: TUpDown;
     FFreeze, FCellAlign, FTitleAlign, FFormat, FTotal: TComboBox;
@@ -91,6 +91,7 @@ type
     procedure ListDragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure MoveClick(Sender: TObject);
     procedure ColumnChanged(Sender: TObject);
+    procedure EnableTotalTexts;
     procedure FreezeChanged(Sender: TObject);
     procedure GridChanged(Sender: TObject);
     procedure CopyLookClick(Sender: TObject);
@@ -439,8 +440,14 @@ begin
 
   Page := AddPage(SVittixTabFooterExport);
   FTotal := AddCombo(Page, SVittixSetFooterTotal, 16, []);
-  FExport := AddCheck(Page, SVittixSetIncludeExport, 12, 56, 420);
-  FExportCaption := AddEdit(Page, SVittixSetExportCaption, 84);
+  FTotalPrefix := AddEdit(Page, SVittixSetTotalPrefix, 50);
+  FTotalSuffix := AddEdit(Page, SVittixSetTotalSuffix, 84);
+  FTotalPrefix.Hint := SVittixSetTotalAffixHint;
+  FTotalPrefix.ShowHint := True;
+  FTotalSuffix.Hint := SVittixSetTotalAffixHint;
+  FTotalSuffix.ShowHint := True;
+  FExport := AddCheck(Page, SVittixSetIncludeExport, 12, 124, 420);
+  FExportCaption := AddEdit(Page, SVittixSetExportCaption, 152);
 
   Page := AddPage(SVittixTabGrid);
   FFooter := AddCheck(Page, SVittixSetShowFooter, 12, 16, 420);
@@ -582,6 +589,9 @@ begin
       AddTotal(vatMin, SVittixMinimum);
       AddTotal(vatMax, SVittixMaximum);
       FTotal.Enabled := not Item.HasExpression;
+      FTotalPrefix.Text := Item.Values.FooterPrefix;
+      FTotalSuffix.Text := Item.Values.FooterSuffix;
+      EnableTotalTexts;
       FExport.Checked := Item.Values.ExportInclude;
       FExportCaption.Text := Item.Values.ExportCaption;
       FExportCaption.TextHint := Item.DisplayCaption;
@@ -677,6 +687,15 @@ begin
   AColorSet := AColor <> clDefault;
 end;
 
+procedure TVittixDBGridColumnSettingsForm.EnableTotalTexts;
+var
+  HasTotal: Boolean;
+begin
+  HasTotal := Current.HasExpression or (Current.Values.Aggregation <> vatNone);
+  FTotalPrefix.Enabled := HasTotal;
+  FTotalSuffix.Enabled := HasTotal;
+end;
+
 procedure TVittixDBGridColumnSettingsForm.ColumnChanged(Sender: TObject);
 var
   Item: TVittixColumnSetting;
@@ -695,6 +714,9 @@ begin
   if FTotal.ItemIndex >= 0 then
     Item.Values.Aggregation := TVittixAggregationType(
       NativeInt(FTotal.Items.Objects[FTotal.ItemIndex]));
+  Item.Values.FooterPrefix := FTotalPrefix.Text;
+  Item.Values.FooterSuffix := FTotalSuffix.Text;
+  EnableTotalTexts;
   Item.Values.ExportInclude := FExport.Checked;
   Item.Values.ExportCaption := FExportCaption.Text;
   FExportCaption.Enabled := FExport.Checked;

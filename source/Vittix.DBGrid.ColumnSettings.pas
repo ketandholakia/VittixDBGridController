@@ -25,6 +25,8 @@ type
     WordWrap: Boolean;
     Freeze: TVittixColumnFreeze;
     Aggregation: TVittixAggregationType;
+    FooterPrefix: string;
+    FooterSuffix: string;
     HeaderBandPath: string;
     ExportInclude: Boolean;
     ExportCaption: string;
@@ -192,6 +194,8 @@ begin
       if Seen <= Grid.FrozenColumns then Item.Values.Freeze := vcfLeft
       else if I >= FirstRight then Item.Values.Freeze := vcfRight;
     Item.Values.Aggregation := Info.AggregationType;
+    Item.Values.FooterPrefix := Info.FooterPrefix;
+    Item.Values.FooterSuffix := Info.FooterSuffix;
     Item.Values.HeaderBandPath := Info.HeaderBandPath;
     Item.Values.ExportInclude := Info.ExportInclude;
     Item.Values.ExportCaption := Info.ExportCaption;
@@ -421,6 +425,10 @@ begin
     Info.WordWrap := AItem.Values.WordWrap;
   if AItem.Values.HeaderBandPath <> Loaded.HeaderBandPath then
     Info.HeaderBandPath := AItem.Values.HeaderBandPath;
+  if AItem.Values.FooterPrefix <> Loaded.FooterPrefix then
+    Info.FooterPrefix := AItem.Values.FooterPrefix;
+  if AItem.Values.FooterSuffix <> Loaded.FooterSuffix then
+    Info.FooterSuffix := AItem.Values.FooterSuffix;
   if AItem.Values.ExportInclude <> Loaded.ExportInclude then
     Info.ExportInclude := AItem.Values.ExportInclude;
   if AItem.Values.ExportCaption <> Loaded.ExportCaption then

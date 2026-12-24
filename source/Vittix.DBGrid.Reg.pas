@@ -88,7 +88,8 @@ begin
     ['Pinned', 'PinnedRight', 'TitleCaption']);
   RegisterPropertiesInCategory(sAppearanceCategoryName,
     TVittixDBGridColumnInfo,
-    ['DisplayFormat', 'FooterText', 'CellConditions', 'ExportCaption']);
+    ['DisplayFormat', 'FooterText', 'FooterPrefix', 'FooterSuffix',
+     'CellConditions', 'ExportCaption']);
   RegisterPropertiesInCategory(sBehaviorCategoryName,
     TVittixDBGridColumnInfo,
     ['ExportInclude', 'EditorKind', 'PickItems', 'HasMin', 'MinValue',

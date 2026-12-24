@@ -57,7 +57,7 @@
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (1706 tests discovered; two existing headless ignores)
+- DUnitX regression suite (1708 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
@@ -517,14 +517,16 @@ Grid.Controller.ShowColumnSettings;  // or open it from code
 
 The dialog changes, for each column: caption, width, order, visibility,
 freezing, cell and title alignment, fonts and colors, display format, header
-band, word wrap, footer total and export options. The Grid page covers the
-footer, filter row, header bands, row shading and lines per row. Nothing changes
-until OK or Apply.
+band, word wrap, footer total with prefix and suffix, and export options. The
+Grid page covers the footer, filter row, header bands, row shading and lines per
+row. Nothing changes until OK or Apply.
 
 - Changes are kept when the layout is saved, with `AutoSaveLayout` or
   `SaveLayoutToFile`.
 - Of fonts, colors and alignments, only what the user changed is saved. The rest
   keeps following the design, and Reset Column brings the original look back.
+- A total's prefix and suffix are added exactly as typed, so include a space for
+  ` kg`. They are not added to group subtotals or to totals of selected rows.
 - A column's own colors take precedence over row shading and the VCL style.
 - From code, change the column's `ColumnInfo.Style` and call
   `Grid.ApplyColumnOverrides`.

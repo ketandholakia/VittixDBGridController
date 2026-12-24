@@ -51,6 +51,8 @@ type
     // Optional run-time look (TVittixColumnStyle.ToText). A string, because it
     // is empty also in a record whose creator does not know this field.
     StyleJson: string;
+    FooterPrefix: string;
+    FooterSuffix: string;
   end;
 
   TVittixDBGridLayoutState = class
@@ -256,6 +258,8 @@ begin
       ColumnObj.AddPair('sortIndex', TJSONNumber.Create(Col.SortIndex));
       ColumnObj.AddPair('aggregationType', AggregationTypeToString(Col.AggregationType));
       ColumnObj.AddPair('footerText', Col.FooterText);
+      if Col.FooterPrefix <> '' then ColumnObj.AddPair('footerPrefix', Col.FooterPrefix);
+      if Col.FooterSuffix <> '' then ColumnObj.AddPair('footerSuffix', Col.FooterSuffix);
       if Col.HeaderBandPath <> '' then ColumnObj.AddPair('headerBandPath', Col.HeaderBandPath);
       if Col.WordWrap then ColumnObj.AddPair('wordWrap', TJSONBool.Create(True));
       if Col.SummaryExpression <> '' then ColumnObj.AddPair('summaryExpression', Col.SummaryExpression);
@@ -388,6 +392,8 @@ begin
           Col.SortIndex := ColObj.GetValue<Integer>('sortIndex', -1);
           Col.AggregationType := StringToAggregationType(ColObj.GetValue<string>('aggregationType', 'None'));
           Col.FooterText := ColObj.GetValue<string>('footerText', '');
+          Col.FooterPrefix := ColObj.GetValue<string>('footerPrefix', '');
+          Col.FooterSuffix := ColObj.GetValue<string>('footerSuffix', '');
           Col.HeaderBandPath := TVittixHeaderBands.NormalizePath(ColObj.GetValue<string>('headerBandPath', ''));
           Col.WordWrap := ColObj.GetValue<Boolean>('wordWrap', False);
           Col.SummaryExpression := ColObj.GetValue<string>('summaryExpression', '');

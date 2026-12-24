@@ -332,6 +332,8 @@ begin
     Item.Required := False;
     Item.DecimalPlaces := -1;
     Item.StyleJson := '';
+    Item.FooterPrefix := '';
+    Item.FooterSuffix := '';
     Info := Columns.FindByFieldName(Col.FieldName);
     if Assigned(Info) then
     begin
@@ -339,6 +341,8 @@ begin
       Item.SortIndex := Info.SortIndex;
       Item.AggregationType := Info.AggregationType;
       Item.FooterText := Info.FooterText;
+      Item.FooterPrefix := Info.FooterPrefix;
+      Item.FooterSuffix := Info.FooterSuffix;
       Item.SummaryExpression := Info.SummaryExpression;
       Item.WordWrap := Info.WordWrap;
       Item.HeaderBandPath := Info.HeaderBandPath;
@@ -394,6 +398,8 @@ begin
       Info.SortIndex := Item.SortIndex;
       Info.AggregationType := Item.AggregationType;
       Info.FooterText := Item.FooterText;
+      Info.FooterPrefix := Item.FooterPrefix;
+      Info.FooterSuffix := Item.FooterSuffix;
       Info.SummaryExpression := Item.SummaryExpression;
       Info.WordWrap := Item.WordWrap;
       Info.HeaderBandPath := Item.HeaderBandPath;

@@ -2256,6 +2256,8 @@ begin
         Info.WordWrap := False;
         Info.HeaderBandPath := '';
         Info.FooterText := '';
+        Info.FooterPrefix := '';
+        Info.FooterSuffix := '';
         Info.CellConditions.Clear;
       end;
     end;
