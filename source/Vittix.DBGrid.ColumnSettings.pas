@@ -97,6 +97,9 @@ type
     procedure CopyAppearance(AIndex: Integer);
     /// <summary>The current record's value in the chosen format.</summary>
     function SampleText(AIndex: Integer): string;
+    /// <summary>The footer total with its prefix and suffix, as if the
+    /// current record were the only one; empty without a total.</summary>
+    function SampleTotal(AIndex: Integer): string;
     property Items[Index: Integer]: TVittixColumnSetting read GetItem; default;
   end;
 
@@ -327,6 +330,47 @@ begin
     except
       on E: EConvertError do Result := Field.AsString;
     end;
+end;
+
+function TVittixColumnSettingsModel.SampleTotal(AIndex: Integer): string;
+const
+  INTEGERS = [ftShortint, ftByte, ftSmallint, ftWord, ftInteger, ftLongWord,
+    ftLargeint, ftAutoInc];
+var
+  Column: TColumn;
+  Field: TField;
+  Item: TVittixColumnSetting;
+  Value: Extended;
+  HasValue: Boolean;
+begin
+  Item := FItems[AIndex];
+  if not Item.HasExpression and (Item.Values.Aggregation = vatNone) then Exit('');
+  Column := TVittixDBGrid(FGrid).Controller.FindColumnByFieldName(Item.FieldName);
+  Field := nil;
+  if Column <> nil then Field := Column.Field;
+  HasValue := (Field <> nil) and (Field.DataSet <> nil) and Field.DataSet.Active and
+    not Field.DataSet.IsEmpty and not Field.IsNull;
+  if Item.Values.Aggregation = vatCount then
+    Result := '1'
+  else if Item.IsNumeric and (Item.Values.DisplayFormat = '') and
+    (Item.HasExpression or (Item.Values.Aggregation in [vatSum, vatAvg])) then
+  begin
+    // What the footer uses for a column without a format.
+    Value := 0;
+    if HasValue then Value := Field.AsExtended;
+    if (Field <> nil) and (Field.DataType in INTEGERS) and
+      (Item.Values.Aggregation <> vatAvg) then
+      Result := FormatFloat('#,##0', Value)
+    else
+      Result := FormatFloat('#,##0.00', Value);
+  end
+  else if HasValue then
+    Result := SampleText(AIndex)
+  else if Item.IsNumeric then
+    Result := FormatFloat(Item.Values.DisplayFormat, 0)
+  else
+    Exit('');
+  Result := Item.Values.FooterPrefix + Result + Item.Values.FooterSuffix;
 end;
 
 function TVittixColumnSettingsModel.ErrorText(out Item: Integer): string;

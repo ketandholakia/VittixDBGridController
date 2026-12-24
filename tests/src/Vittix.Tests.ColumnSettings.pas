@@ -70,6 +70,7 @@ type
     [Test] procedure SampleUsesTheChosenFormat;
     [Test] procedure DialogControlsReachTheModel;
     [Test] procedure FooterPrefixAndSuffix;
+    [Test] procedure SampleTotalLooksLikeTheFooter;
     [Test] procedure FooterMessagesHaveNoPrefix;
   end;
 
@@ -770,6 +771,28 @@ begin
   Assert.AreEqual('', FGrid.ColumnInfo.FindByFieldName('Amount').FooterSuffix);
   LoadText(Saved);
   Assert.AreEqual('~ ' + Plain + ' kg', FGrid.Controller.FooterDisplayText('Amount'));
+end;
+
+procedure TVittixColumnSettingsTests.SampleTotalLooksLikeTheFooter;
+var
+  Score: Integer;
+begin
+  NewModel;
+  Score := FModel.IndexOf('Score');
+  Assert.AreEqual('', FModel.SampleTotal(Score));
+  Item('Score').Values.Aggregation := vatSum;
+  Item('Score').Values.FooterPrefix := '~ ';
+  Item('Score').Values.FooterSuffix := ' kg';
+  Assert.AreEqual('~ ' + FormatFloat('#,##0.00', 3.5) + ' kg', FModel.SampleTotal(Score));
+  Item('Score').Values.DisplayFormat := '0.000';
+  Assert.AreEqual('~ ' + FormatFloat('0.000', 3.5) + ' kg', FModel.SampleTotal(Score));
+  Item('Score').Values.Aggregation := vatCount;
+  Assert.AreEqual('~ 1 kg', FModel.SampleTotal(Score));
+  Item('ID').Values.Aggregation := vatSum;
+  Assert.AreEqual('1', FModel.SampleTotal(FModel.IndexOf('ID')));
+  FData.EmptyDataSet;
+  Item('Score').Values.Aggregation := vatSum;
+  Assert.AreEqual('~ ' + FormatFloat('0.000', 0) + ' kg', FModel.SampleTotal(Score));
 end;
 
 procedure TVittixColumnSettingsTests.FooterMessagesHaveNoPrefix;

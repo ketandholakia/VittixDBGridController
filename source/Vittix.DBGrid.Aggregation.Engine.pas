@@ -207,7 +207,7 @@ type
 implementation
 
 uses
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Diagnostics, Vittix.DBGrid.Strings;
 
 function LocalAggregationTypeToString(Value: TVittixAggregationType): string;
 begin
@@ -1543,17 +1543,17 @@ begin
       veasEmpty: Exit;
       veasOverflow:
         begin
-          Result := 'Overflow';
+          Result := SVittixOverflow;
           Exit;
         end;
       veasInvalid:
         begin
-          Result := 'Invalid value';
+          Result := SVittixInvalidValue;
           Exit;
         end;
       veasUnsupported:
         begin
-          Result := 'Unsupported';
+          Result := SVittixUnsupported;
           Exit;
         end;
     end;

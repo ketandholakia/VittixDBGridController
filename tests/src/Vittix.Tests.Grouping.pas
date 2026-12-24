@@ -71,6 +71,7 @@ type
     [Test] procedure SettingsDfmAndAssignRoundTrip;
     [Test] procedure DisabledByDefaultAndCanDisable;
     [Test] procedure NoSubtotalsAndHiddenColumns;
+    [Test] procedure SubtotalsHavePrefixAndSuffix;
     [Test] procedure TwoGridsStayIndependent;
     [Test] procedure KeyPathsCannotCollide;
     [Test] procedure NativeWideIntegerKeysDoNotFold;
@@ -341,6 +342,16 @@ begin
   Prepare(False); Assert.IsFalse(FGrid.Grouping.Enabled); Assert.IsNull(View);
   Enable; Assert.IsNotNull(View); FGrid.Grouping.Enabled := False;
   Assert.IsNull(View); Assert.AreSame(FData, FGrid.DataSource.DataSet);
+end;
+
+procedure TVittixGroupingTests.SubtotalsHavePrefixAndSuffix;
+begin
+  Prepare(False);
+  FGrid.ColumnInfo.FindByFieldName('Amount').FooterPrefix := '~ ';
+  FGrid.ColumnInfo.FindByFieldName('Amount').FooterSuffix := ' kg';
+  Enable;
+  Assert.AreEqual('10', View.Cells[2, 3], 'detail rows stay as they are');
+  Assert.AreEqual('~ 50 kg', View.Cells[2, 5]);
 end;
 
 procedure TVittixGroupingTests.NoSubtotalsAndHiddenColumns;

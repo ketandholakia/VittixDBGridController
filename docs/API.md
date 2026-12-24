@@ -91,7 +91,7 @@ source/binary compatibility limits.
 | Member | Purpose |
 | --- | --- |
 | `ColumnInfo` | Per-field sort, filter, aggregation, display, editor, and export metadata; match entries by `FieldName`. Published and streamed into the DFM (collection editor); `FilterText`, `HasFilter`, `SortOrder` and `SortIndex` are runtime-only and not stored. Assigning a collection copies its entries. |
-| `ColumnInfo[I].FooterPrefix`, `FooterSuffix` | Text directly before and after a column's footer total, also in exports. |
+| `ColumnInfo[I].FooterPrefix`, `FooterSuffix` | Text directly before and after a column's footer total and group subtotals, also in exports. |
 | `FooterVisible`, `AlternatingRowColors`, `AlternateRowColor` | Footer and row appearance. |
 | `FrozenColumns`, `FreezeUpToColumn`, `UnfreezeAll`, `RefreshFrozenColumns` | Keep a leading run of visible columns fixed. |
 | `RightFrozenColumns`, `FreezeFromColumn`, `FirstRightFrozenIndex` | Keep the last visible columns fixed at the right. `UnfreezeAll` clears both regions. |

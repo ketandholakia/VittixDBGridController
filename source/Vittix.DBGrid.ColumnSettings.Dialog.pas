@@ -47,7 +47,7 @@ type
     FCells, FTitle: TLook;
     FFooter, FStripes, FFilterRow, FBands: TCheckBox;
     FStripeColor: TColorBox;
-    FPreviewTitle, FPreviewCell: TPanel;
+    FPreviewTitle, FPreviewCell, FPreviewTotal: TPanel;
     function Px(AValue: Integer): Integer;
     function AddPage(const ACaption: string): TTabSheet;
     procedure AddLabel(AParent: TWinControl; AControl: TWinControl;
@@ -134,7 +134,7 @@ begin
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   ClientWidth := Px(700);
-  ClientHeight := Px(530);
+  ClientHeight := Px(564);
   BuildButtons;
   BuildList;
   BuildPreview;
@@ -399,9 +399,15 @@ begin
   Box.AlignWithMargins := True;
   Box.Margins.SetBounds(Px(4), 0, Px(8), 0);
   Box.Align := alBottom;
-  Box.Height := Px(96);
+  Box.Height := Px(130);
   FPreviewTitle := Sample(20);
   FPreviewCell := Sample(54);
+  // The footer has no colors of its own to choose, so it follows the style.
+  FPreviewTotal := Sample(88);
+  FPreviewTotal.StyleElements := [seFont, seClient, seBorder];
+  FPreviewTotal.BevelOuter := bvRaised;
+  FPreviewTotal.Color := clBtnFace;
+  FPreviewTotal.Alignment := taRightJustify;
 end;
 
 procedure TVittixDBGridColumnSettingsForm.BuildPages;
@@ -638,7 +644,11 @@ begin
   Item := Current;
   FPreviewTitle.Visible := Item <> nil;
   FPreviewCell.Visible := Item <> nil;
+  FPreviewTotal.Visible := Item <> nil;
   if Item = nil then Exit;
+  FPreviewTotal.Caption := StringReplace(FModel.SampleTotal(FList.ItemIndex),
+    '&', '&&', [rfReplaceAll]);
+  FPreviewTotal.Visible := FPreviewTotal.Caption <> '';
   Defaults := Item.Defaults.Style;
   Style := Item.Values.Style;
   if not (vcsFont in Style.Assigned) then Style.Font := Defaults.Font;

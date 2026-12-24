@@ -220,7 +220,8 @@ type
       read FFooterText write SetFooterText;
 
     /// <summary>Text put directly before and after the column's footer total,
-    /// also in exports. Include any space, as in ' kg'.</summary>
+    /// also in exports and group subtotals. Include any space, as in
+    /// ' kg'.</summary>
     property FooterPrefix: string
       read FFooterPrefix write SetFooterPrefix;
     property FooterSuffix: string

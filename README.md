@@ -57,7 +57,7 @@
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (1708 tests discovered; two existing headless ignores)
+- DUnitX regression suite (1710 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
@@ -526,7 +526,7 @@ row. Nothing changes until OK or Apply.
 - Of fonts, colors and alignments, only what the user changed is saved. The rest
   keeps following the design, and Reset Column brings the original look back.
 - A total's prefix and suffix are added exactly as typed, so include a space for
-  ` kg`. They are not added to group subtotals or to totals of selected rows.
+  ` kg`. They also go on group subtotals, but not on totals of selected rows.
 - A column's own colors take precedence over row shading and the VCL style.
 - From code, change the column's `ColumnInfo.Style` and call
   `Grid.ApplyColumnOverrides`.

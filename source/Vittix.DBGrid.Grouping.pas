@@ -90,7 +90,7 @@ type
     FColumns: TVittixDBGridColumns;
     FSettings: TVittixGroupingSettings;
     FAccept: TFunc<Boolean>;
-    FNames, FTitles, FFormats: TArray<string>;
+    FNames, FTitles, FFormats, FPrefixes, FSuffixes: TArray<string>;
     FOperations: TArray<TVittixAggregationType>;
     FExpressions: TArray<string>;
     FWidths: TArray<Integer>;
@@ -360,16 +360,19 @@ begin
   for I := 0 to FGrid.Columns.Count - 1 do if FGrid.Columns[I].Visible then Inc(N);
   SetLength(FNames, N); SetLength(FTitles, N); SetLength(FWidths, N);
   SetLength(FFormats, N); SetLength(FOperations, N); SetLength(FExpressions, N);
+  SetLength(FPrefixes, N); SetLength(FSuffixes, N);
   N := 0;
   for I := 0 to FGrid.Columns.Count - 1 do
   begin
     C := FGrid.Columns[I]; if not C.Visible then Continue;
     FNames[N] := C.FieldName; FTitles[N] := C.Title.Caption; FWidths[N] := C.Width;
     FOperations[N] := vatNone; FFormats[N] := ''; FExpressions[N] := '';
+    FPrefixes[N] := ''; FSuffixes[N] := '';
     Info := FColumns.FindByFieldName(C.FieldName);
     if Info <> nil then
     begin FOperations[N] := Info.AggregationType; FFormats[N] := Info.DisplayFormat;
-      FExpressions[N] := Info.SummaryExpression end;
+      FExpressions[N] := Info.SummaryExpression;
+      FPrefixes[N] := Info.FooterPrefix; FSuffixes[N] := Info.FooterSuffix end;
     Inc(N);
   end;
   if N = 0 then raise EVittixGroupingError.Create('Grouping requires a visible column');
@@ -649,8 +652,11 @@ begin
             case V.Status of
               veasEmpty: S := '';
               veasValid:
-                if FFormats[J] <> '' then S := FormatVittixNumericValue(FFormats[J], V.Value)
-                else S := VarToStr(V.Value);
+                begin
+                  if FFormats[J] <> '' then S := FormatVittixNumericValue(FFormats[J], V.Value)
+                  else S := VarToStr(V.Value);
+                  if S <> '' then S := FPrefixes[J] + S + FSuffixes[J];
+                end;
               veasOverflow: S := SVittixOverflow;
               veasUnsupported: S := SVittixUnsupported;
             else S := SVittixInvalid end;
