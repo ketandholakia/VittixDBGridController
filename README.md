@@ -18,6 +18,10 @@
 
 - Multi-column sorting engine
 - Advanced filtering with popup UI, operator syntax and saved OR-group filter sets
+- Opt-in paste of spreadsheet cells, validated before anything is written
+  ([details](#pasting-cells))
+- Translatable menus, dialogs and messages ([details](#localization))
+- Opt-in tooltips for cell text that does not fit (`CellTooltips`)
 - Opt-in checklist filter: tick the values to keep, with search
   ([details](#checklist-filter))
 - Opt-in column filter row with Enter-to-apply drafts and inline errors
@@ -42,16 +46,18 @@
 - Nested column band headers above native leaf titles, with scrolling/frozen
   geometry and persistence ([guide](docs/design/COLUMN_BAND_HEADERS.md))
 - Runtime column chooser
-- Column freezing (fixed left columns) with layout persistence
+- Opt-in column settings dialog: captions, fonts, colors, alignment, order,
+  formats and totals, saved in layouts ([details](#column-settings))
+- Column freezing at the left and right, with layout persistence
 - Header sort arrows, multi-sort index, filter funnels, hover filter button and a
-  right-click header menu (sort/filter/freeze/chooser/auto-fit), with double-click
+  right-click header menu (sort/filter/freeze/chooser/settings/auto-fit), with double-click
   column-border auto-fit
 - Per-column popup editors: pick list, searchable lookup, masked numeric with validation
 - Incremental search (type-ahead locate) with a footer hint
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (1445 tests discovered; two existing headless ignores)
+- DUnitX regression suite (1710 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 
@@ -125,6 +131,9 @@ Provides IDE integration and component registration:
 - `Vittix.DBGrid.Controller.pas`
 - `Vittix.DBGrid.ColumnInfo.pas`
 - `Vittix.DBGrid.ColumnChooser.pas`
+- `Vittix.DBGrid.ColumnStyle.pas` - Column fonts, colors and alignments
+- `Vittix.DBGrid.ColumnSettings.pas` - Column settings, without the dialog
+- `Vittix.DBGrid.ColumnSettings.Dialog.pas` - Column settings dialog
 - `Vittix.DBGrid.Sort.Engine.pas`
 - `Vittix.DBGrid.Filter.Engine.pas` - Filtering engine
 - `Vittix.DBGrid.Filter.Popup.pas` - Filter popup UI
@@ -132,6 +141,8 @@ Provides IDE integration and component registration:
 - `Vittix.DBGrid.FooterPanel.pas` - Footer rendering
 - `Vittix.DBGrid.Editors.pas` - Custom editors
 - `Vittix.DBGrid.Styles.pas` - VCL style color resolution
+- `Vittix.DBGrid.Strings.pas` - Translatable texts
+- `Vittix.DBGrid.Paste.pas` - Pasting spreadsheet cells
 - `Vittix.DBGrid.Export.Engine.pas` - Export engine
 - `Vittix.DBGrid.Export.Dialog.pas` - Export dialog
 - `Vittix.DBGrid.Reg.pas` - Design-time registration
@@ -279,8 +290,9 @@ Behavior worth knowing:
 | `Backspace` | Remove the last buffer character and re-locate (surrogate pairs go together) |
 | `Ctrl+C` | Copy the current cell (or the selected rows under `dgMultiSelect`) as TSV, with headers when `CopyIncludeHeaders` is True |
 | `Ctrl+Shift+C` | Same, always with a header row |
+| `Ctrl+V`, `Shift+Insert` | With `AllowPaste`, paste copied cells from the current cell on |
 | `Shift`+click a title | Add/remove that column from the multi-column sort (Ctrl is a legacy alias) |
-| Right-click a title | Open the header menu (sort, filter, freeze, chooser, auto-fit) |
+| Right-click a title | Open the header menu (sort, filter, freeze, chooser, auto-fit, and settings with `AllowColumnSettings`) |
 | Double-click a title border | Auto-fit the column to its content |
 | Hover a title, click the filter button | Open that column's filter popup |
 
@@ -340,7 +352,9 @@ the rest of the grid scrolls horizontally:
 ```pascal
 VittixDBGrid1.FrozenColumns := 2;                 // freeze the first two visible columns
 VittixDBGrid1.FreezeUpToColumn(Column);           // freeze through a specific column
-VittixDBGrid1.UnfreezeAll;                        // clear the region
+VittixDBGrid1.RightFrozenColumns := 1;            // freeze the last visible column
+VittixDBGrid1.FreezeFromColumn(Column);           // freeze a column and those after it
+VittixDBGrid1.UnfreezeAll;                        // clear both regions
 ```
 
 The count clamps to `0..VisibleColumnCount-1`; frozen and scrolling
@@ -348,6 +362,20 @@ regions cannot be crossed by dragging columns (or by the column chooser),
 and `OnFrozenColumnsChanged` fires when the region changes. The
 configuration persists through the layout's per-column `Pinned` flag and
 is cleared by `ResetLayout`.
+
+`RightFrozenColumns` (default 0) does the same for the last visible columns and
+persists through `PinnedRight`. The header menu offers it as "Freeze from here
+to the right". While it is on:
+
+- The grid scrolls sideways by itself: `LeftCol` does not move, and `ColWidths`
+  holds the widths on screen. Read `Columns[I].Width` for the real ones.
+- The scrolling column next to the region may be cut off, or widened to fill
+  the gap at the end of the scroll range.
+- If the grid is too narrow to keep the region and still scroll, those columns
+  scroll with the rest until there is room.
+- Dragging a column title does not scroll the grid sideways. Scroll first, or
+  use the column chooser.
+- The form designer shows the columns unfrozen.
 
 ---
 
@@ -480,6 +508,71 @@ The selection is stored as filter text, so filter sets and
 - SQL `UPPER` may fold non-ASCII letters differently from the client (SQLite
   folds only ASCII).
 
+## Column settings
+
+```pascal
+Grid.AllowColumnSettings := True;    // "Column Settings..." in the header menu
+Grid.Controller.ShowColumnSettings;  // or open it from code
+```
+
+The dialog changes, for each column: caption, width, order, visibility,
+freezing, cell and title alignment, fonts and colors, display format, header
+band, word wrap, footer total with prefix and suffix, and export options. The
+Grid page covers the footer, filter row, header bands, row shading and lines per
+row. Nothing changes until OK or Apply.
+
+- Changes are kept when the layout is saved, with `AutoSaveLayout` or
+  `SaveLayoutToFile`.
+- Of fonts, colors and alignments, only what the user changed is saved. The rest
+  keeps following the design, and Reset Column brings the original look back.
+- A total's prefix and suffix are added exactly as typed, so include a space for
+  ` kg`. They also go on group subtotals, but not on totals of selected rows.
+- A column's own colors take precedence over row shading and the VCL style.
+- From code, change the column's `ColumnInfo.Style` and call
+  `Grid.ApplyColumnOverrides`.
+
+## Pasting cells
+
+```pascal
+Grid.AllowPaste := True;                    // Ctrl+V and Shift+Insert
+Rows := Grid.PasteText('10'#9'2026-03-04'); // from code
+```
+
+Copied cells go into the rows and visible columns from the current cell on.
+Every cell is converted and checked first (`Required`, Min/Max, pick lists,
+`OnValidateCell`). If any is refused, nothing is written and the message lists
+the cells to correct.
+
+- Numbers follow the user's locale, including thousands separators, the
+  currency symbol and parentheses for negatives. Misplaced separators and
+  values with too many decimals are refused, never guessed or rounded.
+- Dates follow the locale or `yyyy-mm-dd`. An empty cell clears the field.
+- A block that does not fit is refused; pasting does not add rows. Read-only,
+  calculated and lookup columns, and fields with `OnSetText`, are refused.
+- `OnValidateCell` runs for all cells before any row is in edit state, so it
+  sees the other fields' old values.
+- Each row is posted separately. If the database refuses one, the paste stops
+  there and rows already posted stay; use a transaction to undo them.
+- While a cell is being edited, Ctrl+V pastes into the editor as usual. With
+  `dgAlwaysShowEditor` that is always, so call `PasteFromClipboard` instead.
+- Not available while grouped, with a visible master-detail view, or while the
+  grid scrolls over pages.
+
+## Localization
+
+Menu, dialog, hint and message texts are `resourcestring`s in
+`Vittix.DBGrid.Strings.pas`. Translate them with any tool that handles Delphi
+resource strings, and keep the `%s` and `%d` placeholders.
+
+- Set the language before creating a grid or dialog; open ones keep their text.
+- Stored data does not depend on the language: filter syntax (`null`, `empty`,
+  `@in:`), layouts and filter sets stay the same.
+- Errors meant for developers, server fallback reasons and the design-time menu
+  stay in English. Grouping, master-detail and PDF errors are in this group,
+  even where the grid displays them.
+- `TrueText`, `FalseText` and the PDF title are ordinary properties; set them
+  yourself.
+
 ## Saved Filter Sets
 
 Filters can be saved as named sets and re-applied later. A set is an
@@ -530,7 +623,9 @@ per-column `pinned`, `titleCaption`, `displayFormat`, `exportInclude` and
 `exportCaption` settings. The matching properties live on
 `TVittixDBGridColumnInfo` (reachable via the grid's `ColumnInfo`):
 `Pinned` feeds the frozen-column region, `TitleCaption`/`DisplayFormat`
-are pushed onto the grid column and the backing field by `ApplyLayout`,
+are pushed onto the grid column and the backing field by `ApplyLayout`
+(empty restores the original), `Style` holds changed fonts, colors and
+alignments and is saved as `style`,
 and `ExportInclude`/`ExportCaption` control the export engine. Unknown
 fields from future versions are ignored on load.
 

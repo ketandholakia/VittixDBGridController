@@ -6,6 +6,55 @@ releases only.
 
 ## [Unreleased]
 
+### Column settings
+
+- `AllowColumnSettings := True` adds "Column Settings..." to the header menu.
+  Users can change a column's caption, fonts, colors, alignment, width, order,
+  visibility, freezing, display format, footer total and export options, plus
+  the grid's footer, filter row, bands, row shading and lines per row. Off by
+  default; `Controller.ShowColumnSettings` opens the dialog from code.
+- Changed fonts, colors and alignments are saved in layouts as `style`, and are
+  available in code as `ColumnInfo.Style`. Existing layouts still load.
+- Clearing `TitleCaption` or `DisplayFormat` and applying a layout now brings
+  back the column's original caption or format.
+- `ColumnInfo.FooterPrefix` and `FooterSuffix` put text around a column's footer
+  total and group subtotals, on screen and in exports. Also in the dialog, and
+  saved in layouts.
+- The footer's "Overflow", "Invalid value" and "Unsupported" can be translated.
+- Fixed: `&` in a footer text was drawn as an underline.
+- New units `Vittix.DBGrid.ColumnStyle.pas`, `Vittix.DBGrid.ColumnSettings.pas`
+  and `Vittix.DBGrid.ColumnSettings.Dialog.pas`, which projects that list source
+  units explicitly must add.
+- Fixed: the header menu opened at the wrong place on the screen.
+
+### Columns frozen at the right
+
+- `RightFrozenColumns`, `FreezeFromColumn` and a header menu item keep the last
+  visible columns at the right edge. Saved in layouts as `pinnedRight`. Off by
+  default.
+- `UnfreezeAll` and the header menu's Unfreeze clear both regions.
+- Fixed: with a hidden column, footer totals to its right were drawn under the
+  wrong columns.
+
+### Pasting cells
+
+- `AllowPaste := True` lets Ctrl+V and Shift+Insert paste copied spreadsheet
+  cells. All cells are validated before any row is written. Off by default.
+- New `PasteText` and `PasteFromClipboard`. New unit
+  `Vittix.DBGrid.Paste.pas`, which projects that list source units explicitly
+  must add.
+
+### Localization
+
+- User-visible texts are `resourcestring`s in the new unit
+  `Vittix.DBGrid.Strings.pas`. The English wording is unchanged. Projects that
+  list source units explicitly must add it.
+
+### Cell tooltips
+
+- `CellTooltips := True` shows a cell's full text as a hint when it does not
+  fit. Off by default.
+
 ### Checklist filter
 
 - `FilterPopupStyle := vfpChecklist` opens a column filter as a searchable list

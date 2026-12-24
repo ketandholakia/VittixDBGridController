@@ -97,6 +97,10 @@
         <DCCReference Include="dsnap.dcp"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Clipboard.pas"/>
+        <DCCReference Include="..\..\source\Vittix.DBGrid.Paste.pas"/>
+        <DCCReference Include="..\..\source\Vittix.DBGrid.ColumnStyle.pas"/>
+        <DCCReference Include="..\..\source\Vittix.DBGrid.ColumnSettings.pas"/>
+        <DCCReference Include="..\..\source\Vittix.DBGrid.ColumnSettings.Dialog.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Controller.DataLink.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Controller.State.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Controller.AutoPersist.pas"/>
@@ -134,6 +138,7 @@
         <DCCReference Include="..\..\source\Vittix.DBGrid.Paging.DataSet.Controls.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.FilterSets.Dialog.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Layout.pas"/>
+        <DCCReference Include="..\..\source\Vittix.DBGrid.Strings.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Styles.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Export.Engine.pas"/>
         <DCCReference Include="..\..\source\Vittix.DBGrid.Export.Dialog.pas"/>

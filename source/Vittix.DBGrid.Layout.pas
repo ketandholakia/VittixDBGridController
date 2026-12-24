@@ -8,7 +8,7 @@ interface
   System.JSON,
   System.Generics.Collections,
   Vcl.Graphics,
-  Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail;
+  Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnInfo, Vittix.DBGrid.ColumnStyle, Vittix.DBGrid.Grouping, Vittix.DBGrid.MasterDetail;
 
 const
   /// <summary>Layout schema version written by this build. v1 files (no
@@ -34,6 +34,7 @@ type
     CellConditionsJson: string;
     // Schema v2
     Pinned: Boolean;
+    PinnedRight: Boolean;
     TitleCaption: string;
     DisplayFormat: string;
     ExportInclude: Boolean;
@@ -47,6 +48,11 @@ type
     MaxValue: Double;
     Required: Boolean;
     DecimalPlaces: Integer;
+    // Optional run-time look (TVittixColumnStyle.ToText). A string, because it
+    // is empty also in a record whose creator does not know this field.
+    StyleJson: string;
+    FooterPrefix: string;
+    FooterSuffix: string;
   end;
 
   TVittixDBGridLayoutState = class
@@ -200,6 +206,7 @@ var
   Columns: TJSONArray;
   ColumnObj: TJSONObject;
   Col: TVittixDBGridLayoutColumnState;
+  Style: TVittixColumnStyle;
   Bytes: TBytes;
 begin
   Root := TJSONObject.Create;
@@ -251,12 +258,15 @@ begin
       ColumnObj.AddPair('sortIndex', TJSONNumber.Create(Col.SortIndex));
       ColumnObj.AddPair('aggregationType', AggregationTypeToString(Col.AggregationType));
       ColumnObj.AddPair('footerText', Col.FooterText);
+      if Col.FooterPrefix <> '' then ColumnObj.AddPair('footerPrefix', Col.FooterPrefix);
+      if Col.FooterSuffix <> '' then ColumnObj.AddPair('footerSuffix', Col.FooterSuffix);
       if Col.HeaderBandPath <> '' then ColumnObj.AddPair('headerBandPath', Col.HeaderBandPath);
       if Col.WordWrap then ColumnObj.AddPair('wordWrap', TJSONBool.Create(True));
       if Col.SummaryExpression <> '' then ColumnObj.AddPair('summaryExpression', Col.SummaryExpression);
       ColumnObj.AddPair('cellConditionsJson', Col.CellConditionsJson);
       // Schema v2 column settings
       ColumnObj.AddPair('pinned', TJSONBool.Create(Col.Pinned));
+      if Col.PinnedRight then ColumnObj.AddPair('pinnedRight', TJSONBool.Create(True));
       ColumnObj.AddPair('titleCaption', Col.TitleCaption);
       ColumnObj.AddPair('displayFormat', Col.DisplayFormat);
       ColumnObj.AddPair('exportInclude', TJSONBool.Create(Col.ExportInclude));
@@ -270,6 +280,8 @@ begin
       ColumnObj.AddPair('maxValue', TJSONNumber.Create(Col.MaxValue));
       ColumnObj.AddPair('required', TJSONBool.Create(Col.Required));
       ColumnObj.AddPair('decimalPlaces', TJSONNumber.Create(Col.DecimalPlaces));
+      Style := TVittixColumnStyle.FromText(Col.StyleJson);
+      if Style.Assigned <> [] then ColumnObj.AddPair('style', Style.ToJson);
       Columns.AddElement(ColumnObj);
     end;
 
@@ -380,6 +392,8 @@ begin
           Col.SortIndex := ColObj.GetValue<Integer>('sortIndex', -1);
           Col.AggregationType := StringToAggregationType(ColObj.GetValue<string>('aggregationType', 'None'));
           Col.FooterText := ColObj.GetValue<string>('footerText', '');
+          Col.FooterPrefix := ColObj.GetValue<string>('footerPrefix', '');
+          Col.FooterSuffix := ColObj.GetValue<string>('footerSuffix', '');
           Col.HeaderBandPath := TVittixHeaderBands.NormalizePath(ColObj.GetValue<string>('headerBandPath', ''));
           Col.WordWrap := ColObj.GetValue<Boolean>('wordWrap', False);
           Col.SummaryExpression := ColObj.GetValue<string>('summaryExpression', '');
@@ -387,6 +401,7 @@ begin
           // Schema v2 fields; v1 files (and files from future versions with
           // the fields removed) fall back to the pre-v2 defaults.
           Col.Pinned := ColObj.GetValue<Boolean>('pinned', False);
+          Col.PinnedRight := ColObj.GetValue<Boolean>('pinnedRight', False);
           Col.TitleCaption := ColObj.GetValue<string>('titleCaption', '');
           Col.DisplayFormat := ColObj.GetValue<string>('displayFormat', '');
           Col.ExportInclude := ColObj.GetValue<Boolean>('exportInclude', True);
@@ -403,6 +418,9 @@ begin
           Col.MaxValue := ColObj.GetValue<Double>('maxValue', 0);
           Col.Required := ColObj.GetValue<Boolean>('required', False);
           Col.DecimalPlaces := ColObj.GetValue<Integer>('decimalPlaces', -1);
+          Col.StyleJson := '';
+          if ColObj.GetValue('style') is TJSONObject then
+            Col.StyleJson := ColObj.GetValue('style').ToJSON;
           Result.Columns.Add(Col);
         end;
     finally

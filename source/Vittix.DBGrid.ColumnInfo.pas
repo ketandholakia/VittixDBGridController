@@ -10,7 +10,7 @@ uses
   System.Math,
   System.JSON,
   Vcl.Graphics,
-  Data.DB, Vittix.DBGrid.Header.Bands;
+  Data.DB, Vittix.DBGrid.Header.Bands, Vittix.DBGrid.ColumnStyle;
 
 type
   TVittixCellConditionOperator = (
@@ -142,12 +142,15 @@ type
     FHasFilter: Boolean;
     FAggregationType: TVittixAggregationType;
     FFooterText: string;
+    FFooterPrefix: string;
+    FFooterSuffix: string;
     FSummaryExpression: string;
     FWordWrap: Boolean;
     FHeaderBandPath: string;
     FCellConditions: TVittixDBGridCellConditions;
     // Layout schema v2 column settings
     FPinned: Boolean;
+    FPinnedRight: Boolean;
     FTitleCaption: string;
     FDisplayFormat: string;
     FExportInclude: Boolean;
@@ -161,18 +164,23 @@ type
     FMaxValue: Double;
     FRequired: Boolean;
     FDecimalPlaces: Integer;
+    FStyle: TVittixColumnStyle;
     // Runtime-only accumulator state (not streamed)
     FAggregation: TVittixAggregation;
     procedure SetHeaderBandPath(const Value: string);
     procedure SetWordWrap(Value: Boolean);
     procedure SetPinned(Value: Boolean);
+    procedure SetPinnedRight(Value: Boolean);
     procedure SetTitleCaption(const Value: string);
     procedure SetDisplayFormat(const Value: string);
     procedure SetFooterText(const Value: string);
+    procedure SetFooterPrefix(const Value: string);
+    procedure SetFooterSuffix(const Value: string);
     procedure SetSummaryExpression(const Value: string);
     procedure SetAggregationType(Value: TVittixAggregationType);
     procedure SetExportInclude(Value: Boolean);
     procedure SetExportCaption(const Value: string);
+    procedure SetStyle(const Value: TVittixColumnStyle);
     procedure SetCellConditions(const Value: TVittixDBGridCellConditions);
   protected
     function GetDisplayName: string; override;
@@ -210,6 +218,14 @@ type
 
     property FooterText: string
       read FFooterText write SetFooterText;
+
+    /// <summary>Text put directly before and after the column's footer total,
+    /// also in exports and group subtotals. Include any space, as in
+    /// ' kg'.</summary>
+    property FooterPrefix: string
+      read FFooterPrefix write SetFooterPrefix;
+    property FooterSuffix: string
+      read FFooterSuffix write SetFooterSuffix;
     property CellConditions: TVittixDBGridCellConditions read FCellConditions write SetCellConditions;
 
     /// <summary>Column belongs to the frozen (fixed left) region. The grid
@@ -217,6 +233,12 @@ type
     /// visible columns.</summary>
     property Pinned: Boolean
       read FPinned write SetPinned default False;
+
+    /// <summary>Column belongs to the region frozen at the right. The grid
+    /// derives its RightFrozenColumns count from the trailing run of these
+    /// among the visible columns.</summary>
+    property PinnedRight: Boolean
+      read FPinnedRight write SetPinnedRight default False;
 
     /// <summary>Custom title caption applied to the grid column by
     /// ApplyLayout. Empty leaves the column's own caption untouched.</summary>
@@ -274,6 +296,11 @@ type
     property DecimalPlaces: Integer
       read FDecimalPlaces write FDecimalPlaces default -1;
   public
+    /// <summary>Fonts, colors and alignment chosen at run time. Saved in
+    /// layouts, not in the DFM. TVittixDBGrid.ApplyColumnOverrides puts it on
+    /// the column.</summary>
+    property Style: TVittixColumnStyle read FStyle write SetStyle;
+
     // Runtime aggregation results (direct field access keeps record member
     // calls like Aggregation.Clear mutating the backing field)
     property Aggregation: TVittixAggregation
@@ -480,6 +507,7 @@ begin
   FSortOrder := vsoNone;
   FSortIndex := -1;
   FPinned := False;
+  FPinnedRight := False;
   FTitleCaption := '';
   FDisplayFormat := '';
   FExportInclude := True;
@@ -518,6 +546,13 @@ begin
   Changed(False);
 end;
 
+procedure TVittixDBGridColumnInfo.SetPinnedRight(Value: Boolean);
+begin
+  if FPinnedRight = Value then Exit;
+  FPinnedRight := Value;
+  Changed(False);
+end;
+
 procedure TVittixDBGridColumnInfo.SetTitleCaption(const Value: string);
 begin
   if FTitleCaption = Value then Exit;
@@ -536,6 +571,20 @@ procedure TVittixDBGridColumnInfo.SetFooterText(const Value: string);
 begin
   if FFooterText = Value then Exit;
   FFooterText := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetFooterPrefix(const Value: string);
+begin
+  if FFooterPrefix = Value then Exit;
+  FFooterPrefix := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetFooterSuffix(const Value: string);
+begin
+  if FFooterSuffix = Value then Exit;
+  FFooterSuffix := Value;
   Changed(False);
 end;
 
@@ -564,6 +613,13 @@ procedure TVittixDBGridColumnInfo.SetExportCaption(const Value: string);
 begin
   if FExportCaption = Value then Exit;
   FExportCaption := Value;
+  Changed(False);
+end;
+
+procedure TVittixDBGridColumnInfo.SetStyle(const Value: TVittixColumnStyle);
+begin
+  if FStyle = Value then Exit;
+  FStyle := Value;
   Changed(False);
 end;
 
@@ -598,11 +654,14 @@ begin
     FHasFilter := Src.HasFilter;
     FAggregationType := Src.AggregationType;
     FFooterText := Src.FooterText;
+    FFooterPrefix := Src.FooterPrefix;
+    FFooterSuffix := Src.FooterSuffix;
     FSummaryExpression := Src.SummaryExpression;
     FWordWrap := Src.WordWrap;
     FHeaderBandPath := Src.HeaderBandPath;
     FCellConditions.Assign(Src.CellConditions);
     FPinned := Src.Pinned;
+    FPinnedRight := Src.PinnedRight;
     FTitleCaption := Src.TitleCaption;
     FDisplayFormat := Src.DisplayFormat;
     FExportInclude := Src.ExportInclude;
@@ -615,6 +674,7 @@ begin
     FMaxValue := Src.MaxValue;
     FRequired := Src.Required;
     FDecimalPlaces := Src.DecimalPlaces;
+    FStyle := Src.Style;
     // We do NOT copy the runtime Aggregation results, only metadata
   end
   else

@@ -31,6 +31,8 @@ uses
   // Vittix
   Vittix.DBGrid.ColumnInfo,
   Vittix.DBGrid.ColumnChooser,
+  Vittix.DBGrid.ColumnStyle,
+  Vittix.DBGrid.ColumnSettings.Dialog,
   Vittix.DBGrid.Editors,
   Vittix.DBGrid.Sort.Engine,
   Vittix.DBGrid.Filter.Engine,
@@ -383,6 +385,10 @@ type
     procedure ApplyState;
     /// <summary>Opens the column chooser for the attached grid.</summary>
     procedure ShowColumnChooser;
+    /// <summary>Opens the column settings dialog with Column selected; nil
+    /// selects the current column. Works whatever AllowColumnSettings is.
+    /// Returns True when settings were applied.</summary>
+    function ShowColumnSettings(Column: TColumn = nil): Boolean;
     /// <summary>Sets the global search text used alongside column filters
     /// and refreshes the active filter route.</summary>
     procedure ApplyColumnFilterText(const FieldName, Text: string);
@@ -654,7 +660,7 @@ type
 implementation
 
 uses
-  // Implementation-only on purpose: TVittixDBGrid needs this unit in its
+  Vittix.DBGrid.Strings, // Implementation-only on purpose: TVittixDBGrid needs this unit in its
   // interface (strongly typed Controller property), so this unit must not
   // reference Vittix.DBGrid in its own interface section.
   System.StrUtils,
@@ -1526,11 +1532,11 @@ begin
   if not (FState.Grid is TVittixDBGrid) or (FState.FilterEngine = nil) or not FActive then
     raise EInvalidOp.Create('An active grid filter controller is required');
   Source := FState.Dataset; Generation := FState.DataScopeGeneration;
-  if (Source = nil) or not Source.Active then raise EInvalidOp.Create('Open a dataset before filtering');
-  if Source.State <> dsBrowse then raise EInvalidOp.Create('Post or cancel the dataset edit before filtering');
+  if (Source = nil) or not Source.Active then raise EInvalidOp.Create(SVittixOpenDatasetFirst);
+  if Source.State <> dsBrowse then raise EInvalidOp.Create(SVittixFinishEditFirst);
   if (FFilterSets.ActiveName <> '') or (Length(FState.FilterEngine.GetStoredGroups) > 0) then
-    raise EInvalidOp.Create('Clear the saved/group filter before editing column filters');
-  if FState.FilterEngine.GlobalSearchText <> '' then raise EInvalidOp.Create('Clear global search before editing column filters');
+    raise EInvalidOp.Create(SVittixClearSetFirst);
+  if FState.FilterEngine.GlobalSearchText <> '' then raise EInvalidOp.Create(SVittixClearSearchFirst);
   Info := VittixGrid(FState.Grid).ColumnInfo.FindByFieldName(FieldName);
   if (Info = nil) or (Source.FindField(FieldName) = nil) then
     raise EArgumentException.Create('Unknown filter field: ' + FieldName);
@@ -1684,6 +1690,16 @@ begin
   begin
     CopySelectionToClipboard(ssShift in Shift);
     Key := 0;
+    Exit(True);
+  end;
+
+  if (((Key = Ord('V')) and ([ssCtrl, ssAlt, ssShift] * Shift = [ssCtrl])) or
+      ((Key = VK_INSERT) and ([ssCtrl, ssAlt, ssShift] * Shift = [ssShift]))) and
+     (FState.Grid is TVittixDBGrid) and TVittixDBGrid(FState.Grid).AllowPaste and
+     not ShouldBypassClipboardShortcut(FState.Grid.EditorMode, State) then
+  begin
+    Key := 0;
+    TVittixDBGrid(FState.Grid).PasteFromClipboard;
     Exit(True);
   end;
 
@@ -2066,6 +2082,7 @@ begin
     FPersistence.ApplyColumns(FState.Grid, VittixGrid(FState.Grid).ColumnInfo, State,
       procedure(Column: TColumn; OldIndex, NewIndex: Integer)
       begin DoColumnMoved(Column, OldIndex, NewIndex) end);
+    VittixGrid(FState.Grid).ApplyColumnOverrides;
     // Grid visual properties delegate to this controller (single source of
     // truth), so pushing through the grid setters is sufficient.
     VittixGrid(FState.Grid).FooterVisible := State.FooterVisible;
@@ -2214,6 +2231,7 @@ begin
   VittixGrid(FState.Grid).ColumnBandsVisible := False;
   VittixGrid(FState.Grid).DataRowLines := 1;
   VittixGrid(FState.Grid).MasterDetail.Enabled := False;
+  VittixGrid(FState.Grid).ClearColumnOverrides;
 
   FState.Grid.Columns.BeginUpdate;
   try
@@ -2238,6 +2256,8 @@ begin
         Info.WordWrap := False;
         Info.HeaderBandPath := '';
         Info.FooterText := '';
+        Info.FooterPrefix := '';
+        Info.FooterSuffix := '';
         Info.CellConditions.Clear;
       end;
     end;
@@ -2248,6 +2268,15 @@ begin
   if Assigned(FState.AggregationEngine) then FState.AggregationEngine.Clear;
   Clear;
   GridLayoutChanged;
+end;
+
+function TVittixDBGridController.ShowColumnSettings(Column: TColumn): Boolean;
+begin
+  Result := False;
+  if not Assigned(FState.Grid) or (FState.Grid.Columns.Count = 0) then Exit;
+  if Column = nil then
+    Column := FState.Grid.Columns[Max(0, FState.Grid.SelectedIndex)];
+  Result := TVittixDBGridColumnSettingsForm.Execute(FState.Grid, Column.FieldName);
 end;
 
 procedure TVittixDBGridController.ShowColumnChooser;

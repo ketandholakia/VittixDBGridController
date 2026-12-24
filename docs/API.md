@@ -91,11 +91,16 @@ source/binary compatibility limits.
 | Member | Purpose |
 | --- | --- |
 | `ColumnInfo` | Per-field sort, filter, aggregation, display, editor, and export metadata; match entries by `FieldName`. Published and streamed into the DFM (collection editor); `FilterText`, `HasFilter`, `SortOrder` and `SortIndex` are runtime-only and not stored. Assigning a collection copies its entries. |
+| `ColumnInfo[I].FooterPrefix`, `FooterSuffix` | Text directly before and after a column's footer total and group subtotals, also in exports. |
 | `FooterVisible`, `AlternatingRowColors`, `AlternateRowColor` | Footer and row appearance. |
 | `FrozenColumns`, `FreezeUpToColumn`, `UnfreezeAll`, `RefreshFrozenColumns` | Keep a leading run of visible columns fixed. |
+| `RightFrozenColumns`, `FreezeFromColumn`, `FirstRightFrozenIndex` | Keep the last visible columns fixed at the right. `UnfreezeAll` clears both regions. |
 | `ShowSortArrows`, `ShowFilterIndicators`, `HeaderMenu` | Header decoration and right-click menu (all default True). `AutoFitColumn`/`AutoFitAllColumns` size columns to content. |
 | `IncrementalSearch`, `IncrementalSearchMode`, `IncrementalSearchTimeout` | Type-ahead locate behavior. `IncrementalSearchMode` is `ismAuto` (search only when the grid cannot edit; default), `ismAlways`, or `ismOff`. |
 | `CopyIncludeHeaders` | Include headers for plain Ctrl+C; Ctrl+Shift+C includes them regardless. |
+| `AllowColumnSettings` | Add "Column Settings..." to the header menu. Default False. |
+| `ApplyColumnOverrides`, `ClearColumnOverrides`, `ColumnDefaults` | Show captions, formats and `ColumnInfo.Style` changed in code; drop them all; read a column's original look. |
+| `AllowPaste` | Let Ctrl+V and Shift+Insert paste copied spreadsheet cells. Default False. |
 | `FilterMode` | `vcmClient` (default), `vcmServer`, or `vcmAuto` routing. Set `Controller.Provider` before using server routing. |
 | `LayoutStorageFileName`, `ChooserStateFileName`, `FilterHistoryFileName`, `FilterSetsFileName`, `PersistenceRootPath` | Per-grid persistence locations. |
 
@@ -127,7 +132,9 @@ Use `Grid.Controller` for these operations:
 | Remove filters and sorting | `Clear` |
 | Set a column's footer aggregation | `SetColumnAggregation(Column, Aggregation)` |
 | Open the column chooser | `ShowColumnChooser` |
+| Open the column settings, at a column if given | `ShowColumnSettings(Column)` |
 | Copy current cell or selected rows as TSV | `CopySelectionToClipboard(IncludeHeaders)` |
+| Paste cells from the current cell on | `Grid.PasteFromClipboard`, `Grid.PasteText(Text)`; return the rows written, raise `EVittixPasteError` |
 | Save, apply, or delete named filter sets | `SaveCurrentFilterAs`, `ApplyFilterSet`, `DeleteFilterSet` |
 
 `CaptureLayout` and `ApplyLayout` transfer layout state objects. The stream
@@ -136,13 +143,15 @@ JSON. `SaveLayoutToFile` and `LoadLayoutFromFile` resolve an empty file name
 from `LayoutStorageFileName`, then `PersistenceRootPath\layout.json`. They
 raise `EVittixLayoutError` when neither path is configured; loading a missing
 file is a no-op. `ResetLayout` restores default column order, visibility, and
-widths and clears sorting, filters, and footer aggregates.
+widths, brings back the original captions, formats, fonts, colors and
+alignments, and clears sorting, filters, and footer aggregates.
 
 ## Dialogs and export
 
 `TfrmExportDialog.Execute(Grid)` opens the export dialog for a grid with an
 active dataset. `TVittixDBGridColumnChooserForm.Execute(Grid)` opens the
-column chooser. `TVittixDBGridFilterPopup.Execute(Owner, ColumnInfo)` edits a
+column chooser. `TVittixDBGridColumnSettingsForm.Execute(Grid)` opens the
+column settings. `TVittixDBGridFilterPopup.Execute(Owner, ColumnInfo)` edits a
 column filter. These dialogs are also reached through the grid and controller
 UI. For direct export without a dialog, use `TVittixDBGridExporter` in
 [`source/Vittix.DBGrid.Export.Engine.pas`](../source/Vittix.DBGrid.Export.Engine.pas).
@@ -434,6 +443,14 @@ end;
 `Vittix.DBGrid.Filter.Engine` builds the `@in:` / `@notin:` filter text, and
 `VittixFilterTryParseList` reads its payload. See
 [matching and server rules](../README.md#checklist-filter).
+
+## Cell tooltips
+
+`Grid.CellTooltips := True` shows a data cell's full text as a hint when it does
+not fit, including the content of a memo drawn as a placeholder. It turns
+`ShowHint` on. Text is measured as the default drawing shows it, so a custom
+`OnDrawColumnCell` that draws something else still gets the field's text.
+Tooltips stop at 2,000 characters. Titles have none.
 
 ## Column filter row
 

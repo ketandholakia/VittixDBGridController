@@ -140,7 +140,7 @@ implementation
 uses
   // Implementation-only on purpose: Vittix.DBGrid.Controller (which this
   // unit's interface is used by) requires TVittixDBGrid in its interface.
-  System.Math,
+  Vittix.DBGrid.Strings, System.Math,
   System.Variants,
   Vittix.DBGrid,
   Vittix.DBGrid.Provider,
@@ -330,29 +330,16 @@ end;
 function TVittixDBGridFooterPanel.GetColumnRect(AColumn: TColumn): TRect;
 var
   GridRect: TRect;
-  VisibleIndex: Integer;
-  I: Integer;
 begin
   Result := Rect(0, 0, 0, 0);
   if (VittixGrid(FGrid) = nil) or not Assigned(AColumn) then
     Exit;
 
-  VisibleIndex := 0;
-  for I := 0 to FGrid.Columns.Count - 1 do
-  begin
-    if not FGrid.Columns[I].Visible then
-      Continue;
-
-    if FGrid.Columns[I] = AColumn then
-      Break;
-
-    Inc(VisibleIndex);
-  end;
-
   // CellRect gives the actual painted grid cell geometry, including indicator
   // offset and current grid line spacing. Convert it into footer-local coords.
+  // Hidden columns keep their place in the grid, so the index counts them too.
   GridRect := VittixGrid(FGrid).GetCellRect(
-    VisibleIndex + VittixGrid(FGrid).GetIndicatorOffset,
+    AColumn.Index + VittixGrid(FGrid).GetIndicatorOffset,
     1
   );
   Result := Rect(
@@ -367,14 +354,14 @@ class function TVittixDBGridFooterPanel.AggregationCaption(
   Agg: TVittixAggregationType): string;
 begin
   case Agg of
-    vatNone:  Result := 'Clear aggregation';
-    vatCount: Result := 'Count';
-    vatSum:   Result := 'Sum';
-    vatAvg:   Result := 'Average';
-    vatMin:   Result := 'Minimum';
-    vatMax:   Result := 'Maximum';
+    vatNone:  Result := SVittixClearAggregation;
+    vatCount: Result := SVittixCount;
+    vatSum:   Result := SVittixSum;
+    vatAvg:   Result := SVittixAverage;
+    vatMin:   Result := SVittixMinimum;
+    vatMax:   Result := SVittixMaximum;
   else
-    Result := 'Aggregation';
+    Result := SVittixAggregation;
   end;
 end;
 
@@ -504,7 +491,8 @@ begin
 
     InflateRect(R, -4, 0);
 
-    DrawFlags := DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS;
+    DrawFlags := DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or
+      DT_NOPREFIX;
     if UseRightToLeftAlignment then
       DrawFlags := DrawFlags or DT_RTLREADING;
 
@@ -597,7 +585,7 @@ begin
 
   if Info.FooterText <> '' then
     Result := Info.FooterText
-  else if Info.SummaryExpression <> '' then Result := 'Expression'
+  else if Info.SummaryExpression <> '' then Result := SVittixExpression
   else
     Result := AggregationCaption(Info.AggregationType);
 end;
@@ -632,32 +620,32 @@ begin
   Info := VittixGrid(FGrid).ColumnInfoByColumn(FContextColumn);
 
   Item := TMenuItem.Create(FPopup);
-  Item.Caption := '&Clear aggregation';
+  Item.Caption := SVittixMenuClearAggregation;
   Item.ShortCut := TextToShortCut('Del');
   Item.Tag := Ord(vatNone);
   Item.OnClick := PopupClearClick;
   FPopup.Items.Add(Item);
 
   Item := TMenuItem.Create(FPopup);
-  Item.Caption := 'Clear &all aggregations';
+  Item.Caption := SVittixMenuClearAllAggregations;
   Item.ShortCut := TextToShortCut('Ctrl+Del');
   Item.OnClick := PopupClearAllClick;
   FPopup.Items.Add(Item);
 
   Item := TMenuItem.Create(FPopup);
-  Item.Caption := '&Copy aggregation';
+  Item.Caption := SVittixMenuCopyAggregation;
   Item.ShortCut := TextToShortCut('Ctrl+C');
   Item.OnClick := PopupCopyClick;
   FPopup.Items.Add(Item);
 
   Item := TMenuItem.Create(FPopup);
-  Item.Caption := 'Copy &all aggregations';
+  Item.Caption := SVittixMenuCopyAllAggregations;
   Item.ShortCut := TextToShortCut('Ctrl+Shift+C');
   Item.OnClick := PopupCopyAllClick;
   FPopup.Items.Add(Item);
 
   Item := TMenuItem.Create(FPopup);
-  Item.Caption := 'Copy footer &summary';
+  Item.Caption := SVittixMenuCopySummary;
   Item.ShortCut := TextToShortCut('Ctrl+Shift+F');
   Item.OnClick := PopupCopySummaryClick;
   FPopup.Items.Add(Item);
@@ -1030,28 +1018,28 @@ begin
       veasEmpty: Exit;
       veasOverflow:
         begin
-          Result := 'Sum: Overflow';
+          Result := Format(SVittixSumValue, [SVittixOverflow]);
           Exit;
         end;
       veasInvalid:
         begin
-          Result := 'Sum: Invalid value';
+          Result := Format(SVittixSumValue, [SVittixInvalidValue]);
           Exit;
         end;
       veasUnsupported:
         begin
-          Result := 'Sum: Unsupported';
+          Result := Format(SVittixSumValue, [SVittixUnsupported]);
           Exit;
         end;
     end;
     if VarIsNull(Exact.Value) then Exit;
     if FSelectionExactTypes[AIndex] = vatCount then
-      Exit('Count: ' + VarToStr(Exact.Value));
+      Exit(Format(SVittixCountValue, [VarToStr(Exact.Value)]));
     if VarType(Exact.Value) = varFMTBcd then
-      Result := 'Sum: ' + BcdToStr(VarToBcd(Exact.Value),
-        TFormatSettings.Invariant)
+      Result := Format(SVittixSumValue, [BcdToStr(VarToBcd(Exact.Value),
+        TFormatSettings.Invariant)])
     else
-      Result := 'Sum: ' + VarToStr(Exact.Value);
+      Result := Format(SVittixSumValue, [VarToStr(Exact.Value)]);
     Exit;
   end;
 
@@ -1064,10 +1052,11 @@ begin
   begin
     Value := Agg.GetValue(vatSum);
     if VarIsNull(Value) then Exit('');
-    Result := 'Sum: ' + FormatVittixNumericValue('#,##0.00', Value);
+    Result := Format(SVittixSumValue,
+      [FormatVittixNumericValue('#,##0.00', Value)]);
   end
   else
-    Result := 'Count: ' + IntToStr(Agg.Count);
+    Result := Format(SVittixCountValue, [IntToStr(Agg.Count)]);
 end;
 
 function TVittixDBGridFooterPanel.GetSelectionAggregateText(

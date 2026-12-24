@@ -144,7 +144,7 @@ type
 
 implementation
 
-uses Winapi.Windows, Vcl.Graphics, System.Math,
+uses Winapi.Windows, Vcl.Graphics, Vittix.DBGrid.Strings, System.Math,
   Vittix.DBGrid.Styles, Vittix.DBGrid.Renderer;
 
 constructor TVittixMasterDetailSettings.Create(Change: TNotifyEvent);
@@ -268,7 +268,7 @@ begin
   try
     RowCount:=2;
     for I:=0 to ColCount-1 do Cells[I,1]:='';
-    Cells[1,1]:='Master-detail pending';
+    Cells[1,1]:=SVittixMasterDetailPending;
   finally FUpdating:=False end;
 end;
 procedure TVittixDBGridDetailView.InvalidateRows;
@@ -283,7 +283,7 @@ begin
   FTimer.Enabled:=False;
   if Busy or (FSettings=nil) or not FSettings.Enabled then Exit;
   if (FLink.DataSet<>nil) and (FLink.DataSet.State in dsEditModes) then
-  begin Cells[1,1]:='Finish editing to refresh master-detail'; Exit end;
+  begin Cells[1,1]:=SVittixMasterDetailFinishEdit; Exit end;
   try RefreshMasters except on E: Exception do begin { inline status and LastError } end end;
 end;
 procedure TVittixDBGridDetailView.Configure(Grid: TDBGrid; Settings: TVittixMasterDetailSettings;
@@ -403,7 +403,7 @@ begin
   FTimer.Enabled:=False; ClearSnapshot; FLastError:=''; FDirty:=False; FBuilding:=True;
   try
     try Build; FValid:=True; Inc(FBuildCount); FillRows;
-    except on E: Exception do begin ClearSnapshot; SetError(E.Message); Cells[1,1]:='Master-detail: '+E.Message; raise end end;
+    except on E: Exception do begin ClearSnapshot; SetError(E.Message); Cells[1,1]:=Format(SVittixMasterDetailError,[E.Message]); raise end end;
   finally FBuilding:=False; NotifyIdle end;
 end;
 function TVittixDBGridDetailView.FindMaster(const Key: Variant): Integer;
@@ -526,9 +526,9 @@ begin
       for J:=1 to ColCount-1 do begin
         if J<=Length(Values) then Cells[J,I+1]:=Values[J-1] else Cells[J,I+1]:='';
       end;
-      if R.Kind=vmdEmpty then Cells[1,I+1]:='No detail records';
+      if R.Kind=vmdEmpty then Cells[1,I+1]:=SVittixNoDetailRecords;
     end;
-    if FRows.Count=0 then Cells[1,1]:='No master records';
+    if FRows.Count=0 then Cells[1,1]:=SVittixNoMasterRecords;
   finally FUpdating:=False end;
   Invalidate;
 end;

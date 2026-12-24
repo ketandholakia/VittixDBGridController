@@ -91,6 +91,7 @@ type
     // redundant and is skipped during the scan.
     FFilterHookActive: TFunc<Boolean>;
     FOnFormatAggregation: TFormatAggregationEvent;
+    function TotalText(Info: TVittixDBGridColumnInfo; out HasValue: Boolean): string;
 
     procedure ObserveSummaries;
     procedure PublishSummaries;
@@ -206,7 +207,7 @@ type
 implementation
 
 uses
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Diagnostics, Vittix.DBGrid.Strings;
 
 function LocalAggregationTypeToString(Value: TVittixAggregationType): string;
 begin
@@ -1514,6 +1515,17 @@ end;
 function TVittixDBGridAggregationEngine.GetAggregationDisplayText(
   Info: TVittixDBGridColumnInfo): string;
 var
+  HasValue: Boolean;
+begin
+  Result := TotalText(Info, HasValue);
+  // Not around messages such as 'Overflow'.
+  if HasValue and (Result <> '') then
+    Result := Info.FooterPrefix + Result + Info.FooterSuffix;
+end;
+
+function TVittixDBGridAggregationEngine.TotalText(
+  Info: TVittixDBGridColumnInfo; out HasValue: Boolean): string;
+var
   V: Variant;
   Field: TField;
   Fmt: string;
@@ -1521,6 +1533,7 @@ var
   Exact: TVittixExactAggregateResult;
 begin
   Result := '';
+  HasValue := False;
   if not Assigned(Info) then Exit;
 
   if (FNumericMode = vanExact) or (Info.SummaryExpression <> '') then
@@ -1530,17 +1543,17 @@ begin
       veasEmpty: Exit;
       veasOverflow:
         begin
-          Result := 'Overflow';
+          Result := SVittixOverflow;
           Exit;
         end;
       veasInvalid:
         begin
-          Result := 'Invalid value';
+          Result := SVittixInvalidValue;
           Exit;
         end;
       veasUnsupported:
         begin
-          Result := 'Unsupported';
+          Result := SVittixUnsupported;
           Exit;
         end;
     end;
@@ -1550,6 +1563,7 @@ begin
     V := GetAggregation(Info);
 
   if VarIsNull(V) then Exit;
+  HasValue := True;
 
   // Allow custom formatting
   if Assigned(FOnFormatAggregation) then

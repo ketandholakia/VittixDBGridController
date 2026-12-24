@@ -69,7 +69,7 @@ type
 
 implementation
 
-uses Winapi.Windows, System.Math, Vittix.DBGrid.Styles,
+uses Winapi.Windows, System.Math, Vittix.DBGrid.Strings, Vittix.DBGrid.Styles,
   Vittix.DBGrid.Filter.Engine;
 
 // Checklist filters are summarised; their text is not meant for typing.
@@ -88,8 +88,8 @@ begin
     VittixFilterTryParseList(Payload, Values, Blank);
   if not Result then Exit;
   Count := Length(Values) + Ord(Blank);
-  if Mode = vfmInList then Summary := Format('%d selected', [Count])
-  else Summary := Format('%d excluded', [Count]);
+  if Mode = vfmInList then Summary := Format(SVittixCountSelected, [Count])
+  else Summary := Format(SVittixCountExcluded, [Count]);
 end;
 
 procedure TVittixColumnFilterEdit.CMWantSpecialKey(var Message: TMessage);
@@ -143,7 +143,7 @@ begin
   Edit.Font.Color := TVittixStylePalette.TextColor(Self);
   if Edit.FError <> '' then Edit.Font.Color := TVittixStylePalette.ErrorColor(Self);
   if Edit.FError <> '' then Edit.Hint := Edit.FError
-  else Edit.Hint := Edit.FieldName + ': Enter applies; Esc reloads; Ctrl+Delete clears';
+  else Edit.Hint := Format(SVittixFilterRowHint, [Edit.FieldName]);
 end;
 
 procedure TVittixDBGridFilterRow.SyncColumns(const Columns: TArray<TVittixFilterRowColumn>);
@@ -165,7 +165,7 @@ begin
         Edit.FFieldName := Columns[I].FieldName; Edit.Parent := Self;
         Edit.MaxLength := 4096; Edit.OnChange := Changed;
         Edit.OnKeyDown := EditorKeyDown; Edit.OnKeyPress := EditorKeyPress;
-        Edit.ShowHint := True; Edit.TextHint := 'Filter (Enter)';
+        Edit.ShowHint := True; Edit.TextHint := SVittixFilterRowPrompt;
         if Assigned(FRead) then Edit.FBaseline := FRead(Edit.FieldName);
         Edit.Text := Edit.FBaseline;
       end;
@@ -213,7 +213,7 @@ begin
         (FLink.DataSet.FindField(Edit.FieldName) <> nil);
       StyleEditor(Edit);
       if Edit.ReadOnly then
-        Edit.Hint := Edit.FieldName + ': checklist filter; Ctrl+Delete clears';
+        Edit.Hint := Format(SVittixFilterRowListHint, [Edit.FieldName]);
       if Reason <> '' then Edit.Hint := Reason;
     end;
   finally FSyncing := False end;
@@ -243,7 +243,7 @@ begin
       if Reason <> '' then raise EInvalidOp.Create(Reason);
       if not Assigned(FApply) or not Assigned(FRead) then raise EInvalidOp.Create('Filter row is not bound');
       if FRead(FieldName) <> Baseline then
-        raise EInvalidOp.Create('Filter changed elsewhere; press Escape to reload it');
+        raise EInvalidOp.Create(SVittixFilterChangedElsewhere);
       ContextChecked := True;
       FApply(FieldName, Text);
       Edit := EditorForField(FieldName);

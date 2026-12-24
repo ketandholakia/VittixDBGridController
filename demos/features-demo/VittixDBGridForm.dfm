@@ -197,11 +197,20 @@ object frmVittixDemo: TfrmVittixDemo
       object btnColumnChooser: TButton
         Left = 8
         Top = 70
-        Width = 209
+        Width = 101
         Height = 25
         Caption = 'Column Chooser...'
         TabOrder = 2
         OnClick = btnColumnChooserClick
+      end
+      object btnColumnSettings: TButton
+        Left = 115
+        Top = 70
+        Width = 102
+        Height = 25
+        Caption = 'Column Settings...'
+        TabOrder = 3
+        OnClick = btnColumnSettingsClick
       end
     end
     object grpExport: TGroupBox

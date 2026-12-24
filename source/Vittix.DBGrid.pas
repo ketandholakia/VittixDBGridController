@@ -17,6 +17,7 @@ uses
   Vcl.Menus,
   Data.DB,
   Vittix.DBGrid.ColumnInfo,
+  Vittix.DBGrid.ColumnStyle,
   Vittix.DBGrid.Filter.Engine, Vittix.DBGrid.Header.Bands,
   Vittix.DBGrid.Paging.GlobalScroll,
   Vittix.DBGrid.Provider,
@@ -35,6 +36,16 @@ type
     PersistTriggers: TVittixPersistTriggers;
     LayoutSchemaVersion: Integer;
     AutoSaveDebounceMs: Cardinal;
+  end;
+
+  // Horizontal arrangement while columns are frozen at the right; all
+  // columns are raw grid columns.
+  TSideLayout = record
+    Scrolling: TArray<Integer>;
+    Right: TArray<Integer>;
+    Room: Integer;        // width available to the scrolling columns
+    LineWidth: Integer;
+    MaxScroll: Integer;
   end;
 
   /// <summary>VCL data grid with controller-owned sorting, filtering,
@@ -62,10 +73,15 @@ type
     FIncrementalSearchMode: TVittixIncrementalSearchMode;
     FIncrementalSearchTimeout: Integer;
     FCopyIncludeHeaders: Boolean;
+    FAllowPaste: Boolean;
+    FAllowColumnSettings: Boolean;
+    FOverrides: TVittixColumnOverrides;
     // Header decoration (sort arrows, filter funnels/buttons, context menu)
     FShowSortArrows: Boolean;
     FShowFilterIndicators: Boolean;
     FHeaderMenu: Boolean;
+    FCellTooltips: Boolean;
+    FTooltipCol, FTooltipRow: Integer;
     FFilterPopupStyle: TVittixFilterPopupStyle;
     FFilterListMaxValues: Integer;
     FOnGetFilterValues: TVittixGetFilterValuesEvent;
@@ -81,6 +97,15 @@ type
     // underlying TCustomGrid.FixedCols is derived, not stored.
     FFrozenColumns: Integer;
     FOnFrozenColumnsChanged: TNotifyEvent;
+    // Columns frozen at the right. TCustomGrid cannot fix columns there, so
+    // while the count is not zero the grid scrolls sideways itself: LeftCol
+    // stays put, scrolled-out columns get a raw width of -1 (like hidden
+    // ones) and the last scrolling column is cut to fit. Everything the VCL
+    // derives from ColWidths then agrees. Column.Width keeps the real width.
+    FRightFrozenColumns: Integer;
+    FSideScroll: Integer;             // scrolling columns hidden at the left
+    FSideWidths: TArray<Integer>;     // raw widths as laid out; nil when off
+    FSideUpdating: Boolean;
     // Bottom strip reserved for the sibling footer panel inside this grid's
     // client area (0 when the footer is hidden or absent).
     FFooterReserve: Integer;
@@ -92,6 +117,9 @@ type
     function InBandArea(X,Y: Integer): Boolean;
     procedure PaintColumnBands;
     procedure DrawBandLeaf(ACol: Integer; const R: TRect);
+    procedure DrawLeafTitle(ACol: Integer; const Cell: TRect);
+    function PaintsOwnTitle(ACol: Integer): Boolean;
+    function OverrideFontVisible: Boolean;
     procedure SetDataRowLines(Value: Integer);
     procedure SyncDataRowHeight;
     procedure SetFilterRowVisible(Value: Boolean);
@@ -104,6 +132,7 @@ type
     procedure DrawSelectionCheckbox(ARow: Integer; const Cell: TRect);
     function CheckboxMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean;
     procedure SetMasterDetail(Value: TVittixMasterDetailSettings);
+    procedure SetCellTooltips(Value: Boolean);
     procedure SetOnLoadDetails(Value: TVittixLoadDetailsEvent);
     procedure MasterDetailChanged(Sender: TObject);
     procedure SetGrouping(Value: TVittixGroupingSettings);
@@ -131,6 +160,15 @@ type
     function RawFrozenColCount(ANewCount: Integer): Integer;
     function VisibleDataColumnCount: Integer;
     procedure SyncPinnedFlags(ANewCount: Integer);
+    procedure SetRightFrozenColumns(const Value: Integer);
+    procedure SyncPinnedRightFlags;
+    function SideScrollActive: Boolean;
+    function SideLayout: TSideLayout;
+    procedure LayoutSideScroll;
+    procedure UpdateSideScrollBar(const ALayout: TSideLayout);
+    procedure SetSideScroll(AValue: Integer);
+    procedure ScrollColumnIntoView(ARawCol: Integer);
+    procedure SideColumnResized;
     procedure SetFilterSetsFileName(const Value: string);
     function GetOnFilterSetApplied: TVittixFilterSetAppliedEvent;
     procedure SetOnFilterSetApplied(const Value: TVittixFilterSetAppliedEvent);
@@ -182,11 +220,15 @@ type
     procedure Loaded; override;
     procedure Paint; override;
     procedure LayoutChanged; override;
+    procedure LinkActive(Value: Boolean); override;
     procedure Notification(AComponent: TComponent; Operation: TOperation); override;
     procedure CreateWnd; override;
     function CreateColumns: TDBGridColumns; override;
     procedure ColumnMoved(FromIndex, ToIndex: Longint); override;
     procedure ColWidthsChanged; override;
+    procedure SetColumnAttributes; override;
+    procedure ColEnter; override;
+    procedure TimedScroll(Direction: TGridScrollDirection); override;
 
     // Controller integration via virtual overrides instead of event-hooking:
     // application code can freely assign OnTitleClick/OnDrawColumnCell/etc.
@@ -206,9 +248,11 @@ type
     procedure KeyPress(var Key: Char); override;
     procedure ChangeScale(M, D: Integer; isDpiChange: Boolean); override;
     procedure WMVScroll(var Message: TWMVScroll); message WM_VSCROLL;
+    procedure WMHScroll(var Message: TWMHScroll); message WM_HSCROLL;
     procedure WMDpiChanged(var Message: TMessage); message WM_DPICHANGED;
     procedure WMNCCalcSize(var Message: TWMNCCalcSize); message WM_NCCALCSIZE;
     procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
+    procedure CMHintShow(var Message: TCMHintShow); message CM_HINTSHOW;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -252,6 +296,16 @@ type
     /// <summary>Protected on TCustomGrid — exposes cell pixel geometry
     /// without needing a cracker class.</summary>
     function GetCellRect(ACol, ARow: Integer): TRect;
+    /// <summary>The text CellTooltips shows for a data cell, addressed as
+    /// MouseCoord returns it; '' when the cell's text fits.</summary>
+    function CellTooltipText(ACol, ARow: Integer): string;
+    /// <summary>Pastes tab-separated text from the current cell on and returns
+    /// the number of rows written. Works whatever AllowPaste is. Raises
+    /// EVittixPasteError, before writing anything, when a cell is not
+    /// acceptable.</summary>
+    function PasteText(const AText: string): Integer;
+    /// <summary>PasteText with the clipboard's text.</summary>
+    function PasteFromClipboard: Integer;
 
     /// <summary>Maps an ABSOLUTE grid column index (as supplied by
     /// DrawCell and MouseCoord: the indicator column first, then the
@@ -269,8 +323,16 @@ type
     /// including AColumn (inclusive). A nil or hidden column is a no-op.</summary>
     procedure FreezeUpToColumn(Column: TColumn);
 
-    /// <summary>Removes the frozen region and clears every column's Pinned
-    /// flag.</summary>
+    /// <summary>Freezes AColumn and all visible columns after it at the
+    /// right. A nil or hidden column is a no-op.</summary>
+    procedure FreezeFromColumn(Column: TColumn);
+
+    /// <summary>Index in Columns of the first column frozen at the right;
+    /// Columns.Count when there is none.</summary>
+    function FirstRightFrozenIndex: Integer;
+
+    /// <summary>Removes both frozen regions and clears every column's Pinned
+    /// and PinnedRight flags.</summary>
     procedure UnfreezeAll;
 
     /// <summary>True when the multi-selection contains bookmarks that are
@@ -298,6 +360,17 @@ type
     /// controller after a layout restore or a column-chooser visibility
     /// change; applications hiding columns directly can call it too.</summary>
     procedure RefreshFrozenColumns;
+
+    /// <summary>Puts each ColumnInfo's TitleCaption, DisplayFormat and Style
+    /// on its column, and restores the original values for those that were
+    /// emptied. Call it after changing them in code. OnlyApplied limits it to
+    /// columns that already have an override in effect.</summary>
+    procedure ApplyColumnOverrides(OnlyApplied: Boolean = False);
+    /// <summary>Removes every Style, and the captions and formats in effect,
+    /// and restores the original values.</summary>
+    procedure ClearColumnOverrides;
+    /// <summary>What a column looks like without overrides.</summary>
+    function ColumnDefaults(Column: TColumn): TVittixColumnDefaults;
 
     /// <summary>Reserves AHeight pixels at the bottom of the grid's client
     /// area for the sibling footer panel. The reservation is applied in
@@ -374,12 +447,26 @@ type
     property CopyIncludeHeaders: Boolean
       read FCopyIncludeHeaders write FCopyIncludeHeaders default False;
 
+    /// <summary>Lets Ctrl+V and Shift+Insert paste copied spreadsheet cells
+    /// into the rows and columns from the current cell on.</summary>
+    property AllowPaste: Boolean read FAllowPaste write FAllowPaste default False;
+
+    /// <summary>Adds "Column Settings..." to the header menu, so users can
+    /// change captions, fonts, colors, alignment, order and more.</summary>
+    property AllowColumnSettings: Boolean
+      read FAllowColumnSettings write FAllowColumnSettings default False;
+
     /// <summary>Number of leading visible columns kept fixed while the rest
     /// of the grid scrolls horizontally (default 0). The setter clamps to
     /// 0..VisibleColumnCount-1 and marks the frozen columns as Pinned in
     /// ColumnInfo so the layout schema persists them.</summary>
     property FrozenColumns: Integer
       read FFrozenColumns write SetFrozenColumns default 0;
+    /// <summary>Number of visible columns frozen at the right edge. Clamped
+    /// so that at least one column scrolls. When the grid is too narrow for
+    /// them they scroll with the rest.</summary>
+    property RightFrozenColumns: Integer
+      read FRightFrozenColumns write SetRightFrozenColumns default 0;
 
     /// <summary>Draws sort-direction arrows (and the sort index for
     /// multi-column sorts) in the title row. Default True.</summary>
@@ -398,6 +485,11 @@ type
     /// used. Default True.</summary>
     property HeaderMenu: Boolean
       read FHeaderMenu write FHeaderMenu default True;
+
+    /// <summary>Shows a data cell's full text as a hint when it does not fit.
+    /// Setting it also turns ShowHint on.</summary>
+    property CellTooltips: Boolean
+      read FCellTooltips write SetCellTooltips default False;
 
     /// <summary>vfpChecklist opens the column filter as a list of values with
     /// tick boxes.</summary>
@@ -566,8 +658,9 @@ type
 implementation
 
 uses
-  Vcl.Forms,
-  System.Math,
+  Vittix.DBGrid.Strings, Vittix.DBGrid.Paste, Vittix.DBGrid.Clipboard,
+  Vcl.Forms, Vcl.Themes,
+  System.Math, System.UITypes,
   Vittix.DBGrid.Styles,
   Vittix.DBGrid.Diagnostics, Vittix.DBGrid.Selection, Vittix.DBGrid.Renderer;
 
@@ -602,20 +695,28 @@ end;
 
 procedure TVittixDBGrid.SyncDataRowHeight;
 var Measure: TBitmap; I, LineHeight, H: Integer; Titles: TArray<Integer>;
+  Info: TVittixDBGridColumnInfo; Grown: Boolean;
 begin
   if FSyncingDataRowHeight or (FDataRowLines < 1) or
     (csLoading in ComponentState) or (csDestroying in ComponentState) then Exit;
-  if (FDataRowLines = 1) and not FMultilineHeightActive then Exit;
+  Grown := OverrideFontVisible;
+  if (FDataRowLines = 1) and not FMultilineHeightActive and not Grown then Exit;
   FSyncingDataRowHeight := True;
   try
     Measure := TBitmap.Create;
     try
       Measure.Canvas.Font.Assign(Font);
       LineHeight := Measure.Canvas.TextHeight('Wg');
-      if FDataRowLines > 1 then
+      if (FDataRowLines > 1) or Grown then
         for I := 0 to Columns.Count - 1 do
           if Columns[I].Visible then
           begin
+            if FDataRowLines = 1 then
+            begin
+              // Designed fonts keep the height the VCL gives a single line.
+              Info := ColumnInfoByColumn(Columns[I]);
+              if (Info = nil) or not (vcsFont in Info.Style.Assigned) then Continue;
+            end;
             Measure.Canvas.Font.Assign(Columns[I].Font);
             LineHeight := Max(LineHeight, Measure.Canvas.TextHeight('Wg'));
           end;
@@ -631,8 +732,72 @@ begin
       DefaultRowHeight := H;
       for I := 0 to High(Titles) do RowHeights[I] := Titles[I];
     end;
-    FMultilineHeightActive := FDataRowLines > 1;
+    FMultilineHeightActive := (FDataRowLines > 1) or Grown;
   finally FSyncingDataRowHeight := False end;
+end;
+
+function TVittixDBGrid.OverrideFontVisible: Boolean;
+var
+  I: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  Result := False;
+  if FColumnsInfo = nil then Exit;
+  for I := 0 to Columns.Count - 1 do
+    if Columns[I].Visible then
+    begin
+      Info := ColumnInfoByColumn(Columns[I]);
+      if (Info <> nil) and (vcsFont in Info.Style.Assigned) then Exit(True);
+    end;
+end;
+
+procedure TVittixDBGrid.ApplyColumnOverrides(OnlyApplied: Boolean);
+var
+  I: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  if (FOverrides = nil) or (FColumnsInfo = nil) then Exit;
+  Columns.BeginUpdate;
+  try
+    for I := 0 to FColumnsInfo.Count - 1 do
+    begin
+      Info := FColumnsInfo[I];
+      if (Info.FieldName = '') or (OnlyApplied and not FOverrides.Applied(Info.FieldName)) then
+        Continue;
+      if FController <> nil then
+        FOverrides.Apply(FController.FindColumnByFieldName(Info.FieldName),
+          Info.TitleCaption, Info.DisplayFormat, Info.Style, CurrentPPI);
+    end;
+  finally
+    Columns.EndUpdate;
+  end;
+end;
+
+procedure TVittixDBGrid.ClearColumnOverrides;
+var
+  I: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  if (FOverrides = nil) or (FColumnsInfo = nil) then Exit;
+  FColumnsInfo.BeginUpdate;
+  try
+    for I := 0 to FColumnsInfo.Count - 1 do
+    begin
+      Info := FColumnsInfo[I];
+      Info.Style := TVittixColumnStyle.Empty;
+      if not FOverrides.Applied(Info.FieldName) then Continue;
+      Info.TitleCaption := '';
+      Info.DisplayFormat := '';
+    end;
+  finally
+    FColumnsInfo.EndUpdate;
+  end;
+  ApplyColumnOverrides(True);
+end;
+
+function TVittixDBGrid.ColumnDefaults(Column: TColumn): TVittixColumnDefaults;
+begin
+  Result := FOverrides.Defaults(Column, CurrentPPI);
 end;
 
 procedure TVittixDBGrid.DefaultDrawWrappedCell(const Rect: TRect; DataCol: Integer;
@@ -657,13 +822,13 @@ function TVittixDBGrid.FilterRowState: string;
 begin
   Result := '';
   if (FController = nil) or not FController.Active or (FController.FilterEngine = nil) then
-    Exit('Enable the grid controller before filtering');
+    Exit(SVittixEnableControllerFirst);
   if (DataSource = nil) or (DataSource.DataSet = nil) or not DataSource.DataSet.Active then
-    Exit('Open a dataset before filtering');
-  if DataSource.DataSet.State <> dsBrowse then Exit('Post or cancel the dataset edit before filtering');
+    Exit(SVittixOpenDatasetFirst);
+  if DataSource.DataSet.State <> dsBrowse then Exit(SVittixFinishEditFirst);
   if (FController.ActiveFilterSetName <> '') or (Length(FController.FilterEngine.GetStoredGroups) > 0) then
-    Exit('Clear the saved/group filter before editing column filters');
-  if FController.FilterEngine.GlobalSearchText <> '' then Exit('Clear global search before editing column filters');
+    Exit(SVittixClearSetFirst);
+  if FController.FilterEngine.GlobalSearchText <> '' then Exit(SVittixClearSearchFirst);
 end;
 
 procedure TVittixDBGrid.ApplyFilterRowText(const FieldName, Text: string);
@@ -712,7 +877,8 @@ begin
       if (FColumnsInfo<>nil) and (Columns[I].FieldName<>'') then Info:=FColumnsInfo.FindByFieldName(Columns[I].FieldName);
       Result[N].Path:=nil;
       if Info<>nil then Result[N].Path:=TVittixHeaderBands.ParsePath(Info.HeaderBandPath);
-      Result[N].ColumnIndex:=I; Result[N].Frozen:=Raw<FixedCols;
+      Result[N].ColumnIndex:=I;
+      Result[N].Frozen:=(Raw<FixedCols) or (I>=FirstRightFrozenIndex);
       Result[N].Bounds:=ClippedHeaderColumn(Raw); Inc(N);
     end;
   SetLength(Result,N);
@@ -986,6 +1152,7 @@ begin
   inherited;
   FColumnsInfo := TVittixDBGridColumns.Create(Self);
   FColumnsInfo.OnChange := ColumnInfoChanged;
+  FOverrides := TVittixColumnOverrides.Create;
   FGrouping := TVittixGroupingSettings.Create(GroupingChanged);
   FMasterDetail := TVittixMasterDetailSettings.Create(MasterDetailChanged);
 
@@ -1001,6 +1168,8 @@ begin
   FHeaderMenu := True;
   FFilterPopupStyle := vfpOperator;
   FFilterListMaxValues := 10000;
+  FTooltipCol := -1;
+  FTooltipRow := -1;
   FHoverColumn := -1;
   FHeaderMenuColumn := nil;
   FFrozenColumns := 0;
@@ -1043,6 +1212,7 @@ begin
   if Assigned(FController) then
     FController.Detach;
 
+  FreeAndNil(FOverrides);
   FreeAndNil(FColumnsInfo);
 
   inherited;
@@ -1138,6 +1308,8 @@ end;
 procedure TVittixDBGrid.CreateWnd;
 begin
   inherited;
+  LayoutSideScroll;
+  ScrollColumnIntoView(Col);
   if Assigned(FController) then
     FController.GridLayoutChanged;
   if (FMasterDetail <> nil) and FMasterDetail.Enabled and (FDetailView = nil) then MasterDetailChanged(Self);
@@ -1164,6 +1336,7 @@ begin
   end;
   if (Message.Msg = WM_PAINT) and (FFilterRow <> nil) then FFilterRow.RefreshValues;
   inherited WndProc(Message);
+  if Message.Msg = WM_SIZE then LayoutSideScroll;
   if (Message.Msg = WM_SIZE) or (Message.Msg = WM_HSCROLL) or
     (Message.Msg = WM_WINDOWPOSCHANGED) or (Message.Msg = CM_FONTCHANGED) then SyncFilterRow;
   if Assigned(FController) and (FController.Grid = Self) and
@@ -1210,6 +1383,8 @@ begin
   begin DrawBandLeaf(ACol,ARect); Exit end;
   if (ARow = 0) and (FFilterBandHeight > 0) then
     ARect.Bottom := ARect.Top + FFilterTitleHeight;
+  if (ARow = 0) and PaintsOwnTitle(ACol) then
+  begin DrawLeafTitle(ACol, ARect); Exit end;
   if SelectionCheckboxesActive and (ACol = 0) then ValidateRowSelection;
   inherited DrawCell(ACol, ARow, ARect, AState);
   if SelectionCheckboxesActive and (ACol = 0) then
@@ -1222,10 +1397,31 @@ begin
 end;
 
 procedure TVittixDBGrid.DrawBandLeaf(ACol: Integer; const R: TRect);
-var Cell, TextRect: TRect; Column: TColumn; Flags: Cardinal; Align: TAlignment; Text: string;
-  Info: TVittixDBGridColumnInfo; Reserve: Integer;
+var Cell: TRect;
 begin
   Cell:=R; Cell.Top:=FHeaderBandHeight; Cell.Bottom:=FFilterTitleHeight;
+  DrawLeafTitle(ACol,Cell);
+end;
+
+// The VCL ignores a title's color in themed drawing, and its font color while
+// a VCL style is active.
+function TVittixDBGrid.PaintsOwnTitle(ACol: Integer): Boolean;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  Result := False;
+  if not (dgTitles in Options) or (FColumnsInfo = nil) then Exit;
+  Info := ColumnInfoByColumn(ColumnAtGridCol(ACol));
+  if Info = nil then Exit;
+  Result := (vcsTitleColor in Info.Style.Assigned) or
+    ((vcsTitleFont in Info.Style.Assigned) and
+     TVittixStylePalette.IsCustomStyleActive(Self));
+end;
+
+procedure TVittixDBGrid.DrawLeafTitle(ACol: Integer; const Cell: TRect);
+var TextRect: TRect; Column: TColumn; Flags: Cardinal; Align: TAlignment; Text: string;
+  Info: TVittixDBGridColumnInfo; Reserve: Integer;
+begin
   Canvas.Brush.Style:=bsSolid; Canvas.Brush.Color:=TVittixStylePalette.FaceColor(Self);
   if FixedColor<>clBtnFace then Canvas.Brush.Color:=FixedColor;
   Column:=ResolveHeaderColumn(ACol);
@@ -1402,12 +1598,13 @@ end;
 
 procedure TVittixDBGrid.EnsureHeaderMenu;
 const
-  Captions: array[0..12] of string = (
-    'Sort Ascending', 'Sort Descending', 'Clear Sort', '-',
-    'Filter...', 'Clear Filter', '-',
-    'Freeze up to here', 'Unfreeze', '-',
-    'Choose Columns...', 'Auto-fit Column', 'Auto-fit All');
-  Tags: array[0..12] of Integer = (1, 2, 3, 0, 4, 5, 0, 6, 7, 0, 8, 9, 10);
+  // nil is a separator.
+  Captions: array[0..14] of PResStringRec = (
+    @SVittixMenuSortAsc, @SVittixMenuSortDesc, @SVittixMenuClearSort, nil,
+    @SVittixMenuFilter, @SVittixClearFilter, nil,
+    @SVittixMenuFreeze, @SVittixMenuFreezeRight, @SVittixMenuUnfreeze, nil,
+    @SVittixMenuChooseColumns, @SVittixMenuColumnSettings, @SVittixMenuAutoFitColumn, @SVittixMenuAutoFitAll);
+  Tags: array[0..14] of Integer = (1, 2, 3, 0, 4, 5, 0, 6, 11, 7, 0, 8, 12, 9, 10);
 var
   I: Integer;
   Item: TMenuItem;
@@ -1417,7 +1614,10 @@ begin
   for I := Low(Captions) to High(Captions) do
   begin
     Item := TMenuItem.Create(FHeaderMenuPopup);
-    Item.Caption := Captions[I];
+    if Captions[I] = nil then
+      Item.Caption := '-'
+    else
+      Item.Caption := LoadResString(Captions[I]);
     Item.Tag := Tags[I];
     if Item.Tag <> 0 then
       Item.OnClick := HeaderMenuItemClick;
@@ -1437,8 +1637,10 @@ begin
     case FHeaderMenuPopup.Items[I].Tag of
       5: FHeaderMenuPopup.Items[I].Enabled :=
            Assigned(Info) and Info.HasFilter;
-      6: FHeaderMenuPopup.Items[I].Enabled := Assigned(FHeaderMenuColumn);
-      7: FHeaderMenuPopup.Items[I].Enabled := FrozenColumns > 0;
+      6, 11: FHeaderMenuPopup.Items[I].Enabled := Assigned(FHeaderMenuColumn);
+      7: FHeaderMenuPopup.Items[I].Enabled :=
+           (FrozenColumns > 0) or (RightFrozenColumns > 0);
+      12: FHeaderMenuPopup.Items[I].Visible := FAllowColumnSettings;
     end;
 end;
 
@@ -1504,22 +1706,27 @@ begin
     8: if Assigned(FController) then FController.ShowColumnChooser;
     9: AutoFitColumn(FHeaderMenuColumn);
     10: AutoFitAllColumns;
+    11: FreezeFromColumn(FHeaderMenuColumn);
+    12: if Assigned(FController) then FController.ShowColumnSettings(FHeaderMenuColumn);
   end;
   // Sort (1-3), freeze (6/7), chooser (8) and auto-fit (9/10) change the
   // persisted layout; the menu has no direct visibility toggle (the chooser
   // owns visibility).
   if Assigned(FController) and
-     ((Sender as TMenuItem).Tag in [1, 2, 3, 6, 7, 8, 9, 10]) then
+     ((Sender as TMenuItem).Tag in [1, 2, 3, 6, 7, 8, 9, 10, 11]) then
     FController.NotifyLayoutDirty;
 end;
 
 procedure TVittixDBGrid.ShowHeaderMenu(X, Y: Integer; Column: TColumn);
+var
+  Where: TPoint;
 begin
   if not Assigned(Column) then Exit;
   EnsureHeaderMenu;
   FHeaderMenuColumn := Column;
   UpdateHeaderMenuState;
-  FHeaderMenuPopup.Popup(X, Y);
+  Where := ClientToScreen(Point(X, Y));
+  FHeaderMenuPopup.Popup(Where.X, Where.Y);
 end;
 
 procedure TVittixDBGrid.ShowColumnFilterPopup(Column: TColumn);
@@ -1692,6 +1899,17 @@ begin
     Exit;
   end;
   inherited MouseMove(Shift, X, Y);
+  if FCellTooltips then
+  begin
+    Coord := MouseCoord(X, Y);
+    if (Coord.X <> FTooltipCol) or (Coord.Y <> FTooltipRow) then
+    begin
+      FTooltipCol := Coord.X;
+      FTooltipRow := Coord.Y;
+      // Restart the hint timer so the next cell is asked for its own text.
+      Application.CancelHint;
+    end;
+  end;
   NewHover := -1;
   if dgTitles in Options then
   begin
@@ -1710,6 +1928,106 @@ begin
     // grid on every column change repaints every visible cell for nothing.
     InvalidateRow(0);
   end;
+end;
+
+procedure TVittixDBGrid.SetCellTooltips(Value: Boolean);
+begin
+  FCellTooltips := Value;
+  if Value then
+    ShowHint := True;
+end;
+
+function TVittixDBGrid.CellTooltipText(ACol, ARow: Integer): string;
+const
+  MaxTooltipText = 2000;
+var
+  Column: TColumn;
+  Info: TVittixDBGridColumnInfo;
+  Cell, Measured: TRect;
+  BufferRow, Saved, Visible: Integer;
+  Text: string;
+  Fits: Boolean;
+begin
+  Result := '';
+  if not HandleAllocated or (DataLink = nil) or not DataLink.Active then
+    Exit;
+  Column := ColumnAtGridCol(ACol);
+  BufferRow := ARow - Ord(dgTitles in Options);
+  if (Column = nil) or (Column.Field = nil) or (BufferRow < 0) or
+     (BufferRow >= DataLink.RecordCount) then
+    Exit;
+  Cell := CellRect(ACol, ARow);
+  Visible := Min(Cell.Right, ClientWidth) - Max(Cell.Left, 0);
+  if Visible <= 0 then
+    Exit;
+
+  Info := nil;
+  if FColumnsInfo <> nil then
+    Info := FColumnsInfo.FindByFieldName(Column.FieldName);
+  Saved := DataLink.ActiveRecord;
+  try
+    DataLink.ActiveRecord := BufferRow;
+    Text := TVittixDBGridRenderer.CellDisplayText(Column.Field);
+    if Text = '' then
+      Exit;
+    Canvas.Font.Assign(Column.Font);
+    if (Info <> nil) and Info.WordWrap and not Assigned(OnDrawColumnCell) then
+    begin
+      // The same padding and flags as DrawWrappedCell.
+      Measured := Rect(0, 0, Max(Cell.Width - 6, 1), 0);
+      Winapi.Windows.DrawText(Canvas.Handle, PChar(Text), Length(Text),
+        Measured, DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX or
+        DT_EXPANDTABS or DT_EDITCONTROL);
+      Fits := (Measured.Height <= Cell.Height - 3) and
+        (Measured.Width <= Visible - 6);
+    end
+    else
+      // A memo drawn as a placeholder never shows its text.
+      Fits := ((Text = Column.Field.DisplayText) or
+          Assigned(OnDrawColumnCell)) and
+        (Text.IndexOfAny([#10, #13]) < 0) and
+        (Canvas.TextWidth(Text) + 4 <= Visible) and
+        // A clipped cell hides the end that right-aligned text sits against.
+        ((Column.Alignment = taLeftJustify) or (Visible >= Cell.Width));
+  finally
+    DataLink.ActiveRecord := Saved;
+  end;
+  if Fits then
+    Exit;
+  if Length(Text) > MaxTooltipText then
+    Text := Copy(Text, 1, MaxTooltipText) + '...';
+  Result := Text;
+end;
+
+function TVittixDBGrid.PasteText(const AText: string): Integer;
+begin
+  if (FGroupingView <> nil) or
+     ((FDetailView <> nil) and FDetailView.Visible) then
+    raise EVittixPasteError.Create(SVittixPasteUngroup);
+  Result := TVittixGridPaste.Execute(Self, AText, OnValidateCell);
+end;
+
+function TVittixDBGrid.PasteFromClipboard: Integer;
+begin
+  Result := PasteText(VittixGetClipboardText);
+end;
+
+procedure TVittixDBGrid.CMHintShow(var Message: TCMHintShow);
+var
+  Coord: TGridCoord;
+  Text: string;
+begin
+  inherited;
+  if not FCellTooltips then
+    Exit;
+  Coord := MouseCoord(Message.HintInfo.CursorPos.X, Message.HintInfo.CursorPos.Y);
+  Text := CellTooltipText(Coord.X, Coord.Y);
+  if Text = '' then
+    Exit; // the grid's own Hint, if any, still applies
+  Message.HintInfo.HintStr := Text;
+  Message.HintInfo.CursorRect := CellRect(Coord.X, Coord.Y);
+  Message.HintInfo.HintMaxWidth := ScalePx(500);
+  Message.Result := 0;
 end;
 
 procedure TVittixDBGrid.CMMouseLeave(var Message: TMessage);
@@ -1771,6 +2089,7 @@ procedure TVittixDBGrid.KeyDown(var Key: Word; Shift: TShiftState);
 var
   Paged: IVittixGlobalPageScroll;
   NextKeyEvent: TKeyEvent;
+  Raw, Step: Integer;
 begin
   if (FDetailView <> nil) and FDetailView.Visible then
   begin
@@ -1835,8 +2154,27 @@ begin
      Supports(DataSource.DataSet, IVittixGlobalPageScroll, Paged) and
      SelectionHasStaleEntries then
     raise EDatabaseError.Create(
-      'The selection contains rows from pages that are no longer loaded; ' +
-      'refresh the selection before deleting.');
+      SVittixSelectionUnloaded);
+  // The VCL's arrow, Home and End handling skips columns without a width.
+  // Bring the column it should reach into view first.
+  if SideScrollActive and not (dgRowSelect in Options) then
+    case Key of
+      VK_LEFT, VK_RIGHT:
+        if ssCtrl in Shift then
+        begin
+          if (Key = VK_LEFT) <> UseRightToLeftAlignment then SetSideScroll(0);
+        end
+        else
+        begin
+          if (Key = VK_LEFT) <> UseRightToLeftAlignment then Step := -1 else Step := 1;
+          Raw := Col + Step;
+          while (Raw >= GetIndicatorOffset) and (Raw < ColCount) and
+            not Columns[Raw - GetIndicatorOffset].Visible do Inc(Raw, Step);
+          if (Raw >= GetIndicatorOffset) and (Raw < ColCount) then
+            ScrollColumnIntoView(Raw);
+        end;
+      VK_HOME: if not (ssCtrl in Shift) then SetSideScroll(0);
+    end;
   inherited KeyDown(Key, Shift);
 end;
 
@@ -2125,7 +2463,11 @@ end;
 
 procedure TVittixDBGrid.ColWidthsChanged;
 begin
-  inherited;
+  // The raw widths are not the column widths while the grid scrolls sideways
+  // itself, so the VCL must not copy them into Columns.
+  if FSideUpdating then Exit;
+  if FSideWidths <> nil then SideColumnResized
+  else inherited;
   if Assigned(FController) and not (csLoading in ComponentState) and
      not FController.IsUpdating then
     FController.NotifyLayoutDirty;
@@ -2145,6 +2487,12 @@ procedure TVittixDBGrid.Loaded;
 begin
   inherited;
   SyncColumnInfo;
+  if FRightFrozenColumns > 0 then
+  begin
+    SyncPinnedRightFlags;
+    if not (csDesigning in ComponentState) then
+      ScrollBars := System.UITypes.TScrollStyle.ssNone;
+  end;
   GroupingChanged(Self);
   SyncDataRowHeight;
   SyncFilterRow;
@@ -2174,6 +2522,16 @@ begin
   try
     inherited;
     PaintColumnBands;
+    if SideScrollActive and (Length(SideLayout.Right) > 0) then
+    begin
+      // Marks where the frozen columns begin.
+      CellBounds := CellRect(SideLayout.Right[0], 0);
+      if UseRightToLeftAlignment then I := CellBounds.Right else I := CellBounds.Left - 1;
+      Canvas.Pen.Color := TVittixStylePalette.ShadowColor(Self);
+      Canvas.Pen.Width := 1;
+      Canvas.MoveTo(I, FHeaderBandHeight);
+      Canvas.LineTo(I, GridHeight);
+    end;
     if not (csDesigning in ComponentState) or not GetFooterVisible then
       Exit;
 
@@ -2211,6 +2569,13 @@ begin
   end;
 end;
 
+procedure TVittixDBGrid.LinkActive(Value: Boolean);
+begin
+  inherited;
+  // Opening creates new columns when they come from the dataset.
+  if Value then ApplyColumnOverrides(True);
+end;
+
 procedure TVittixDBGrid.LayoutChanged;
 begin
   inherited;
@@ -2234,6 +2599,7 @@ begin
     if GetIndicatorOffset + FFrozenColumns <> FixedCols then
       ApplyFrozenColumns(FFrozenColumns, False);
   if SelectionCheckboxesActive then ColWidths[0] := MulDiv(22, CurrentPPI, 96);
+  LayoutSideScroll;
   SyncDataRowHeight;
   SyncFilterRow;
 end;
@@ -2266,7 +2632,9 @@ var
   Col: TColumn;
   Info: TVittixDBGridColumnInfo;
   InfoIndex: TStringList;
+  Added: Boolean;
 begin
+  Added := False;
   // CRITICAL: FColumnsInfo may be nil if LayoutChanged is called by
   // TDBGrid.Create (via inherited) before we create FColumnsInfo.
   if not Assigned(FColumnsInfo) then Exit;
@@ -2297,11 +2665,14 @@ begin
         Info := FColumnsInfo.Add;
         Info.FieldName := Col.FieldName;
         InfoIndex.AddObject(Info.FieldName, Info);
+        Added := True;
       end;
     end;
   finally
     InfoIndex.Free;
   end;
+  // A count set before the metadata existed still has to reach the layout.
+  if Added and (FRightFrozenColumns > 0) then SyncPinnedRightFlags;
 end;
 
 procedure TVittixDBGrid.SetColumnInfo(const Value: TVittixDBGridColumns);
@@ -2505,8 +2876,8 @@ begin
   // leave nothing to scroll.
   if ANewCount < 0 then
     ANewCount := 0;
-  if ANewCount > VisibleDataColumnCount - 1 then
-    ANewCount := VisibleDataColumnCount - 1;
+  if ANewCount > VisibleDataColumnCount - 1 - FRightFrozenColumns then
+    ANewCount := VisibleDataColumnCount - 1 - FRightFrozenColumns;
   if ANewCount < 0 then
     ANewCount := 0;
 
@@ -2518,7 +2889,10 @@ begin
   if FixedColsValue < 0 then
     FixedColsValue := 0;
   if FixedColsValue <> FixedCols then
+  begin
     FixedCols := FixedColsValue;
+    LayoutSideScroll;
+  end;
 
   // Sync even when the count is unchanged: UnfreezeAll on an already
   // unfrozen grid must still clear any stray Pinned flags.
@@ -2562,6 +2936,7 @@ end;
 
 procedure TVittixDBGrid.UnfreezeAll;
 begin
+  SetRightFrozenColumns(0);
   SetFrozenColumns(0);
 end;
 
@@ -2594,14 +2969,13 @@ begin
   for I := 0 to SelectedRows.Count - 1 do
     if not DataSet.BookmarkValid(SelectedRows[I]) then
       raise EDatabaseError.Create(
-        'The selection contains rows that are no longer available; ' +
-        'refresh the selection before deleting.');
+        SVittixSelectionStale);
   SelectedRows.Delete;
 end;
 
 procedure TVittixDBGrid.RefreshFrozenColumns;
 var
-  I, Count: Integer;
+  I, Count, RightCount: Integer;
   Info: TVittixDBGridColumnInfo;
 begin
   // The leading run of pinned VISIBLE columns defines the frozen region;
@@ -2617,7 +2991,376 @@ begin
     else
       Break;
   end;
+  // The right region first: the left one is clamped against it.
+  RightCount := 0;
+  for I := Columns.Count - 1 downto 0 do
+  begin
+    if not Columns[I].Visible then
+      Continue;
+    Info := ColumnInfoByColumn(Columns[I]);
+    if Assigned(Info) and Info.PinnedRight then
+      Inc(RightCount)
+    else
+      Break;
+  end;
+  SetRightFrozenColumns(RightCount);
   ApplyFrozenColumns(Count, False);
+end;
+
+{ --- Columns frozen at the right --- }
+
+function TVittixDBGrid.FirstRightFrozenIndex: Integer;
+var
+  I, Left: Integer;
+begin
+  Result := Columns.Count;
+  Left := Min(FRightFrozenColumns, VisibleDataColumnCount - 1 - FFrozenColumns);
+  for I := Columns.Count - 1 downto 0 do
+  begin
+    if Left <= 0 then Exit;
+    if Columns[I].Visible then
+    begin
+      Dec(Left);
+      Result := I;
+    end;
+  end;
+end;
+
+procedure TVittixDBGrid.SyncPinnedRightFlags;
+var
+  I, First: Integer;
+  Info: TVittixDBGridColumnInfo;
+begin
+  if FColumnsInfo = nil then Exit;
+  First := FirstRightFrozenIndex;
+  for I := 0 to Columns.Count - 1 do
+  begin
+    Info := ColumnInfoByColumn(Columns[I]);
+    if Assigned(Info) then
+      Info.PinnedRight := (I >= First) and Columns[I].Visible;
+  end;
+end;
+
+procedure TVittixDBGrid.SetRightFrozenColumns(const Value: Integer);
+var
+  Count, I: Integer;
+  Changed: Boolean;
+begin
+  Count := Max(0, Value);
+  if not (csLoading in ComponentState) then
+    Count := Max(0, Min(Count, VisibleDataColumnCount - 1 - FFrozenColumns));
+  Changed := Count <> FRightFrozenColumns;
+  FRightFrozenColumns := Count;
+  if csLoading in ComponentState then Exit;
+  SyncPinnedRightFlags;
+  if not Changed then Exit;
+  if not (csDesigning in ComponentState) then
+  begin
+    if Count = 0 then
+    begin
+      FSideScroll := 0;
+      FSideWidths := nil;
+      LayoutChanged; // real widths back before the VCL reads them again
+      ScrollBars := System.UITypes.TScrollStyle.ssHorizontal; // the VCL default
+    end
+    else
+    begin
+      if FSideWidths = nil then
+        // Carry on from where the VCL has scrolled to.
+        for I := FixedCols to LeftCol - 1 do
+          if ColWidths[I] > 0 then Inc(FSideScroll);
+      ScrollBars := System.UITypes.TScrollStyle.ssNone; // this class drives it
+      LayoutChanged;
+      ScrollColumnIntoView(Col);
+    end;
+  end;
+  if Assigned(FOnFrozenColumnsChanged) then
+    FOnFrozenColumnsChanged(Self);
+end;
+
+procedure TVittixDBGrid.FreezeFromColumn(Column: TColumn);
+var
+  I, Count: Integer;
+begin
+  if (Column = nil) or not Column.Visible then Exit;
+  Count := 0;
+  for I := Column.Index to Columns.Count - 1 do
+    if Columns[I].Visible then
+      Inc(Count);
+  SetRightFrozenColumns(Count);
+end;
+
+function TVittixDBGrid.SideScrollActive: Boolean;
+begin
+  Result := (FRightFrozenColumns > 0) and HandleAllocated and
+    ([csLoading, csDesigning, csDestroying] * ComponentState = []) and
+    (ColCount = Columns.Count + GetIndicatorOffset);
+end;
+
+function TVittixDBGrid.SideLayout: TSideLayout;
+var
+  I, First, Used, W: Integer;
+begin
+  Result := Default(TSideLayout);
+  if dgColLines in Options then Result.LineWidth := ActualGridLineWidth;
+  Result.Room := ClientWidth;
+  for I := 0 to FixedCols - 1 do
+    if ColWidths[I] >= 0 then
+      Dec(Result.Room, ColWidths[I] + Result.LineWidth);
+
+  First := FirstRightFrozenIndex;
+  W := 0;
+  for I := First to Columns.Count - 1 do
+    if Columns[I].Visible then
+      Inc(W, Columns[I].Width + Result.LineWidth);
+  // Too narrow to keep them and still scroll the rest: scroll them too.
+  if Result.Room - W < ScalePx(40) then First := Columns.Count
+  else Dec(Result.Room, W);
+
+  for I := FixedCols - GetIndicatorOffset to Columns.Count - 1 do
+    if Columns[I].Visible then
+      if I >= First then
+        Result.Right := Result.Right + [I + GetIndicatorOffset]
+      else
+        Result.Scrolling := Result.Scrolling + [I + GetIndicatorOffset];
+
+  // Scrolling stops once the last column is in full view.
+  Used := 0;
+  Result.MaxScroll := Max(0, High(Result.Scrolling));
+  for I := High(Result.Scrolling) downto 0 do
+  begin
+    Inc(Used, Columns[Result.Scrolling[I] - GetIndicatorOffset].Width + Result.LineWidth);
+    if Used > Result.Room then Break;
+    Result.MaxScroll := I;
+  end;
+end;
+
+procedure TVittixDBGrid.LayoutSideScroll;
+var
+  Layout: TSideLayout;
+  Widths: TArray<Integer>;
+  I, W, Left, LastShown: Integer;
+  Changed: Boolean;
+begin
+  if FSideUpdating or not SideScrollActive then Exit;
+  Layout := SideLayout;
+  FSideScroll := EnsureRange(FSideScroll, 0, Layout.MaxScroll);
+
+  SetLength(Widths, ColCount);
+  for I := 0 to High(Widths) do
+    if I < FixedCols then Widths[I] := ColWidths[I]
+    else Widths[I] := -1;
+  for I in Layout.Right do
+    Widths[I] := Columns[I - GetIndicatorOffset].Width;
+  Left := Layout.Room;
+  LastShown := -1;
+  for I := FSideScroll to High(Layout.Scrolling) do
+  begin
+    W := Min(Columns[Layout.Scrolling[I] - GetIndicatorOffset].Width,
+      Left - Layout.LineWidth);
+    if W < 1 then Break;
+    LastShown := Layout.Scrolling[I];
+    Widths[LastShown] := W;
+    Dec(Left, W + Layout.LineWidth);
+  end;
+  // At the end of the scroll range the last column takes up the slack, so
+  // that the frozen columns stay at the edge.
+  if (Layout.MaxScroll > 0) and (Length(Layout.Right) > 0) and (Left > 0) and
+     (LastShown >= 0) then
+    Inc(Widths[LastShown], Left);
+
+  Changed := False;
+  FSideUpdating := True;
+  BeginUpdate;
+  try
+    for I := FixedCols to High(Widths) do
+      if ColWidths[I] <> Widths[I] then
+      begin
+        ColWidths[I] := Widths[I];
+        Changed := True;
+      end;
+    FSideWidths := Widths;
+    if LeftCol <> FixedCols then
+    begin
+      LeftCol := FixedCols;
+      Changed := True;
+    end;
+    // Moves an open in-place editor along; locked, it leaves Columns alone.
+    if Changed then inherited ColWidthsChanged;
+  finally
+    EndUpdate;
+    FSideUpdating := False;
+  end;
+
+  if Changed then
+  begin
+    Invalidate;
+    SyncFilterRow;
+    if Assigned(FController) and not FController.IsUpdating then
+      FController.GridLayoutChanged;
+  end;
+  UpdateSideScrollBar(Layout);
+end;
+
+procedure TVittixDBGrid.UpdateSideScrollBar(const ALayout: TSideLayout);
+var
+  Old, New: TScrollInfo;
+  I, Page: Integer;
+begin
+  New := Default(TScrollInfo);
+  New.cbSize := SizeOf(New);
+  New.fMask := SIF_RANGE or SIF_PAGE or SIF_POS;
+  if ALayout.MaxScroll > 0 then
+  begin
+    Page := 0;
+    for I in ALayout.Scrolling do
+      if FSideWidths[I] >= 0 then Inc(Page);
+    New.nPage := Max(1, Page);
+    New.nMax := ALayout.MaxScroll + Integer(New.nPage) - 1;
+    New.nPos := FSideScroll;
+    if UseRightToLeftAlignment then New.nPos := ALayout.MaxScroll - FSideScroll;
+  end;
+  Old := Default(TScrollInfo);
+  Old.cbSize := SizeOf(Old);
+  Old.fMask := New.fMask;
+  GetScrollInfo(Handle, SB_HORZ, Old);
+  if (Old.nMin = New.nMin) and (Old.nMax = New.nMax) and
+     (Old.nPage = New.nPage) and (Old.nPos = New.nPos) then Exit;
+  SetScrollInfo(Handle, SB_HORZ, New, True);
+  if TStyleManager.IsCustomStyleActive then Perform(WM_NCPAINT, 0, 0);
+end;
+
+procedure TVittixDBGrid.SetSideScroll(AValue: Integer);
+begin
+  AValue := EnsureRange(AValue, 0, SideLayout.MaxScroll);
+  if AValue = FSideScroll then Exit;
+  FSideScroll := AValue;
+  LayoutSideScroll;
+end;
+
+procedure TVittixDBGrid.ScrollColumnIntoView(ARawCol: Integer);
+var
+  Layout: TSideLayout;
+  I, Target, First, Used: Integer;
+begin
+  if not SideScrollActive then Exit;
+  Layout := SideLayout;
+  Target := -1;
+  for I := 0 to High(Layout.Scrolling) do
+    if Layout.Scrolling[I] = ARawCol then Target := I;
+  if Target < 0 then Exit; // frozen, so always in view
+  // The leftmost start that still shows all of the target.
+  First := Target;
+  Used := 0;
+  for I := Target downto 0 do
+  begin
+    Inc(Used, Columns[Layout.Scrolling[I] - GetIndicatorOffset].Width + Layout.LineWidth);
+    if Used > Layout.Room then Break;
+    First := I;
+  end;
+  if FSideScroll > Target then SetSideScroll(Target)
+  else if FSideScroll < First then SetSideScroll(First);
+end;
+
+procedure TVittixDBGrid.SideColumnResized;
+var
+  I, Resized, NewWidth: Integer;
+begin
+  // Hold the VCL off (see ColWidthsChanged), then find out what changed.
+  FSideUpdating := True;
+  BeginUpdate;
+  try
+    inherited ColWidthsChanged;
+  finally
+    EndUpdate;
+    FSideUpdating := False;
+  end;
+  Resized := -1;
+  if Length(FSideWidths) = ColCount then
+    for I := GetIndicatorOffset to ColCount - 1 do
+      if ColWidths[I] <> FSideWidths[I] then
+      begin
+        Resized := I;
+        Break;
+      end;
+  if Resized >= 0 then
+  begin
+    NewWidth := ColWidths[Resized];
+    // Equal means that Column.Width itself was assigned. Otherwise the user
+    // dragged the border; a cut or stretched column changes by the distance.
+    if NewWidth <> Columns[Resized - GetIndicatorOffset].Width then
+    begin
+      if FSideWidths[Resized] >= 0 then
+        NewWidth := Max(ScalePx(8), Columns[Resized - GetIndicatorOffset].Width +
+          NewWidth - FSideWidths[Resized]);
+      FSideWidths[Resized] := ColWidths[Resized];
+      Columns[Resized - GetIndicatorOffset].Width := NewWidth;
+    end;
+  end;
+  LayoutSideScroll;
+end;
+
+procedure TVittixDBGrid.SetColumnAttributes;
+var
+  WasUpdating: Boolean;
+begin
+  // Restores every raw width; LayoutChanged arranges them again.
+  WasUpdating := FSideUpdating;
+  if FSideWidths <> nil then FSideUpdating := True;
+  try
+    inherited;
+  finally
+    FSideUpdating := WasUpdating;
+  end;
+end;
+
+procedure TVittixDBGrid.ColEnter;
+begin
+  ScrollColumnIntoView(Col);
+  inherited;
+end;
+
+procedure TVittixDBGrid.TimedScroll(Direction: TGridScrollDirection);
+begin
+  if SideScrollActive and (Direction * [sdLeft, sdRight] <> []) then
+  begin
+    if sdLeft in Direction then SetSideScroll(FSideScroll - 1)
+    else SetSideScroll(FSideScroll + 1);
+    Direction := Direction - [sdLeft, sdRight];
+    if Direction = [] then Exit;
+  end;
+  inherited TimedScroll(Direction);
+end;
+
+procedure TVittixDBGrid.WMHScroll(var Message: TWMHScroll);
+var
+  Info: TScrollInfo;
+  Position, MaxScroll: Integer;
+begin
+  if not SideScrollActive then
+  begin
+    inherited;
+    Exit;
+  end;
+  if Visible and CanFocus and TabStop then SetFocus;
+  MaxScroll := SideLayout.MaxScroll;
+  Info := Default(TScrollInfo);
+  Info.cbSize := SizeOf(Info);
+  Info.fMask := SIF_ALL;
+  GetScrollInfo(Handle, SB_HORZ, Info);
+  Position := Info.nPos;
+  case Message.ScrollCode of
+    SB_LINELEFT: Dec(Position);
+    SB_LINERIGHT: Inc(Position);
+    SB_PAGELEFT: Dec(Position, Max(1, Integer(Info.nPage) - 1));
+    SB_PAGERIGHT: Inc(Position, Max(1, Integer(Info.nPage) - 1));
+    SB_THUMBPOSITION, SB_THUMBTRACK: Position := Message.Pos;
+    SB_LEFT: Position := 0;
+    SB_RIGHT: Position := MaxScroll;
+  end;
+  if UseRightToLeftAlignment then Position := MaxScroll - Position;
+  SetSideScroll(Position);
+  Message.Result := 0;
 end;
 
 { --- Column move notifications --- }
@@ -2626,13 +3369,14 @@ procedure TVittixDBGrid.ColumnMoved(FromIndex, ToIndex: Longint);
 var
   FromData, ToData: Integer;
   ColIndex: Integer;
-  Frozen: Integer;
+  Frozen, FirstRight: Integer;
 begin
   // Translate raw grid coordinates into column display indexes (the
   // indicator column occupies raw column 0 when shown).
   FromData := FromIndex - GetIndicatorOffset;
   ToData := ToIndex - GetIndicatorOffset;
   Frozen := FFrozenColumns;
+  FirstRight := FirstRightFrozenIndex;
 
   inherited ColumnMoved(FromIndex, ToIndex);
 
@@ -2640,9 +3384,10 @@ begin
   // cannot enter it. The inherited handler has already moved the column;
   // undo it through the same path (TColumn.SetIndex never re-enters
   // MoveColumn, so this cannot recurse) and report nothing.
-  if (Frozen > 0) and
-     (((FromData < Frozen) and (ToData >= Frozen)) or
-      ((FromData >= Frozen) and (ToData < Frozen))) then
+  if ((Frozen > 0) and
+      (((FromData < Frozen) and (ToData >= Frozen)) or
+       ((FromData >= Frozen) and (ToData < Frozen)))) or
+     ((FromData >= FirstRight) <> (ToData >= FirstRight)) then
   begin
     if (ToData >= 0) and (ToData < Columns.Count) then
       Columns[ToData].Index := FromData;

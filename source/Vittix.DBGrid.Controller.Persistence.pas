@@ -27,7 +27,6 @@ type
     FFilterSetList: TVittixFilterSetList;
     FFilterSetListLoaded: Boolean;
     function GetFilterSetList: TVittixFilterSetList;
-    class procedure ApplyColumnDisplayFormat(AColumn: TColumn; const AFormat: string); static;
   public
     destructor Destroy; override;
     procedure EnsureFilterSetListLoaded;
@@ -54,7 +53,7 @@ type
 
 implementation
 
-uses System.IOUtils, System.TypInfo, Data.DB, Winapi.Windows;
+uses System.IOUtils, System.TypInfo, Winapi.Windows, Vittix.DBGrid.ColumnStyle;
 
 function NormalizeWidth(AWidth, ACurrentPPI: Integer): Integer;
 begin
@@ -319,6 +318,7 @@ begin
     Item.WordWrap := False;
     Item.HeaderBandPath := '';
     Item.Pinned := False;
+    Item.PinnedRight := False;
     Item.TitleCaption := '';
     Item.DisplayFormat := '';
     Item.ExportInclude := True;
@@ -331,6 +331,9 @@ begin
     Item.MaxValue := 0;
     Item.Required := False;
     Item.DecimalPlaces := -1;
+    Item.StyleJson := '';
+    Item.FooterPrefix := '';
+    Item.FooterSuffix := '';
     Info := Columns.FindByFieldName(Col.FieldName);
     if Assigned(Info) then
     begin
@@ -338,11 +341,14 @@ begin
       Item.SortIndex := Info.SortIndex;
       Item.AggregationType := Info.AggregationType;
       Item.FooterText := Info.FooterText;
+      Item.FooterPrefix := Info.FooterPrefix;
+      Item.FooterSuffix := Info.FooterSuffix;
       Item.SummaryExpression := Info.SummaryExpression;
       Item.WordWrap := Info.WordWrap;
       Item.HeaderBandPath := Info.HeaderBandPath;
       Item.CellConditionsJson := CellConditionsToJson(Info.CellConditions);
       Item.Pinned := Info.Pinned;
+      Item.PinnedRight := Info.PinnedRight;
       Item.TitleCaption := Info.TitleCaption;
       Item.DisplayFormat := Info.DisplayFormat;
       Item.ExportInclude := Info.ExportInclude;
@@ -356,6 +362,7 @@ begin
       Item.MaxValue := Info.MaxValue;
       Item.Required := Info.Required;
       Item.DecimalPlaces := Info.DecimalPlaces;
+      Item.StyleJson := Info.Style.ToText;
     end;
     State.Columns.Add(Item);
   end;
@@ -391,11 +398,14 @@ begin
       Info.SortIndex := Item.SortIndex;
       Info.AggregationType := Item.AggregationType;
       Info.FooterText := Item.FooterText;
+      Info.FooterPrefix := Item.FooterPrefix;
+      Info.FooterSuffix := Item.FooterSuffix;
       Info.SummaryExpression := Item.SummaryExpression;
       Info.WordWrap := Item.WordWrap;
       Info.HeaderBandPath := Item.HeaderBandPath;
       CellConditionsFromJson(Info.CellConditions, Item.CellConditionsJson);
       Info.Pinned := Item.Pinned;
+      Info.PinnedRight := Item.PinnedRight;
       Info.TitleCaption := Item.TitleCaption;
       Info.DisplayFormat := Item.DisplayFormat;
       Info.ExportInclude := Item.ExportInclude;
@@ -415,26 +425,11 @@ begin
       Info.MaxValue := Item.MaxValue;
       Info.Required := Item.Required;
       Info.DecimalPlaces := Item.DecimalPlaces;
-      // Push the v2 overrides onto the live objects. An empty
-      // TitleCaption/DisplayFormat leaves the current value untouched
-      // (a layout cannot know the application's default).
-      if Info.TitleCaption <> '' then
-        Col.Title.Caption := Info.TitleCaption;
-      ApplyColumnDisplayFormat(Col, Info.DisplayFormat);
+      // The caption, format and style reach the live objects through
+      // TVittixDBGrid.ApplyColumnOverrides.
+      Info.Style := TVittixColumnStyle.FromText(Item.StyleJson);
     end;
   end;
-end;
-
-class procedure TVittixControllerPersistence.ApplyColumnDisplayFormat(AColumn: TColumn;
-  const AFormat: string);
-begin
-  if (AFormat = '') or not Assigned(AColumn) or not Assigned(AColumn.Field) then
-    Exit;
-
-  if AColumn.Field is TNumericField then
-    TNumericField(AColumn.Field).DisplayFormat := AFormat
-  else if AColumn.Field is TDateTimeField then
-    TDateTimeField(AColumn.Field).DisplayFormat := AFormat;
 end;
 
 end.

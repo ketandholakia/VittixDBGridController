@@ -315,7 +315,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
-  Vittix.DBGrid.Diagnostics;
+  Vittix.DBGrid.Strings, Vittix.DBGrid.Diagnostics;
 
 type
   // Dataset-owned, reusable deferred cleanup. It never retains the filter
@@ -431,15 +431,17 @@ end;
 var
   // Built once in the initialization section; treated as read-only after.
   GFilterOperators: TArray<TVittixFilterOperatorDefinition>;
+  // Loaded on demand, so a language set after start-up applies.
+  GFilterOperatorNames: TArray<PResStringRec>;
   GFilterOperatorParseOrder: TArray<Integer>;
 
 procedure AddFilterOperator(AMode: TVittixFilterMatchMode;
-  const APrefix, ADisplayName: string; AWordOperator: Boolean);
+  const APrefix: string; ADisplayName: PResStringRec; AWordOperator: Boolean);
 begin
   SetLength(GFilterOperators, Length(GFilterOperators) + 1);
   GFilterOperators[High(GFilterOperators)].Mode := AMode;
   GFilterOperators[High(GFilterOperators)].Prefix := APrefix;
-  GFilterOperators[High(GFilterOperators)].DisplayName := ADisplayName;
+  GFilterOperatorNames := GFilterOperatorNames + [ADisplayName];
   GFilterOperators[High(GFilterOperators)].IsWordOperator := AWordOperator;
 end;
 
@@ -447,25 +449,25 @@ procedure BuildFilterOperators;
 begin
   // Order = popup combo order = persisted OperatorIndex values. Do not
   // reorder or insert; only append is safe for forward compatibility.
-  AddFilterOperator(vfmContains,       '',      'Contains',         False);
-  AddFilterOperator(vfmEquals,         '=',     'Equals',           False);
-  AddFilterOperator(vfmStartsWith,     '^',     'Starts With',      False);
-  AddFilterOperator(vfmEndsWith,       '$',     'Ends With',        False);
-  AddFilterOperator(vfmDoesNotContain, '!',     'Does Not Contain', False);
-  AddFilterOperator(vfmNotEquals,      '<>',    'Not Equals',       False);
-  AddFilterOperator(vfmGreaterThan,    '>',     'Greater Than',     False);
-  AddFilterOperator(vfmGreaterOrEqual, '>=',    'Greater or Equal', False);
-  AddFilterOperator(vfmLessThan,       '<',     'Less Than',        False);
-  AddFilterOperator(vfmLessOrEqual,    '<=',    'Less or Equal',    False);
-  AddFilterOperator(vfmBetween,        '..',    'Between',          False);
-  AddFilterOperator(vfmNotBetween,     '!..',   'Not Between',      False);
-  AddFilterOperator(vfmIsNull,         'null',  'Is Null',          True);
-  AddFilterOperator(vfmIsNotNull,      '!null', 'Is Not Null',      True);
-  AddFilterOperator(vfmIsEmpty,        'empty', 'Is Empty',         True);
-  AddFilterOperator(vfmIsNotEmpty,     '!empty','Is Not Empty',     True);
+  AddFilterOperator(vfmContains,       '',      @SVittixOpContains,         False);
+  AddFilterOperator(vfmEquals,         '=',     @SVittixOpEquals,           False);
+  AddFilterOperator(vfmStartsWith,     '^',     @SVittixOpStartsWith,      False);
+  AddFilterOperator(vfmEndsWith,       '$',     @SVittixOpEndsWith,        False);
+  AddFilterOperator(vfmDoesNotContain, '!',     @SVittixOpDoesNotContain, False);
+  AddFilterOperator(vfmNotEquals,      '<>',    @SVittixOpNotEquals,       False);
+  AddFilterOperator(vfmGreaterThan,    '>',     @SVittixOpGreaterThan,     False);
+  AddFilterOperator(vfmGreaterOrEqual, '>=',    @SVittixOpGreaterOrEqual, False);
+  AddFilterOperator(vfmLessThan,       '<',     @SVittixOpLessThan,        False);
+  AddFilterOperator(vfmLessOrEqual,    '<=',    @SVittixOpLessOrEqual,    False);
+  AddFilterOperator(vfmBetween,        '..',    @SVittixOpBetween,          False);
+  AddFilterOperator(vfmNotBetween,     '!..',   @SVittixOpNotBetween,      False);
+  AddFilterOperator(vfmIsNull,         'null',  @SVittixOpIsNull,          True);
+  AddFilterOperator(vfmIsNotNull,      '!null', @SVittixOpIsNotNull,      True);
+  AddFilterOperator(vfmIsEmpty,        'empty', @SVittixOpIsEmpty,         True);
+  AddFilterOperator(vfmIsNotEmpty,     '!empty',@SVittixOpIsNotEmpty,     True);
   // Checklist operators stay last: the popup's operator combo omits them.
-  AddFilterOperator(vfmInList,         '@in:',   'In List',         False);
-  AddFilterOperator(vfmNotInList,      '@notin:','Not In List',     False);
+  AddFilterOperator(vfmInList,         '@in:',   @SVittixOpInList,         False);
+  AddFilterOperator(vfmNotInList,      '@notin:',@SVittixOpNotInList,     False);
 end;
 
 procedure BuildFilterOperatorParseOrder;
@@ -513,6 +515,7 @@ begin
     Exit;
   end;
   Result := GFilterOperators[Index];
+  Result.DisplayName := LoadResString(GFilterOperatorNames[Index]);
 end;
 
 function VittixFilterOperatorIndexByPrefix(const APrefix: string): Integer;
