@@ -3,15 +3,15 @@ param(
   [string]$Config = "Release",
   [ValidateSet("Win32")]
   [string]$Platform = "Win32",
-  [string]$Version = "2.1.0",
-  [string[]]$Versions = @("10.3", "12"),
+  [string]$Version = "2.3.0-rc.1",
+  [string[]]$Versions = @("12"),
   # RAD Studio root (contains bin/rsvars.bat). Falls back to the
   # VITTIX_BDS_ROOT environment variable, then to the standard location.
   # Accepts a {bds} token that is replaced per version.
   [string]$BdsRoot = "",
   # Where the package build left the .bpl/.dcp files. Falls back to the
   # VITTIX_BPL_DIR / VITTIX_DCP_DIR environment variables, then to the
-  # default public-documents output for the given Delphi version. Accepts a
+  # folder the projects write to. Accepts a
   # {bds} token that is replaced per version.
   [string]$BplDir = "",
   [string]$DcpDir = "",
@@ -67,7 +67,8 @@ $msbuild = Resolve-ToolPath @(
 $iscc = Resolve-ToolPath @(
   "C:\Program Files\Inno Setup 7\ISCC.exe",
   "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
-  "C:\Program Files\Inno Setup 6\ISCC.exe"
+  "C:\Program Files\Inno Setup 6\ISCC.exe",
+  (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe")
 )
 
 # Resolve selected versions against the table.
@@ -109,16 +110,22 @@ foreach ($key in $selectedKeys) {
     throw "IDE not installed for $displayName (BDS $bds): rsvars.bat not found at $rsvarsPath."
   }
 
+  # The Delphi 12 projects write into the repository; the 10.3 projects use the
+  # IDE's shared folder.
+  $inRepo = $packageSubdir -eq "packages"
   $publicDocs = Join-Path $env:PUBLIC "Documents\Embarcadero\Studio\$bds"
-  $bplDir = $BplDir
-  if (-not $bplDir) { $bplDir = $env:VITTIX_BPL_DIR }
-  if (-not $bplDir) { $bplDir = Join-Path $publicDocs "Bpl" }
-  $bplDir = $bplDir.Replace("{bds}", $bds)
+  $repoOutput = Join-Path $repoRoot "build\$Platform\$Config"
+  # Not $bplDir: names ignore case, so that would overwrite the parameter and
+  # the next version would use this one's folder.
+  $bplFrom = $BplDir
+  if (-not $bplFrom) { $bplFrom = $env:VITTIX_BPL_DIR }
+  if (-not $bplFrom) { $bplFrom = if ($inRepo) { $repoOutput } else { Join-Path $publicDocs "Bpl" } }
+  $bplFrom = $bplFrom.Replace("{bds}", $bds)
 
-  $dcpDir = $DcpDir
-  if (-not $dcpDir) { $dcpDir = $env:VITTIX_DCP_DIR }
-  if (-not $dcpDir) { $dcpDir = Join-Path $publicDocs "Dcp" }
-  $dcpDir = $dcpDir.Replace("{bds}", $bds)
+  $dcpFrom = $DcpDir
+  if (-not $dcpFrom) { $dcpFrom = $env:VITTIX_DCP_DIR }
+  if (-not $dcpFrom) { $dcpFrom = if ($inRepo) { $repoOutput } else { Join-Path $publicDocs "Dcp" } }
+  $dcpFrom = $dcpFrom.Replace("{bds}", $bds)
 
   $payloadRoot = Join-Path $installerDir ("payload\" + $payloadFolder + "\Win32")
   $payloadBplDir = Join-Path $payloadRoot "Bpl"
@@ -158,12 +165,12 @@ foreach ($key in $selectedKeys) {
   }
 
   $filesToCopy = @(
-    @{ Source = Join-Path $bplDir "VittixDBGridControllerR.bpl"; Dest = Join-Path $payloadBplDir "VittixDBGridControllerR.bpl" },
-    @{ Source = Join-Path $bplDir "VittixDBGridControllerFD.bpl"; Dest = Join-Path $payloadBplDir "VittixDBGridControllerFD.bpl" },
-    @{ Source = Join-Path $bplDir "VittixDBGridControllerD.bpl"; Dest = Join-Path $payloadBplDir "VittixDBGridControllerD.bpl" },
-    @{ Source = Join-Path $dcpDir "VittixDBGridControllerR.dcp"; Dest = Join-Path $payloadDcpDir "VittixDBGridControllerR.dcp" },
-    @{ Source = Join-Path $dcpDir "VittixDBGridControllerFD.dcp"; Dest = Join-Path $payloadDcpDir "VittixDBGridControllerFD.dcp" },
-    @{ Source = Join-Path $dcpDir "VittixDBGridControllerD.dcp"; Dest = Join-Path $payloadDcpDir "VittixDBGridControllerD.dcp" }
+    @{ Source = Join-Path $bplFrom "VittixDBGridControllerR.bpl"; Dest = Join-Path $payloadBplDir "VittixDBGridControllerR.bpl" },
+    @{ Source = Join-Path $bplFrom "VittixDBGridControllerFD.bpl"; Dest = Join-Path $payloadBplDir "VittixDBGridControllerFD.bpl" },
+    @{ Source = Join-Path $bplFrom "VittixDBGridControllerD.bpl"; Dest = Join-Path $payloadBplDir "VittixDBGridControllerD.bpl" },
+    @{ Source = Join-Path $dcpFrom "VittixDBGridControllerR.dcp"; Dest = Join-Path $payloadDcpDir "VittixDBGridControllerR.dcp" },
+    @{ Source = Join-Path $dcpFrom "VittixDBGridControllerFD.dcp"; Dest = Join-Path $payloadDcpDir "VittixDBGridControllerFD.dcp" },
+    @{ Source = Join-Path $dcpFrom "VittixDBGridControllerD.dcp"; Dest = Join-Path $payloadDcpDir "VittixDBGridControllerD.dcp" }
   )
 
   foreach ($entry in $filesToCopy) {

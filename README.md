@@ -153,12 +153,10 @@ Provides IDE integration and component registration:
 
 - Delphi 10.3 Rio or newer (compiling on older versions stops with a clear
   error from `Vittix.DBGrid.Defines.inc`). Delphi 12 Athens is the only
-  CI-verified target (build + test suite on Win32/Win64); Delphi 10.3 Rio
-  compiles with the compiler-version flags in `Vittix.DBGrid.Defines.inc`
-  and ships project files in `packages\D10_3` (see *Installation*), but it
-  is not exercised by CI. Win32 is the supported
-  package/demo/installer target and
-  the CI also builds and runs the suite on Win64. `ColumnInfo` is published
+  verified target: packages, demo and installer on Win32, and the test suite
+  on Win32 and Win64. Delphi 10.3 Rio is experimental: project files are in
+  `packages\D10_3` (see *Installation*), but the current version has not been
+  compiled with it. `ColumnInfo` is published
   and streamed for design-time editing; transient runtime state is not
   stored. DPI scaling uses `CurrentPPI`/`ScaleForPPI` for the header glyphs
   and footer.

@@ -8,7 +8,7 @@ param(
   [string]$TargetBranch = "main",
   [string]$Config = "Release",
   [string]$Platform = "Win32",
-  [string[]]$Versions = @("10.3", "12"),
+  [string[]]$Versions = @("12"),
   [string]$BdsRoot = "",
   [string]$BplDir = "",
   [string]$DcpDir = "",

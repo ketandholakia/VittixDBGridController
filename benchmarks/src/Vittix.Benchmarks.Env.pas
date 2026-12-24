@@ -178,7 +178,7 @@ begin
   // Mirrors the runtime package's version resource expectation; the
   // benchmark proves nothing about a specific build, so this stays the
   // repository version string.
-  Result := '2.2.0';
+  Result := '2.3.0-rc.1';
 end;
 
 class function TBenchEnv.ComponentCommit: string;

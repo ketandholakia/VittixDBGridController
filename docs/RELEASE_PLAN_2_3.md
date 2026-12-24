@@ -217,3 +217,26 @@ DFM/persistence work are performed to the reported bounded scope;owner support
 acceptance, actual IDE/inherited-form work and public metadata reconciliation
 remain open. Financial production NO-GO remains. The report's exact Stage3 list
 is a proposal only;no Stage3/installer/release action was started.
+
+## RC1 preparation checkpoint, 2026-12-24
+
+Prepared locally at the owner's request: 2.3.0-rc.1 version metadata, changelog,
+[release notes](releases/V2_3_0_RC1_RELEASE_NOTES.md), upgrade guide and a
+Delphi 12 Win32 installer. Nothing was tagged or published.
+
+- Tests: 1710 found, no ignores. Win32 Debug and Release pass. Win64 Debug and
+  Release pass except 3 Firebird tests, because no 64-bit Firebird client was
+  installed; the 20 Firebird aggregate tests skip themselves without one.
+- The installer faults found and fixed are listed in the changelog.
+- Delphi 10.3 is described as experimental and has no installer payload. This
+  follows the plan's default; the owner can still decide otherwise.
+
+Open before publishing rc.1:
+
+- Install the setup on a machine or IDE profile without the packages: check that
+  the IDE loads the design package from the payload folder, then upgrade from
+  2.2.0 and uninstall.
+
+Open before stable 2.3.0: the Stage 3 gates (leaks, scale, DPI, IDE streaming, a
+real application), Win64 Firebird, CI, evidence storage (REL-017), and the owner's
+decisions on financial scope (REL-001) and export speed (REL-006).

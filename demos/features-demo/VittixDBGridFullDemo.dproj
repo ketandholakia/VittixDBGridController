@@ -71,7 +71,7 @@
         <SanitizedProjectName>VittixDBGridFullDemo</SanitizedProjectName>
         <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=Vittix;FileDescription=Vittix DBGrid Full Demo;FileVersion=1.0.4.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProductName=Vittix DBGrid Full Demo;ProductVersion=1.0.4.0;Comments=;CFBundleName=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Vittix;FileDescription=Vittix DBGrid Full Demo;FileVersion=2.3.0.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProductName=Vittix DBGrid Full Demo;ProductVersion=2.3.0.0;Comments=;CFBundleName=</VerInfo_Keys>
         <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
         <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
         <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
@@ -80,7 +80,7 @@
         <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=Vittix;FileDescription=$(MSBuildProjectName);FileVersion=1.0.4.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProductName=$(MSBuildProjectName);ProductVersion=1.0.4.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName)</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Vittix;FileDescription=$(MSBuildProjectName);FileVersion=2.3.0.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProductName=$(MSBuildProjectName);ProductVersion=2.3.0.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName)</VerInfo_Keys>
         <VerInfo_Locale>1033</VerInfo_Locale>
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
         <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
@@ -91,7 +91,7 @@
         <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=Vittix;FileDescription=$(MSBuildProjectName);FileVersion=1.0.4.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.4.0;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Vittix;FileDescription=$(MSBuildProjectName);FileVersion=2.3.0.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=2.3.0.0;Comments=</VerInfo_Keys>
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
@@ -116,7 +116,7 @@
         <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=Vittix;FileDescription=$(MSBuildProjectName);FileVersion=1.0.4.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProductName=$(MSBuildProjectName);ProductVersion=1.0.4.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName)</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Vittix;FileDescription=$(MSBuildProjectName);FileVersion=2.3.0.0;InternalName=VittixDBGridFullDemo;LegalCopyright=;LegalTrademarks=;OriginalFilename=VittixDBGridFullDemo.exe;ProductName=$(MSBuildProjectName);ProductVersion=2.3.0.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName)</VerInfo_Keys>
         <DCC_Define>$(DCC_Define)</DCC_Define>
         <DCC_MapFile>3</DCC_MapFile>
     </PropertyGroup>

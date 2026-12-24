@@ -1,6 +1,6 @@
 #define MyAppName "Vittix DBGrid Controller"
 #ifndef MyAppVersion
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.3.0-rc.1"
 #endif
 #define MyAppPublisher "Vittix"
 #define MyAppURL "https://github.com/ketandholakia/VittixDBGridController"
@@ -60,19 +60,19 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 Name: "core"; Description: "Source code and Delphi packages"; Types: full source custom; Flags: fixed
 Name: "docs"; Description: "Documentation and screenshots"; Types: full custom
 Name: "demo"; Description: "Feature demo project"; Types: full custom
-#ifdef HaveDelphi10_3
+#if HaveDelphi10_3
 Name: "delphi10_3"; Description: "RAD Studio 10.3 Rio integration files"; Types: full custom
 #endif
-#ifdef HaveDelphi12
+#if HaveDelphi12
 Name: "delphi12"; Description: "RAD Studio 12 Athens integration files"; Types: full custom
 #endif
 
 [Tasks]
-#ifdef HaveDelphi10_3
+#if HaveDelphi10_3
 Name: "addlib_delphi10_3"; Description: "Add {app}\source to RAD Studio 10.3 Rio Win32 library path"; Components: delphi10_3; Flags: checkedonce
 Name: "regpkg_delphi10_3"; Description: "Register design-time package in RAD Studio 10.3 Rio"; Components: delphi10_3; Flags: checkedonce
 #endif
-#ifdef HaveDelphi12
+#if HaveDelphi12
 Name: "addlib_delphi12"; Description: "Add {app}\source to RAD Studio 12 Athens Win32 library path"; Components: delphi12; Flags: checkedonce
 Name: "regpkg_delphi12"; Description: "Register design-time package in RAD Studio 12 Athens"; Components: delphi12; Flags: checkedonce
 #endif
@@ -84,11 +84,11 @@ Name: "{app}\packages\D10_3"; Components: core
 Name: "{app}\assets\palette"; Components: core
 Name: "{app}\docs"; Components: docs
 Name: "{app}\demos\features-demo"; Components: demo
-#ifdef HaveDelphi10_3
+#if HaveDelphi10_3
 Name: "{app}\payload\Delphi10_3\Win32\Bpl"; Components: delphi10_3
 Name: "{app}\payload\Delphi10_3\Win32\Dcp"; Components: delphi10_3
 #endif
-#ifdef HaveDelphi12
+#if HaveDelphi12
 Name: "{app}\payload\Delphi12Athens\Win32\Bpl"; Components: delphi12
 Name: "{app}\payload\Delphi12Athens\Win32\Dcp"; Components: delphi12
 #endif
@@ -100,13 +100,16 @@ Source: "..\packages\D10_3\*"; DestDir: "{app}\packages\D10_3"; Excludes: "*.bpl
 Source: "..\assets\palette\*.dcr"; DestDir: "{app}\assets\palette"; Flags: ignoreversion; Components: core
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion; Components: core
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion; Components: core
+Source: "..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion; Components: core
+Source: "..\docs\releases\V2_3_0_RC1_RELEASE_NOTES.md"; DestDir: "{app}\docs\releases"; Flags: ignoreversion; Components: core
+Source: "..\docs\releases\V2_3_0_UPGRADE_DRAFT.md"; DestDir: "{app}\docs\releases"; Flags: ignoreversion; Components: core
 
-Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: docs
+Source: "..\docs\*"; DestDir: "{app}\docs"; Excludes: "\audits,\releases"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: docs
 
 Source: "..\demos\features-demo\*"; DestDir: "{app}\demos\features-demo"; Excludes: "*.dcu,*.drc,*.dres,*.exe,*.identcache,*.map,*.mes,*.local,build\*,features-demo-state\*"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: demo
 
 // ---- Payload: Delphi 10.3 Rio (only if built) ----
-#ifdef HaveDelphi10_3
+#if HaveDelphi10_3
 #ifexist PayloadBplDir10_3 + "\\" + RuntimePackageName
 Source: "{#PayloadBplDir10_3}\{#RuntimePackageName}"; DestDir: "{app}\payload\Delphi10_3\Win32\Bpl"; Flags: ignoreversion; Components: delphi10_3
 #endif
@@ -128,7 +131,7 @@ Source: "{#PayloadDcpDir10_3}\{#DesignDcpName}"; DestDir: "{app}\payload\Delphi1
 #endif
 
 // ---- Payload: Delphi 12 Athens (only if built) ----
-#ifdef HaveDelphi12
+#if HaveDelphi12
 #ifexist PayloadBplDir12 + "\\" + RuntimePackageName
 Source: "{#PayloadBplDir12}\{#RuntimePackageName}"; DestDir: "{app}\payload\Delphi12Athens\Win32\Bpl"; Flags: ignoreversion; Components: delphi12
 #endif
@@ -359,11 +362,11 @@ end;
 procedure InitIDEs;
 begin
   // Delphi 10.3 Rio
-{ HaveDelphi10_3}
+#if HaveDelphi10_3
   IDEs[0].Available := True;
-{}
+#else
   IDEs[0].Available := False;
-{}
+#endif
   IDEs[0].BDS := '20.0';
   IDEs[0].DisplayName := 'RAD Studio 10.3 Rio';
   IDEs[0].CompName := 'delphi10_3';
@@ -373,11 +376,11 @@ begin
   IDEs[0].CompIndex := -1;
 
   // Delphi 12 Athens
-{ HaveDelphi12}
+#if HaveDelphi12
   IDEs[1].Available := True;
-{}
+#else
   IDEs[1].Available := False;
-{}
+#endif
   IDEs[1].BDS := '23.0';
   IDEs[1].DisplayName := 'RAD Studio 12 Athens';
   IDEs[1].CompName := 'delphi12';

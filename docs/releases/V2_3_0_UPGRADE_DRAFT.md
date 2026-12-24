@@ -56,6 +56,48 @@ certified by this draft. VittixReport remains on hold.
    The marketing update is not inferred as 12.2. Firebird server 5.0.4 with
    matching 5.0.4.1812 clients was actually exercised. Delphi 10.3 remains
    unverified/experimental pending owner decision and actual toolchain testing.
+9. Projects that list source units explicitly must add these units, new since
+   v2.2.0 (projects that use the packages or a search path need nothing):
+
+   - `Vittix.DBGrid.ColumnSettings.Dialog.pas`
+   - `Vittix.DBGrid.ColumnSettings.pas`
+   - `Vittix.DBGrid.ColumnStyle.pas`
+   - `Vittix.DBGrid.Conditions.pas`
+   - `Vittix.DBGrid.Controller.Aggregation.pas`
+   - `Vittix.DBGrid.Controller.AutoPersist.pas`
+   - `Vittix.DBGrid.Controller.DataLink.pas`
+   - `Vittix.DBGrid.Controller.FilterSets.pas`
+   - `Vittix.DBGrid.Controller.Persistence.pas`
+   - `Vittix.DBGrid.Controller.Routing.pas`
+   - `Vittix.DBGrid.Controller.Search.pas`
+   - `Vittix.DBGrid.Controller.State.pas`
+   - `Vittix.DBGrid.Diagnostics.pas`
+   - `Vittix.DBGrid.Exact.Aggregation.pas`
+   - `Vittix.DBGrid.Filter.Row.pas`
+   - `Vittix.DBGrid.Grouping.pas`
+   - `Vittix.DBGrid.Header.Bands.pas`
+   - `Vittix.DBGrid.MasterDetail.pas`
+   - `Vittix.DBGrid.Mutations.pas`
+   - `Vittix.DBGrid.Paste.pas`
+   - `Vittix.DBGrid.Print.PDF.pas`
+   - `Vittix.DBGrid.Renderer.pas`
+   - `Vittix.DBGrid.Selection.pas`
+   - `Vittix.DBGrid.Strings.pas`
+   - `Vittix.DBGrid.Summary.Expressions.pas`
+
+10. Added after Stage 2, all off by default: checklist filter, cell tooltips,
+    localization, pasting, columns frozen at the right, column settings, and
+    footer total prefix and suffix. Layouts gain the optional fields
+    `pinnedRight`, `style`, `footerPrefix` and `footerSuffix`; older versions
+    ignore them. Two contracts changed:
+    - Clearing `TitleCaption` or `DisplayFormat` and applying a layout restores
+      the column's original value. Before, the last applied value stayed.
+    - List filters use the new operators `@in:` and `@notin:`. Older versions
+      read them as Contains, so do not share saved filters that use them with
+      applications still on v2.2.0.
+11. If v2.2.0 was installed with its setup, the setup did not register the
+    package or add the library path. If you did that by hand, remove your own
+    entries before running the new setup to avoid loading the package twice.
 
 v2.3.0 remains the proposed release version. No confirmed public source-signature
 removal or required persistence migration was found. An application-specific

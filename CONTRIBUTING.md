@@ -91,14 +91,15 @@ Run the suite before submitting; it must be green (the clipboard tests can
 fail spuriously on machines where another process holds the clipboard —
 rerun if only those fail).
 
-The [Delphi 12 Win32 CI workflow](.github/workflows/delphi12-win32.yml) runs on
+The [Delphi 12 CI workflow](.github/workflows/delphi12.yml) runs on
 pushes to `main` and by manual dispatch. It needs a Windows self-hosted GitHub
 Actions runner labeled `delphi12`, with Delphi 12 Athens, FireDAC, and MSBuild
 installed. The runner must have an interactive desktop session for VCL and
 clipboard tests. Set `VITTIX_DELPHI_ROOT` in the workflow if Delphi is installed
 outside its default `C:\Program Files (x86)\Embarcadero\Studio\23.0` path. The
-job builds all three packages and the DUnitX suite in Win32 Release, then
-uploads the NUnit XML result.
+job builds all three packages and the DUnitX suite in Release for Win32 and
+Win64, then uploads the NUnit XML result. Jobs stay queued while no such runner
+is registered, so run the suite locally.
 
 If your change affects behavior or UI, please also update the demo in
 `demos/features-demo`. Demos must compile with a plain Delphi installation

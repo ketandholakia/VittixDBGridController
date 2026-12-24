@@ -2,7 +2,7 @@ Vittix DBGrid Controller Installer
 ==================================
 
 This folder contains an Inno Setup installer script for the component.
-The single setup exe supports both Delphi 10.3 Rio and Delphi 12 Athens
+The setup supports Delphi 12 Athens, and Delphi 10.3 Rio when built for it
 (Win32 only). Each IDE is a separate component that is detected at setup
 time and ticked only when that IDE is installed.
 
@@ -49,9 +49,14 @@ Delphi 12 Athens (BDS 23.0):
 - `installer\payload\Delphi12Athens\Win32\Dcp\VittixDBGridControllerR.dcp`
 - `installer\payload\Delphi12Athens\Win32\Dcp\VittixDBGridControllerFD.dcp`
 
-If the payload for one IDE is missing, that IDE's component is still
-listed (source-only copy is useful) but registration is skipped, and the
-setup compiles cleanly because every payload file is guarded by `#ifexist`.
+An IDE's component is included only when the setup is compiled with that IDE's
+`/dHaveDelphi<ver>=1` flag, which the build helper passes for each version it
+built. Old payload files of other versions are left out. If payload files are
+missing for a flagged IDE, the setup still compiles (each file is guarded by
+`#ifexist`), but registration is skipped.
+
+By default only Delphi 12 is built. Pass `-Versions 10.3,12` on a machine that
+has Delphi 10.3; those packages have not been verified for this release.
 
 How to build the installer
 --------------------------
@@ -81,11 +86,11 @@ Parameters:
 |-----------|---------|-------|
 | `-Config` | `Release` | Debug or Release |
 | `-Platform` | `Win32` | Win32 only; Win64 is rejected |
-| `-Version` | `2.1.0` | Installer / release version |
-| `-Versions` | `10.3,12` | Comma list of IDEs to build |
+| `-Version` | `2.3.0-rc.1` | Installer / release version |
+| `-Versions` | `12` | Comma list of IDEs to build |
 | `-BdsRoot` | standard | RAD Studio root; supports a `{bds}` token |
-| `-BplDir` | public docs | Override Bpl output dir; supports `{bds}` |
-| `-DcpDir` | public docs | Override Dcp output dir; supports `{bds}` |
+| `-BplDir` | project output | Override Bpl output dir; supports `{bds}` |
+| `-DcpDir` | project output | Override Dcp output dir; supports `{bds}` |
 | `-SkipPackageBuild` | off | Skip msbuild, use existing outputs |
 | `-SkipSetupCompile` | off | Skip ISCC |
 | `-SkipMissing` | off | Skip IDEs whose BDS root is missing instead of failing |
@@ -118,13 +123,16 @@ GitHub release helper
 
 ```powershell
 $env:GITHUB_TOKEN = "your-token"
-powershell -ExecutionPolicy Bypass -File .\installer\release-github.ps1 -Version 2.1.0
+powershell -ExecutionPolicy Bypass -File .\installer\release-github.ps1 -Version 2.3.0-rc.1 -PreRelease
 ```
 
 Passes the new parameters through to `build-installer.ps1`. Useful options:
 `-Versions`, `-SkipMissing`, `-BdsRoot`, `-BplDir`, `-DcpDir`,
 `-SkipInstallerBuild`, `-SkipTagPush`, `-SkipReleaseCreate`, `-Repository`,
 `-Config`, `-Platform`.
+
+This helper creates and pushes the tag, even with `-Draft`. Run it only when
+the release is approved.
 
 Per-version registry keys
 -------------------------

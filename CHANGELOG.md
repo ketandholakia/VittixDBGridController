@@ -6,6 +6,23 @@ releases only.
 
 ## [Unreleased]
 
+## [2.3.0-rc.1] - 2026-12-24
+
+Release candidate. See the
+[release notes](docs/releases/V2_3_0_RC1_RELEASE_NOTES.md) for a summary and the
+[upgrade guide](docs/releases/V2_3_0_UPGRADE_DRAFT.md) before updating.
+
+### Installer
+
+- Fixed: the installer never added the library path or registered the
+  design-time package. The 2.2.0 installer has this fault.
+- `build-installer.ps1` takes the packages it just built. It looked in the IDE's
+  shared folder, where it could find outdated ones or none. Building for several
+  Delphi versions no longer mixes up their packages.
+- Setup contains only the Delphi versions it was built for: Delphi 12 for this
+  release. Internal audit documents are no longer installed.
+- Package and demo version numbers now match the release.
+
 ### Column settings
 
 - `AllowColumnSettings := True` adds "Column Settings..." to the header menu.
