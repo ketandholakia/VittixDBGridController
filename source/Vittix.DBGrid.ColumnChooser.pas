@@ -61,10 +61,11 @@ type
     // Class vars below remain only as process-wide fallback defaults.
     FRootPath: string;
     FStateFileName: string;
-    // Snapshot of original column indices taken when the dialog opens.
-    // On Cancel, we roll back the live reorder that drag-drop applies immediately.
-    FOriginalColumnOrder: TArray<Integer>;
+    // Snapshot of the columns, in display order, taken when the dialog opens.
+    // On Cancel, we roll back what the dialog applies to the grid at once.
+    FOriginalColumns: TArray<TColumn>;
     FOriginalColumnWidths: TArray<Integer>;
+    FOriginalColumnVisible: TArray<Boolean>;
 
     procedure BuildColumnList;
     procedure ApplySearchFilter;
@@ -83,6 +84,8 @@ type
     procedure DoGrowWidth(Sender: TObject);
     procedure DoShrinkWidth(Sender: TObject);
     procedure RestoreOriginalColumnWidths;
+    procedure RestoreOriginalColumnVisibility;
+    function OriginalColumnsIntact: Boolean;
     procedure RestoreSelectionIndex(AIndex: Integer);
     procedure CheckListMouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
@@ -162,11 +165,13 @@ begin
   // Snapshot the current column order so we can roll it back
   // if the user clicks Cancel. Drag-drop applies reordering to the grid live,
   // so without this snapshot, Cancel cannot undo a reorder.
-  SetLength(FOriginalColumnOrder, FGrid.Columns.Count);
+  SetLength(FOriginalColumns, FGrid.Columns.Count);
+  SetLength(FOriginalColumnVisible, FGrid.Columns.Count);
   SetLength(FOriginalColumnWidths, FGrid.Columns.Count);
   for var K := 0 to FGrid.Columns.Count - 1 do
   begin
-    FOriginalColumnOrder[K] := FGrid.Columns[K].Index;
+    FOriginalColumns[K] := FGrid.Columns[K];
+    FOriginalColumnVisible[K] := FGrid.Columns[K].Visible;
     FOriginalColumnWidths[K] := FGrid.Columns[K].Width;
   end;
 
@@ -284,26 +289,44 @@ begin
   LoadDialogState;
 end;
 
+function TVittixDBGridColumnChooserForm.OriginalColumnsIntact: Boolean;
+var
+  I, J: Integer;
+  Found: Boolean;
+begin
+  // The snapshot holds object references: use it only while the grid still
+  // owns exactly those columns.
+  Result := False;
+  if not Assigned(FGrid) or
+     (Length(FOriginalColumns) <> FGrid.Columns.Count) then Exit;
+  for I := 0 to High(FOriginalColumns) do
+  begin
+    Found := False;
+    for J := 0 to FGrid.Columns.Count - 1 do
+      if FGrid.Columns[J] = FOriginalColumns[I] then
+      begin
+        Found := True;
+        Break;
+      end;
+    if not Found then Exit;
+  end;
+  Result := True;
+end;
+
 procedure TVittixDBGridColumnChooserForm.RollbackColumnOrder;
 var
   I, OldIndex: Integer;
 begin
-  // Restore each column to its original index position.
-  // We iterate in forward order; the grid engine re-indexes on each assignment.
-  if not Assigned(FGrid) then Exit;
-  if Length(FOriginalColumnOrder) <> FGrid.Columns.Count then Exit;
+  if not OriginalColumnsIntact then Exit;
 
-  for I := 0 to High(FOriginalColumnOrder) do
+  // Forward order: positions below I are final when column I is placed.
+  for I := 0 to High(FOriginalColumns) do
   begin
-    if (FOriginalColumnOrder[I] < FGrid.Columns.Count) and
-       (FGrid.Columns[I].Index <> FOriginalColumnOrder[I]) then
-    begin
-      OldIndex := FGrid.Columns[I].Index;
-      FGrid.Columns[I].Index := FOriginalColumnOrder[I];
-      if FGrid is TVittixDBGrid then
-        TVittixDBGrid(FGrid).NotifyColumnMoved(
-          FGrid.Columns[I], OldIndex, FOriginalColumnOrder[I]);
-    end;
+    OldIndex := FOriginalColumns[I].Index;
+    if OldIndex = I then Continue;
+    FOriginalColumns[I].Index := I;
+    if FGrid is TVittixDBGrid then
+      TVittixDBGrid(FGrid).NotifyColumnMoved(FOriginalColumns[I], OldIndex, I);
   end;
 end;
 
@@ -311,11 +334,23 @@ procedure TVittixDBGridColumnChooserForm.RestoreOriginalColumnWidths;
 var
   I: Integer;
 begin
-  if not Assigned(FGrid) then Exit;
-  if Length(FOriginalColumnWidths) <> FGrid.Columns.Count then Exit;
+  if not OriginalColumnsIntact then Exit;
 
-  for I := 0 to FGrid.Columns.Count - 1 do
-    FGrid.Columns[I].Width := FOriginalColumnWidths[I];
+  // Hidden columns report a width of -1, which must never be written back.
+  for I := 0 to High(FOriginalColumns) do
+    if FOriginalColumnVisible[I] and FOriginalColumns[I].Visible and
+       (FOriginalColumns[I].Width <> FOriginalColumnWidths[I]) then
+      FOriginalColumns[I].Width := FOriginalColumnWidths[I];
+end;
+
+procedure TVittixDBGridColumnChooserForm.RestoreOriginalColumnVisibility;
+var
+  I: Integer;
+begin
+  if not OriginalColumnsIntact then Exit;
+  for I := 0 to High(FOriginalColumns) do
+    if FOriginalColumns[I].Visible <> FOriginalColumnVisible[I] then
+      FOriginalColumns[I].Visible := FOriginalColumnVisible[I];
 end;
 
 procedure TVittixDBGridColumnChooserForm.BuildColumnList;
@@ -703,21 +738,13 @@ begin
   if not Assigned(FGrid) then Exit;
 
   RollbackColumnOrder;
-  RestoreOriginalColumnWidths;
-
-  FCheckList.Items.BeginUpdate;
-  try
-    for I := 0 to FCheckList.Items.Count - 1 do
-      FCheckList.Checked[I] := True;
-  finally
-    FCheckList.Items.EndUpdate;
-  end;
-
   for I := 0 to FGrid.Columns.Count - 1 do
     FGrid.Columns[I].Visible := True;
+  RestoreOriginalColumnWidths;
 
+  // The list follows the grid's column order, so rebuild it.
   ClearSearchText;
-  ApplySearchFilter;
+  BuildColumnList;
   if Assigned(FCheckList) and (FCheckList.Items.Count > 0) then
     FCheckList.ItemIndex := 0;
 end;
@@ -835,6 +862,7 @@ end;
 procedure TVittixDBGridColumnChooserForm.RevertTransientChanges;
 begin
   RollbackColumnOrder;
+  RestoreOriginalColumnVisibility;
   RestoreOriginalColumnWidths;
 end;
 
@@ -900,8 +928,18 @@ begin
     if Frm.ShowModal = mrOk then
     begin
       Frm.ApplySelection;
-      Frm.SaveDialogState;
       Result := True;
+      try
+        Frm.SaveDialogState;
+      except
+        // Remembering the dialog's position is optional: the choice itself
+        // has been applied even when the file cannot be written.
+        on E: Exception do
+          {$IFDEF DEBUG}
+          OutputDebugString(PChar('[Vittix] Column chooser state write failed: ' +
+            E.ClassName + ' - ' + E.Message));
+          {$ENDIF}
+      end;
     end
     else
     begin

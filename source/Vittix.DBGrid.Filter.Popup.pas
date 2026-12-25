@@ -45,6 +45,7 @@ type
     FLabelTitle: TLabel;
     FValidationLabel: TLabel;
     FUseDistinctValuesOnly: Boolean;
+    FSavedNames: TArray<string>; // indexed by the Saved menu items' Tag
 
     // Distinct values as displayed and as stored (AsString). Which one the
     // value list offers depends on how the engine reads the operand.
@@ -86,6 +87,7 @@ type
     procedure SaveCurrentAsClick(Sender: TObject);
     procedure ManageClick(Sender: TObject);
     procedure ApplyChanges;
+    procedure SplitHistoryEntry;
     procedure ApplySavedTextToControls(const AText: string);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure ComboChange(Sender: TObject);
@@ -341,6 +343,8 @@ begin
   FBtnSaved.Enabled := Assigned(PopupOwnerController(Self));
 
   FSavedMenu := TPopupMenu.Create(Self);
+  // Filter names are shown as they are, without generated shortcut letters.
+  FSavedMenu.AutoHotkeys := maManual;
 
   // Validation Label
   FValidationLabel := TLabel.Create(Self);
@@ -583,7 +587,11 @@ begin
     ModalResult := mrCancel;
     Key := 0;
   end;
-  if (Key = VK_RETURN) and FListMode and not FBtnOK.Enabled then
+  // Enter must not close the dialog on input the OK button would refuse.
+  if (Key = VK_RETURN) and not FListMode then
+    SplitHistoryEntry;
+  if (Key = VK_RETURN) and
+     ((FListMode and not FBtnOK.Enabled) or not ValidateInput) then
     Key := 0;
   if Key = VK_RETURN then
   begin
@@ -841,6 +849,23 @@ begin
   Result := IsValid;
 end;
 
+procedure TVittixDBGridFilterPopup.SplitHistoryEntry;
+var
+  LHistory: TStringList;
+  OperatorIndex: Integer;
+  Value: string;
+begin
+  // History entries are complete filters, operator included. A chosen one
+  // sets both editors; otherwise the operator would be added a second time.
+  if FListMode or
+     not GFilterHistory.TryGetValue(FHistoryKey, LHistory) or
+     (LHistory.IndexOf(Trim(FRecentCombo.Text)) < 0) or
+     not VittixFilterTryParseOperatorText(FRecentCombo.Text, OperatorIndex, Value) then
+    Exit;
+  ApplySavedTextToControls(Trim(FRecentCombo.Text));
+  RefreshValueList;
+end;
+
 procedure TVittixDBGridFilterPopup.ApplyChanges;
 var
   NewText: string;
@@ -861,8 +886,26 @@ begin
     Exit;
   end;
 
+  SplitHistoryEntry;
+
   // Only apply if valid
   if not ValidateInput then Exit;
+
+  // The "(Blank)" entry stands for rows with no text, NULL included. No
+  // operator compares that way, so it is stored as a list; the history never
+  // stores lists.
+  if not VittixFilterOperatorDefinition(FOperatorCombo.ItemIndex).IsWordOperator and
+     SameText(Trim(FRecentCombo.Text), SVittixBlankValue) and
+     (FRecentCombo.Items.IndexOf(SVittixBlankValue) >= 0) then
+  begin
+    NewText := VittixFilterBuildListText(nil, True,
+      VittixFilterOperatorDefinition(FOperatorCombo.ItemIndex).Mode in
+        [vfmNotEquals, vfmDoesNotContain]);
+    FColumnInfo.FilterText := NewText;
+    FColumnInfo.HasFilter := True;
+    FOriginalText := NewText;
+    Exit;
+  end;
 
   // Word operators (null/empty family) carry no value; everything else is
   // prefix + typed text.
@@ -1473,7 +1516,9 @@ var
 begin
   Controller := PopupOwnerController(Self);
   if not Assigned(Controller) then Exit;
-  if Controller.ApplyFilterSet(TMenuItem(Sender).Caption) then
+  if (TMenuItem(Sender).Tag < 0) or
+     (TMenuItem(Sender).Tag > High(FSavedNames)) then Exit;
+  if Controller.ApplyFilterSet(FSavedNames[TMenuItem(Sender).Tag]) then
   begin
     // Reflect the applied first-group conditions in this popup's editors.
     FOriginalText := FColumnInfo.FilterText;
@@ -1547,7 +1592,6 @@ procedure TVittixDBGridFilterPopup.BuildSavedMenu;
 var
   Controller: TVittixDBGridController;
   Item: TMenuItem;
-  Names: TArray<string>;
   I: Integer;
 begin
   FSavedMenu.Items.Clear;
@@ -1555,11 +1599,13 @@ begin
   if not Assigned(Controller) then
     Exit;
 
-  Names := Controller.FilterSetNames;
-  for I := 0 to High(Names) do
+  FSavedNames := Controller.FilterSetNames;
+  for I := 0 to High(FSavedNames) do
   begin
     Item := TMenuItem.Create(FSavedMenu);
-    Item.Caption := Names[I];
+    // The caption is display text only: '&' marks a shortcut letter there.
+    Item.Caption := StringReplace(FSavedNames[I], '&', '&&', [rfReplaceAll]);
+    Item.Tag := I;
     Item.OnClick := ApplySavedSet;
     FSavedMenu.Items.Add(Item);
   end;

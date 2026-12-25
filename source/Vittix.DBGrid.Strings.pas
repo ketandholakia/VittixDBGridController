@@ -43,6 +43,7 @@ resourcestring
 
   // Footer
   SVittixFooterFilterSet = 'Filter set: %s';
+  SVittixFooterUnnamedFilter = 'Unsaved filter';
   SVittixFooterServer = 'Server filter (%s)';
   SVittixFooterExactServer = 'Exact server filter (%s)';
   SVittixFooterFallback = 'Client filter (fallback)';

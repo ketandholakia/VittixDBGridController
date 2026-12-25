@@ -57,7 +57,7 @@
 - Copy cell or selected rows to the clipboard (Ctrl+C / Ctrl+Shift+C)
 - Export to CSV, TSV, XLSX, HTML, XML, JSON, Text, PDF and clipboard
 - VCL Styles aware footer, filter popup and export dialog
-- DUnitX regression suite (1716 tests discovered; two existing headless ignores)
+- DUnitX regression suite (1753 tests discovered; two existing headless ignores)
 - Controller-based architecture
 - Pure Object Pascal (Delphi VCL)
 

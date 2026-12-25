@@ -81,6 +81,7 @@
         <DCCReference Include="src\Vittix.Tests.PagedDataSet.pas"/>
         <DCCReference Include="src\Vittix.Tests.Controller.Regression.pas"/>
         <DCCReference Include="src\Vittix.Tests.Diagnostics.pas"/>
+        <DCCReference Include="src\Vittix.Tests.BugFixes.pas"/>
     </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

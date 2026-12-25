@@ -13,6 +13,62 @@ releases only.
 - Grouped rows stayed white in dark VCL styles. The selected row of the
   master-detail view now follows the style too.
 
+Totals and selection
+
+- With two or more rows selected the grid repainted without end.
+- Totals of selected rows failed on decimals with more than four places and on
+  columns without a field.
+- Moving through the records no longer recalculates the totals.
+- Copying a total copied its label instead of the value.
+
+Sorting
+
+- An index the application had set was lost when the grid sorted or refreshed.
+  It now returns when the sort is switched off.
+- Sorting the detail side of a master-detail link failed.
+- The numbers for sorting by several columns were drawn as black blocks.
+
+Filters
+
+- "(Blank)" missed empty values, and "Not Equals (Blank)" found every row.
+- "Clear filter" on a column failed while a filter set was active.
+- Saving a filter set with several OR groups kept only the first.
+- Deleting the active filter set left rows hidden with nothing to show why. The
+  filter now stays visible as "Unsaved filter".
+- The saved filters menu applied the wrong set, or none, for some names.
+- Choosing an entry from the history could repeat its operator (`>=>=4`).
+- Enter in the filter window accepted invalid input.
+- Accented letters now ignore case, and currency symbols that contain a dot
+  (`Rs.`) are recognized.
+
+Editors, columns and layout
+
+- OK did nothing in the pick list, number and lookup editors.
+- Columns with a real lookup field could not be edited with the lookup editor,
+  and opening it moved the record in the lookup dataset.
+- A change to the value made in `OnValidateCell` was ignored for memos and dates.
+- Cancel in the column chooser did not restore the columns after a change of
+  order or a reset.
+- A saved layout could not be loaded after a column was removed.
+- `FrozenColumns` was lost when the dataset closed, or when set before it opened.
+- Assigning another `DataSource` dropped the filter and sort.
+
+Server mode, pages and export
+
+- Loading a layout did not sort on the server.
+- A new `SQL.Text` set by the application was replaced by the old query.
+- A failed sort or filter removed the server filter that had worked.
+- Clearing a filter or sort moved to the first record.
+- `TVittixPagedDataSet.HasMore` was wrong while a filter was on, and clearing the
+  last filter did not bring back scrolling over all pages.
+- `ExportToString` failed with file encodings other than UTF-8, and `ftSingle`
+  and `ftExtended` fields used the local decimal separator.
+
+### Added
+
+- `Controller.ClearColumnFilter(FieldName)` removes the filter of one column,
+  also when it is part of a filter set.
+
 ### Features demo
 
 - New layout: a list of features to switch on and off, each with a short

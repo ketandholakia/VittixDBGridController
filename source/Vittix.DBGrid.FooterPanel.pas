@@ -58,6 +58,12 @@ type
     FSelectionAggregates: TArray<TVittixAggregation>;
     FSelectionExactAggregates: TArray<TVittixExactAccumulator>;
     FSelectionExactTypes: TArray<TVittixAggregationType>;
+    // Legacy mode only: decimal columns that are summed exactly because
+    // Currency cannot hold their values, and the text shown for a column
+    // whose sum failed.
+    FSelectionDecimal: TArray<Boolean>;
+    FSelectionErrors: TArray<string>;
+    FReadingSelection: Boolean;
 
     procedure BuildPopup;
     procedure PopupClick(Sender: TObject);
@@ -67,7 +73,10 @@ type
     procedure PopupCopyAllClick(Sender: TObject);
     procedure PopupCopySummaryClick(Sender: TObject);
     procedure AggregateSelectionValue(AField: TField; var Agg: TVittixAggregation);
-    procedure ComputeSelectionAggregates;
+    // ARaise: the public text function reports a failed legacy sum as an
+    // exception; painting and copying must show a text instead.
+    procedure ComputeSelectionAggregates(ARaise: Boolean);
+    function DisplayedTextForColumn(AColumn: TColumn): string;
     function SelectionAggregateTextFor(AIndex: Integer): string;
     function VisibleOrdinalOf(AColumn: TColumn): Integer;
     function GetIndicatorOffset: Integer;
@@ -76,6 +85,9 @@ type
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure DblClick; override;
   public
+    /// <summary>True while the selected rows are being read. The dataset
+    /// notifications this causes are not changes to its data.</summary>
+    property ReadingSelection: Boolean read FReadingSelection;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     class function AggregationCaption(Agg: TVittixAggregationType): string;
@@ -425,7 +437,7 @@ begin
   // the loop must count columns the loop skipped past (left of StartCol).
   HasSelectionAgg := SelectionAggregateActive;
   if HasSelectionAgg then
-    ComputeSelectionAggregates;
+    ComputeSelectionAggregates(False);
   VisIdx := -1;
 
   // TDBGrid.Columns holds ONLY data columns - the indicator is a fixed
@@ -733,11 +745,33 @@ begin
     ClearAggregationForColumn(FGrid.Columns[I]);
 end;
 
+function TVittixDBGridFooterPanel.DisplayedTextForColumn(
+  AColumn: TColumn): string;
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  // The text the footer cell shows, chosen the same way as in Paint.
+  Result := '';
+  if not Assigned(AColumn) or not Assigned(FGrid) then Exit;
+  Info := VittixGrid(FGrid).ColumnInfoByColumn(AColumn);
+  if AColumn.Visible and SelectionAggregateActive and
+     ((Info = nil) or (Info.SummaryExpression = '')) then
+  begin
+    ComputeSelectionAggregates(False);
+    Exit(SelectionAggregateTextFor(VisibleOrdinalOf(AColumn)));
+  end;
+  if not Assigned(Info) then Exit;
+  if Assigned(FAggregationEngine) then
+    Result := FAggregationEngine.GetAggregationDisplayText(Info);
+  if Result = '' then
+    Result := Info.FooterText;
+end;
+
 procedure TVittixDBGridFooterPanel.CopyAggregationForColumn(AColumn: TColumn);
 var
   Text: string;
 begin
-  Text := GetAggregationTextForColumn(AColumn);
+  Text := DisplayedTextForColumn(AColumn);
   if Text <> '' then
     VittixSetClipboardText(Text);
 end;
@@ -759,7 +793,7 @@ begin
       if not Assigned(Info) then
         Continue;
 
-      Line := GetAggregationTextForColumn(FGrid.Columns[I]);
+      Line := DisplayedTextForColumn(FGrid.Columns[I]);
       if Line <> '' then
         Lines.Add(FGrid.Columns[I].Title.Caption + ': ' + Line);
     end;
@@ -791,7 +825,7 @@ begin
       if not Col.Visible then
         Continue;
 
-      Text := GetAggregationTextForColumn(Col);
+      Text := DisplayedTextForColumn(Col);
       Parts.Add(Text);
     end;
 
@@ -868,7 +902,8 @@ begin
   TVittixDBGridAggregationEngine.AggregateField(AField, Agg, vatSum);
 end;
 
-procedure TVittixDBGridFooterPanel.ComputeSelectionAggregates;
+procedure TVittixDBGridFooterPanel.ComputeSelectionAggregates(
+  ARaise: Boolean);
 var
   I, RowIndex: Integer;
   Dataset: TDataSet;
@@ -883,11 +918,23 @@ begin
   SetLength(FSelectionAggregates, 0);
   SetLength(FSelectionExactAggregates, 0);
   SetLength(FSelectionExactTypes, 0);
+  SetLength(FSelectionDecimal, 0);
+  SetLength(FSelectionErrors, 0);
   if not SelectionAggregateActive then Exit;
 
+  UseExact := Assigned(FAggregationEngine) and
+    (FAggregationEngine.NumericMode = vanExact);
+
+  // One slot per visible column, unbound ones included: Paint pairs slots
+  // with columns by visible position.
   for I := 0 to FGrid.Columns.Count - 1 do
-    if FGrid.Columns[I].Visible and Assigned(FGrid.Columns[I].Field) then
+    if FGrid.Columns[I].Visible then
     begin
+      SetLength(FSelectionDecimal, Length(FSelectionDecimal) + 1);
+      SetLength(FSelectionErrors, Length(FSelectionErrors) + 1);
+      FSelectionDecimal[High(FSelectionDecimal)] := not UseExact and not ARaise and
+        Assigned(FGrid.Columns[I].Field) and
+        (FGrid.Columns[I].Field.DataType in [ftBCD, ftFMTBcd]);
       SetLength(FSelectionFields, Length(FSelectionFields) + 1);
       SetLength(FSelectionAggregates, Length(FSelectionAggregates) + 1);
       SetLength(FSelectionExactAggregates,
@@ -904,13 +951,14 @@ begin
 
   if Length(FSelectionFields) = 0 then Exit;
 
-  UseExact := Assigned(FAggregationEngine) and
-    (FAggregationEngine.NumericMode = vanExact);
   Dataset := FGrid.DataSource.DataSet;
   Bookmark := nil;
   // Preserve the cursor and controls state across the selection walk.
   if not Dataset.IsEmpty then
     Bookmark := Dataset.GetBookmark;
+  // EnableControls below reports a dataset change. Acting on it would repaint
+  // this panel, which reads the selection again, without end.
+  FReadingSelection := True;
   Dataset.DisableControls;
   try
     for RowIndex := 0 to FGrid.SelectedRows.Count - 1 do
@@ -922,14 +970,26 @@ begin
       Dataset.GotoBookmark(FGrid.SelectedRows.Items[RowIndex]);
       for I := 0 to High(FSelectionFields) do
       begin
-        if FSelectionFields[I] = nil then Continue;
-        if not UseExact then
+        if (FSelectionFields[I] = nil) or (FSelectionErrors[I] <> '') then Continue;
+        if not UseExact and not FSelectionDecimal[I] then
         begin
           Agg := FSelectionAggregates[I];
           if FSelectionFields[I].IsNull then
             Inc(Agg.NullCount)
           else
-            AggregateSelectionValue(FSelectionFields[I], Agg);
+            try
+              AggregateSelectionValue(FSelectionFields[I], Agg);
+            except
+              // This runs while painting: an exception would repeat forever.
+              on E: Exception do
+              begin
+                if ARaise then raise;
+                if E is EIntOverflow then
+                  FSelectionErrors[I] := SVittixOverflow
+                else
+                  FSelectionErrors[I] := SVittixInvalidValue;
+              end;
+            end;
           FSelectionAggregates[I] := Agg;
         end
         else
@@ -937,7 +997,7 @@ begin
           Exact := FSelectionExactAggregates[I];
           if FSelectionFields[I].IsNull then
             Exact.AddNull
-          else if (FSelectionFields[I].DataType in [ftShortint, ftByte,
+          else if UseExact and (FSelectionFields[I].DataType in [ftShortint, ftByte,
             ftSmallint, ftWord, ftInteger, ftLongWord, ftLargeint, ftAutoInc,
             ftCurrency, ftBCD, ftFMTBcd]) and
             not IsTrustedStoredNumericField(FSelectionFields[I]) then
@@ -978,7 +1038,11 @@ begin
         end;
       end;
     finally
-      Dataset.EnableControls;
+      try
+        Dataset.EnableControls;
+      finally
+        FReadingSelection := False;
+      end;
     end;
   end;
 end;
@@ -1007,6 +1071,23 @@ var
 begin
   Result := '';
   if (AIndex < 0) or (AIndex > High(FSelectionAggregates)) then Exit;
+
+  if FSelectionErrors[AIndex] <> '' then
+    Exit(Format(SVittixSumValue, [FSelectionErrors[AIndex]]));
+
+  if FSelectionDecimal[AIndex] then
+  begin
+    Exact := FSelectionExactAggregates[AIndex].Finish(Ord(vatSum), -1);
+    case Exact.Status of
+      veasEmpty: Exit;
+      veasOverflow: Exit(Format(SVittixSumValue, [SVittixOverflow]));
+      veasInvalid, veasUnsupported:
+        Exit(Format(SVittixSumValue, [SVittixInvalidValue]));
+    end;
+    if VarIsNull(Exact.Value) then Exit;
+    Exit(Format(SVittixSumValue,
+      [FormatVittixNumericValue('#,##0.00', Exact.Value)]));
+  end;
 
   if Assigned(FAggregationEngine) and
      (FAggregationEngine.NumericMode = vanExact) then
@@ -1070,7 +1151,7 @@ begin
   Ordinal := VisibleOrdinalOf(AColumn);
   if Ordinal < 0 then Exit;
 
-  ComputeSelectionAggregates;
+  ComputeSelectionAggregates(True);
   Result := SelectionAggregateTextFor(Ordinal);
 end;
 

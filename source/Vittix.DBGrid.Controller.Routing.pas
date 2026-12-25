@@ -443,6 +443,8 @@ begin
       FState.Provider.ClearSort;
       FState.ServerSortActive := False;
     end;
+    // Tearing the server sort down re-queries, which can rebuild the engines.
+    if not Assigned(FState.SortEngine) then Exit;
     FState.SortEngine.ClientApplyEnabled := True;
     FState.SortEngine.ApplySorting;
     // vcmServer reports the fallback, as filtering does; vcmAuto stays quiet.
@@ -459,23 +461,18 @@ begin
     begin
       FState.Provider.ClearSort;
       FState.ServerSortActive := False;
-      FState.SortEngine.ClientApplyEnabled := FState.ServerFilterActive;
+      if Assigned(FState.SortEngine) then
+        FState.SortEngine.ClientApplyEnabled := not FState.ServerFilterActive;
     end;
+    // Also drops a client sort left by a fallback.
+    if Assigned(FState.SortEngine) then
+      FState.SortEngine.RestoreClientIndex;
     Exit;
   end;
 
   // A client sort may have left IndexFieldNames on the dataset; it would
   // re-sort the re-opened result client-side and override the ORDER BY.
-  if (GetPropInfo(FState.Dataset.ClassInfo, 'IndexFieldNames') <> nil) and
-     (GetPropValue(FState.Dataset, 'IndexFieldNames', True) <> '') then
-  begin
-    FState.Dataset.DisableControls;
-    try
-      SetPropValue(FState.Dataset, 'IndexFieldNames', '');
-    finally
-      FState.Dataset.EnableControls;
-    end;
-  end;
+  FState.SortEngine.SuspendClientIndex;
 
   try
     FState.Updating := True; FState.AggregationBusy := True;
@@ -500,9 +497,11 @@ begin
     begin
       // The failed re-query closed the dataset, which tears the engines
       // down through the data link - FState.SortEngine can be nil here. The
-      // rollback also removed the provider's ORDER BY from the dataset,
-      // so the server no longer owns the sort.
-      FState.ServerSortActive := False;
+      // rollback restored the last ORDER BY that worked; with none, the
+      // server no longer owns the sort.
+      FState.ServerSortActive := FState.ServerSortActive and
+        Assigned(FState.Dataset) and FState.Dataset.Active and
+        (FState.Provider <> nil) and (FState.Provider.GetLastSQLOrderBy <> '');
       if Mode = vcmAuto then
       begin
         // Auto mode falls back to the client sort exactly like the

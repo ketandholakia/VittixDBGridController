@@ -174,6 +174,10 @@ type
     class function EditPickList(Grid: TDBGrid; Column: TColumn;
       AInfo: TVittixDBGridColumnInfo; const APickItems: string;
       AOnValidateCell: TVittixValidateCellEvent): Boolean;
+    // The field an editor writes to: the key field for a lookup field, the
+    // field itself otherwise; nil when it cannot be edited.
+    class function EditableField(AField: TField;
+      AEditorKind: TVittixEditorKind): TField;
     class function EditLookup(Grid: TDBGrid; Column: TColumn;
       AInfo: TVittixDBGridColumnInfo;
       AOnValidateCell: TVittixValidateCellEvent): Boolean;
@@ -277,6 +281,7 @@ begin
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
   FBtnOK.Caption := SVittixOK;
+  FBtnOK.ModalResult := mrOk;
   FBtnOK.Default := True;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -344,6 +349,7 @@ constructor TVittixDBGridLookupEditor.CreateEditor(AOwner: TComponent;
   ALookupDataSet: TDataSet; const AKeyField, ADisplayField: string);
 var
   StyleActive: Boolean;
+  Bookmark: TBookmark;
 begin
   inherited CreateNew(AOwner);
 
@@ -380,6 +386,7 @@ begin
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
   FBtnOK.Caption := SVittixOK;
+  FBtnOK.ModalResult := mrOk;
   FBtnOK.Default := True;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -408,8 +415,12 @@ begin
   FDisplayTexts := TStringList.Create;
   if Assigned(ALookupDataSet) and ALookupDataSet.Active then
   begin
+    Bookmark := nil;
     ALookupDataSet.DisableControls;
     try
+      // The lookup dataset may be on screen elsewhere; its record must not move.
+      if not ALookupDataSet.IsEmpty then
+        Bookmark := ALookupDataSet.GetBookmark;
       ALookupDataSet.First;
       while not ALookupDataSet.Eof do
       begin
@@ -420,7 +431,12 @@ begin
         ALookupDataSet.Next;
       end;
     finally
-      ALookupDataSet.EnableControls;
+      try
+        if (Bookmark <> nil) and ALookupDataSet.BookmarkValid(Bookmark) then
+          ALookupDataSet.GotoBookmark(Bookmark);
+      finally
+        ALookupDataSet.EnableControls;
+      end;
     end;
   end;
   FillList('');
@@ -441,10 +457,10 @@ begin
   FList.Items.BeginUpdate;
   try
     FList.Items.Clear;
-    UpperFilter := UpperCase(AFilter);
+    UpperFilter := AnsiUpperCase(AFilter);
     for I := 0 to FDisplayTexts.Count - 1 do
       if (AFilter = '') or
-         (Pos(UpperFilter, UpperCase(FDisplayTexts[I])) > 0) then
+         (Pos(UpperFilter, AnsiUpperCase(FDisplayTexts[I])) > 0) then
         FList.Items.AddObject(FDisplayTexts[I], TObject(I));
     if FList.Items.Count > 0 then
       FList.ItemIndex := 0;
@@ -534,6 +550,7 @@ begin
   FBtnOK := TButton.Create(Self);
   FBtnOK.Parent := FButtonPanel;
   FBtnOK.Caption := SVittixOK;
+  FBtnOK.ModalResult := mrOk;
   FBtnOK.Default := True;
   FBtnOK.Align := alRight;
   FBtnOK.AlignWithMargins := True;
@@ -1037,6 +1054,21 @@ begin
   end;
 end;
 
+class function TVittixDBGridEditors.EditableField(AField: TField;
+  AEditorKind: TVittixEditorKind): TField;
+begin
+  Result := AField;
+  if Assigned(AField) and (AEditorKind = veLookup) and
+     (AField.FieldKind = fkLookup) then
+  begin
+    if (AField.DataSet = nil) or (Pos(';', AField.KeyFields) > 0) then
+      Exit(nil);
+    Result := AField.DataSet.FindField(AField.KeyFields);
+  end;
+  if Assigned(Result) and not Result.CanModify then
+    Result := nil;
+end;
+
 class function TVittixDBGridEditors.EditLookup(Grid: TDBGrid;
   Column: TColumn; AInfo: TVittixDBGridColumnInfo;
   AOnValidateCell: TVittixValidateCellEvent): Boolean;
@@ -1062,8 +1094,14 @@ begin
   if DisplayField = '' then
     Exit(False);
 
+  // A real lookup field shows a value derived from its key field, so the
+  // picked key is validated against and stored in that key field.
+  Field := EditableField(Field, veLookup);
+  if not Assigned(Field) then
+    Exit(False);
+
   Editor := TVittixDBGridLookupEditor.CreateEditor(Grid,
-    Field.LookupDataSet, KeyField, DisplayField);
+    Column.Field.LookupDataSet, KeyField, DisplayField);
   try
     repeat
       Committed := False;
@@ -1182,7 +1220,7 @@ begin
 
   Field := Column.Field;
   // Basic checks
-  if not Assigned(Field) or not Field.CanModify then Exit;
+  if not Assigned(Field) then Exit;
   if not Assigned(Field.DataSet) then Exit;
 
   // Per-column editor configuration wins over the field-type defaults.
@@ -1195,6 +1233,8 @@ begin
   end
   else
     Info := nil;
+
+  if EditableField(Field, EditorKind) = nil then Exit;
 
   // Track if we were already editing to handle Cancel properly
   WasEditing := Field.DataSet.State in dsEditModes;
@@ -1242,6 +1282,8 @@ begin
           if RunValidation(Grid, Column, Info, Field, NewValue,
             AOnValidateCell, ErrorMsg) then
           begin
+            // OnValidateCell may have replaced the value.
+            Text := VarToStr(NewValue);
             Field.AsString := Text;
             Committed := True;
           end
@@ -1285,10 +1327,11 @@ begin
           if RunValidation(Grid, Column, Info, Field, NewValue,
             AOnValidateCell, ErrorMsg) then
           begin
-            if SetNull then
+            // OnValidateCell may have replaced the value.
+            if VarIsNull(NewValue) or VarIsEmpty(NewValue) then
               Field.Clear
             else
-              Field.AsDateTime := DT;
+              Field.AsDateTime := VarToDateTime(NewValue);
             Committed := True;
           end
           else

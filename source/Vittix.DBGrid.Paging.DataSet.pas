@@ -26,6 +26,7 @@ type
     FLoading: Boolean;
     FAutoPageOnScroll: Boolean;
     FHasMore: Boolean;
+    FLoadedRows: Integer; // rows the loader returned, before any client filter
     FTotalCount: Integer;
     FPageGeneration: Integer;
     FVirtualScroll: Boolean;
@@ -221,7 +222,7 @@ begin
     if TotalCountKnown then
       FHasMore := FPageIndex < GetPageCount - 1
     else
-      FHasMore := inherited GetRecordCount = FPageSize;
+      FHasMore := FLoadedRows = FPageSize;
   end;
   NotifyPageObservers;
 end;
@@ -291,12 +292,13 @@ begin
       NotifyPageObservers;
       Exit(False);
     end;
+    FLoadedRows := Scratch.RecordCount;
     Data := Scratch.Data;
     First;
     if TotalCountKnown then
       FHasMore := AIndex < GetPageCount - 1
     else
-      FHasMore := inherited GetRecordCount = FPageSize;
+      FHasMore := FLoadedRows = FPageSize;
     Committed := True;
   finally
     FreeAndNil(Scratch);

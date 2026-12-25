@@ -61,7 +61,8 @@ uses
   Vittix.Tests.FooterGeometry in 'src\Vittix.Tests.FooterGeometry.pas',
   Vittix.Tests.Layout in 'src\Vittix.Tests.Layout.pas',
   Vittix.Tests.Controller.Regression in 'src\Vittix.Tests.Controller.Regression.pas',
-  Vittix.Tests.Diagnostics in 'src\Vittix.Tests.Diagnostics.pas';
+  Vittix.Tests.Diagnostics in 'src\Vittix.Tests.Diagnostics.pas',
+  Vittix.Tests.BugFixes in 'src\Vittix.Tests.BugFixes.pas';
 
 var
   Runner: ITestRunner;

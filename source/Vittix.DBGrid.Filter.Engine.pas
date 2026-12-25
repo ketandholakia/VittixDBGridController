@@ -733,7 +733,7 @@ end;
 procedure TVittixDBGridFilterEngine.SetGlobalSearchText(const Value: string);
 begin
   FGlobalSearchText := Value;
-  FGlobalSearchUpper := UpperCase(Value);
+  FGlobalSearchUpper := AnsiUpperCase(Value);
 end;
 
 procedure TVittixDBGridFilterEngine.SetGlobalSearchIncludeMemo(const Value: Boolean);
@@ -937,7 +937,7 @@ begin
 
   // Keep group and classic-column substring matching on the same
   // case-folded needle representation.
-  ACompiled.NeedleUpper := UpperCase(ACompiled.Needle);
+  ACompiled.NeedleUpper := AnsiUpperCase(ACompiled.Needle);
   Parts := ACompiled.Needle.Split(['|']);
   NativeSource := IsTrustedStoredNumericField(Field) and
     (Field.DataType in [ftShortint, ftByte, ftSmallint, ftWord,
@@ -1205,7 +1205,7 @@ begin
     end
     else
       Result := MatchCompiled(ACond, ACond.Field,
-        UpperCase(GetFieldDisplayText(ACond.Field)));
+        AnsiUpperCase(GetFieldDisplayText(ACond.Field)));
   end;
 end;
 
@@ -1308,17 +1308,17 @@ begin
 
   case ACond.Mode of
     vfmContains: Result := Pos(ACond.NeedleUpper, Hay) > 0;
-    vfmEquals: Result := SameText(ACond.Needle, Hay);
-    vfmStartsWith: Result := SameText(Copy(Hay, 1, Length(ACond.Needle)), ACond.Needle);
+    vfmEquals: Result := ACond.NeedleUpper = Hay;
+    vfmStartsWith: Result := Copy(Hay, 1, Length(ACond.NeedleUpper)) = ACond.NeedleUpper;
     vfmEndsWith:
       begin
         StartPos := Length(Hay) - Length(ACond.Needle) + 1;
         // A needle longer than the haystack can never be a suffix of it.
         if StartPos < 1 then
           Exit(False);
-        Result := SameText(Copy(Hay, StartPos, MaxInt), ACond.Needle);
+        Result := Copy(Hay, StartPos, MaxInt) = ACond.NeedleUpper;
       end;
-    vfmNotEquals: Result := not SameText(ACond.Needle, Hay);
+    vfmNotEquals: Result := ACond.NeedleUpper <> Hay;
     vfmDoesNotContain: Result := Pos(ACond.NeedleUpper, Hay) = 0;
     vfmGreaterThan,
     vfmGreaterOrEqual,
@@ -1433,7 +1433,12 @@ begin
           if FColumns[I].HasFilter and (Trim(FColumns[I].FilterText) <> '') then
             HasConditions := True;
       if not HasConditions then
+      begin
+        // The last condition is gone: give the Filtered flag back.
+        if FFilterInstalled then
+          ClearFilter;
         Exit;
+      end;
     end;
 
     // Group conditions go through the same validation
@@ -1783,7 +1788,7 @@ begin
     if Assigned(FIsFieldVisible) and
        not FIsFieldVisible(FFieldCache[I].Info.FieldName) then
       Continue;
-    ValueUpper := UpperCase(GetFieldDisplayText(FFieldCache[I].Field));
+    ValueUpper := AnsiUpperCase(GetFieldDisplayText(FFieldCache[I].Field));
     if MatchText(FGlobalSearchUpper, ValueUpper) then
     begin
       GlobalMatched := True;
@@ -1803,19 +1808,24 @@ end;
 function TVittixDBGridFilterEngine.TryParseNumericText(const S: string;
   out V: Extended): Boolean;
 var
-  Cleaned: string;
+  Text, Symbol, Cleaned: string;
   Ch: Char;
 begin
-  Result := TryStrToFloat(Trim(S), V);
+  Text := Trim(S);
+  Result := TryStrToFloat(Text, V);
   if Result then Exit;
 
   // Display text can carry grouping separators, currency symbols and
   // spaces ("$1,234.56"). Strip them so formatted values still compare
   // numerically instead of silently failing the parse (and the record).
+  // The currency symbol goes as a whole: symbols such as 'Rs.' or 'kr.'
+  // contain characters that also belong to the number.
+  Symbol := Trim(FormatSettings.CurrencyString);
+  if Symbol <> '' then
+    Text := StringReplace(Text, Symbol, '', [rfReplaceAll, rfIgnoreCase]);
   Cleaned := '';
-  for Ch in Trim(S) do
-    if (Ch <> FormatSettings.ThousandSeparator) and (Ch <> ' ') and (Ch <> #160) and
-       (Pos(Ch, FormatSettings.CurrencyString) = 0) then
+  for Ch in Text do
+    if (Ch <> FormatSettings.ThousandSeparator) and (Ch <> ' ') and (Ch <> #160) then
       Cleaned := Cleaned + Ch;
   Result := (Cleaned <> '') and TryStrToFloat(Cleaned, V);
 end;

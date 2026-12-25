@@ -1012,6 +1012,7 @@ var
   OwnerForm: TForm;
   Grid: TVittixDBGrid;
   Chooser: TVittixDBGridColumnChooserForm;
+  First: string;
 begin
   OwnerForm := TForm.CreateNew(nil);
   try
@@ -1024,11 +1025,12 @@ begin
       Grid.Columns[2].Width := 160;
       Chooser := TVittixDBGridColumnChooserForm.CreateChooser(OwnerForm, Grid);
       try
+        First := Grid.Columns[0].FieldName;
         Grid.Columns[0].Index := 2;
 
         Chooser.RevertTransientChanges;
 
-        Assert.AreEqual(0, Grid.Columns[0].Index);
+        Assert.AreEqual(First, Grid.Columns[0].FieldName);
         Assert.AreEqual(140, Grid.Columns[1].Width);
         Assert.AreEqual(160, Grid.Columns[2].Width);
       finally

@@ -574,7 +574,7 @@ begin
           Result := FormatNativeExportDecimal(FOptions.FloatFormat, Native);
         end;
       end;
-    ftFloat:
+    ftFloat, ftSingle, ftExtended:
       if AMachineReadable and not FOptions.ExportLocaleFormat then
         Result := FormatNumberInvariant(Field.AsFloat)
       else Result := FormatFloat(FOptions.FloatFormat, Field.AsFloat);
@@ -1076,13 +1076,19 @@ end;
 function TVittixDBGridExporter.ExportToString(Format: TVittixExportFormat): string;
 var
   Stream: TStringStream;
+  SavedEncoding: TEncoding;
 begin
   if Format = vefPDF then raise EVittixExportError.Create('PDF is binary; use ExportToFile or ExportToStream');
+  // Options.Encoding describes files. A string is Unicode already, so the
+  // bytes in between always use UTF-8.
+  SavedEncoding := FOptions.Encoding;
   Stream := TStringStream.Create('', TEncoding.UTF8);
   try
+    FOptions.Encoding := TEncoding.UTF8;
     ExportToStream(Stream, Format);
     Result := Stream.DataString;
   finally
+    FOptions.Encoding := SavedEncoding;
     Stream.Free;
   end;
 end;

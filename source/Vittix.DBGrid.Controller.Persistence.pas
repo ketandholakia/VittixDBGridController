@@ -372,7 +372,7 @@ class procedure TVittixControllerPersistence.ApplyColumns(Grid: TDBGrid;
   Columns: TVittixDBGridColumns; State: TVittixDBGridLayoutState;
   const Moved: TProc<TColumn, Integer, Integer>);
 var I, J: Integer; Item: TVittixDBGridLayoutColumnState;
-  Col: TColumn; Info: TVittixDBGridColumnInfo; OldIndex: Integer;
+  Col: TColumn; Info: TVittixDBGridColumnInfo; OldIndex, NewIndex: Integer;
 begin
   if (State = nil) or (Grid = nil) then Exit;
   for I := 0 to State.Columns.Count - 1 do
@@ -386,10 +386,14 @@ begin
     Col.Width := ScaleStoredWidth(Item.Width, State.WidthPpi, Grid.CurrentPPI);
     Col.Visible := Item.Visible;
     OldIndex := Col.Index;
-    if OldIndex <> Item.DisplayIndex then
+    // A layout saved with more columns can point past the last one; a
+    // missing position (-1) leaves the column where it is.
+    NewIndex := Item.DisplayIndex;
+    if NewIndex >= Grid.Columns.Count then NewIndex := Grid.Columns.Count - 1;
+    if (NewIndex >= 0) and (OldIndex <> NewIndex) then
     begin
-      Col.Index := Item.DisplayIndex;
-      if Assigned(Moved) then Moved(Col, OldIndex, Item.DisplayIndex);
+      Col.Index := NewIndex;
+      if Assigned(Moved) then Moved(Col, OldIndex, NewIndex);
     end;
     Info := Columns.FindByFieldName(Item.FieldName);
     if Assigned(Info) then

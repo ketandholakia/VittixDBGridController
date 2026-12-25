@@ -81,6 +81,9 @@ type
     FQuery: TFDQuery;
     FQueryWatch: TVittixQueryWatch;
     FOriginalSQL: string;
+    // SQL text as last written by this provider; anything else on the query
+    // was put there by the application.
+    FWrittenSQL: string;
     FOriginalParams: TArray<TVittixSQLParam>;
     FOriginalMacros: TArray<TVittixSQLParam>;
     FAppParamsSaved: Boolean;
@@ -97,6 +100,8 @@ type
 
     function FetchAggregateValues(const ARequests: TArray<TVittixAggRequest>;
       out AResults: TArray<TWideAggregateResult>): Boolean;
+    procedure AdoptApplicationSQL;
+    function TryReopen(const ASQL: string; const AParams: TVittixSQLParams): Boolean;
     function CreateAggregateScope(AScope: TVittixDataScope): TVittixFireDACProvider;
     procedure QueryDestroyed;
     procedure RequireBrowseState;
@@ -560,6 +565,7 @@ begin
     FLastFallbackReason := 'the provider is not bound to this dataset';
     Exit;
   end;
+  AdoptApplicationSQL;
   // While a server sort or filter is live, FQuery holds this provider's own
   // wrapper (ORDER BY included); what gets wrapped again is the original.
   SQL := FOriginalSQL;
@@ -864,6 +870,7 @@ begin
     FQuery.Close;
     if not FAppParamsSaved then SaveAppParams else RefreshAppContext;
     FQuery.SQL.Text := ANewSQL;
+    FWrittenSQL := FQuery.SQL.Text;
     RestoreAppParams(FQuery);
     if AOwnParams then
       BindParams(FQuery, AParams);
@@ -891,10 +898,13 @@ begin
       on E: Exception do
       begin
         // A failing query (syntax, connection) must leave the grid in its
-        // previous state: original SQL back, re-opened, then the error
-        // surfaces for OnProviderError handling.
+        // previous state: the last filter and sort that worked, or the
+        // original SQL when there were none or they fail too. Then the
+        // error surfaces for OnProviderError handling.
         FLastFallbackReason := E.Message;
-        ReopenOriginal;
+        if ((FLastWhere = '') and (FLastOrderBy = '')) or
+           not TryReopen(WrappedSQL(FLastWhere, FLastOrderBy), FLastFilterParams) then
+          ReopenOriginal;
         raise;
       end;
     end;
@@ -905,13 +915,33 @@ begin
   RestoreCurrentRecordKey;
 end;
 
-procedure TVittixFireDACProvider.ReopenOriginal;
+procedure TVittixFireDACProvider.AdoptApplicationSQL;
+begin
+  // The application replaced the query's SQL while a server filter or sort
+  // was in place. The new text is the base from now on: wrapping the old one
+  // again would silently bring the previous query back.
+  if not Assigned(FQuery) or (FOriginalSQL = '') or (FWrittenSQL = '') or
+     (Trim(FQuery.SQL.Text) = Trim(FWrittenSQL)) then
+    Exit;
+  FOriginalSQL := '';
+  FWrittenSQL := '';
+  FAppParamsSaved := False;
+  FOriginalParams := nil;
+  FOriginalMacros := nil;
+  FLastFilterParams := nil;
+  FFilterActive := False;
+  FSortActive := False;
+  FLastWhere := '';
+  FLastOrderBy := '';
+end;
+
+function TVittixFireDACProvider.TryReopen(const ASQL: string;
+  const AParams: TVittixSQLParams): Boolean;
 var
   DiagScope: TVittixDiagScope;
 begin
-  if Assigned(FQuery) and (FQuery.State in dsEditModes) then Exit;
-  if not Assigned(FQuery) then
-    Exit;
+  Result := False;
+  if not Assigned(FQuery) or (FQuery.State in dsEditModes) then Exit;
   TVittixDBGridDiagnostics.Inc(vdcProviderQueryCalls);
   DiagScope := TVittixDiagScope.Start(vdtProviderElapsed);
   try
@@ -920,23 +950,33 @@ begin
       try
         FQuery.Close;
         RefreshAppContext;
-        FQuery.SQL.Text := FOriginalSQL;
+        FQuery.SQL.Text := ASQL;
+        FWrittenSQL := FQuery.SQL.Text;
         RestoreAppParams(FQuery);
+        BindParams(FQuery, AParams);
         FQuery.Open;
+        Result := True;
       finally
         FQuery.EnableControls;
       end;
     except
       // Best effort only; the original error matters more.
+      Result := False;
     end;
   finally
     DiagScope.Stop;
   end;
 end;
 
+procedure TVittixFireDACProvider.ReopenOriginal;
+begin
+  TryReopen(FOriginalSQL, nil);
+end;
+
 procedure TVittixFireDACProvider.RestoreOriginal;
 begin
   RequireBrowseState;
+  AdoptApplicationSQL;
   if not Assigned(FQuery) or (FOriginalSQL = '') then
   begin
     FFilterActive := False;
@@ -945,7 +985,9 @@ begin
     FLastOrderBy := '';
     Exit;
   end;
+  SaveCurrentRecordKey;
   ReopenOriginal;
+  RestoreCurrentRecordKey;
   FOriginalSQL := '';
   FAppParamsSaved := False;
   FFilterActive := False;
@@ -1073,6 +1115,7 @@ begin
     Exit;
   end;
 
+  AdoptApplicationSQL;
   // The original SQL is snapshotted on the first server operation.
   if FOriginalSQL = '' then
   begin
@@ -1132,6 +1175,7 @@ begin
     Exit;
   end;
 
+  AdoptApplicationSQL;
   if FOriginalSQL = '' then
   begin
     if not CheckWrappable(FQuery.SQL.Text, Reason) then
@@ -1170,6 +1214,7 @@ begin
   if not Assigned(FQuery) then
     Exit;
   FLastFallbackReason := '';
+  AdoptApplicationSQL;
   if (FOriginalSQL = '') and (FLastWhere = '') then
     Exit;
 
@@ -1177,6 +1222,7 @@ begin
   FLastWhere := '';
   if FOriginalSQL = '' then
     Exit;
+  SaveCurrentRecordKey;
   if FLastOrderBy <> '' then
   begin
     // Re-wrap keeping the sort. The filter parameters no longer apply.
@@ -1190,6 +1236,7 @@ begin
     FAppParamsSaved := False;
   end;
   FFilterActive := False;
+  RestoreCurrentRecordKey;
 end;
 
 procedure TVittixFireDACProvider.ClearSort;
@@ -1198,18 +1245,21 @@ begin
   if not Assigned(FQuery) then
     Exit;
   FLastFallbackReason := '';
+  AdoptApplicationSQL;
   FLastOrderBy := '';
   FSortActive := False;
   if FOriginalSQL = '' then
     Exit;
+  SaveCurrentRecordKey;
   if FLastWhere <> '' then
-    ApplySQL(WrappedSQL(FLastWhere, ''), nil, False)
+    ApplySQL(WrappedSQL(FLastWhere, ''), FLastFilterParams, True)
   else
   begin
     ReopenOriginal;
     FOriginalSQL := '';
     FAppParamsSaved := False;
   end;
+  RestoreCurrentRecordKey;
 end;
 
 function TVittixFireDACProvider.FetchAggregateValues(
@@ -1228,6 +1278,7 @@ var
 begin
   Result := False;
   SetLength(AResults, 0);
+  AdoptApplicationSQL;
   if (not Assigned(FQuery)) or (FOriginalSQL = '') then
     Exit;
 

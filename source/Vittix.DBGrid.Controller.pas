@@ -392,6 +392,10 @@ type
     /// <summary>Sets the global search text used alongside column filters
     /// and refreshes the active filter route.</summary>
     procedure ApplyColumnFilterText(const FieldName, Text: string);
+    /// <summary>Clears one column's filter, also when an applied filter set
+    /// supplies it. The set's other conditions stay in force, but no longer
+    /// under the set's name.</summary>
+    procedure ClearColumnFilter(const FieldName: string);
     /// <summary>True while a saved set drives filtering, so column filter
     /// texts have no effect.</summary>
     function ColumnFiltersOverridden: Boolean;
@@ -1067,6 +1071,19 @@ begin
   finally
     FState.Updating := False;
   end;
+
+  // Filtering and sorting exit while Updating is held, so the new engines
+  // still have to take over the columns' filter and sort state.
+  if FEnginesCreated and Assigned(FState.Dataset) and FState.Dataset.Active then
+  begin
+    FFilterSets.ReapplyActiveFilterSetToEngine;
+    // Without conditions the dataset's Filtered flag is not touched.
+    if FState.HasGridFilterConditions then RefreshFiltering;
+    RefreshSorting;
+    SetAggregationDirty;
+    ScheduleAggregationRefresh;
+    GridLayoutChanged;
+  end;
 end;
 
 { ============================================================================= }
@@ -1260,6 +1277,7 @@ end;
 procedure TVittixDBGridController.DataLinkDataSetChanged;
 begin
   if FState.AggregationBusy then Exit;
+  if Assigned(FState.FooterPanel) and FState.FooterPanel.ReadingSelection then Exit;
   if Assigned(FState.Dataset) and (FState.Dataset.State in dsEditModes) then Exit;
   if Assigned(FState.AggregationEngine) then
   begin
@@ -1301,6 +1319,21 @@ begin
   if Assigned(FState.AggregationEngine) and
     (FState.AggregationEngine.Calculating or FState.AggregationEngine.MutationPending or
      FState.AggregationEngine.HasIncrementalCache) then Exit;
+  // Moving to another record changes no totals: only repaint. Totals that are
+  // out of date, or follow the selection, still go the full way.
+  if Assigned(FState.AggregationEngine) and not FState.AggregationBusy and
+     not FState.AggregationDirty and
+     not FState.AggregationEngine.SummariesChanged and
+     not FState.AggregationEngine.ExactFilterInvalid and
+     (FState.AggregationScope <> vdsSelectedRows) and
+     Assigned(FState.Dataset) and (FDataLink.DataSet = FState.Dataset) and
+     FState.Dataset.Active then
+  begin
+    TVittixDBGridDiagnostics.Inc(vdcGridInvalidationRequests);
+    if Assigned(FState.Grid) then FState.Grid.Invalidate;
+    if Assigned(FState.FooterPanel) then FState.FooterPanel.Invalidate;
+    Exit;
+  end;
   DataLinkDataSetChanged;
 end;
 
@@ -1588,9 +1621,38 @@ begin
 end;
 
 function TVittixDBGridController.ExecuteFilterPopup(Column: TColumn): Boolean;
+var
+  Info: TVittixDBGridColumnInfo;
+  SetName: string;
+  HadFilter: Boolean;
 begin
+  Info := FindInfoByColumn(Column);
+  SetName := FFilterSets.ActiveName;
+  HadFilter := Assigned(Info) and Info.HasFilter;
   Result := TVittixDBGridFilterPopup.Execute(
-    FState.Grid, FindInfoByColumn(Column), FState.OnValidateFilter);
+    FState.Grid, Info, FState.OnValidateFilter);
+  // Cleared in the popup, not by applying another saved set from its menu.
+  if Result and HadFilter and not Info.HasFilter and ColumnFiltersOverridden and
+     (SetName = FFilterSets.ActiveName) then
+    FFilterSets.RemoveFieldConditions(Column.FieldName);
+end;
+
+procedure TVittixDBGridController.ClearColumnFilter(const FieldName: string);
+var
+  Info: TVittixDBGridColumnInfo;
+begin
+  if not (FState.Grid is TVittixDBGrid) then Exit;
+  Info := VittixGrid(FState.Grid).ColumnInfo.FindByFieldName(FieldName);
+  if Assigned(Info) then
+  begin
+    Info.FilterText := '';
+    Info.HasFilter := False;
+  end;
+  if ColumnFiltersOverridden then
+    FFilterSets.RemoveFieldConditions(FieldName);
+  SetAggregationDirty;
+  RefreshFiltering;
+  Refresh;
 end;
 
 function TVittixDBGridController.DoMouseDown(Button: TMouseButton;
@@ -1911,7 +1973,11 @@ begin
     if Assigned(FState.Provider) then
       FState.Provider.ClearSort;
     FState.ServerSortActive := False;
-    FState.SortEngine.ClientApplyEnabled := not FState.ServerFilterActive;
+    if Assigned(FState.SortEngine) then
+    begin
+      FState.SortEngine.ClientApplyEnabled := not FState.ServerFilterActive;
+      FState.SortEngine.RestoreClientIndex;
+    end;
   end;
   SetAggregationDirty;
   Refresh;
@@ -1932,7 +1998,11 @@ begin
     if FState.ServerSortActive or (FilterMode <> vcmClient) then
       RefreshSorting
     else
+    begin
+      // A server sort that was turned off can have left this disabled.
+      FState.SortEngine.ClientApplyEnabled := True;
       FState.SortEngine.ApplySorting;
+    end;
     SortingApplied := True;
   end;
   SetAggregationDirty;
@@ -2107,6 +2177,9 @@ begin
   // Restore the frozen region from the loaded Pinned flags; this must run
   // outside the FState.Updating guard so its LayoutChanged can reapply FixedCols.
   VittixGrid(FState.Grid).RefreshFrozenColumns;
+  // ApplyState ran under the Updating guard, which holds server sorting back.
+  if FState.ServerSortActive or (FilterMode <> vcmClient) then
+    RefreshSorting;
   // Restore the applied filter set when it still exists; unknown names are
   // skipped silently (ApplyFilterSet returns False).
   if State.ActiveFilterSetName <> '' then

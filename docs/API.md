@@ -129,6 +129,7 @@ Use `Grid.Controller` for these operations:
 | Include memo/blob columns in global search | `GlobalSearchIncludeMemo` (default False; global search otherwise covers visible non-memo columns) |
 | Re-route modified filter metadata | `RefreshFiltering` |
 | Remove active filters | `ClearFilters` |
+| Remove the filter of one column, also from an active filter set | `ClearColumnFilter(FieldName)` |
 | Remove filters and sorting | `Clear` |
 | Set a column's footer aggregation | `SetColumnAggregation(Column, Aggregation)` |
 | Open the column chooser | `ShowColumnChooser` |
@@ -220,7 +221,8 @@ and dataset to fill with at most `PageSize` records. `NextPage` and
 `PreviousPage` navigate; an empty page after page zero returns `False` and
 keeps the previous page. A loader exception also restores the previous
 page, even if the loader inserted some records first. Post or cancel edits
-before navigation. If the first load fails, the dataset returns to its
+before navigation. Posted edits are not kept when the page changes, so save
+them to the source first. If the first load fails, the dataset returns to its
 original closed state and can be retried. Choose `PageSize` before the first
 page load.
 

@@ -103,6 +103,10 @@ type
     // ones) and the last scrolling column is cut to fit. Everything the VCL
     // derives from ColWidths then agrees. Column.Width keeps the real width.
     FRightFrozenColumns: Integer;
+    // Frozen counts waiting for columns: columns made from the dataset's
+    // fields disappear while it is closed. -1 means nothing is waiting.
+    FPendingFrozen: Integer;
+    FPendingRightFrozen: Integer;
     FSideScroll: Integer;             // scrolling columns hidden at the left
     FSideWidths: TArray<Integer>;     // raw widths as laid out; nil when off
     FSideUpdating: Boolean;
@@ -159,6 +163,10 @@ type
     procedure ApplyFrozenColumns(ANewCount: Integer; ASyncPins: Boolean);
     function RawFrozenColCount(ANewCount: Integer): Integer;
     function VisibleDataColumnCount: Integer;
+    function ColumnsUnavailable: Boolean;
+    procedure ApplyPendingFrozenColumns;
+    function GetFrozenColumns: Integer;
+    function GetRightFrozenColumns: Integer;
     procedure SyncPinnedFlags(ANewCount: Integer);
     procedure SetRightFrozenColumns(const Value: Integer);
     procedure SyncPinnedRightFlags;
@@ -461,12 +469,12 @@ type
     /// 0..VisibleColumnCount-1 and marks the frozen columns as Pinned in
     /// ColumnInfo so the layout schema persists them.</summary>
     property FrozenColumns: Integer
-      read FFrozenColumns write SetFrozenColumns default 0;
+      read GetFrozenColumns write SetFrozenColumns default 0;
     /// <summary>Number of visible columns frozen at the right edge. Clamped
     /// so that at least one column scrolls. When the grid is too narrow for
     /// them they scroll with the rest.</summary>
     property RightFrozenColumns: Integer
-      read FRightFrozenColumns write SetRightFrozenColumns default 0;
+      read GetRightFrozenColumns write SetRightFrozenColumns default 0;
 
     /// <summary>Draws sort-direction arrows (and the sort index for
     /// multi-column sorts) in the title row. Default True.</summary>
@@ -1173,6 +1181,8 @@ begin
   FHoverColumn := -1;
   FHeaderMenuColumn := nil;
   FFrozenColumns := 0;
+  FPendingFrozen := -1;
+  FPendingRightFrozen := -1;
   FFooterReserve := 0;
   FFilterMode := vcmClient;
   // Record fields start zeroed; match the published defaults.
@@ -1591,8 +1601,12 @@ begin
   if MultiSort and (Info.SortIndex >= 0) then
   begin
     SortIndex := Info.SortIndex + 1;
+    // The glyphs are filled in the text color, so the number needs a
+    // transparent background to stay visible.
+    Canvas.Brush.Style := bsClear;
     Canvas.TextOut(ArrowX - Canvas.TextWidth(IntToStr(SortIndex)) - ScalePx(1),
       ARect.Top, IntToStr(SortIndex));
+    Canvas.Brush.Style := bsSolid;
   end;
 end;
 
@@ -1686,20 +1700,8 @@ begin
     4: ShowColumnFilterPopup(FHeaderMenuColumn);
     5:
       begin
-        if Assigned(FHeaderMenuColumn) then
-        begin
-          Info := ColumnInfoByColumn(FHeaderMenuColumn);
-          if Assigned(Info) then
-          begin
-            Info.FilterText := '';
-            Info.HasFilter := False;
-          end;
-        end;
-        if Assigned(FController) then
-        begin
-          FController.RefreshFiltering;
-          FController.Refresh;
-        end;
+        if Assigned(FHeaderMenuColumn) and Assigned(FController) then
+          FController.ClearColumnFilter(FHeaderMenuColumn.FieldName);
       end;
     6: FreezeUpToColumn(FHeaderMenuColumn);
     7: UnfreezeAll;
@@ -2493,6 +2495,7 @@ begin
     if not (csDesigning in ComponentState) then
       ScrollBars := System.UITypes.TScrollStyle.ssNone;
   end;
+  ApplyPendingFrozenColumns;
   GroupingChanged(Self);
   SyncDataRowHeight;
   SyncFilterRow;
@@ -2573,7 +2576,11 @@ procedure TVittixDBGrid.LinkActive(Value: Boolean);
 begin
   inherited;
   // Opening creates new columns when they come from the dataset.
-  if Value then ApplyColumnOverrides(True);
+  if Value then
+  begin
+    ApplyColumnOverrides(True);
+    ApplyPendingFrozenColumns;
+  end;
 end;
 
 procedure TVittixDBGrid.LayoutChanged;
@@ -2814,6 +2821,48 @@ end;
 
 { --- Frozen (fixed left) columns --- }
 
+function TVittixDBGrid.ColumnsUnavailable: Boolean;
+begin
+  Result := (Columns.State = csDefault) and
+    ((DataLink = nil) or not DataLink.Active);
+end;
+
+function TVittixDBGrid.GetFrozenColumns: Integer;
+begin
+  if FPendingFrozen >= 0 then
+    Result := FPendingFrozen
+  else
+    Result := FFrozenColumns;
+end;
+
+function TVittixDBGrid.GetRightFrozenColumns: Integer;
+begin
+  if FPendingRightFrozen >= 0 then
+    Result := FPendingRightFrozen
+  else
+    Result := FRightFrozenColumns;
+end;
+
+procedure TVittixDBGrid.ApplyPendingFrozenColumns;
+var
+  Count: Integer;
+begin
+  if (csLoading in ComponentState) or ColumnsUnavailable then Exit;
+  // The right region first: the left one is clamped against it.
+  if FPendingRightFrozen >= 0 then
+  begin
+    Count := FPendingRightFrozen;
+    FPendingRightFrozen := -1;
+    SetRightFrozenColumns(Count);
+  end;
+  if FPendingFrozen >= 0 then
+  begin
+    Count := FPendingFrozen;
+    FPendingFrozen := -1;
+    ApplyFrozenColumns(Count, True);
+  end;
+end;
+
 function TVittixDBGrid.VisibleDataColumnCount: Integer;
 var
   I: Integer;
@@ -2872,6 +2921,17 @@ procedure TVittixDBGrid.ApplyFrozenColumns(ANewCount: Integer; ASyncPins: Boolea
 var
   FixedColsValue: Integer;
 begin
+  if (csLoading in ComponentState) or ColumnsUnavailable then
+  begin
+    // No columns to count against yet: keep the number for later.
+    if ASyncPins then
+      FPendingFrozen := Max(0, ANewCount)
+    else if (FPendingFrozen < 0) and (FFrozenColumns > 0) then
+      FPendingFrozen := FFrozenColumns;
+    if csLoading in ComponentState then Exit;
+    ANewCount := 0;
+  end;
+
   // Clamp to 0..VisibleColumnCount-1: freezing every visible column would
   // leave nothing to scroll.
   if ANewCount < 0 then
@@ -2902,7 +2962,7 @@ begin
   if ANewCount <> FFrozenColumns then
   begin
     FFrozenColumns := ANewCount;
-    if Assigned(FOnFrozenColumnsChanged) then
+    if (FPendingFrozen < 0) and Assigned(FOnFrozenColumnsChanged) then
       FOnFrozenColumnsChanged(Self);
   end;
 end;
@@ -2978,6 +3038,7 @@ var
   I, Count, RightCount: Integer;
   Info: TVittixDBGridColumnInfo;
 begin
+  if ColumnsUnavailable then Exit;
   // The leading run of pinned VISIBLE columns defines the frozen region;
   // hiding one of them (chooser or application code) shrinks it naturally.
   Count := 0;
@@ -3047,6 +3108,11 @@ var
   Changed: Boolean;
 begin
   Count := Max(0, Value);
+  if ColumnsUnavailable and not (csLoading in ComponentState) then
+  begin
+    FPendingRightFrozen := Count;
+    if Count > 0 then Exit;
+  end;
   if not (csLoading in ComponentState) then
     Count := Max(0, Min(Count, VisibleDataColumnCount - 1 - FFrozenColumns));
   Changed := Count <> FRightFrozenColumns;
