@@ -27,6 +27,8 @@ type
     FValidateCount: Integer;
     FAcceptValue: Boolean;
     FLastSeenValue: Variant;
+    FEditCount: Integer;
+    procedure CountEdit(DataSet: TDataSet);
     procedure HandleValidateCell(Sender: TObject; Column: TColumn;
       Field: TField; var NewValue: Variant; var Accept: Boolean;
       var Message: string);
@@ -61,6 +63,8 @@ type
     // C1: dispatcher behavior without modal dialogs
     [Test]
     procedure ReadOnlyColumnNeverOpensEditor;
+    [Test]
+    procedure GridWithoutEditingNeverStartsAnEdit;
     [Test]
     procedure LookupWithoutLookupSourceIsSafe;
     [Test]
@@ -301,6 +305,27 @@ begin
   Assert.IsFalse(TVittixDBGridEditors.EditField(FGrid, Column,
     FGrid.Controller.OnValidateCell));
   FDataSet.FieldByName('Name').ReadOnly := False;
+end;
+
+procedure TVittixEditorsTests.CountEdit(DataSet: TDataSet);
+begin
+  Inc(FEditCount);
+end;
+
+procedure TVittixEditorsTests.GridWithoutEditingNeverStartsAnEdit;
+var
+  Column: TColumn;
+begin
+  // A plain text column has no dialog, so nothing here can block; the edit
+  // the dispatcher starts before choosing an editor is what gets counted.
+  Column := FGrid.Controller.FindColumnByFieldName('Name');
+  FGrid.Options := FGrid.Options - [dgEditing];
+  FEditCount := 0;
+  FDataSet.BeforeEdit := CountEdit;
+  Assert.IsFalse(TVittixDBGridEditors.EditField(FGrid, Column,
+    FGrid.Controller.OnValidateCell));
+  Assert.AreEqual(0, FEditCount, 'no edit without dgEditing');
+  FDataSet.BeforeEdit := nil;
 end;
 
 procedure TVittixEditorsTests.LookupWithoutLookupSourceIsSafe;

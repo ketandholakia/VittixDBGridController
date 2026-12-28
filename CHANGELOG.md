@@ -46,6 +46,7 @@ Filters
 
 Editors, columns and layout
 
+- Popup editors opened on a grid without `dgEditing`.
 - OK did nothing in the pick list, number and lookup editors.
 - Columns with a real lookup field could not be edited with the lookup editor,
   and opening it moved the record in the lookup dataset.

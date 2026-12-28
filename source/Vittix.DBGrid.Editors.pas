@@ -1218,6 +1218,11 @@ begin
   // would accept writes.
   if Column.ReadOnly then Exit;
 
+  // Without dgEditing the grid cannot be edited, by dialog any more than in
+  // place (paste refuses such a grid too).
+  if (Grid is TVittixDBGrid) and
+     not (dgEditing in TVittixDBGrid(Grid).Options) then Exit;
+
   Field := Column.Field;
   // Basic checks
   if not Assigned(Field) then Exit;

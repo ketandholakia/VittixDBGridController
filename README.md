@@ -310,7 +310,8 @@ clipboard shortcuts belong to the in-place editor's native handling.
 
 ## Per-Column Editors
 
-A column can open a custom popup editor on F2/double click, configured on
+A column can open a custom popup editor on F2/double click (the grid needs
+`dgEditing`), configured on
 its `ColumnInfo` entry:
 
 ```pascal
