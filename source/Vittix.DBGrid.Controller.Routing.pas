@@ -166,7 +166,16 @@ begin
   if FState.ServerFilterActive then
   begin
     if Assigned(FState.Provider) then
+    try
       FState.Provider.ClearFilter;
+    except
+      // This is already the way out of a failure, so it must not raise:
+      // give up the server state altogether. The reason is reported below.
+      FState.Provider.RestoreOriginal;
+      FState.ServerSortActive := False;
+      if Assigned(FState.SortEngine) then
+        FState.SortEngine.ClientApplyEnabled := True;
+    end;
     FState.ServerFilterActive := False;
   end;
   ApplyClientFiltering;

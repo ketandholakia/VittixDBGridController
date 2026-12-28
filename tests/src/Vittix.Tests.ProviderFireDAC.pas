@@ -76,6 +76,8 @@ type
     FFallbackCount: Integer;
     FFallbackReason: string;
     FErrorCount: Integer;
+    FFailOpen: Boolean;
+    procedure FailNextOpen(DataSet: TDataSet);
     procedure ApplicationFilter(DataSet: TDataSet; var Accept: Boolean);
     procedure HandleFallback(Sender: TObject; const AReason: string);
     procedure HandleProviderError(Sender: TObject; E: Exception;
@@ -98,6 +100,11 @@ type
     procedure UnboundProviderLeavesFooterTotalsOnTheClient;
     [Test]
     procedure UnboundProviderSortsOnTheClientInServerMode;
+    [Test]
+    [TestCase('Filter only', 'False,True')]
+    [TestCase('Filter under a sort', 'True,True')]
+    [TestCase('Sort only', 'True,False')]
+    procedure FailedClearKeepsThePreviousQueryOpen(Sorted, Filtered: Boolean);
     [Test]
     procedure ClearFiltersRemovesTheFilterSetHint;
     [Test]
@@ -1398,6 +1405,57 @@ begin
   FQuery.First;
   Assert.AreEqual(600, FQuery.FieldByName('id').AsInteger,
     'id DESC dominates the multi-column order');
+end;
+
+procedure TVittixProviderFireDACTests.FailNextOpen(DataSet: TDataSet);
+begin
+  if not FFailOpen then Exit;
+  FFailOpen := False;
+  raise EDatabaseError.Create('open failed in test');
+end;
+
+procedure TVittixProviderFireDACTests.FailedClearKeepsThePreviousQueryOpen(
+  Sorted, Filtered: Boolean);
+
+  procedure FailingClear(AClearSort: Boolean);
+  var
+    SQL: string;
+    Rows: Integer;
+  begin
+    SQL := FQuery.SQL.Text;
+    Rows := CountRows;
+    FFailOpen := True;
+    try
+      if AClearSort then FProvider.ClearSort else FProvider.ClearFilter;
+      Assert.Fail('the failure must reach the caller');
+    except
+      on EDatabaseError do ;
+    end;
+    Assert.IsTrue(FQuery.Active, 'the query stays open');
+    Assert.AreEqual(SQL, FQuery.SQL.Text);
+    Assert.AreEqual(Rows, CountRows);
+  end;
+
+begin
+  FGrid.FilterMode := vcmServer;
+  if Filtered then
+  begin
+    SetColumnFilter('name', '^Customer 12');
+    FGrid.Controller.RefreshFiltering;
+  end;
+  if Sorted then
+  begin
+    FGrid.ColumnInfo.FindByFieldName('name').SortOrder := vsoDesc;
+    FGrid.ColumnInfo.FindByFieldName('name').SortIndex := 0;
+    FGrid.Controller.RefreshSorting;
+  end;
+  FQuery.BeforeOpen := FailNextOpen;
+  try
+    if Filtered then FailingClear(False);
+    if Sorted then FailingClear(True);
+  finally
+    FQuery.BeforeOpen := nil;
+  end;
 end;
 
 procedure TVittixProviderFireDACTests.OriginalSQLRestoredAfterClearFilter;

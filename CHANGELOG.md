@@ -59,6 +59,8 @@ Editors, columns and layout
 
 Server mode, pages and export
 
+- A failed query while clearing a server filter or sort could leave the query
+  closed. The previous view is now put back and the error is raised.
 - Loading a layout did not sort on the server.
 - A new `SQL.Text` set by the application was replaced by the old query.
 - A failed sort or filter removed the server filter that had worked.

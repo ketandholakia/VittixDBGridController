@@ -125,6 +125,8 @@ type
     procedure SaveCurrentRecordKey;
     procedure RestoreCurrentRecordKey;
     procedure ReopenOriginal;
+    procedure ApplyCleared(const ASQL: string; const AParams: TVittixSQLParams;
+      AOwnParams: Boolean);
   public
     constructor Create(AQuery: TFDQuery);
     destructor Destroy; override;
@@ -973,6 +975,21 @@ begin
   TryReopen(FOriginalSQL, nil);
 end;
 
+procedure TVittixFireDACProvider.ApplyCleared(const ASQL: string;
+  const AParams: TVittixSQLParams; AOwnParams: Boolean);
+begin
+  // Called before the state is changed, so FLastWhere and FLastOrderBy still
+  // describe the query that worked and can be put back if this one fails.
+  try
+    ApplySQL(ASQL, AParams, AOwnParams);
+  except
+    if not TryReopen(WrappedSQL(FLastWhere, FLastOrderBy), FLastFilterParams) then
+      ReopenOriginal;
+    RestoreCurrentRecordKey;
+    raise;
+  end;
+end;
+
 procedure TVittixFireDACProvider.RestoreOriginal;
 begin
   RequireBrowseState;
@@ -1219,22 +1236,25 @@ begin
     Exit;
 
   // Re-wrap without the WHERE (the ORDER BY survives).
-  FLastWhere := '';
   if FOriginalSQL = '' then
+  begin
+    FLastWhere := '';
     Exit;
+  end;
   SaveCurrentRecordKey;
   if FLastOrderBy <> '' then
   begin
     // Re-wrap keeping the sort. The filter parameters no longer apply.
-    ApplySQL(WrappedSQL('', FLastOrderBy), nil, False);
+    ApplyCleared(WrappedSQL('', FLastOrderBy), nil, False);
   end
   else
   begin
     // No sort either: back to the plain original SQL.
-    ReopenOriginal;
+    ApplyCleared(FOriginalSQL, nil, False);
     FOriginalSQL := '';
     FAppParamsSaved := False;
   end;
+  FLastWhere := '';
   FFilterActive := False;
   RestoreCurrentRecordKey;
 end;
@@ -1246,19 +1266,23 @@ begin
     Exit;
   FLastFallbackReason := '';
   AdoptApplicationSQL;
-  FLastOrderBy := '';
-  FSortActive := False;
   if FOriginalSQL = '' then
+  begin
+    FLastOrderBy := '';
+    FSortActive := False;
     Exit;
+  end;
   SaveCurrentRecordKey;
   if FLastWhere <> '' then
-    ApplySQL(WrappedSQL(FLastWhere, ''), FLastFilterParams, True)
+    ApplyCleared(WrappedSQL(FLastWhere, ''), FLastFilterParams, True)
   else
   begin
-    ReopenOriginal;
+    ApplyCleared(FOriginalSQL, nil, False);
     FOriginalSQL := '';
     FAppParamsSaved := False;
   end;
+  FLastOrderBy := '';
+  FSortActive := False;
   RestoreCurrentRecordKey;
 end;
 
