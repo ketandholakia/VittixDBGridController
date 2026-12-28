@@ -40,6 +40,15 @@ type
     procedure DateFieldsCompareValuesIncludingNulls(const Kind: string);
     [Test]
     procedure InvalidDateFilterFallsBackToDisplayText;
+    [Test]
+    [TestCase('CommaLocaleDotDecimal', '44;46;>1.5;6', ';')]
+    [TestCase('CommaLocaleCommaDecimal', '44;46;>1,5;6', ';')]
+    [TestCase('CommaLocaleGrouped', '44;46;>1.000;3', ';')]
+    [TestCase('DotLocaleGrouped', '46;44;>1,000;3', ';')]
+    [TestCase('DotLocaleIndianGrouping', '46;44;>1,00,000;1', ';')]
+    [TestCase('DotLocaleBadGrouping', '46;44;>1,5;0', ';')]
+    procedure NumericNeedleHonoursSeparators(DecimalCode, ThousandCode: Integer;
+      const Filter: string; Expected: Integer);
     [Setup]
     procedure Setup;
     [TearDown]
@@ -304,6 +313,44 @@ procedure TVittixFilterEngineTests.RejectAllFilters(Sender: TObject;
 begin
   IsValid := False;
   ErrorMessage := 'blocked in test';
+end;
+
+procedure TVittixFilterEngineTests.NumericNeedleHonoursSeparators(
+  DecimalCode, ThousandCode: Integer; const Filter: string; Expected: Integer);
+var
+  Saved: TFormatSettings;
+  DataSet: TClientDataSet;
+  Columns: TVittixDBGridColumns;
+  Engine: TVittixDBGridFilterEngine;
+  Value: Double;
+begin
+  Saved := FormatSettings;
+  DataSet := TClientDataSet.Create(nil);
+  try
+    FormatSettings.DecimalSeparator := Char(DecimalCode);
+    FormatSettings.ThousandSeparator := Char(ThousandCode);
+    DataSet.FieldDefs.Add('Price', ftFloat);
+    DataSet.CreateDataSet;
+    for Value in [1.0, 2.0, 10.0, 20.0, 1234.0, 1500.0, 200000.0] do
+      DataSet.AppendRecord([Value]);
+    Columns := CreateMatchingColumns(DataSet);
+    try
+      Engine := TVittixDBGridFilterEngine.Create(DataSet, Columns);
+      try
+        Columns.FindByFieldName('Price').FilterText := Filter;
+        Columns.FindByFieldName('Price').HasFilter := True;
+        Engine.Active := True;
+        Assert.AreEqual(Expected, CountVisibleRecords(DataSet));
+      finally
+        Engine.Free;
+      end;
+    finally
+      Columns.Free;
+    end;
+  finally
+    DataSet.Free;
+    FormatSettings := Saved;
+  end;
 end;
 
 procedure TVittixFilterEngineTests.ColumnFilterIsCaseInsensitive;

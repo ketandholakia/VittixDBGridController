@@ -1805,6 +1805,30 @@ begin
   Result := (SearchUpper = '') or (Pos(SearchUpper, ValueUpper) > 0);
 end;
 
+// True when thousands separators stand where grouping puts them: three digits
+// at the end, two or three between (Indian grouping), none after the decimal.
+function VittixGroupingIsValid(const Text: string): Boolean;
+var
+  Whole: string;
+  Groups: TArray<string>;
+  I, P: Integer;
+begin
+  Whole := Text;
+  P := Pos(FormatSettings.DecimalSeparator, Whole);
+  if P > 0 then
+  begin
+    if Pos(FormatSettings.ThousandSeparator, Copy(Whole, P + 1, MaxInt)) > 0 then
+      Exit(False);
+    SetLength(Whole, P - 1);
+  end;
+  Groups := Whole.Split([FormatSettings.ThousandSeparator]);
+  for I := 1 to High(Groups) do
+    if (I = High(Groups)) and (Length(Groups[I].TrimRight([')'])) <> 3) or
+       (I < High(Groups)) and not (Length(Groups[I]) in [2, 3]) then
+      Exit(False);
+  Result := True;
+end;
+
 function TVittixDBGridFilterEngine.TryParseNumericText(const S: string;
   out V: Extended): Boolean;
 var
@@ -1825,8 +1849,14 @@ begin
     Text := StringReplace(Text, Symbol, '', [rfReplaceAll, rfIgnoreCase]);
   Cleaned := '';
   for Ch in Text do
-    if (Ch <> FormatSettings.ThousandSeparator) and (Ch <> ' ') and (Ch <> #160) then
+    if (Ch <> ' ') and (Ch <> #160) then
       Cleaned := Cleaned + Ch;
+  // A misplaced separator is not grouping: "1.5" typed where the decimal
+  // separator is a comma means one and a half, as the server path reads it,
+  // and must never become 15.
+  if not VittixGroupingIsValid(Cleaned) then
+    Exit(TryStrToFloat(Cleaned, V, TFormatSettings.Invariant));
+  Cleaned := Cleaned.Replace(FormatSettings.ThousandSeparator, '');
   Result := (Cleaned <> '') and TryStrToFloat(Cleaned, V);
 end;
 

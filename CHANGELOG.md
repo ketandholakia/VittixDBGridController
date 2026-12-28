@@ -30,6 +30,9 @@ Sorting
 
 Filters
 
+- A number typed with a dot where the decimal separator is a comma was read
+  without it (`>1.5` became `>15`). Misplaced thousands separators are no longer
+  dropped.
 - "(Blank)" missed empty values, and "Not Equals (Blank)" found every row.
 - "Clear filter" on a column failed while a filter set was active.
 - Saving a filter set with several OR groups kept only the first.
