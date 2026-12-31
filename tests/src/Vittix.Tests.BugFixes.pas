@@ -1050,10 +1050,10 @@ end;
 procedure TVittixServerBugFixTests.FailedSortKeepsServerFilter;
 begin
   FGrid.Controller.ApplyColumnFilterText('amount', '>=35');
-  Assert.AreEqual(5, Length(First(40).Split([' '])));
+  Assert.AreEqual(5, Integer(Length(First(40).Split([' ']))));
   FQuery.BeforeOpen := RefuseSorted;
   Assert.WillRaise(SortByAmount, EDatabaseError);
-  Assert.AreEqual(5, Length(First(40).Split([' '])),
+  Assert.AreEqual(5, Integer(Length(First(40).Split([' ']))),
     'the filter that worked is still in force');
   Assert.IsTrue(FGrid.Controller.ServerFilterActive);
 end;

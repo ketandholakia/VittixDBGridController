@@ -6,6 +6,10 @@ releases only.
 
 ## [Unreleased]
 
+### Changed
+
+- CI builds and tests with Delphi 13 Florence instead of Delphi 12 Athens.
+
 ### Fixed
 
 - A `SummaryExpression` set in code showed "Invalid value" after

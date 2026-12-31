@@ -27,9 +27,9 @@ Please keep these principles in mind when contributing.
 
 ## 🧰 Supported Delphi Versions
 
-The supported build target is **Delphi 12 Athens, Win32**. The runtime and
-design-time packages, DUnitX suite, feature demo, and installer payload use
-that target. See the [README requirements](README.md#requirements) for the
+The CI build target is **Delphi 13 Florence, Win32 and Win64**, covering the
+runtime and design-time packages and the DUnitX suite. The feature demo and
+installer payload were last verified with Delphi 12 Athens. See the [README requirements](README.md#requirements) for the
 project's compatibility statement. Other Delphi versions and platforms need
 their own build and verification before being claimed as supported.
 
@@ -91,12 +91,12 @@ Run the suite before submitting; it must be green (the clipboard tests can
 fail spuriously on machines where another process holds the clipboard —
 rerun if only those fail).
 
-The [Delphi 12 CI workflow](.github/workflows/delphi12.yml) runs on
-pushes to `main` and by manual dispatch. It needs a Windows self-hosted GitHub
-Actions runner labeled `delphi12`, with Delphi 12 Athens, FireDAC, and MSBuild
+The [Delphi 13 CI workflow](.github/workflows/delphi13.yml) runs on
+pushes to `main` and `grid-dev` and by manual dispatch. It needs a Windows self-hosted GitHub
+Actions runner labeled `delphi13`, with Delphi 13 Florence, FireDAC, and MSBuild
 installed. The runner must have an interactive desktop session for VCL and
 clipboard tests. Set `VITTIX_DELPHI_ROOT` in the workflow if Delphi is installed
-outside its default `C:\Program Files (x86)\Embarcadero\Studio\23.0` path. The
+outside its default `C:\Program Files (x86)\Embarcadero\Studio\37.0` path. The
 job builds all three packages and the DUnitX suite in Release for Win32 and
 Win64, then uploads the NUnit XML result. Jobs stay queued while no such runner
 is registered, so run the suite locally.

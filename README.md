@@ -152,9 +152,9 @@ Provides IDE integration and component registration:
 ## Requirements
 
 - Delphi 10.3 Rio or newer (compiling on older versions stops with a clear
-  error from `Vittix.DBGrid.Defines.inc`). Delphi 12 Athens is the only
-  verified target: packages, demo and installer on Win32, and the test suite
-  on Win32 and Win64. Delphi 10.3 Rio is experimental: project files are in
+  error from `Vittix.DBGrid.Defines.inc`). Delphi 13 Florence is the CI
+  target: packages and test suite on Win32 and Win64. The demo and installer
+  were last verified with Delphi 12 Athens. Delphi 10.3 Rio is experimental: project files are in
   `packages\D10_3` (see *Installation*), but the current version has not been
   compiled with it. `ColumnInfo` is published
   and streamed for design-time editing; transient runtime state is not
@@ -180,7 +180,7 @@ Provides IDE integration and component registration:
 
 > **Delphi 10.3 Rio:** use the project files in `packages\D10_3` instead of
 > the ones in `packages` (same order: R, then FD if you use FireDAC, then D).
-> Delphi 12 uses the files directly in `packages`.
+> Delphi 12 and 13 use the files directly in `packages`.
 
 1. Open the runtime package:
 
