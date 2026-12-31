@@ -75,6 +75,12 @@ jobs:
               break
             }
           }
+          # The Firebird tests need an x64 client. A runner without a 64-bit
+          # Firebird install can unpack the zip release to C:\firebird-x64.
+          # Set it for this job only: Win32 needs the 32-bit client.
+          if (Test-Path 'C:\firebird-x64\fbclient.dll') {
+            'VITTIX_FIREBIRD_CLIENT=C:\firebird-x64\fbclient.dll' >> $env:GITHUB_ENV
+          }
 
       - name: Run tests
         shell: pwsh
